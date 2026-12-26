@@ -927,10 +927,10 @@ export function renderMafiaHub(appEl) {
 
 export function renderMafiaCards(appEl) {
   const roleList = [
-    { ...MAFIA_ROLES.host_mod, team: "Управление игрой", minP: "От 4 игроков" },
-    { ...MAFIA_ROLES.mafia, team: "Команда Мафии", minP: "От 4 игроков" },
-    { ...MAFIA_ROLES.commissar, team: "Команда Мирных", minP: "От 4 игроков" },
-    { ...MAFIA_ROLES.civilian, team: "Команда Мирных", minP: "От 4 игроков" },
+    { ...MAFIA_ROLES.host_mod, team: "Управление игрой", minP: "Базовый" },
+    { ...MAFIA_ROLES.mafia, team: "Команда Мафии", minP: "Базовый" },
+    { ...MAFIA_ROLES.commissar, team: "Команда Мирных", minP: "Базовый" },
+    { ...MAFIA_ROLES.civilian, team: "Команда Мирных", minP: "Базовый" },
     { ...MAFIA_ROLES.doctor, team: "Команда Мирных", minP: "От 5 игроков" },
     { ...MAFIA_ROLES.butterfly, team: "Команда Мирных", minP: "От 6 игроков" },
     { ...MAFIA_ROLES.maniac, team: "Нейтрал (сам за себя)", minP: "От 7 игроков" },
@@ -1787,33 +1787,37 @@ export function renderMafiaRoom(appEl) {
   }
   const startLobby = document.getElementById("m-start-lobby");
   if (startLobby) {
-    startLobby.onclick = () => {
-      const ids = Object.keys(r.players || {});
-      const modId = r.hostIsModerator ? r.hostId : ids[Math.floor(Math.random() * ids.length)];
-      const up = {};
-      Object.entries(r.players || {}).forEach(([id, p]) => {
-        up[id] = { ...p, role: id === modId ? "host_mod" : "", alive: true };
-      });
-      mafiaState.manualMode = false;
-      mafiaState.manualAssignments = {};
-      putMafiaRoom({
-        ...r,
-        phase: "ROLE_SETUP",
-        moderatorId: modId,
-        manualRoles: false,
-        players: up,
-        nightNumber: 0,
-        dayNumber: 0,
-        history: [],
-        revealedRoles: {},
-        winner: "",
-        winnerReason: "",
-        alibiPlayerId: "",
-        commissarChecks: {},
-        lastDoctorTarget: "",
-        lastButterflyTarget: "",
-        updatedAt: Date.now(),
-      });
+    startLobby.onclick = (ev) => {
+      const launch = () => {
+        const ids = Object.keys(r.players || {});
+        const modId = r.hostIsModerator ? r.hostId : ids[Math.floor(Math.random() * ids.length)];
+        const up = {};
+        Object.entries(r.players || {}).forEach(([id, p]) => {
+          up[id] = { ...p, role: id === modId ? "host_mod" : "", alive: true };
+        });
+        mafiaState.manualMode = false;
+        mafiaState.manualAssignments = {};
+        putMafiaRoom({
+          ...r,
+          phase: "ROLE_SETUP",
+          moderatorId: modId,
+          manualRoles: false,
+          players: up,
+          nightNumber: 0,
+          dayNumber: 0,
+          history: [],
+          revealedRoles: {},
+          winner: "",
+          winnerReason: "",
+          alibiPlayerId: "",
+          commissarChecks: {},
+          lastDoctorTarget: "",
+          lastButterflyTarget: "",
+          updatedAt: Date.now(),
+        });
+      };
+      if (deps?.triggerWaterDropTransition) deps.triggerWaterDropTransition(ev, launch);
+      else launch();
     };
   }
   const togMan = document.getElementById("m-toggle-manual");
@@ -1837,25 +1841,29 @@ export function renderMafiaRoom(appEl) {
   });
   const confRoles = document.getElementById("m-confirm-roles");
   if (confRoles) {
-    confRoles.onclick = () => {
-      const nonMods = Object.keys(r.players || {}).filter((id) => id !== r.moderatorId);
-      const up = { ...(r.players || {}) };
-      up[r.moderatorId] = { ...up[r.moderatorId], role: "host_mod", alive: true };
-      if (mafiaState.manualMode) {
-        nonMods.forEach((pid) => {
-          up[pid] = { ...up[pid], role: mafiaState.manualAssignments[pid] || "civilian", alive: true };
-        });
-      } else {
-        const pool = rolesForPlayerCount(Object.keys(up).length).filter((x) => x !== "host_mod");
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [pool[i], pool[j]] = [pool[j], pool[i]];
+    confRoles.onclick = (ev) => {
+      const launch = () => {
+        const nonMods = Object.keys(r.players || {}).filter((id) => id !== r.moderatorId);
+        const up = { ...(r.players || {}) };
+        up[r.moderatorId] = { ...up[r.moderatorId], role: "host_mod", alive: true };
+        if (mafiaState.manualMode) {
+          nonMods.forEach((pid) => {
+            up[pid] = { ...up[pid], role: mafiaState.manualAssignments[pid] || "civilian", alive: true };
+          });
+        } else {
+          const pool = rolesForPlayerCount(Object.keys(up).length).filter((x) => x !== "host_mod");
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          nonMods.forEach((pid, i) => {
+            up[pid] = { ...up[pid], role: pool[i] || "civilian", alive: true };
+          });
         }
-        nonMods.forEach((pid, i) => {
-          up[pid] = { ...up[pid], role: pool[i] || "civilian", alive: true };
-        });
-      }
-      putMafiaRoom({ ...r, phase: "ROLE_REVEAL", manualRoles: mafiaState.manualMode, players: up, updatedAt: Date.now() });
+        putMafiaRoom({ ...r, phase: "ROLE_REVEAL", manualRoles: mafiaState.manualMode, players: up, updatedAt: Date.now() });
+      };
+      if (deps?.triggerWaterDropTransition) deps.triggerWaterDropTransition(ev, launch);
+      else launch();
     };
   }
   const startNightFn = () => {

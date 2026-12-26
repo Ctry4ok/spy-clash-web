@@ -1,5 +1,5 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=33";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=33";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=34";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=34";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -172,6 +172,7 @@ const state = {
   },
   heroArmorFilter: new Set(),
   crElixirFilter: new Set(),
+  hsFilterOpen: false,
   vibrationEnabled: loadVibrationPref(),
   route: "start", // start | games | categories | settings | home | pass_count | pass_names | pass_reveal | pass_play | pass_result | online_hub | online_room | deck | rules
   // Pass & Play
@@ -1658,6 +1659,34 @@ function renderCrFilterBtnHtml(btnId, selSet = state.crElixirFilter) {
   `;
 }
 
+function hsActiveFilterCount(poolTab = state.hsPoolTab) {
+  if (poolTab === "bg") {
+    const f = state.bgFilter;
+    return (
+      f.types.size +
+      f.races.size +
+      f.tiers.size +
+      (f.atkMin ? 1 : 0) +
+      (f.atkMax ? 1 : 0) +
+      (f.hpMin ? 1 : 0) +
+      (f.hpMax ? 1 : 0) +
+      (f.tavernCoins.size > 0 ? f.tavernCoins.size : f.tavernOnly ? 1 : 0)
+    );
+  }
+  if (poolTab === "heroes") return state.heroArmorFilter.size;
+  const f = state.hsFilter;
+  return f.types.size + f.rarities.size + f.sets.size + f.classes.size;
+}
+
+function renderHsFilterToggleBtnHtml(btnId, poolTab = state.hsPoolTab, isOpen = state.hsFilterOpen) {
+  const cnt = hsActiveFilterCount(poolTab);
+  return `
+    <button type="button" class="cr-filter-btn ${cnt > 0 || isOpen ? "active" : ""}" id="${btnId}">
+      <span>🎛</span><span>${cnt > 0 ? `Фильтр (${cnt})` : "Фильтр"}</span><span style="font-size:10px;">${isOpen ? "▴" : "▾"}</span>
+    </button>
+  `;
+}
+
 function openCrElixirFilterModal(selSet, onApplied) {
   const cards = state.cardsByCat.clash_royale || [];
   const valMap = new Map();
@@ -2319,10 +2348,17 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
           ${
             cat.hasElixir
               ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("ov-cr-filter-btn", state.crElixirFilter)}</div>`
-              : `<input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />`
+              : cat.isHearthstone
+                ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderHsFilterToggleBtnHtml("ov-hs-filter-btn", state.hsPoolTab, state.hsFilterOpen)}</div>`
+                : `<input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />`
           }
-          ${cat.isHearthstone ? `<div class="filter-section-label">🎛 Фильтры</div>` : ""}
-          ${hsFilterBar}
+          ${
+            cat.isHearthstone
+              ? state.hsFilterOpen
+                ? `<div class="hs-filter-drawer"><div style="font-size:11px;font-weight:800;letter-spacing:0.9px;text-transform:uppercase;color:#d896ff;">🎛 Фильтры Hearthstone</div>${hsFilterBar}</div>`
+                : ""
+              : hsFilterBar
+          }
           ${renderActiveFiltersStripHtml(activeTags, "ov-active-filters")}
           ${
             list.length === 0
@@ -2385,6 +2421,13 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
       };
     }
   } else if (cat.isHearthstone) {
+    const ovHsToggle = document.getElementById("ov-hs-filter-btn");
+    if (ovHsToggle) {
+      ovHsToggle.onclick = () => {
+        state.hsFilterOpen = !state.hsFilterOpen;
+        renderDeckOverlay();
+      };
+    }
     document.getElementById("ov-hstab-bar").onclick = (e) => {
       const btn = e.target.closest("[data-hstab]");
       if (!btn) return;
@@ -2455,10 +2498,17 @@ function openSpyGuessModal() {
   let sortMode = "name";
   let guessTab = state.hsPoolTab || "standard";
   let guessLocGroup = null;
+  let guessHsFilterOpen = false;
   const guessCrElixirs = new Set();
 
   const drawGuessModal = (scrollToTopAfter = false, prevY = 0) => {
     const initialList = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup, guessCrElixirs);
+    const guessHsBar =
+      guessTab === "bg"
+        ? renderBgFilterBarHtml("gbgf-bar")
+        : guessTab === "heroes"
+          ? renderHeroFilterBarHtml("ghf-bar")
+          : renderHsFilterBarHtml(state.hsFilter, "ghsf-bar");
     overlayRoot.innerHTML = `
       <div class="modal-backdrop" id="guess-backdrop">
         <div class="glass-card" id="guess-card-host" style="position:relative;width:min(94vw,440px);height:84dvh;display:flex;flex-direction:column;border-color:rgba(229,57,53,0.55);margin:0;padding:14px;">
@@ -2478,9 +2528,19 @@ function openSpyGuessModal() {
           ${
             cat.hasElixir
               ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderCrFilterBtnHtml("guess-cr-filter-btn", guessCrElixirs)}</div>`
-              : `<input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />`
+              : cat.isHearthstone
+                ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderHsFilterToggleBtnHtml("guess-hs-filter-btn", guessTab, guessHsFilterOpen)}</div>`
+                : `<input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />`
           }
-          ${cat.isClassicSpy ? renderClassicCatBarHtml("glocg-bar", guessLocGroup) : cat.isHearthstone ? "" : renderSortButtonsHtml(cat.sortModes, sortMode, "gsort")}
+          ${
+            cat.isClassicSpy
+              ? renderClassicCatBarHtml("glocg-bar", guessLocGroup)
+              : cat.isHearthstone
+                ? guessHsFilterOpen
+                  ? `<div class="hs-filter-drawer">${guessHsBar}</div>`
+                  : ""
+                : renderSortButtonsHtml(cat.sortModes, sortMode, "gsort")
+          }
           <div style="overflow-y:auto;flex:1;margin-top:8px;" id="guess-scroll">
             <div class="deck-grid ${cat.isHearthstone ? "hs-grid" : ""}" id="guess-grid" style="margin-top:0;gap:8px;"></div>
           </div>
@@ -2553,6 +2613,43 @@ function openSpyGuessModal() {
         drawGuessModal();
       };
     }
+    const gHsToggle = document.getElementById("guess-hs-filter-btn");
+    if (gHsToggle) {
+      gHsToggle.onclick = () => {
+        guessHsFilterOpen = !guessHsFilterOpen;
+        drawGuessModal();
+      };
+    }
+    const ghsfBar = document.getElementById("ghsf-bar");
+    if (ghsfBar) {
+      ghsfBar.onclick = (e) => {
+        const btn = e.target.closest("[data-hsf]");
+        if (!btn) return;
+        if (btn.dataset.hsf === "all") { resetHsFilter(); drawGuessModal(true, scrollEl ? scrollEl.scrollTop : 0); }
+        else openHsFilterModal(btn.dataset.hsf, state.hsFilter, () => drawGuessModal());
+      };
+    }
+    const gbgfBar = document.getElementById("gbgf-bar");
+    if (gbgfBar) {
+      gbgfBar.onclick = (e) => {
+        const btn = e.target.closest("[data-bgf]");
+        if (!btn) return;
+        const g = btn.dataset.bgf;
+        if (g === "all") { resetBgFilter(); drawGuessModal(true, scrollEl ? scrollEl.scrollTop : 0); }
+        else if (g === "power") openBgPowerModal(() => drawGuessModal());
+        else if (g === "tavern") openBgTavernModal(() => drawGuessModal());
+        else openBgFilterModal(g, () => drawGuessModal());
+      };
+    }
+    const ghfBar = document.getElementById("ghf-bar");
+    if (ghfBar) {
+      ghfBar.onclick = (e) => {
+        const btn = e.target.closest("[data-hf]");
+        if (!btn) return;
+        if (btn.dataset.hf === "all") { state.heroArmorFilter.clear(); drawGuessModal(true, scrollEl ? scrollEl.scrollTop : 0); }
+        else openHeroArmorModal(() => drawGuessModal());
+      };
+    }
 
     const gsortBar = document.getElementById("gsort-bar");
     if (gsortBar) {
@@ -2580,10 +2677,125 @@ function openSpyGuessModal() {
 }
 
 // ------------------------------------------------------------------
-// Render Views
+// Render Views + Smooth Screen Transitions & Water-Drop Ripple Reveal
 // ------------------------------------------------------------------
 
-function render() {
+const ROUTE_DEPTH = {
+  start: 0,
+  settings: 1,
+  games: 1,
+  categories: 2,
+  mafia_hub: 2,
+  mafia_cards: 3,
+  mafia_rules: 3,
+  mafia_room: 3,
+  home: 3,
+  deck: 4,
+  rules: 4,
+  pass_count: 4,
+  online_hub: 4,
+  pass_names: 5,
+  online_room: 5,
+  pass_reveal: 6,
+  pass_play: 7,
+  pass_result: 8,
+};
+
+let lastRenderedRoute = "";
+let waterDropInFlight = false;
+
+function spawnWaterDropRing(x, y, maxR) {
+  const ring = document.createElement("div");
+  ring.className = "water-drop-ring";
+  const d = maxR * 2;
+  ring.style.width = `${d}px`;
+  ring.style.height = `${d}px`;
+  ring.style.left = `${x - maxR}px`;
+  ring.style.top = `${y - maxR}px`;
+  document.body.appendChild(ring);
+  const anim = ring.animate(
+    [
+      { transform: "scale(0.01)", opacity: 0.95 },
+      { transform: "scale(0.45)", opacity: 0.72, offset: 0.45 },
+      { transform: "scale(1.03)", opacity: 0 },
+    ],
+    { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+  );
+  anim.onfinish = () => ring.remove();
+}
+
+function triggerWaterDropTransition(ev, actionFn) {
+  let x = window.innerWidth / 2;
+  let y = window.innerHeight / 2;
+  if (ev && typeof ev.clientX === "number" && (ev.clientX !== 0 || ev.clientY !== 0)) {
+    x = ev.clientX;
+    y = ev.clientY;
+  } else if (ev?.currentTarget?.getBoundingClientRect) {
+    const rect = ev.currentTarget.getBoundingClientRect();
+    x = rect.left + rect.width / 2;
+    y = rect.top + rect.height / 2;
+  }
+  const maxR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 24;
+
+  if (typeof document.startViewTransition === "function") {
+    waterDropInFlight = true;
+    document.documentElement.classList.remove("vt-forward", "vt-back");
+    document.documentElement.classList.add("vt-waterdrop");
+    const vt = document.startViewTransition(() => {
+      actionFn();
+    });
+    vt.ready
+      .then(() => {
+        spawnWaterDropRing(x, y, maxR);
+        document.documentElement.animate(
+          {
+            clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`],
+          },
+          {
+            duration: 620,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        );
+      })
+      .catch(() => {});
+    vt.finished
+      .finally(() => {
+        document.documentElement.classList.remove("vt-waterdrop");
+        waterDropInFlight = false;
+      });
+    return;
+  }
+
+  // Fallback для браузеров без View Transitions API: клон старого экрана под расширяющимся кругом
+  waterDropInFlight = true;
+  const underlay = document.createElement("div");
+  underlay.className = "water-drop-fallback-underlay";
+  const clone = appEl.cloneNode(true);
+  clone.removeAttribute("id");
+  underlay.appendChild(clone);
+  document.body.appendChild(underlay);
+
+  appEl.style.position = "relative";
+  appEl.style.zIndex = "9995";
+  actionFn();
+  spawnWaterDropRing(x, y, maxR);
+  const anim = appEl.animate(
+    [
+      { clipPath: `circle(0px at ${x}px ${y}px)` },
+      { clipPath: `circle(${maxR}px at ${x}px ${y}px)` },
+    ],
+    { duration: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+  );
+  anim.onfinish = () => {
+    underlay.remove();
+    appEl.style.position = "";
+    appEl.style.zIndex = "";
+    waterDropInFlight = false;
+  };
+}
+
+function renderImmediate() {
   cleanupDeckScrollHelpers();
   switch (state.route) {
     case "start":
@@ -2640,6 +2852,37 @@ function render() {
     case "mafia_cards":
       renderMafiaCards(appEl);
       break;
+  }
+}
+
+function render() {
+  const prevRoute = lastRenderedRoute;
+  const nextRoute = state.route;
+  const routeChanged = Boolean(prevRoute) && prevRoute !== nextRoute;
+  lastRenderedRoute = nextRoute;
+
+  if (!routeChanged || waterDropInFlight) {
+    renderImmediate();
+    return;
+  }
+
+  const isBack = (ROUTE_DEPTH[nextRoute] ?? 0) < (ROUTE_DEPTH[prevRoute] ?? 0);
+  if (typeof document.startViewTransition === "function") {
+    const cls = isBack ? "vt-back" : "vt-forward";
+    document.documentElement.classList.remove("vt-forward", "vt-back", "vt-waterdrop");
+    document.documentElement.classList.add(cls);
+    const vt = document.startViewTransition(() => {
+      renderImmediate();
+      window.scrollTo(0, 0);
+    });
+    vt.finished.finally(() => {
+      document.documentElement.classList.remove("vt-forward", "vt-back");
+    });
+  } else {
+    renderImmediate();
+    window.scrollTo(0, 0);
+    const scr = appEl.querySelector(".screen");
+    if (scr) scr.classList.add(isBack ? "nav-back" : "nav-forward");
   }
 }
 
@@ -3189,23 +3432,25 @@ function renderPassNames() {
     };
   }
 
-  document.getElementById("btn-start-pass").onclick = () => {
+  document.getElementById("btn-start-pass").onclick = (ev) => {
     const fc = state.nameInputs.filter((s) => s.trim().length > 0).length;
     if (fc > 0 && fc < state.nameInputs.length) return;
-    const names =
-      fc === 0
-        ? Array.from({ length: state.playerCount }, (_, i) => `Игрок ${i + 1}`)
-        : state.nameInputs.map((s) => s.trim());
-    if (fc > 0) saveCustomNames(names);
+    triggerWaterDropTransition(ev, () => {
+      const names =
+        fc === 0
+          ? Array.from({ length: state.playerCount }, (_, i) => `Игрок ${i + 1}`)
+          : state.nameInputs.map((s) => s.trim());
+      if (fc > 0) saveCustomNames(names);
 
-    state.passRound = createRoundData(names, state.spyCount);
-    state.cardFlipped = false;
-    state.remainingSec = state.timerSeconds;
-    state.timerPaused = false;
-    state.route = "pass_reveal";
-    vibrateRoundStart();
-    playGameStart();
-    render();
+      state.passRound = createRoundData(names, state.spyCount);
+      state.cardFlipped = false;
+      state.remainingSec = state.timerSeconds;
+      state.timerPaused = false;
+      state.route = "pass_reveal";
+      vibrateRoundStart();
+      playGameStart();
+      render();
+    });
   };
 }
 
@@ -3424,13 +3669,17 @@ function renderPassResult() {
       render();
     });
   };
-  document.getElementById("btn-again").onclick = () => {
-    state.passRound = createRoundData(r.players.map((p) => p.name), state.spyCount);
-    state.cardFlipped = false;
-    state.remainingSec = state.timerSeconds;
-    state.timerPaused = false;
-    state.route = "pass_reveal";
-    render();
+  document.getElementById("btn-again").onclick = (ev) => {
+    triggerWaterDropTransition(ev, () => {
+      state.passRound = createRoundData(r.players.map((p) => p.name), state.spyCount);
+      state.cardFlipped = false;
+      state.remainingSec = state.timerSeconds;
+      state.timerPaused = false;
+      state.route = "pass_reveal";
+      vibrateRoundStart();
+      playGameStart();
+      render();
+    });
   };
   document.getElementById("btn-change-params").onclick = () => {
     state.passRound = null;
@@ -3888,7 +4137,7 @@ function renderOnlineRoom() {
     });
   }
   const startBtn = document.getElementById("btn-online-start");
-  if (startBtn) startBtn.onclick = () => onlineStartRound();
+  if (startBtn) startBtn.onclick = (ev) => triggerWaterDropTransition(ev, () => onlineStartRound());
 
   const flipScene = document.getElementById("online-flip-scene");
   if (flipScene) {
@@ -3918,7 +4167,7 @@ function renderOnlineRoom() {
   if (endVoteBtn) endVoteBtn.onclick = () => onlineFinalizeVoting();
 
   const restartBtn = document.getElementById("btn-online-restart");
-  if (restartBtn) restartBtn.onclick = () => onlineStartRound();
+  if (restartBtn) restartBtn.onclick = (ev) => triggerWaterDropTransition(ev, () => onlineStartRound());
 
   const lobbyBtn = document.getElementById("btn-online-lobby");
   if (lobbyBtn) lobbyBtn.onclick = () => onlineBackToLobby();
@@ -3958,10 +4207,17 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
       ${
         cat.hasElixir
           ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("deck-cr-filter-btn", state.crElixirFilter)}</div>`
-          : `<input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />`
+          : cat.isHearthstone
+            ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderHsFilterToggleBtnHtml("deck-hs-filter-btn", state.hsPoolTab, state.hsFilterOpen)}</div>`
+            : `<input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />`
       }
-      ${cat.isHearthstone ? `<div class="filter-section-label">🎛 Фильтры</div>` : ""}
-      ${filterOrSortHtml}
+      ${
+        cat.isHearthstone
+          ? state.hsFilterOpen
+            ? `<div class="hs-filter-drawer"><div style="font-size:11px;font-weight:800;letter-spacing:0.9px;text-transform:uppercase;color:#d896ff;">🎛 Фильтры Hearthstone</div>${filterOrSortHtml}</div>`
+            : ""
+          : filterOrSortHtml
+      }
       ${renderActiveFiltersStripHtml(activeTags, "deck-active-filters")}
       ${
         list.length === 0
@@ -4021,6 +4277,13 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
       };
     }
   } else if (cat.isHearthstone) {
+    const hsToggleBtn = document.getElementById("deck-hs-filter-btn");
+    if (hsToggleBtn) {
+      hsToggleBtn.onclick = () => {
+        state.hsFilterOpen = !state.hsFilterOpen;
+        renderDeck();
+      };
+    }
     document.getElementById("hstab-deck-bar").onclick = (e) => {
       const btn = e.target.closest("[data-hstab]");
       if (!btn) return;
@@ -4240,6 +4503,7 @@ async function init() {
     playVictory,
     playDefeat,
     showExitConfirmModal,
+    triggerWaterDropTransition,
   });
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
