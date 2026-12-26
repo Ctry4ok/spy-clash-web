@@ -1,5 +1,5 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=39";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=39";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=40";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=40";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -3741,6 +3741,7 @@ function renderHome() {
 }
 
 function renderPassCount() {
+  const cat = currentCat();
   const maxS = maxSpiesFor(state.playerCount);
   if (state.spyCount > maxS) state.spyCount = maxS;
 
@@ -3749,8 +3750,16 @@ function renderPassCount() {
       <div class="topbar">
         <button class="back-btn" id="back-home">←</button>
         <div>
-          <div class="topbar-sub">Шаг 1 • Параметры игры</div>
+          <div class="topbar-sub">Шпион • ${esc(cat.title)} • Шаг 1</div>
           <div class="topbar-title">На одном телефоне</div>
+        </div>
+      </div>
+
+      <div class="lobby-game-banner">
+        <img src="${cat.icon}" alt="${esc(cat.title)}" style="${cat.isClassicSpy ? "background:#fff;" : ""}" />
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold);">Выбранная категория</div>
+          <div style="font-size:17px;font-weight:800;color:var(--text);margin-top:2px;">Шпион • ${esc(cat.title)}</div>
         </div>
       </div>
 
@@ -3886,6 +3895,7 @@ function renderPassCount() {
 }
 
 function renderPassNames() {
+  const cat = currentCat();
   const filledCount = state.nameInputs.filter((s) => s.trim().length > 0).length;
   const noneFilled = filledCount === 0;
   const allFilled = filledCount === state.nameInputs.length;
@@ -3896,8 +3906,16 @@ function renderPassNames() {
       <div class="topbar">
         <button class="back-btn" id="back-count">←</button>
         <div>
-          <div class="topbar-sub">Шаг 2 • Имена (${state.playerCount} чел.)</div>
+          <div class="topbar-sub">Шпион • ${esc(cat.title)} • Шаг 2 (${state.playerCount} чел.)</div>
           <div class="topbar-title">На одном телефоне</div>
+        </div>
+      </div>
+
+      <div class="lobby-game-banner">
+        <img src="${cat.icon}" alt="${esc(cat.title)}" style="${cat.isClassicSpy ? "background:#fff;" : ""}" />
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold);">Выбранная категория</div>
+          <div style="font-size:17px;font-weight:800;color:var(--text);margin-top:2px;">Шпион • ${esc(cat.title)}</div>
         </div>
       </div>
 
@@ -3999,7 +4017,7 @@ function renderPassReveal() {
       <div class="topbar" style="width:100%;">
         <button class="back-btn" id="back-names">←</button>
         <div>
-          <div class="topbar-sub">Раздача карт</div>
+          <div class="topbar-sub">Шпион • ${esc(currentCat().title)} • Раздача карт</div>
           <div class="topbar-title">Игрок ${r.currentIndex + 1} из ${r.players.length}</div>
         </div>
       </div>
@@ -4088,7 +4106,7 @@ function renderPassPlay() {
       <div class="topbar">
         <button class="back-btn" id="back-setup">←</button>
         <div>
-          <div class="topbar-sub">Обсуждение</div>
+          <div class="topbar-sub">Шпион • ${esc(currentCat().title)} • Обсуждение</div>
           <div class="topbar-title">На одном телефоне</div>
         </div>
         <div class="topbar-settings-badge">
@@ -4160,7 +4178,7 @@ function renderPassResult() {
       <div class="topbar">
         <button class="back-btn" id="back-home-res">←</button>
         <div>
-          <div class="topbar-sub">Итоги раунда</div>
+          <div class="topbar-sub">Шпион • ${esc(currentCat().title)} • Итоги раунда</div>
           <div class="topbar-title">На одном телефоне</div>
         </div>
       </div>
