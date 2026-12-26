@@ -156,13 +156,19 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 }
 
 /* Smooth Hearthstone filter drawer opened by the Filter button */
+@keyframes drawerSlideIn {
+  from { opacity: 0; transform: translateY(-10px) scaleY(0.94); }
+  to { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+
 .hs-filter-drawer {
   margin-top: 10px;
   padding: 10px 12px 12px;
   border-radius: 16px;
   background: linear-gradient(180deg, rgba(46, 22, 66, 0.36), rgba(19, 19, 26, 0.94));
   border: 1.5px solid rgba(216, 118, 255, 0.42);
-  animation: screenIn 190ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
+  animation: drawerSlideIn 230ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .hs-filter-drawer .segmented,
 .hs-filter-drawer .filter-wrap {
@@ -482,6 +488,7 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 }
 
 .segmented {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
@@ -491,11 +498,26 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   border: 1px solid var(--subtle-border);
 }
 
+.segmented .seg-slider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 9px;
+  background: var(--gold);
+  box-shadow: 0 3px 12px rgba(232, 200, 114, 0.25);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .segmented.seg-4 {
   grid-template-columns: repeat(4, 1fr);
 }
 
 .seg-btn {
+  position: relative;
+  z-index: 1;
   height: 38px;
   border: none;
   border-radius: 9px;
@@ -512,10 +534,16 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   align-items: center;
   justify-content: center;
   gap: 3px;
+  transition: color 200ms ease, background 180ms ease;
 }
 
 .seg-btn.active {
   background: var(--gold);
+  color: var(--bg);
+}
+
+.segmented.has-slider .seg-btn.active {
+  background: transparent;
   color: var(--bg);
 }
 
@@ -1110,6 +1138,25 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 .segmented.seg-5 .seg-btn .elixir-icon {
   width: 12px;
   height: 12px;
+}
+
+@keyframes edgeShakeX {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-11px); }
+  42% { transform: translateX(9px); }
+  64% { transform: translateX(-6px); }
+  84% { transform: translateX(3px); }
+  100% { transform: translateX(0); }
+}
+.edge-bounce-shake {
+  animation: edgeShakeX 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.preview-swipe-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 6px;
+  letter-spacing: 0.4px;
 }
 
 .hs-desc-box {

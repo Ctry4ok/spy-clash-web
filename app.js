@@ -1,5 +1,5 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=37";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=37";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=38";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=38";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -190,6 +190,7 @@ const state = {
   heroArmorFilter: new Set(),
   crElixirFilter: new Set(),
   crArenaFilter: new Set(),
+  crFilterOpen: false,
   hsFilterOpen: false,
   vibrationEnabled: loadVibrationPref(),
   route: "start", // start | games | categories | settings | home | pass_count | pass_names | pass_reveal | pass_play | pass_result | online_hub | online_room | deck | rules
@@ -498,7 +499,7 @@ function mountSmartDeckGrid(gridEl, cards, scrollContainer = null, chunkSize = 4
   if (gridEl._sentinelEl) { gridEl._sentinelEl.remove(); gridEl._sentinelEl = null; }
 
   const isSquare = currentCat().isSquare;
-  const useChunking = cards.length > 60;
+  const useChunking = cards.length > 160;
   gridEl._chunked = useChunking;
   gridEl.innerHTML = "";
 
@@ -547,7 +548,7 @@ function mountSmartDeckGrid(gridEl, cards, scrollContainer = null, chunkSize = 4
 
 function flipReorderDeckGrid(gridEl, sortedCards, sortMode, scrollContainer = null) {
   if (!gridEl) return;
-  if (sortedCards.length > 140 || gridEl._chunked) {
+  if (sortedCards.length > 160 || gridEl._chunked) {
     mountSmartDeckGrid(gridEl, sortedCards, scrollContainer);
     return;
   }
@@ -1672,9 +1673,27 @@ function openHsFilterModal(groupKey, f, onApplied) {
   draw();
 }
 
+function syncSegSlider(barEl, animate = false) {
+  if (!barEl) return;
+  const slider = barEl.querySelector(".seg-slider");
+  const active = barEl.querySelector(".seg-btn.active");
+  if (!slider || !active) return;
+  if (!animate) slider.style.transition = "none";
+  slider.style.width = `${active.offsetWidth}px`;
+  slider.style.transform = `translateX(${active.offsetLeft}px)`;
+  if (!animate) {
+    void slider.offsetWidth;
+    slider.style.transition = "";
+  }
+}
+
 function renderSortButtonsHtml(sortModes, activeMode, dataAttr) {
   const segClass =
-    sortModes.length === 5 ? "segmented seg-5" : sortModes.length === 4 ? "segmented seg-4" : "segmented";
+    sortModes.length === 5
+      ? "segmented seg-5 has-slider"
+      : sortModes.length === 4
+        ? "segmented seg-4 has-slider"
+        : "segmented has-slider";
   const iconFor = (id) => {
     switch (id) {
       case "name": return `<span>🔤</span>`;
@@ -1688,6 +1707,7 @@ function renderSortButtonsHtml(sortModes, activeMode, dataAttr) {
   return `
     <div class="sort-section-label">↕ Сортировка</div>
     <div class="${segClass}" style="margin-top:10px;" id="${dataAttr}-bar">
+      <div class="seg-slider"></div>
       ${sortModes
         .map(
           (m) =>
@@ -1708,7 +1728,8 @@ function renderMcTabBarHtml(barId, activeTab = state.mcTab) {
     ["hostile", `Враждебные (${hostileCnt})`],
   ];
   return `
-    <div class="segmented" style="margin-top:10px;" id="${barId}">
+    <div class="segmented has-slider" style="margin-top:10px;" id="${barId}">
+      <div class="seg-slider"></div>
       ${tabs
         .map(
           ([id, lbl]) =>
@@ -1730,12 +1751,28 @@ function getCrArenaMap() {
   return map;
 }
 
-function renderCrFilterBtnHtml(btnId, selElixirs = state.crElixirFilter, selArenas = state.crArenaFilter) {
+function renderCrFilterBtnHtml(btnId, selElixirs = state.crElixirFilter, selArenas = state.crArenaFilter, isOpen = state.crFilterOpen) {
   const cnt = (selElixirs?.size || 0) + (selArenas?.size || 0);
   return `
-    <button type="button" class="cr-filter-btn ${cnt > 0 ? "active" : ""}" id="${btnId}">
-      <span>🎛</span>${ELIXIR_ICON_HTML}<span>${cnt > 0 ? `Фильтр (${cnt})` : "Фильтр"}</span>
+    <button type="button" class="cr-filter-btn ${cnt > 0 || isOpen ? "active" : ""}" id="${btnId}">
+      <span>🎛</span>${ELIXIR_ICON_HTML}<span>${cnt > 0 ? `Фильтр (${cnt})` : "Фильтр"}</span><span style="font-size:10px;">${isOpen ? "▴" : "▾"}</span>
     </button>
+  `;
+}
+
+function renderCrFilterDrawerHtml(barId, selElixirs = state.crElixirFilter, selArenas = state.crArenaFilter) {
+  const eCnt = selElixirs?.size || 0;
+  const aCnt = selArenas?.size || 0;
+  const allActive = eCnt === 0 && aCnt === 0;
+  return `
+    <div class="hs-filter-drawer">
+      <div style="font-size:11px;font-weight:800;letter-spacing:0.9px;text-transform:uppercase;color:#d896ff;">🎛 Фильтры Clash Royale</div>
+      <div class="segmented" style="margin-top:8px;" id="${barId}">
+        <button class="seg-btn ${allActive ? "active" : ""}" data-crf="all">Все</button>
+        <button class="seg-btn ${eCnt > 0 ? "active" : ""}" data-crf="elixir">${ELIXIR_ICON_HTML}<span>${eCnt > 0 ? `Эликсир (${eCnt})` : "Эликсир"}</span></button>
+        <button class="seg-btn ${aCnt > 0 ? "active" : ""}" data-crf="arena"><span>🏟</span><span>${aCnt > 0 ? `Арена (${aCnt})` : "Арена"}</span></button>
+      </div>
+    </div>
   `;
 }
 
@@ -1767,7 +1804,7 @@ function renderHsFilterToggleBtnHtml(btnId, poolTab = state.hsPoolTab, isOpen = 
   `;
 }
 
-function openCrFilterModal(selElixirs, selArenas, onApplied) {
+function openCrFilterModal(selElixirs, selArenas, onApplied, initialTab = null) {
   const cards = state.cardsByCat.clash_royale || [];
   const valMap = new Map();
   cards.forEach((c) => {
@@ -1777,7 +1814,7 @@ function openCrFilterModal(selElixirs, selArenas, onApplied) {
   });
   const elixirOptions = [...valMap.entries()].sort((a, b) => a[1] - b[1]).map((e) => e[0]);
   const arenaOptions = [...getCrArenaMap().entries()].sort((a, b) => a[0] - b[0]);
-  let activeTab = selArenas.size > 0 && selElixirs.size === 0 ? "arena" : "elixir";
+  let activeTab = initialTab || (selArenas.size > 0 && selElixirs.size === 0 ? "arena" : "elixir");
 
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
@@ -1913,17 +1950,18 @@ function stopBrawlerVoice() {
   }
 }
 
-function showCardPreviewModal(card, appendToOverlay = false) {
+function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = null, startIndex = -1) {
   const cat = currentCat();
-  const variants = Array.isArray(card.variants) ? card.variants : [];
-  const abilities = Array.isArray(card.abilities) ? card.abilities : [];
-  const skins = Array.isArray(card.skins) ? card.skins : [];
-  const hasVoices = Array.isArray(card.voiceUrls) && card.voiceUrls.length > 0;
+  const list = Array.isArray(cardList) && cardList.length > 0 ? cardList : [initialCard];
+  let curIdx = startIndex >= 0 && startIndex < list.length ? startIndex : Math.max(0, list.findIndex((c) => c.id === initialCard.id));
+  let card = list[curIdx] || initialCard;
   let activeIdx = -1; // Clash Royale: -1 = Обычная, 0..n = Эво/Герой, 999 = Описание
   let brawlerTab = 0; // Brawl Stars: 0 = Боец, 1 = Способности, 2 = Скины; Minecraft: 0 = Моб, 1 = Яйцо, 2 = Описание, 3 = Дроп
   let expandedAbilityIdx = -1;
+  let swipeLock = false;
+  let suppressClickUntil = 0;
 
-  if (hasVoices) playRandomBrawlerVoice(card);
+  if (Array.isArray(card.voiceUrls) && card.voiceUrls.length > 0) playRandomBrawlerVoice(card);
 
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
@@ -1933,7 +1971,18 @@ function showCardPreviewModal(card, appendToOverlay = false) {
     modal.remove();
   };
 
-  const drawContent = () => {
+  const drawContent = (enterFromDir = 0) => {
+    card = list[curIdx] || initialCard;
+    const variants = Array.isArray(card.variants) ? card.variants : [];
+    const abilities = Array.isArray(card.abilities) ? card.abilities : [];
+    const skins = Array.isArray(card.skins) ? card.skins : [];
+    const hasVoices = Array.isArray(card.voiceUrls) && card.voiceUrls.length > 0;
+    if (activeIdx >= 0 && activeIdx !== 999 && activeIdx >= variants.length) activeIdx = -1;
+    if (cat.id === "brawl_stars") {
+      if (brawlerTab === 1 && abilities.length === 0) brawlerTab = 0;
+      if (brawlerTab === 2 && skins.length === 0) brawlerTab = 0;
+    }
+
     const v = activeIdx >= 0 && activeIdx < variants.length ? variants[activeIdx] : null;
     const imgSrc = v ? variantImgUrl(v) : cardImgUrl(card);
     const title = v ? (v.name || card.name) : card.name;
@@ -1947,6 +1996,10 @@ function showCardPreviewModal(card, appendToOverlay = false) {
       : cat.isMinecraft
         ? `${card.typeLabel || "Моб"}`
         : `${card.typeLabel || ""} • ${card.rarityLabel || ""}`;
+    const swipeHintHtml =
+      list.length > 1
+        ? `<div class="preview-swipe-hint">${curIdx > 0 ? "‹ " : ""}${curIdx + 1} / ${list.length}${curIdx < list.length - 1 ? " ›" : ""} • свайп влево/вправо</div>`
+        : "";
 
     let topTabsHtml = "";
     if (cat.isMinecraft) {
@@ -2160,7 +2213,6 @@ function showCardPreviewModal(card, appendToOverlay = false) {
           <div style="font-size:20px;font-weight:800;color:${rarityHex};">${esc(card.name)}</div>
           <div style="font-size:11.5px;color:var(--text-sec);margin-top:3px;">Нажмите на способность, чтобы открыть описание</div>
           <div class="abilities-list">
-            ${card.description ? `<div class="hs-desc-box" style="border-color:${rarityHex}55;">${esc(card.description)}</div>` : ""}
             ${abilities
               .map((ab, idx) => {
                 const col = abilityKindHex(ab.kind);
@@ -2235,11 +2287,139 @@ function showCardPreviewModal(card, appendToOverlay = false) {
     }
 
     modal.innerHTML = `
-      <div class="${modalCls}" style="${modalStyle}">
+      <div class="${modalCls}" style="${modalStyle}" id="preview-swipe-card">
         ${topTabsHtml}
         ${bodyHtml}
+        ${swipeHintHtml}
       </div>
     `;
+
+    const cardBox = modal.querySelector("#preview-swipe-card");
+    if (cardBox && enterFromDir !== 0) {
+      cardBox.style.transition = "none";
+      cardBox.style.transform = `translateX(${enterFromDir * 58}%) rotate(${enterFromDir * 2.5}deg)`;
+      cardBox.style.opacity = "0.22";
+      void cardBox.offsetWidth;
+      requestAnimationFrame(() => {
+        cardBox.style.transition = "transform 250ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease";
+        cardBox.style.transform = "translateX(0) rotate(0deg)";
+        cardBox.style.opacity = "1";
+      });
+    }
+
+    if (cardBox && list.length > 1) {
+      let startX = 0, startY = 0, startTime = 0, dx = 0, dragging = false, decided = false, blocked = false;
+      const onStart = (x, y) => {
+        if (swipeLock) return;
+        startX = x; startY = y; startTime = performance.now();
+        dx = 0; dragging = false; decided = false; blocked = false;
+        cardBox.classList.remove("edge-bounce-shake");
+      };
+      const onMove = (x, y, ev) => {
+        if (swipeLock || blocked) return;
+        const rawX = x - startX;
+        const rawY = y - startY;
+        if (!decided) {
+          if (Math.hypot(rawX, rawY) < 9) return;
+          decided = true;
+          if (Math.abs(rawY) > Math.abs(rawX) * 0.9) {
+            blocked = true;
+            return;
+          }
+          dragging = true;
+          cardBox.style.transition = "none";
+        }
+        if (!dragging) return;
+        if (ev && ev.cancelable) ev.preventDefault();
+        dx = rawX;
+        const canGoNext = curIdx < list.length - 1;
+        const canGoPrev = curIdx > 0;
+        const isEdge = (dx < 0 && !canGoNext) || (dx > 0 && !canGoPrev);
+        if (isEdge) {
+          const damped = Math.sign(dx) * Math.min(34, Math.abs(dx) * 0.22);
+          cardBox.style.transform = `translateX(${damped}px)`;
+          cardBox.style.opacity = "1";
+        } else {
+          cardBox.style.transform = `translateX(${dx}px) rotate(${dx * 0.018}deg)`;
+          cardBox.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 520));
+        }
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        suppressClickUntil = performance.now() + 260;
+        const dt = Math.max(1, performance.now() - startTime);
+        const velocity = Math.abs(dx) / dt;
+        const canGoNext = curIdx < list.length - 1;
+        const canGoPrev = curIdx > 0;
+        const isEdge = (dx < 0 && !canGoNext) || (dx > 0 && !canGoPrev);
+
+        if (isEdge) {
+          cardBox.style.transition = "transform 160ms cubic-bezier(0.22, 1, 0.36, 1)";
+          cardBox.style.transform = "translateX(0)";
+          if (Math.abs(dx) > 14) {
+            vibratePattern([18, 36, 18]);
+            setTimeout(() => {
+              cardBox.style.transition = "";
+              cardBox.classList.remove("edge-bounce-shake");
+              void cardBox.offsetWidth;
+              cardBox.classList.add("edge-bounce-shake");
+            }, 130);
+          }
+          return;
+        }
+
+        if (Math.abs(dx) > 68 || (Math.abs(dx) > 28 && velocity > 0.42)) {
+          swipeLock = true;
+          const step = dx < 0 ? 1 : -1;
+          const outDir = dx < 0 ? -1 : 1;
+          cardBox.style.transition = "transform 170ms cubic-bezier(0.4, 0, 1, 1), opacity 160ms ease";
+          cardBox.style.transform = `translateX(${outDir * 108}%) rotate(${outDir * 5}deg)`;
+          cardBox.style.opacity = "0";
+          setTimeout(() => {
+            curIdx += step;
+            expandedAbilityIdx = -1;
+            stopBrawlerVoice();
+            const nextCard = list[curIdx];
+            if (Array.isArray(nextCard?.voiceUrls) && nextCard.voiceUrls.length > 0) {
+              playRandomBrawlerVoice(nextCard);
+            }
+            swipeLock = false;
+            drawContent(-outDir);
+          }, 165);
+        } else {
+          cardBox.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease";
+          cardBox.style.transform = "translateX(0) rotate(0deg)";
+          cardBox.style.opacity = "1";
+        }
+      };
+
+      cardBox.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      cardBox.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+      }, { passive: false });
+      cardBox.addEventListener("touchend", onEnd);
+      cardBox.addEventListener("touchcancel", onEnd);
+
+      let mouseDown = false;
+      cardBox.addEventListener("mousedown", (e) => {
+        if (e.button !== 0 || e.target.closest("button")) return;
+        mouseDown = true;
+        onStart(e.clientX, e.clientY);
+      });
+      const onWinMove = (e) => { if (mouseDown) onMove(e.clientX, e.clientY, e); };
+      const onWinUp = () => { if (mouseDown) { mouseDown = false; onEnd(); } };
+      window.addEventListener("mousemove", onWinMove);
+      window.addEventListener("mouseup", onWinUp);
+      const origRemove = modal.remove.bind(modal);
+      modal.remove = () => {
+        window.removeEventListener("mousemove", onWinMove);
+        window.removeEventListener("mouseup", onWinUp);
+        origRemove();
+      };
+    }
 
     modal.querySelectorAll("[data-vidx]").forEach((btn) => {
       btn.onclick = (e) => {
@@ -2258,6 +2438,7 @@ function showCardPreviewModal(card, appendToOverlay = false) {
     });
     modal.querySelectorAll("[data-abidx]").forEach((row) => {
       row.onclick = (e) => {
+        if (performance.now() < suppressClickUntil) return;
         e.stopPropagation();
         const idx = Number(row.dataset.abidx);
         const ab = abilities[idx];
@@ -2272,12 +2453,16 @@ function showCardPreviewModal(card, appendToOverlay = false) {
     });
     modal.querySelectorAll(".preview-voice-trigger").forEach((el) => {
       el.onclick = (e) => {
+        if (performance.now() < suppressClickUntil) return;
         e.stopPropagation();
         playRandomBrawlerVoice(card);
       };
     });
     modal.querySelectorAll(".preview-close-trigger").forEach((el) => {
-      el.onclick = () => closeModal();
+      el.onclick = () => {
+        if (performance.now() < suppressClickUntil) return;
+        closeModal();
+      };
     });
   };
 
@@ -2606,11 +2791,12 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
           ${cat.isHearthstone ? renderHsSubTabsHtml("ov-hstab-bar") : ""}
           ${
             cat.hasElixir
-              ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("ov-cr-filter-btn", state.crElixirFilter, state.crArenaFilter)}</div>`
+              ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("ov-cr-filter-btn", state.crElixirFilter, state.crArenaFilter, state.crFilterOpen)}</div>`
               : cat.isHearthstone
                 ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderHsFilterToggleBtnHtml("ov-hs-filter-btn", state.hsPoolTab, state.hsFilterOpen)}</div>`
                 : `<input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />`
           }
+          ${cat.hasElixir && state.crFilterOpen ? renderCrFilterDrawerHtml("ov-crf-bar", state.crElixirFilter, state.crArenaFilter) : ""}
           ${
             cat.isHearthstone
               ? state.hsFilterOpen
@@ -2640,8 +2826,9 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
   bindActiveFiltersStrip("ov-active-filters", activeTags);
   const scrollEl = document.getElementById("deck-overlay-scroll");
   const gridEl = document.getElementById("deck-overlay-grid");
-  mountSmartDeckGrid(gridEl, list, scrollEl);
-  mountDeckScrollHelpers({ scrollContainer: scrollEl, hostParent: scrollEl, tags: activeTags, requireConfirm: true });
+  let currentOverlayList = list;
+  mountSmartDeckGrid(gridEl, currentOverlayList, scrollEl);
+  mountDeckScrollHelpers({ scrollContainer: scrollEl, hostParent: scrollEl, tags: activeTags, requireConfirm: false });
   if (scrollToTopAfter && scrollEl && prevScrollY > 2) {
     scrollEl.scrollTop = prevScrollY;
     smoothScrollToTop(scrollEl, 340);
@@ -2649,6 +2836,7 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
   const countEl = document.getElementById("deck-overlay-count");
   const applyOverlayUpdate = () => {
     const sorted = getSortedDeckCards(state.deckSearch, state.deckSort, state.hsFilter, state.hsPoolTab);
+    currentOverlayList = sorted;
     if (countEl) countEl.textContent = `${sorted.length} из ${total} ${countWord}`;
     const existingEmpty = document.getElementById("ov-empty");
     if (sorted.length === 0 && !existingEmpty) {
@@ -2682,11 +2870,14 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
   } else if (cat.isMinecraft) {
     const mcBar = document.getElementById("ov-mctab-bar");
     if (mcBar) {
+      requestAnimationFrame(() => syncSegSlider(mcBar, false));
       mcBar.onclick = (e) => {
         const btn = e.target.closest("[data-mctab]");
         if (!btn) return;
         state.mcTab = btn.dataset.mctab;
-        renderDeckOverlay();
+        mcBar.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.mctab === state.mcTab));
+        syncSegSlider(mcBar, true);
+        applyOverlayUpdate();
       };
     }
   } else if (cat.isHearthstone) {
@@ -2738,26 +2929,50 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
       };
     }
   } else {
-    document.getElementById("ovsort-bar").onclick = (e) => {
-      const btn = e.target.closest("[data-ovsort]");
-      if (!btn) return;
-      state.deckSort = btn.dataset.ovsort;
-      document.querySelectorAll("#ovsort-bar .seg-btn").forEach((b) =>
-        b.classList.toggle("active", b.dataset.ovsort === state.deckSort)
-      );
-      applyOverlayUpdate();
-    };
+    const ovSortBar = document.getElementById("ovsort-bar");
+    if (ovSortBar) {
+      requestAnimationFrame(() => syncSegSlider(ovSortBar, false));
+      ovSortBar.onclick = (e) => {
+        const btn = e.target.closest("[data-ovsort]");
+        if (!btn) return;
+        state.deckSort = btn.dataset.ovsort;
+        ovSortBar.querySelectorAll(".seg-btn").forEach((b) =>
+          b.classList.toggle("active", b.dataset.ovsort === state.deckSort)
+        );
+        syncSegSlider(ovSortBar, true);
+        applyOverlayUpdate();
+      };
+    }
     const ovCrBtn = document.getElementById("ov-cr-filter-btn");
     if (ovCrBtn) {
-      ovCrBtn.onclick = () => openCrFilterModal(state.crElixirFilter, state.crArenaFilter, (reset) => (reset ? rerenderOverlayTop() : renderDeckOverlay()));
+      ovCrBtn.onclick = () => {
+        state.crFilterOpen = !state.crFilterOpen;
+        renderDeckOverlay();
+      };
+    }
+    const ovCrfBar = document.getElementById("ov-crf-bar");
+    if (ovCrfBar) {
+      ovCrfBar.onclick = (e) => {
+        const btn = e.target.closest("[data-crf]");
+        if (!btn) return;
+        const g = btn.dataset.crf;
+        if (g === "all") {
+          state.crElixirFilter.clear();
+          state.crArenaFilter.clear();
+          rerenderOverlayTop();
+        } else {
+          openCrFilterModal(state.crElixirFilter, state.crArenaFilter, (reset) => (reset ? rerenderOverlayTop() : renderDeckOverlay()), g);
+        }
+      };
     }
   }
 
   gridEl.onclick = (e) => {
     const item = e.target.closest(".deck-item");
     if (!item) return;
-    const card = findCardById(item.dataset.cardId);
-    if (card) showCardPreviewModal(card, true);
+    const idx = currentOverlayList.findIndex((c) => c.id === item.dataset.cardId);
+    const card = idx >= 0 ? currentOverlayList[idx] : findCardById(item.dataset.cardId);
+    if (card) showCardPreviewModal(card, true, currentOverlayList, idx);
   };
 }
 
@@ -2769,6 +2984,7 @@ function openSpyGuessModal() {
   let guessLocGroup = null;
   let guessMcTab = "all";
   let guessHsFilterOpen = false;
+  let guessCrFilterOpen = false;
   const guessCrElixirs = new Set();
   const guessCrArenas = new Set();
 
@@ -2798,11 +3014,12 @@ function openSpyGuessModal() {
           }
           ${
             cat.hasElixir
-              ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderCrFilterBtnHtml("guess-cr-filter-btn", guessCrElixirs, guessCrArenas)}</div>`
+              ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderCrFilterBtnHtml("guess-cr-filter-btn", guessCrElixirs, guessCrArenas, guessCrFilterOpen)}</div>`
               : cat.isHearthstone
                 ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderHsFilterToggleBtnHtml("guess-hs-filter-btn", guessTab, guessHsFilterOpen)}</div>`
                 : `<input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />`
           }
+          ${cat.hasElixir && guessCrFilterOpen ? renderCrFilterDrawerHtml("gcrf-bar", guessCrElixirs, guessCrArenas) : ""}
           ${
             cat.isClassicSpy
               ? renderClassicCatBarHtml("glocg-bar", guessLocGroup)
@@ -2859,7 +3076,7 @@ function openSpyGuessModal() {
         });
       });
     }
-    mountDeckScrollHelpers({ scrollContainer: scrollEl, hostParent: cardHost, tags: guessTags, requireConfirm: true, insideModal: true });
+    mountDeckScrollHelpers({ scrollContainer: scrollEl, hostParent: cardHost, tags: guessTags, requireConfirm: false, insideModal: true });
     if (scrollToTopAfter && scrollEl && prevY > 2) {
       scrollEl.scrollTop = prevY;
       smoothScrollToTop(scrollEl, 340);
@@ -2870,18 +3087,37 @@ function openSpyGuessModal() {
     };
     const gCrBtn = document.getElementById("guess-cr-filter-btn");
     if (gCrBtn) {
-      gCrBtn.onclick = () => openCrFilterModal(guessCrElixirs, guessCrArenas, (reset) => {
+      gCrBtn.onclick = () => {
+        guessCrFilterOpen = !guessCrFilterOpen;
+        drawGuessModal();
+      };
+    }
+    const gCrfBar = document.getElementById("gcrf-bar");
+    if (gCrfBar) {
+      gCrfBar.onclick = (e) => {
+        const btn = e.target.closest("[data-crf]");
+        if (!btn) return;
+        const g = btn.dataset.crf;
         const y = scrollEl ? scrollEl.scrollTop : 0;
-        drawGuessModal(reset, y);
-      });
+        if (g === "all") {
+          guessCrElixirs.clear();
+          guessCrArenas.clear();
+          drawGuessModal(true, y);
+        } else {
+          openCrFilterModal(guessCrElixirs, guessCrArenas, (reset) => drawGuessModal(reset, y), g);
+        }
+      };
     }
     const gmcBar = document.getElementById("gmctab-bar");
     if (gmcBar) {
+      requestAnimationFrame(() => syncSegSlider(gmcBar, false));
       gmcBar.onclick = (e) => {
         const btn = e.target.closest("[data-mctab]");
         if (!btn) return;
         guessMcTab = btn.dataset.mctab;
-        drawGuessModal();
+        gmcBar.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.mctab === guessMcTab));
+        syncSegSlider(gmcBar, true);
+        applyGuessUpdate();
       };
     }
 
@@ -2950,13 +3186,15 @@ function openSpyGuessModal() {
 
     const gsortBar = document.getElementById("gsort-bar");
     if (gsortBar) {
+      requestAnimationFrame(() => syncSegSlider(gsortBar, false));
       gsortBar.onclick = (e) => {
         const btn = e.target.closest("[data-gsort]");
         if (!btn) return;
         sortMode = btn.dataset.gsort;
-        document.querySelectorAll("#gsort-bar .seg-btn").forEach((b) =>
+        gsortBar.querySelectorAll(".seg-btn").forEach((b) =>
           b.classList.toggle("active", b.dataset.gsort === sortMode)
         );
+        syncSegSlider(gsortBar, true);
         applyGuessUpdate();
       };
     }
@@ -4523,11 +4761,12 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
       ${cat.isHearthstone ? renderHsSubTabsHtml("hstab-deck-bar") : ""}
       ${
         cat.hasElixir
-          ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("deck-cr-filter-btn", state.crElixirFilter, state.crArenaFilter)}</div>`
+          ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("deck-cr-filter-btn", state.crElixirFilter, state.crArenaFilter, state.crFilterOpen)}</div>`
           : cat.isHearthstone
             ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderHsFilterToggleBtnHtml("deck-hs-filter-btn", state.hsPoolTab, state.hsFilterOpen)}</div>`
             : `<input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />`
       }
+      ${cat.hasElixir && state.crFilterOpen ? renderCrFilterDrawerHtml("deck-crf-bar", state.crElixirFilter, state.crArenaFilter) : ""}
       ${
         cat.isHearthstone
           ? state.hsFilterOpen
@@ -4552,7 +4791,8 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
 
   bindActiveFiltersStrip("deck-active-filters", activeTags);
   const gridEl = document.getElementById("deck-grid");
-  mountSmartDeckGrid(gridEl, list, null);
+  let currentDeckList = list;
+  mountSmartDeckGrid(gridEl, currentDeckList, null);
   mountDeckScrollHelpers({ scrollContainer: null, hostParent: document.body, tags: activeTags, requireConfirm: false });
   if (scrollToTopAfter && prevScrollY > 2) {
     window.scrollTo(0, prevScrollY);
@@ -4561,8 +4801,9 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
   const countEl = document.getElementById("deck-count");
   const applyDeckUpdate = () => {
     const sorted = getSortedDeckCards(state.deckSearch, state.deckSort, state.hsFilter, state.hsPoolTab);
+    currentDeckList = sorted;
     if (countEl) countEl.textContent = `${sorted.length} из ${total} ${countWord}`;
-    if (cat.isHearthstone) {
+    if (cat.isHearthstone || cat.hasElixir || cat.isMinecraft) {
       const existingEmpty = document.getElementById("deck-empty");
       if (sorted.length === 0 && !existingEmpty) {
         const div = document.createElement("div");
@@ -4596,11 +4837,14 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
   } else if (cat.isMinecraft) {
     const mcBar = document.getElementById("mctab-deck-bar");
     if (mcBar) {
+      requestAnimationFrame(() => syncSegSlider(mcBar, false));
       mcBar.onclick = (e) => {
         const btn = e.target.closest("[data-mctab]");
         if (!btn) return;
         state.mcTab = btn.dataset.mctab;
-        renderDeck();
+        mcBar.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.mctab === state.mcTab));
+        syncSegSlider(mcBar, true);
+        applyDeckUpdate();
       };
     }
   } else if (cat.isHearthstone) {
@@ -4663,26 +4907,50 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
       };
     }
   } else {
-    document.getElementById("dsort-bar").onclick = (e) => {
-      const btn = e.target.closest("[data-dsort]");
-      if (!btn) return;
-      state.deckSort = btn.dataset.dsort;
-      document.querySelectorAll("#dsort-bar .seg-btn").forEach((b) =>
-        b.classList.toggle("active", b.dataset.dsort === state.deckSort)
-      );
-      applyDeckUpdate();
-    };
+    const dSortBar = document.getElementById("dsort-bar");
+    if (dSortBar) {
+      requestAnimationFrame(() => syncSegSlider(dSortBar, false));
+      dSortBar.onclick = (e) => {
+        const btn = e.target.closest("[data-dsort]");
+        if (!btn) return;
+        state.deckSort = btn.dataset.dsort;
+        dSortBar.querySelectorAll(".seg-btn").forEach((b) =>
+          b.classList.toggle("active", b.dataset.dsort === state.deckSort)
+        );
+        syncSegSlider(dSortBar, true);
+        applyDeckUpdate();
+      };
+    }
     const crFilterBtn = document.getElementById("deck-cr-filter-btn");
     if (crFilterBtn) {
-      crFilterBtn.onclick = () => openCrFilterModal(state.crElixirFilter, state.crArenaFilter, (reset) => (reset ? rerenderDeckTop() : renderDeck()));
+      crFilterBtn.onclick = () => {
+        state.crFilterOpen = !state.crFilterOpen;
+        renderDeck();
+      };
+    }
+    const deckCrfBar = document.getElementById("deck-crf-bar");
+    if (deckCrfBar) {
+      deckCrfBar.onclick = (e) => {
+        const btn = e.target.closest("[data-crf]");
+        if (!btn) return;
+        const g = btn.dataset.crf;
+        if (g === "all") {
+          state.crElixirFilter.clear();
+          state.crArenaFilter.clear();
+          rerenderDeckTop();
+        } else {
+          openCrFilterModal(state.crElixirFilter, state.crArenaFilter, (reset) => (reset ? rerenderDeckTop() : renderDeck()), g);
+        }
+      };
     }
   }
 
   gridEl.onclick = (e) => {
     const item = e.target.closest(".deck-item");
     if (!item) return;
-    const card = findCardById(item.dataset.cardId);
-    if (card) showCardPreviewModal(card);
+    const idx = currentDeckList.findIndex((c) => c.id === item.dataset.cardId);
+    const card = idx >= 0 ? currentDeckList[idx] : findCardById(item.dataset.cardId);
+    if (card) showCardPreviewModal(card, false, currentDeckList, idx);
   };
 }
 

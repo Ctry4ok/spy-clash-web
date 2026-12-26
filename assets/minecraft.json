@@ -42,23 +42,23 @@
     "drops": []
   },
   {
-    "id": "mc_036",
+    "id": "mc_002",
     "name": "Белый медведь",
-    "file": "mc_036.png",
-    "spawnEggFile": "mc_036_egg.png",
-    "elixir": 1,
+    "file": "mc_002.png",
+    "spawnEggFile": "mc_002_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Белый медведь, или полярный медведь (англ. Polar Bear) — нейтральный моб, обитающий в холодных биомах.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
       },
       {
         "label": "Здоровье",
@@ -95,15 +95,15 @@
     ]
   },
   {
-    "id": "mc_055",
+    "id": "mc_003",
     "name": "Болотник",
-    "file": "mc_055.png",
-    "spawnEggFile": "mc_055_egg.png",
-    "elixir": 2,
+    "file": "mc_003.png",
+    "spawnEggFile": "mc_003_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -163,10 +163,10 @@
     ]
   },
   {
-    "id": "mc_002",
+    "id": "mc_004",
     "name": "Броненосец",
-    "file": "mc_002.png",
-    "spawnEggFile": "mc_002_egg.png",
+    "file": "mc_004.png",
+    "spawnEggFile": "mc_004_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -207,15 +207,15 @@
     ]
   },
   {
-    "id": "mc_056",
+    "id": "mc_005",
     "name": "Брутальный пиглин",
-    "file": "mc_056.png",
-    "spawnEggFile": "mc_056_egg.png",
-    "elixir": 2,
+    "file": "mc_005.png",
+    "spawnEggFile": "mc_005_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -224,26 +224,46 @@
       {
         "label": "Поведение",
         "value": "Враждебный"
+      },
+      {
+        "label": "Здоровье",
+        "value": "50 ❤️"
+      },
+      {
+        "label": "Урон",
+        "value": "Лёгкий: 7 ❤️, Нормальный: 13 ❤️, Сложный: 19 ❤️ , Лёгкий: 6 ❤️, Нормальный: 10 ❤️, Сложный: 15 ❤️"
+      },
+      {
+        "label": "Размер",
+        "value": "В Java Edition:, Высота: 1,95 блока, Ширина: 0,6 блока В Bedrock Edition:, Высота: 1,9 блока, Ширина: 0,6 блока"
+      },
+      {
+        "label": "Классификация",
+        "value": "Монстр"
+      },
+      {
+        "label": "Спаун",
+        "value": "Развалины бастиона"
       }
     ],
     "drops": [
       {
         "item": "Золотой топор",
-        "amount": "",
-        "chance": ""
+        "amount": "1 шт.",
+        "chance": "8,5%"
       }
     ]
   },
   {
-    "id": "mc_057",
+    "id": "mc_006",
     "name": "Ведьма",
-    "file": "mc_057.png",
-    "spawnEggFile": "mc_057_egg.png",
-    "elixir": 2,
+    "file": "mc_006.png",
+    "spawnEggFile": "mc_006_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -303,10 +323,10 @@
     ]
   },
   {
-    "id": "mc_003",
+    "id": "mc_007",
     "name": "Верблюд",
-    "file": "mc_003.gif",
-    "spawnEggFile": "mc_003_egg.png",
+    "file": "mc_007.gif",
+    "spawnEggFile": "mc_007_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -352,10 +372,10 @@
     ]
   },
   {
-    "id": "mc_004",
+    "id": "mc_008",
     "name": "Верблюд-кадавр",
-    "file": "mc_004.png",
-    "spawnEggFile": "mc_004_egg.png",
+    "file": "mc_008.png",
+    "spawnEggFile": "mc_008_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -390,15 +410,15 @@
     "drops": []
   },
   {
-    "id": "mc_058",
+    "id": "mc_009",
     "name": "Вихрь",
-    "file": "mc_058.webp",
-    "spawnEggFile": "mc_058_egg.png",
-    "elixir": 2,
+    "file": "mc_009.webp",
+    "spawnEggFile": "mc_009_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -432,23 +452,23 @@
     "drops": []
   },
   {
-    "id": "mc_037",
+    "id": "mc_010",
     "name": "Волк",
-    "file": "mc_037.png",
-    "spawnEggFile": "mc_037_egg.png",
-    "elixir": 1,
+    "file": "mc_010.png",
+    "spawnEggFile": "mc_010_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Волк (англ. Wolf) — нейтральный моб, которого можно приручить костью, чтобы он служил для игрока защитником и помощником в бою.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
       },
       {
         "label": "Здоровье",
@@ -470,15 +490,15 @@
     "drops": []
   },
   {
-    "id": "mc_059",
+    "id": "mc_011",
     "name": "Вызыватель",
-    "file": "mc_059.png",
-    "spawnEggFile": "mc_059_egg.png",
-    "elixir": 2,
+    "file": "mc_011.png",
+    "spawnEggFile": "mc_011_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -519,15 +539,15 @@
     ]
   },
   {
-    "id": "mc_060",
+    "id": "mc_012",
     "name": "Гаст",
-    "file": "mc_060.gif",
-    "spawnEggFile": "mc_060_egg.png",
-    "elixir": 2,
+    "file": "mc_012.gif",
+    "spawnEggFile": "mc_012_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -577,10 +597,10 @@
     ]
   },
   {
-    "id": "mc_005",
+    "id": "mc_013",
     "name": "Головастик",
-    "file": "mc_005.gif",
-    "spawnEggFile": "mc_005_egg.png",
+    "file": "mc_013.gif",
+    "spawnEggFile": "mc_013_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -621,23 +641,23 @@
     ]
   },
   {
-    "id": "mc_038",
+    "id": "mc_014",
     "name": "Дельфин",
-    "file": "mc_038.gif",
-    "spawnEggFile": "mc_038_egg.png",
-    "elixir": 1,
+    "file": "mc_014.gif",
+    "spawnEggFile": "mc_014_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Дельфин (англ. Dolphin) — нейтральный моб, обитающий во всех видах океана, кроме замёрзшего.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
       },
       {
         "label": "Здоровье",
@@ -673,10 +693,10 @@
     ]
   },
   {
-    "id": "mc_006",
+    "id": "mc_015",
     "name": "Деревенский житель",
-    "file": "mc_006.png",
-    "spawnEggFile": "mc_006_egg.png",
+    "file": "mc_015.png",
+    "spawnEggFile": "mc_015_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -715,15 +735,15 @@
     "drops": []
   },
   {
-    "id": "mc_061",
+    "id": "mc_016",
     "name": "Досаждатель",
-    "file": "mc_061.gif",
-    "spawnEggFile": "mc_061_egg.png",
-    "elixir": 2,
+    "file": "mc_016.gif",
+    "spawnEggFile": "mc_016_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -757,15 +777,15 @@
     "drops": []
   },
   {
-    "id": "mc_087",
+    "id": "mc_017",
     "name": "Дракон Края",
-    "file": "mc_087.gif",
-    "spawnEggFile": "mc_087_egg.png",
-    "elixir": 3,
+    "file": "mc_017.gif",
+    "spawnEggFile": "mc_017_egg.png",
+    "elixir": 2,
     "elixirLabel": "",
     "rarity": "champion",
     "rarityLabel": "Босс",
-    "rarityRank": 3,
+    "rarityRank": 2,
     "cardType": "hostile",
     "typeLabel": "Босс",
     "typeRank": 1,
@@ -810,23 +830,23 @@
     ]
   },
   {
-    "id": "mc_062",
+    "id": "mc_018",
     "name": "Древний страж",
-    "file": "mc_062.gif",
-    "spawnEggFile": "mc_062_egg.png",
-    "elixir": 3,
+    "file": "mc_018.gif",
+    "spawnEggFile": "mc_018_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
-    "rarity": "champion",
-    "rarityLabel": "Босс",
-    "rarityRank": 3,
+    "rarity": "mythic",
+    "rarityLabel": "Враждебный",
+    "rarityRank": 1,
     "cardType": "hostile",
-    "typeLabel": "Босс",
+    "typeLabel": "Враждебный",
     "typeRank": 1,
     "description": "Древний страж (англ. Elder Guardian) — более сильная, продвинутая версия стража, которая может наложить на игрока эффект утомления. Один из наиболее опасных и очень живучих мобов в игре.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Босс"
+        "value": "Враждебный"
       },
       {
         "label": "Здоровье",
@@ -848,23 +868,23 @@
     "drops": []
   },
   {
-    "id": "mc_039",
+    "id": "mc_019",
     "name": "Железный голем",
-    "file": "mc_039.png",
-    "spawnEggFile": "mc_039_egg.png",
-    "elixir": 1,
+    "file": "mc_019.png",
+    "spawnEggFile": "mc_019_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Железный голем (англ. Iron Golem) — создаваемый нейтральный моб, основным предназначением которого является защита игроков и деревенских жителей от враждебных мобов, набегов и осад.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
       },
       {
         "label": "Здоровье",
@@ -901,15 +921,15 @@
     ]
   },
   {
-    "id": "mc_063",
+    "id": "mc_020",
     "name": "Зимогор",
-    "file": "mc_063.png",
-    "spawnEggFile": "mc_063_egg.png",
-    "elixir": 2,
+    "file": "mc_020.png",
+    "spawnEggFile": "mc_020_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -965,15 +985,15 @@
     ]
   },
   {
-    "id": "mc_064",
+    "id": "mc_021",
     "name": "Зоглин",
-    "file": "mc_064.png",
-    "spawnEggFile": "mc_064_egg.png",
-    "elixir": 2,
+    "file": "mc_021.png",
+    "spawnEggFile": "mc_021_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -1023,15 +1043,15 @@
     ]
   },
   {
-    "id": "mc_066",
+    "id": "mc_022",
     "name": "Зомби",
-    "file": "mc_066.png",
-    "spawnEggFile": "mc_066_egg.png",
-    "elixir": 2,
+    "file": "mc_022.png",
+    "spawnEggFile": "mc_022_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -1071,15 +1091,15 @@
     ]
   },
   {
-    "id": "mc_065",
+    "id": "mc_023",
     "name": "Зомби-житель",
-    "file": "mc_065.png",
-    "spawnEggFile": "mc_065_egg.png",
-    "elixir": 2,
+    "file": "mc_023.png",
+    "spawnEggFile": "mc_023_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -1119,23 +1139,23 @@
     ]
   },
   {
-    "id": "mc_040",
+    "id": "mc_024",
     "name": "Зомбифицированный пиглин",
-    "file": "mc_040.png",
-    "spawnEggFile": "mc_040_egg.png",
+    "file": "mc_024.png",
+    "spawnEggFile": "mc_024_egg.png",
     "elixir": 1,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
+    "rarity": "mythic",
+    "rarityLabel": "Враждебный",
     "rarityRank": 1,
     "cardType": "hostile",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Враждебный",
     "typeRank": 1,
     "description": "Зомбифицированный пиглин (англ. Zombified Piglin) — нейтральный моб, обитающий в Незере. Он относится к нежити и является особой разновидностью зомби и пиглинов. Зомбифицированные пиглины появляются группами и изначально не проявляют агрессии.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Враждебный"
       },
       {
         "label": "Здоровье",
@@ -1172,23 +1192,39 @@
     ]
   },
   {
-    "id": "mc_041",
+    "id": "mc_025",
     "name": "Иглобрюх",
-    "file": "mc_041.gif",
-    "spawnEggFile": "mc_041_egg.png",
-    "elixir": 1,
+    "file": "mc_025.gif",
+    "spawnEggFile": "mc_025_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Иглобрюх (англ. Pufferfish) — нейтральный моб, появляющийся в океанах. Он наносит урон и накладывает эффект отравления на ближайших игроков и некоторых мобов, но не становится враждебным.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
+      },
+      {
+        "label": "Здоровье",
+        "value": "3 ❤️"
+      },
+      {
+        "label": "Урон",
+        "value": "Легко: 2 ❤️, Нормально: 3 ❤️, Сложно: 4 ❤️, Отравление:, 1 ❤️ в течение 1,25 с, Отравление на 7 с (5 ❤️)"
+      },
+      {
+        "label": "Размер",
+        "value": "Спокойный:, Высота: 0,35 блока, Ширина: 0,35 блока, Полураздувшийся:, Высота: 0,5 блока, Ширина: 0,5 блока, Раздувшийся:, Высота: 0,7 блока, Ширина: 0,7 блока"
+      },
+      {
+        "label": "Классификация",
+        "value": "Животное, Водный моб"
       }
     ],
     "drops": [
@@ -1215,15 +1251,15 @@
     ]
   },
   {
-    "id": "mc_088",
+    "id": "mc_026",
     "name": "Иссушитель",
-    "file": "mc_088.png",
-    "spawnEggFile": "mc_088_egg.png",
-    "elixir": 3,
+    "file": "mc_026.png",
+    "spawnEggFile": "mc_026_egg.png",
+    "elixir": 2,
     "elixirLabel": "",
     "rarity": "champion",
     "rarityLabel": "Босс",
-    "rarityRank": 3,
+    "rarityRank": 2,
     "cardType": "hostile",
     "typeLabel": "Босс",
     "typeRank": 1,
@@ -1267,15 +1303,15 @@
     ]
   },
   {
-    "id": "mc_067",
+    "id": "mc_027",
     "name": "Ифрит",
-    "file": "mc_067.gif",
-    "spawnEggFile": "mc_067_egg.png",
-    "elixir": 2,
+    "file": "mc_027.gif",
+    "spawnEggFile": "mc_027_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -1320,15 +1356,15 @@
     ]
   },
   {
-    "id": "mc_068",
+    "id": "mc_028",
     "name": "Кадавр",
-    "file": "mc_068.png",
-    "spawnEggFile": "mc_068_egg.png",
-    "elixir": 2,
+    "file": "mc_028.png",
+    "spawnEggFile": "mc_028_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -1388,23 +1424,23 @@
     ]
   },
   {
-    "id": "mc_042",
+    "id": "mc_029",
     "name": "Коза",
-    "file": "mc_042.png",
-    "spawnEggFile": "mc_042_egg.png",
-    "elixir": 1,
+    "file": "mc_029.png",
+    "spawnEggFile": "mc_029_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Коза (англ. Goat) — нейтральный моб, обитающий на горных биомах. Она умеет прыгать очень высоко, и её можно доить. Время от времени козы бодают других мобов и игроков, но их нельзя разозлить намеренно. Если взрослая коза с рогами врежется в определённые блоки, с неё выпадет козий рог.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
       },
       {
         "label": "Здоровье",
@@ -1441,10 +1477,10 @@
     ]
   },
   {
-    "id": "mc_007",
+    "id": "mc_030",
     "name": "Корова",
-    "file": "mc_007.png",
-    "spawnEggFile": "mc_007_egg.png",
+    "file": "mc_030.png",
+    "spawnEggFile": "mc_030_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -1499,10 +1535,10 @@
     ]
   },
   {
-    "id": "mc_008",
+    "id": "mc_031",
     "name": "Кошка",
-    "file": "mc_008.png",
-    "spawnEggFile": "mc_008_egg.png",
+    "file": "mc_031.png",
+    "spawnEggFile": "mc_031_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -1551,15 +1587,15 @@
     ]
   },
   {
-    "id": "mc_069",
+    "id": "mc_032",
     "name": "Крипер",
-    "file": "mc_069.png",
-    "spawnEggFile": "mc_069_egg.png",
-    "elixir": 2,
+    "file": "mc_032.png",
+    "spawnEggFile": "mc_032_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -1609,10 +1645,10 @@
     ]
   },
   {
-    "id": "mc_009",
+    "id": "mc_033",
     "name": "Кролик",
-    "file": "mc_009.png",
-    "spawnEggFile": "mc_009_egg.png",
+    "file": "mc_033.png",
+    "spawnEggFile": "mc_033_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -1671,10 +1707,10 @@
     ]
   },
   {
-    "id": "mc_010",
+    "id": "mc_034",
     "name": "Курица",
-    "file": "mc_010.png",
-    "spawnEggFile": "mc_010_egg.png",
+    "file": "mc_034.png",
+    "spawnEggFile": "mc_034_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -1729,23 +1765,23 @@
     ]
   },
   {
-    "id": "mc_044",
+    "id": "mc_035",
     "name": "Лама",
-    "file": "mc_044.png",
-    "spawnEggFile": "mc_044_egg.png",
-    "elixir": 1,
+    "file": "mc_035.png",
+    "spawnEggFile": "mc_035_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Лама (англ. Llama) — нейтральный моб, которого можно приручить и использовать для перевозки предметов.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
       },
       {
         "label": "Здоровье",
@@ -1777,23 +1813,23 @@
     ]
   },
   {
-    "id": "mc_043",
+    "id": "mc_089",
     "name": "Лама торговца",
-    "file": "mc_043.png",
-    "spawnEggFile": "mc_043_egg.png",
-    "elixir": 1,
+    "file": "mc_089.png",
+    "spawnEggFile": "mc_089_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Лама (англ. Llama) — нейтральный моб, которого можно приручить и использовать для перевозки предметов.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
       },
       {
         "label": "Здоровье",
@@ -1825,10 +1861,10 @@
     ]
   },
   {
-    "id": "mc_011",
+    "id": "mc_037",
     "name": "Летучая мышь",
-    "file": "mc_011.gif",
-    "spawnEggFile": "mc_011_egg.png",
+    "file": "mc_037.gif",
+    "spawnEggFile": "mc_037_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -1867,23 +1903,47 @@
     "drops": []
   },
   {
-    "id": "mc_045",
+    "id": "mc_038",
     "name": "Лиса",
-    "file": "mc_045.png",
-    "spawnEggFile": "mc_045_egg.png",
-    "elixir": 1,
+    "file": "mc_038.png",
+    "spawnEggFile": "mc_038_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Лиса, или лисица (англ. Fox), — ночной нейтральный моб, который спаунится в биомах тайги, подзолистой тайги и заснеженной тайги.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
+      },
+      {
+        "label": "Здоровье",
+        "value": "10 ❤️, 20 ❤️"
+      },
+      {
+        "label": "Урон",
+        "value": "Лёгкая: 2 ❤️, Нормальная: 2 ❤️, Сложная: 3 ❤️"
+      },
+      {
+        "label": "Размер",
+        "value": "Высота: 0.6 блока, Ширина: 0.7 блока"
+      },
+      {
+        "label": "Классификация",
+        "value": "Животное"
+      },
+      {
+        "label": "Спаун",
+        "value": "Тайга, Подзолистая тайга, Заснеженная тайга"
+      },
+      {
+        "label": "Опыт",
+        "value": "При убийстве: 1–3 опыта, При разведении: 1–7 опыта"
       }
     ],
     "drops": [
@@ -1915,10 +1975,10 @@
     ]
   },
   {
-    "id": "mc_012",
+    "id": "mc_039",
     "name": "Лосось",
-    "file": "mc_012.gif",
-    "spawnEggFile": "mc_012_egg.png",
+    "file": "mc_039.gif",
+    "spawnEggFile": "mc_039_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -1973,10 +2033,10 @@
     ]
   },
   {
-    "id": "mc_014",
+    "id": "mc_040",
     "name": "Лошадь",
-    "file": "mc_014.png",
-    "spawnEggFile": "",
+    "file": "mc_040.png",
+    "spawnEggFile": "mc_040_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2027,10 +2087,10 @@
     ]
   },
   {
-    "id": "mc_015",
+    "id": "mc_041",
     "name": "Лошадь-зомби",
-    "file": "mc_015.png",
-    "spawnEggFile": "mc_015_egg.png",
+    "file": "mc_041.png",
+    "spawnEggFile": "mc_041_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2075,10 +2135,10 @@
     ]
   },
   {
-    "id": "mc_013",
+    "id": "mc_042",
     "name": "Лошадь-скелет",
-    "file": "mc_013.png",
-    "spawnEggFile": "",
+    "file": "mc_042.png",
+    "spawnEggFile": "mc_042_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2129,10 +2189,10 @@
     ]
   },
   {
-    "id": "mc_016",
+    "id": "mc_043",
     "name": "Лягушка",
-    "file": "mc_016.gif",
-    "spawnEggFile": "mc_016_egg.png",
+    "file": "mc_043.gif",
+    "spawnEggFile": "mc_043_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2171,15 +2231,15 @@
     "drops": []
   },
   {
-    "id": "mc_070",
+    "id": "mc_044",
     "name": "Магмовый куб",
-    "file": "mc_070.png",
-    "spawnEggFile": "mc_070_egg.png",
-    "elixir": 2,
+    "file": "mc_044.png",
+    "spawnEggFile": "mc_044_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -2234,10 +2294,10 @@
     ]
   },
   {
-    "id": "mc_017",
+    "id": "mc_045",
     "name": "Медный голем",
-    "file": "mc_017.png",
-    "spawnEggFile": "mc_017_egg.png",
+    "file": "mc_045.png",
+    "spawnEggFile": "mc_045_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2251,20 +2311,36 @@
       {
         "label": "Поведение",
         "value": "Мирный"
+      },
+      {
+        "label": "Здоровье",
+        "value": "12 ❤️"
+      },
+      {
+        "label": "Размер",
+        "value": "Высота: 0,98 блока, Ширина: 0,49 блока"
+      },
+      {
+        "label": "Классификация",
+        "value": "Голем"
+      },
+      {
+        "label": "Спаун",
+        "value": "Строится игроком, Создаётся при использовании топора на невощёной неокисленной статуе медного голема"
       }
     ],
     "drops": []
   },
   {
-    "id": "mc_071",
+    "id": "mc_046",
     "name": "Мерзляк",
-    "file": "mc_071.png",
-    "spawnEggFile": "mc_071_egg.png",
-    "elixir": 2,
+    "file": "mc_046.png",
+    "spawnEggFile": "mc_046_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -2273,15 +2349,31 @@
       {
         "label": "Поведение",
         "value": "Враждебный"
+      },
+      {
+        "label": "Здоровье",
+        "value": "24 ❤️"
+      },
+      {
+        "label": "Урон",
+        "value": "Ближний бой:, Лёгкая: 1 ❤️, Нормальная: 2 ❤️, Сложная: 3 ❤️, Накладывает Замерзание Дальний бой:, Ледышка:, Лёгкая: 1 ❤️ ― 2 ❤️, Нормальная: 1 ❤️ ― 2 ❤️, Сложная: 1 ❤️ ― 2 ❤️"
+      },
+      {
+        "label": "Классификация",
+        "value": "Нежить, Монстр"
+      },
+      {
+        "label": "Спаун",
+        "value": "Ночью или в грозу на поверхности следующих биомов: * Заснеженные равнины * Ледяные пики * Замёрзший океан, * Глубокий замёрзший океан, * Замёрзшая река, * Старый замёрзший океан, * Заснеженные склоны, * Зубчатые вершины, * Замёрзшие вершины, * Ледяные пещеры, При замерзании зомби или кадавра."
       }
     ],
     "drops": []
   },
   {
-    "id": "mc_018",
+    "id": "mc_047",
     "name": "Мул",
-    "file": "mc_018.png",
-    "spawnEggFile": "",
+    "file": "mc_047.png",
+    "spawnEggFile": "mc_047_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2332,10 +2424,10 @@
     ]
   },
   {
-    "id": "mc_019",
+    "id": "mc_048",
     "name": "Муушрум",
-    "file": "mc_019.png",
-    "spawnEggFile": "mc_019_egg.png",
+    "file": "mc_048.png",
+    "spawnEggFile": "mc_048_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2386,23 +2478,47 @@
     ]
   },
   {
-    "id": "mc_046",
+    "id": "mc_049",
     "name": "Наутилус",
-    "file": "mc_046.gif",
-    "spawnEggFile": "mc_046_egg.png",
-    "elixir": 1,
+    "file": "mc_049.gif",
+    "spawnEggFile": "mc_049_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Наутилус (англ. Nautilus) — это приручаемый нейтральный моб, которого можно оседлать для передвижения под водой и экипировать бронёй для дополнительной защиты. Наутилус способен совершать рывки, а также даёт наезднику возможность дышать под водой.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
+      },
+      {
+        "label": "Здоровье",
+        "value": "15 ❤️"
+      },
+      {
+        "label": "Урон",
+        "value": "Лёгкая: 2.5 ❤️, Нормальная: 3 ❤️, Сложная: 4.5 ❤️"
+      },
+      {
+        "label": "Размер",
+        "value": "Взрослый:, Высота: 0,95 блока, Ширина: 0,875 блока, Детёныш:, Высота: 0,475 блока, Ширина: 0,4375 блока"
+      },
+      {
+        "label": "Скорость",
+        "value": "1"
+      },
+      {
+        "label": "Классификация",
+        "value": "Животное, Водный моб"
+      },
+      {
+        "label": "Спаун",
+        "value": "Холодный океан, Глубокий холодный океан, Умеренный океан, Глубокий умеренный океан, Океан, Глубокий океан, Замёрзший океан, Глубокий замёрзший океан"
       }
     ],
     "drops": [
@@ -2419,23 +2535,47 @@
     ]
   },
   {
-    "id": "mc_047",
+    "id": "mc_050",
     "name": "Наутилус-зомби",
-    "file": "mc_047.gif",
-    "spawnEggFile": "mc_047_egg.png",
+    "file": "mc_050.gif",
+    "spawnEggFile": "mc_050_egg.png",
     "elixir": 1,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
+    "rarity": "mythic",
+    "rarityLabel": "Враждебный",
     "rarityRank": 1,
     "cardType": "hostile",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Враждебный",
     "typeRank": 1,
     "description": "Наутилус-зомби (англ. Zombie Nautilus) — это приручаемый нейтральный моб, представляющий собой версию наутилуса в форме нежити и всегда появляющийся вместе с наездником в виде утопленника.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Враждебный"
+      },
+      {
+        "label": "Здоровье",
+        "value": "15 ❤️"
+      },
+      {
+        "label": "Урон",
+        "value": "Лёгкая: 2.5 ❤️, Нормальная: 3 ❤️, Сложная: 4.5 ❤️"
+      },
+      {
+        "label": "Размер",
+        "value": "Высота: 0,95 от блока, Ширина: 0,875 от блока"
+      },
+      {
+        "label": "Скорость",
+        "value": "1.1"
+      },
+      {
+        "label": "Классификация",
+        "value": "Животное, Монстр, Водный моб, Нежить"
+      },
+      {
+        "label": "Спаун",
+        "value": "Холодный океан, Глубокий холодный океан, Умеренный океан, Глубокий умеренный океан, Океан, Глубокий океан, Замёрзший океан, Глубокий замёрзший океан, Тёплый океан, Карстовые пещеры"
       }
     ],
     "drops": [
@@ -2452,10 +2592,10 @@
     ]
   },
   {
-    "id": "mc_020",
+    "id": "mc_051",
     "name": "Нюхач",
-    "file": "mc_020.gif",
-    "spawnEggFile": "mc_020_egg.png",
+    "file": "mc_051.gif",
+    "spawnEggFile": "mc_051_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2505,10 +2645,10 @@
     ]
   },
   {
-    "id": "mc_021",
+    "id": "mc_052",
     "name": "Овца",
-    "file": "mc_021.png",
-    "spawnEggFile": "mc_021_egg.png",
+    "file": "mc_052.png",
+    "spawnEggFile": "mc_052_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2547,10 +2687,10 @@
     "drops": []
   },
   {
-    "id": "mc_022",
+    "id": "mc_053",
     "name": "Осёл",
-    "file": "mc_022.png",
-    "spawnEggFile": "",
+    "file": "mc_053.png",
+    "spawnEggFile": "mc_053_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2601,10 +2741,10 @@
     ]
   },
   {
-    "id": "mc_023",
+    "id": "mc_054",
     "name": "Оцелот",
-    "file": "mc_023.png",
-    "spawnEggFile": "mc_023_egg.png",
+    "file": "mc_054.png",
+    "spawnEggFile": "mc_054_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2647,23 +2787,23 @@
     "drops": []
   },
   {
-    "id": "mc_048",
+    "id": "mc_055",
     "name": "Панда",
-    "file": "mc_048.png",
-    "spawnEggFile": "mc_048_egg.png",
-    "elixir": 1,
+    "file": "mc_055.png",
+    "spawnEggFile": "mc_055_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Панда (англ. Panda) — редкий нейтральный моб, обитающий в джунглях. Некоторые аспекты поведения и внешнего вида панды зависят от её индивидуальности.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
       },
       {
         "label": "Здоровье",
@@ -2710,23 +2850,23 @@
     ]
   },
   {
-    "id": "mc_049",
+    "id": "mc_056",
     "name": "Паук",
-    "file": "mc_049.png",
-    "spawnEggFile": "mc_049_egg.png",
+    "file": "mc_056.png",
+    "spawnEggFile": "mc_056_egg.png",
     "elixir": 1,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
+    "rarity": "mythic",
+    "rarityLabel": "Враждебный",
     "rarityRank": 1,
     "cardType": "hostile",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Враждебный",
     "typeRank": 1,
     "description": "Паук (англ. Spider) — моб, впервые добавленный в Survival Test. Глаза пауков светятся красным цветом, что позволяет легко увидеть их в темноте. В отличие от зомби, крипера и скелета паук имеет размер 2×2×1, а не 1×1×2, что позволяет ему пролезать в проходы высотой 1 и шириной 2 блока.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Враждебный"
       },
       {
         "label": "Здоровье",
@@ -2767,23 +2907,23 @@
     ]
   },
   {
-    "id": "mc_050",
+    "id": "mc_057",
     "name": "Пещерный паук",
-    "file": "mc_050.png",
-    "spawnEggFile": "mc_050_egg.png",
+    "file": "mc_057.png",
+    "spawnEggFile": "mc_057_egg.png",
     "elixir": 1,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
+    "rarity": "mythic",
+    "rarityLabel": "Враждебный",
     "rarityRank": 1,
     "cardType": "hostile",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Враждебный",
     "typeRank": 1,
     "description": "Пещерный паук (англ. Cave Spider) — моб, появляющийся в заброшенных шахтах, камерах испытаний и серных пещерах. В отличие от обычного паука, он способен отравить игрока на некоторое время.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Враждебный"
       },
       {
         "label": "Здоровье",
@@ -2824,23 +2964,23 @@
     ]
   },
   {
-    "id": "mc_051",
+    "id": "mc_058",
     "name": "Пиглин",
-    "file": "mc_051.png",
-    "spawnEggFile": "mc_051_egg.png",
+    "file": "mc_058.png",
+    "spawnEggFile": "mc_058_egg.png",
     "elixir": 1,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
+    "rarity": "mythic",
+    "rarityLabel": "Враждебный",
     "rarityRank": 1,
     "cardType": "hostile",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Враждебный",
     "typeRank": 1,
     "description": "Пиглины (англ. Piglins) — это нейтральные мобы, которые населяют некоторые адские биомы. Они вооружены арбалетом, золотым копьем или золотым мечом. Враждебны по отношению к игрокам, которые не носят золотую броню, и нейтральны по отношению к игрокам, которые ее носят.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Враждебный"
       },
       {
         "label": "Здоровье",
@@ -2882,15 +3022,15 @@
     ]
   },
   {
-    "id": "mc_072",
+    "id": "mc_059",
     "name": "Поборник",
-    "file": "mc_072.png",
-    "spawnEggFile": "mc_072_egg.png",
-    "elixir": 2,
+    "file": "mc_059.png",
+    "spawnEggFile": "mc_059_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -2899,41 +3039,41 @@
       {
         "label": "Поведение",
         "value": "Враждебный"
+      },
+      {
+        "label": "Здоровье",
+        "value": "24 ❤️"
+      },
+      {
+        "label": "Урон",
+        "value": "Легко: 7.5 ❤️, Нормально: 13 ❤️, Сложно: 19.5 ❤️"
+      },
+      {
+        "label": "Классификация",
+        "value": "Злодеянин, Монстр"
+      },
+      {
+        "label": "Спаун",
+        "value": "Лесной особняк, Набеги"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
       }
     ],
     "drops": [
       {
-        "item": "0—1 изумруд. С каждым уровнем чар «Добыча» увеличивает количество изумрудов на 1.",
-        "amount": "",
-        "chance": ""
-      },
-      {
-        "item": "1 железный топор с шансом 8,5 %. Каждый уровень чар «Добыча» увеличивает шанс на 1 %. Топор может быть зачаров",
-        "amount": "",
-        "chance": "8,5 %"
-      },
-      {
-        "item": "1 зловещий флаг, если поборник являлся лидером патруля/набега.",
-        "amount": "",
-        "chance": ""
-      },
-      {
-        "item": "1 Зловещая бутылка, если поборник являлся лидером патруля.",
-        "amount": "",
-        "chance": ""
-      },
-      {
-        "item": "2—3 изумруд. С каждым уровнем чара «Добыча», количество изумрудов увеличивается на 1.",
-        "amount": "",
-        "chance": ""
+        "item": "Изумруд",
+        "amount": "0–1 шт.",
+        "chance": "При смерти"
       }
     ]
   },
   {
-    "id": "mc_024",
+    "id": "mc_060",
     "name": "Попугай",
-    "file": "mc_024.png",
-    "spawnEggFile": "mc_024_egg.png",
+    "file": "mc_060.png",
+    "spawnEggFile": "mc_060_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -2978,15 +3118,15 @@
     ]
   },
   {
-    "id": "mc_073",
+    "id": "mc_061",
     "name": "Пустынник",
-    "file": "mc_073.png",
-    "spawnEggFile": "mc_073_egg.png",
-    "elixir": 2,
+    "file": "mc_061.png",
+    "spawnEggFile": "mc_061_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -2995,6 +3135,22 @@
       {
         "label": "Поведение",
         "value": "Враждебный"
+      },
+      {
+        "label": "Здоровье",
+        "value": "16 ❤️"
+      },
+      {
+        "label": "Урон",
+        "value": "Дальний бой:, Лук: , :, Лёгкая: 2 ❤️ — 4 ❤️, Нормальная: 3 ❤️ — 5 ❤️, Сложная: 4 ❤️ — 8 ❤️, :, Лёгкая и нормальная: 1 ❤️ — 4 ❤️, в зависимости от расстояния до цели, Сложная: 1 ❤️ — 5 ❤️, в зависимости от расстояния до цели, 16px Стрела слабости : , Слабость на 30 сек, Ближний бой:, Лёгкая: 2 ❤️, Нормальная: 2 ❤️, Сложная: 3 ❤️"
+      },
+      {
+        "label": "Классификация",
+        "value": "Нежить, Монстр"
+      },
+      {
+        "label": "Спаун",
+        "value": "Пустыня (ночью или во время грозы), При спауне верблюда-кадавра (в качестве наездника)"
       }
     ],
     "drops": [
@@ -3016,23 +3172,23 @@
     ]
   },
   {
-    "id": "mc_052",
+    "id": "mc_062",
     "name": "Пчела",
-    "file": "mc_052.gif",
-    "spawnEggFile": "mc_052_egg.png",
-    "elixir": 1,
+    "file": "mc_062.gif",
+    "spawnEggFile": "mc_062_egg.png",
+    "elixir": 0,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
-    "rarityRank": 1,
+    "rarity": "rare",
+    "rarityLabel": "Мирный",
+    "rarityRank": 0,
     "cardType": "peaceful",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Мирный",
     "typeRank": 0,
     "description": "Пчела (англ. Bee) — летающий нейтральный моб, живущий в ульях и пчелиных гнёздах. Игрока, спровоцировавшего пчелу, атакует рой, который отравляет его.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Мирный"
       },
       {
         "label": "Здоровье",
@@ -3054,15 +3210,15 @@
     "drops": []
   },
   {
-    "id": "mc_074",
+    "id": "mc_063",
     "name": "Разбойник",
-    "file": "mc_074.png",
-    "spawnEggFile": "mc_074_egg.png",
-    "elixir": 2,
+    "file": "mc_063.png",
+    "spawnEggFile": "mc_063_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -3103,15 +3259,15 @@
     ]
   },
   {
-    "id": "mc_075",
+    "id": "mc_064",
     "name": "Разоритель",
-    "file": "mc_075.png",
-    "spawnEggFile": "mc_075_egg.png",
-    "elixir": 2,
+    "file": "mc_064.png",
+    "spawnEggFile": "mc_064_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -3147,10 +3303,10 @@
     ]
   },
   {
-    "id": "mc_025",
+    "id": "mc_065",
     "name": "Светящийся спрут",
-    "file": "mc_025.gif",
-    "spawnEggFile": "mc_025_egg.png",
+    "file": "mc_065.gif",
+    "spawnEggFile": "mc_065_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -3192,10 +3348,10 @@
     ]
   },
   {
-    "id": "mc_026",
+    "id": "mc_066",
     "name": "Свинья",
-    "file": "mc_026.png",
-    "spawnEggFile": "mc_026_egg.png",
+    "file": "mc_066.png",
+    "spawnEggFile": "mc_066_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -3245,15 +3401,15 @@
     ]
   },
   {
-    "id": "mc_077",
+    "id": "mc_067",
     "name": "Скелет",
-    "file": "mc_077.png",
-    "spawnEggFile": "mc_077_egg.png",
-    "elixir": 2,
+    "file": "mc_067.png",
+    "spawnEggFile": "mc_067_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -3313,15 +3469,15 @@
     ]
   },
   {
-    "id": "mc_076",
+    "id": "mc_068",
     "name": "Скелет-иссушитель",
-    "file": "mc_076.png",
-    "spawnEggFile": "mc_076_egg.png",
-    "elixir": 2,
+    "file": "mc_068.png",
+    "spawnEggFile": "mc_068_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -3381,15 +3537,15 @@
     ]
   },
   {
-    "id": "mc_078",
+    "id": "mc_069",
     "name": "Скрипун",
-    "file": "mc_078.png",
-    "spawnEggFile": "mc_078_egg.png",
-    "elixir": 2,
+    "file": "mc_069.png",
+    "spawnEggFile": "mc_069_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -3427,15 +3583,15 @@
     "drops": []
   },
   {
-    "id": "mc_079",
+    "id": "mc_070",
     "name": "Слизень",
-    "file": "mc_079.png",
-    "spawnEggFile": "mc_079_egg.png",
-    "elixir": 2,
+    "file": "mc_070.png",
+    "spawnEggFile": "mc_070_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -3475,10 +3631,10 @@
     ]
   },
   {
-    "id": "mc_027",
+    "id": "mc_071",
     "name": "Снежный голем",
-    "file": "mc_027.png",
-    "spawnEggFile": "mc_027_egg.png",
+    "file": "mc_071.png",
+    "spawnEggFile": "mc_071_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -3527,10 +3683,10 @@
     ]
   },
   {
-    "id": "mc_028",
+    "id": "mc_072",
     "name": "Спрут",
-    "file": "mc_028.gif",
-    "spawnEggFile": "mc_028_egg.png",
+    "file": "mc_072.gif",
+    "spawnEggFile": "mc_072_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -3571,15 +3727,15 @@
     ]
   },
   {
-    "id": "mc_080",
+    "id": "mc_073",
     "name": "Страж",
-    "file": "mc_080.gif",
-    "spawnEggFile": "mc_080_egg.png",
-    "elixir": 2,
+    "file": "mc_073.gif",
+    "spawnEggFile": "mc_073_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -3629,10 +3785,10 @@
     ]
   },
   {
-    "id": "mc_029",
+    "id": "mc_074",
     "name": "Страйдер",
-    "file": "mc_029.gif",
-    "spawnEggFile": "mc_029_egg.png",
+    "file": "mc_074.gif",
+    "spawnEggFile": "mc_074_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -3673,10 +3829,10 @@
     ]
   },
   {
-    "id": "mc_030",
+    "id": "mc_075",
     "name": "Странствующий торговец",
-    "file": "mc_030.png",
-    "spawnEggFile": "mc_030_egg.png",
+    "file": "mc_075.png",
+    "spawnEggFile": "mc_075_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -3719,10 +3875,10 @@
     ]
   },
   {
-    "id": "mc_031",
+    "id": "mc_090",
     "name": "Счастливый гаст",
-    "file": "mc_031.gif",
-    "spawnEggFile": "mc_031_egg.png",
+    "file": "mc_090.gif",
+    "spawnEggFile": "mc_090_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -3761,10 +3917,10 @@
     "drops": []
   },
   {
-    "id": "mc_032",
+    "id": "mc_077",
     "name": "Тихоня",
-    "file": "mc_032.gif",
-    "spawnEggFile": "mc_032_egg.png",
+    "file": "mc_077.gif",
+    "spawnEggFile": "mc_077_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -3803,10 +3959,10 @@
     "drops": []
   },
   {
-    "id": "mc_033",
+    "id": "mc_078",
     "name": "Треска",
-    "file": "mc_033.png",
-    "spawnEggFile": "mc_033_egg.png",
+    "file": "mc_078.png",
+    "spawnEggFile": "mc_078_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -3861,10 +4017,10 @@
     ]
   },
   {
-    "id": "mc_034",
+    "id": "mc_079",
     "name": "Тропическая рыба",
-    "file": "mc_034.png",
-    "spawnEggFile": "mc_034_egg.png",
+    "file": "mc_079.png",
+    "spawnEggFile": "mc_079_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -3919,23 +4075,23 @@
     ]
   },
   {
-    "id": "mc_053",
+    "id": "mc_080",
     "name": "Утопленник",
-    "file": "mc_053.png",
-    "spawnEggFile": "mc_053_egg.png",
+    "file": "mc_080.png",
+    "spawnEggFile": "mc_080_egg.png",
     "elixir": 1,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
+    "rarity": "mythic",
+    "rarityLabel": "Враждебный",
     "rarityRank": 1,
     "cardType": "hostile",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Враждебный",
     "typeRank": 1,
     "description": "Утопленник (англ. Drowned) — это нейтральный моб, являющийся подводным вариантом зомби и появляющийся в океанах и реках или когда зомби тонут. Утопленник является одним из двух источников трезубцев (вторым является хранилище) и единственным возобновляемым источником меди.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Враждебный"
       },
       {
         "label": "Здоровье",
@@ -3969,13 +4125,13 @@
   {
     "id": "mc_081",
     "name": "Фантом",
-    "file": "mc_081.png",
+    "file": "mc_081.gif",
     "spawnEggFile": "mc_081_egg.png",
-    "elixir": 2,
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -3984,20 +4140,50 @@
       {
         "label": "Поведение",
         "value": "Враждебный"
+      },
+      {
+        "label": "Здоровье",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Урон",
+        "value": "Лёгкий: 4 ❤️, Нормальный: 6 ❤️, Сложный: 9 ❤️"
+      },
+      {
+        "label": "Размер",
+        "value": "Высота:, 0,5 + Size * 0,1 блока, Ширина:, 0,9 + Size * 0,2 блока"
+      },
+      {
+        "label": "Классификация",
+        "value": "Нежить, Монстр"
+      },
+      {
+        "label": "Спаун",
+        "value": "Обычный мир при уровне освещения 7 и ниже; и если игрок не спал более 3 игровых суток"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
       }
     ],
-    "drops": []
+    "drops": [
+      {
+        "item": "Мембрана фантома",
+        "amount": "0–1 шт.",
+        "chance": "При смерти"
+      }
+    ]
   },
   {
     "id": "mc_082",
     "name": "Хоглин",
     "file": "mc_082.png",
     "spawnEggFile": "mc_082_egg.png",
-    "elixir": 2,
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -4047,19 +4233,19 @@
     "name": "Хранитель",
     "file": "mc_083.gif",
     "spawnEggFile": "mc_083_egg.png",
-    "elixir": 3,
+    "elixir": 1,
     "elixirLabel": "",
-    "rarity": "champion",
-    "rarityLabel": "Босс",
-    "rarityRank": 3,
+    "rarity": "mythic",
+    "rarityLabel": "Враждебный",
+    "rarityRank": 1,
     "cardType": "hostile",
-    "typeLabel": "Босс",
+    "typeLabel": "Враждебный",
     "typeRank": 1,
     "description": "Хранитель (англ. Warden; в сообществе популярна транслитерация варден), или смотритель, — враждебный моб, который из-за своей слепоты распознаёт игрока и других мобов с помощью издаваемого ими звука и своего обоняния. Призывается только скалковым крикуном.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Босс"
+        "value": "Враждебный"
       },
       {
         "label": "Здоровье",
@@ -4095,10 +4281,10 @@
     ]
   },
   {
-    "id": "mc_035",
+    "id": "mc_084",
     "name": "Черепаха",
-    "file": "mc_035.png",
-    "spawnEggFile": "mc_035_egg.png",
+    "file": "mc_084.png",
+    "spawnEggFile": "mc_084_egg.png",
     "elixir": 0,
     "elixirLabel": "",
     "rarity": "rare",
@@ -4153,11 +4339,11 @@
     "name": "Чешуйница",
     "file": "mc_085.gif",
     "spawnEggFile": "mc_085_egg.png",
-    "elixir": 2,
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -4199,11 +4385,11 @@
     "name": "Шалкер",
     "file": "mc_086.png",
     "spawnEggFile": "mc_086_egg.png",
-    "elixir": 2,
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
@@ -4243,23 +4429,23 @@
     ]
   },
   {
-    "id": "mc_054",
+    "id": "mc_087",
     "name": "Эндермен",
-    "file": "mc_054.png",
-    "spawnEggFile": "mc_054_egg.png",
+    "file": "mc_087.png",
+    "spawnEggFile": "mc_087_egg.png",
     "elixir": 1,
     "elixirLabel": "",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный",
+    "rarity": "mythic",
+    "rarityLabel": "Враждебный",
     "rarityRank": 1,
     "cardType": "hostile",
-    "typeLabel": "Нейтральный",
+    "typeLabel": "Враждебный",
     "typeRank": 1,
     "description": "Эндермен (англ. Enderman) — нейтральный моб, обитающий во всех трёх измерениях и способный телепортироваться, а также поднимать некоторые блоки.",
     "stats": [
       {
         "label": "Поведение",
-        "value": "Нейтральный"
+        "value": "Враждебный"
       },
       {
         "label": "Здоровье",
@@ -4295,15 +4481,15 @@
     ]
   },
   {
-    "id": "mc_084",
+    "id": "mc_088",
     "name": "Эндермит",
-    "file": "mc_084.gif",
-    "spawnEggFile": "mc_084_egg.png",
-    "elixir": 2,
+    "file": "mc_088.gif",
+    "spawnEggFile": "mc_088_egg.png",
+    "elixir": 1,
     "elixirLabel": "",
     "rarity": "mythic",
     "rarityLabel": "Враждебный",
-    "rarityRank": 2,
+    "rarityRank": 1,
     "cardType": "hostile",
     "typeLabel": "Враждебный",
     "typeRank": 1,
