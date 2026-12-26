@@ -1,5 +1,5 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=40";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=40";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=41";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=41";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -2277,14 +2277,14 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
           ${artHtml}
           <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;">
             <span style="font-size:24px;font-weight:900;color:${accent};">${esc(title)}</span>
-            ${hasVoices ? `<span class="preview-voice-trigger" style="font-size:20px;cursor:pointer;" title="Реплика">🔊</span>` : ""}
+            ${hasVoices ? `<span class="preview-voice-trigger" style="font-size:20px;cursor:pointer;" title="${cat.isMinecraft ? "Звук моба" : "Реплика"}">🔊</span>` : ""}
           </div>
           <div style="margin-top:8px;">
             <span class="pill" style="font-weight:800;">${esc(card.emoji ? card.typeLabel : metaText)}</span>
           </div>
           ${!cat.hasElixir && !cat.isHearthstone && !cat.isMinecraft && card.description ? `<div class="hs-desc-box" style="margin-top:10px;border-color:${rarityHex}44;font-size:13px;">${esc(card.description)}</div>` : ""}
           <div class="preview-close-trigger" style="font-size:12.5px;font-weight:600;color:var(--text-sec);margin-top:8px;cursor:pointer;">
-            ${hasVoices ? "Нажмите на бойца для фразы • Закрыть" : "Нажмите, чтобы закрыть"}
+            ${hasVoices ? (cat.isMinecraft ? "Нажмите на моба для звука • Закрыть" : "Нажмите на бойца для фразы • Закрыть") : "Нажмите, чтобы закрыть"}
           </div>
         `;
     }
@@ -5156,7 +5156,7 @@ async function init() {
       fetch("assets/hearthstone.json"),
       fetch("assets/hs_bg.json"),
       fetch("assets/hs_heroes.json"),
-      fetch("assets/minecraft.json"),
+      fetch("assets/minecraft.json?v=41"),
     ]);
     const loc = await locRes.json();
     const cr = await crRes.json();
