@@ -45,7 +45,10 @@
       }
     ],
     "arenaNum": 4,
-    "arenaLabel": "Арена 4 • Долина чар"
+    "arenaLabel": "Арена 4 • Долина чар",
+    "voiceUrls": [
+      "assets/cr_sounds/place_inferno_02_6f246678d8.m4a"
+    ]
   },
   {
     "id": "Адская гончая",
@@ -109,7 +112,11 @@
       }
     ],
     "arenaNum": 13,
-    "arenaLabel": "Арена 13 • Убежище разбойников"
+    "arenaLabel": "Арена 13 • Убежище разбойников",
+    "voiceUrls": [
+      "assets/cr_sounds/deploy_lava_hound_02_c8660b7ab0.m4a",
+      "assets/cr_sounds/lava_hound_deploy_01_fa9370793e.m4a"
+    ]
   },
   {
     "id": "Арбалет",
@@ -157,7 +164,10 @@
       }
     ],
     "arenaNum": 10,
-    "arenaLabel": "Арена 10 • Кабанья гора"
+    "arenaLabel": "Арена 10 • Кабанья гора",
+    "voiceUrls": [
+      "assets/cr_sounds/xbow_place_02_cb3846d8d8.m4a"
+    ]
   },
   {
     "id": "Армия скелетов",
@@ -216,7 +226,10 @@
       }
     ],
     "arenaNum": 6,
-    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А."
+    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А.",
+    "voiceUrls": [
+      "assets/cr_sounds/card_evolution_skeleton_army_deploy_88c597a5ae.m4a"
+    ]
   },
   {
     "id": "Банда гоблинов",
@@ -268,7 +281,11 @@
       }
     ],
     "arenaNum": 9,
-    "arenaLabel": "Арена 9 • Арена в джунглях"
+    "arenaLabel": "Арена 9 • Арена в джунглях",
+    "voiceUrls": [
+      "assets/cr_sounds/goblin_deploy_14_2dd5decf52.m4a",
+      "assets/cr_sounds/spear_gob_dep_01v2_7c8a941149.m4a"
+    ]
   },
   {
     "id": "Бандитка",
@@ -320,7 +337,10 @@
       }
     ],
     "arenaNum": 13,
-    "arenaLabel": "Арена 13 • Убежище разбойников"
+    "arenaLabel": "Арена 13 • Убежище разбойников",
+    "voiceUrls": [
+      "assets/cr_sounds/bandit_deploy_01_3774256df3.m4a"
+    ]
   },
   {
     "id": "Башня-бомбежка",
@@ -368,7 +388,10 @@
       }
     ],
     "arenaNum": 4,
-    "arenaLabel": "Арена 4 • Долина чар"
+    "arenaLabel": "Арена 4 • Долина чар",
+    "voiceUrls": [
+      "assets/cr_sounds/cannon_deploy_01_a5913c0676.m4a"
+    ]
   },
   {
     "id": "Бездна",
@@ -416,7 +439,10 @@
       }
     ],
     "arenaNum": 15,
-    "arenaLabel": "Арена 15 • Шахта"
+    "arenaLabel": "Арена 15 • Шахта",
+    "voiceUrls": [
+      "assets/cr_sounds/dark_void_spell_01_3721cba893.m4a"
+    ]
   },
   {
     "id": "Берсеркша",
@@ -475,7 +501,13 @@
       }
     ],
     "arenaNum": 9,
-    "arenaLabel": "Арена 9 • Арена в джунглях"
+    "arenaLabel": "Арена 9 • Арена в джунглях",
+    "voiceUrls": [
+      "assets/cr_sounds/card_common_berserker_deploy_sfx_01_6c7ac94bba.m4a",
+      "assets/cr_sounds/card_common_berserker_deploy_vo_01_026989fde7.m4a",
+      "assets/cr_sounds/card_common_berserker_deploy_vo_02_77d76cafc0.m4a",
+      "assets/cr_sounds/card_common_berserker_deploy_vo_03_2cbe065675.m4a"
+    ]
   },
   {
     "id": "Боевой таран",
@@ -538,7 +570,10 @@
       }
     ],
     "arenaNum": 3,
-    "arenaLabel": "Арена 3 • Варварская арена"
+    "arenaLabel": "Арена 3 • Варварская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/battleram_deploy_01_300deae471.m4a"
+    ]
   },
   {
     "id": "Бочка со скелетами",
@@ -605,7 +640,10 @@
       }
     ],
     "arenaNum": 9,
-    "arenaLabel": "Арена 9 • Арена в джунглях"
+    "arenaLabel": "Арена 9 • Арена в джунглях",
+    "voiceUrls": [
+      "assets/cr_sounds/deploy_balloon_06_a61d17ba11.m4a"
+    ]
   },
   {
     "id": "Бревно",
@@ -641,7 +679,10 @@
       }
     ],
     "arenaNum": 11,
-    "arenaLabel": "Арена 11 • Электрическая долина"
+    "arenaLabel": "Арена 11 • Электрическая долина",
+    "voiceUrls": [
+      "assets/cr_sounds/log_vocal_01_bca53433a8.m4a"
+    ]
   },
   {
     "id": "Валькирия",
@@ -706,7 +747,10 @@
       }
     ],
     "arenaNum": 2,
-    "arenaLabel": "Арена 2 • Костяная яма"
+    "arenaLabel": "Арена 2 • Костяная яма",
+    "voiceUrls": [
+      "assets/cr_sounds/valkyrie_deploy_02_851be59e73.m4a"
+    ]
   },
   {
     "id": "Варварская бочка",
@@ -761,7 +805,10 @@
       }
     ],
     "arenaNum": 9,
-    "arenaLabel": "Арена 9 • Арена в джунглях"
+    "arenaLabel": "Арена 9 • Арена в джунглях",
+    "voiceUrls": [
+      "assets/cr_sounds/card_hero_barbarian_barrel_deploy_9811bc256f.m4a"
+    ]
   },
   {
     "id": "Варвары",
@@ -820,7 +867,10 @@
       }
     ],
     "arenaNum": 3,
-    "arenaLabel": "Арена 3 • Варварская арена"
+    "arenaLabel": "Арена 3 • Варварская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/deploy_barbarians_01_c4fdf34436.m4a"
+    ]
   },
   {
     "id": "Ведьма",
@@ -887,7 +937,11 @@
       }
     ],
     "arenaNum": 6,
-    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А."
+    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А.",
+    "voiceUrls": [
+      "assets/cr_sounds/summon_witch_01_2d629faf39.m4a",
+      "assets/cr_sounds/witch_summon_02_bc3d458f2e.m4a"
+    ]
   },
   {
     "id": "Ведьмина бабушка",
@@ -939,7 +993,13 @@
       }
     ],
     "arenaNum": 15,
-    "arenaLabel": "Арена 15 • Шахта"
+    "arenaLabel": "Арена 15 • Шахта",
+    "voiceUrls": [
+      "assets/cr_sounds/sh_hog_dep_01_bcde1f4f9d.m4a",
+      "assets/cr_sounds/summon_witch_01_926c4e74b4.m4a",
+      "assets/cr_sounds/swamphag_dep_vo_01_5b31fa17bb.m4a",
+      "assets/cr_sounds/swamphag_dep_vo_02_94f17c344f.m4a"
+    ]
   },
   {
     "id": "Всадник на кабане",
@@ -991,7 +1051,10 @@
       }
     ],
     "arenaNum": 5,
-    "arenaLabel": "Арена 5 • Мастерская строителя"
+    "arenaLabel": "Арена 5 • Мастерская строителя",
+    "voiceUrls": [
+      "assets/cr_sounds/hogrider_deploy_01_7bd3206c0c.m4a"
+    ]
   },
   {
     "id": "Всадница на баране",
@@ -1043,7 +1106,10 @@
       }
     ],
     "arenaNum": 11,
-    "arenaLabel": "Арена 11 • Электрическая долина"
+    "arenaLabel": "Арена 11 • Электрическая долина",
+    "voiceUrls": [
+      "assets/cr_sounds/ramrider_deploy_01_bc2117e919.m4a"
+    ]
   },
   {
     "id": "Вышибала",
@@ -1102,7 +1168,10 @@
       }
     ],
     "arenaNum": 13,
-    "arenaLabel": "Арена 13 • Убежище разбойников"
+    "arenaLabel": "Арена 13 • Убежище разбойников",
+    "voiceUrls": [
+      "assets/cr_sounds/bowler_deploy_vo_01_a29c84c852.m4a"
+    ]
   },
   {
     "id": "Гигант",
@@ -1167,7 +1236,11 @@
       }
     ],
     "arenaNum": 0,
-    "arenaLabel": "Арена 0 • Учебный лагерь"
+    "arenaLabel": "Арена 0 • Учебный лагерь",
+    "voiceUrls": [
+      "assets/cr_sounds/giant_deploy_01_536ab508b5.m4a",
+      "assets/cr_sounds/giant_skelly_dep_vo_01_66ca479723.m4a"
+    ]
   },
   {
     "id": "Гигантский скелет",
@@ -1223,7 +1296,11 @@
       }
     ],
     "arenaNum": 8,
-    "arenaLabel": "Арена 8 • Ледяной пик"
+    "arenaLabel": "Арена 8 • Ледяной пик",
+    "voiceUrls": [
+      "assets/cr_sounds/big_skeleton_summon_01_3f7345ea1a.m4a",
+      "assets/cr_sounds/skele_king_deploy_01_d570838a41.m4a"
+    ]
   },
   {
     "id": "Гигантский снежок",
@@ -1266,7 +1343,11 @@
       }
     ],
     "arenaNum": 8,
-    "arenaLabel": "Арена 8 • Ледяной пик"
+    "arenaLabel": "Арена 8 • Ледяной пик",
+    "voiceUrls": [
+      "assets/cr_sounds/snowball_impact_01_6060ee0f66.m4a",
+      "assets/cr_sounds/throw_snowball_01_1fbc9ef508.m4a"
+    ]
   },
   {
     "id": "Главная бандитка",
@@ -1326,7 +1407,10 @@
       }
     ],
     "arenaNum": 17,
-    "arenaLabel": "Арена 17 • Королевская гробница"
+    "arenaLabel": "Арена 17 • Королевская гробница",
+    "voiceUrls": [
+      "assets/cr_sounds/card_champion_boss_bandit_deploy_sfx_8ffad71e56.m4a"
+    ]
   },
   {
     "id": "Гоблин с дротиками",
@@ -1385,7 +1469,10 @@
       }
     ],
     "arenaNum": 9,
-    "arenaLabel": "Арена 9 • Арена в джунглях"
+    "arenaLabel": "Арена 9 • Арена в джунглях",
+    "voiceUrls": [
+      "assets/cr_sounds/blowdart_deploy_01_e3a58c9bcb.m4a"
+    ]
   },
   {
     "id": "Гоблин-гигант",
@@ -1456,7 +1543,10 @@
       }
     ],
     "arenaNum": 9,
-    "arenaLabel": "Арена 9 • Арена в джунглях"
+    "arenaLabel": "Арена 9 • Арена в джунглях",
+    "voiceUrls": [
+      "assets/cr_sounds/gobgiant_dep_01_71c3e540ba.m4a"
+    ]
   },
   {
     "id": "Гоблин-подрывник",
@@ -1484,7 +1574,11 @@
       }
     ],
     "arenaNum": 9,
-    "arenaLabel": "Арена 9 • Арена в джунглях"
+    "arenaLabel": "Арена 9 • Арена в джунглях",
+    "voiceUrls": [
+      "assets/cr_sounds/gob_demo_dep_01_fa86f6da35.m4a",
+      "assets/cr_sounds/gob_demo_dep_vo_01_1d69bb832f.m4a"
+    ]
   },
   {
     "id": "Гоблинская бочка",
@@ -1531,7 +1625,10 @@
       }
     ],
     "arenaNum": 6,
-    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А."
+    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А.",
+    "voiceUrls": [
+      "assets/cr_sounds/barrel_drawback_14_dce2b1c59c.m4a"
+    ]
   },
   {
     "id": "Гоблинская машина",
@@ -1583,7 +1680,11 @@
       }
     ],
     "arenaNum": 1,
-    "arenaLabel": "Арена 1 • Гоблинский стадион"
+    "arenaLabel": "Арена 1 • Гоблинский стадион",
+    "voiceUrls": [
+      "assets/cr_sounds/gob_machine_dep_01_4518a4011b.m4a",
+      "assets/cr_sounds/gob_machine_dep_vo_08d0bc199d.m4a"
+    ]
   },
   {
     "id": "Гоблинский бур",
@@ -1638,7 +1739,10 @@
       }
     ],
     "arenaNum": 14,
-    "arenaLabel": "Арена 14 • Пик просветления"
+    "arenaLabel": "Арена 14 • Пик просветления",
+    "voiceUrls": [
+      "assets/cr_sounds/miner_up_vo_01_d36365e538.m4a"
+    ]
   },
   {
     "id": "Гоблинштейн",
@@ -1690,7 +1794,11 @@
       }
     ],
     "arenaNum": 18,
-    "arenaLabel": "Арена 18 • Тихая обитель"
+    "arenaLabel": "Арена 18 • Тихая обитель",
+    "voiceUrls": [
+      "assets/cr_sounds/gobstein_dep_sfx_01_61489ce736.m4a",
+      "assets/cr_sounds/gobstein_dep_vo_01_28a9df2e83.m4a"
+    ]
   },
   {
     "id": "Гоблины-копейщики",
@@ -1742,7 +1850,10 @@
       }
     ],
     "arenaNum": 1,
-    "arenaLabel": "Арена 1 • Гоблинский стадион"
+    "arenaLabel": "Арена 1 • Гоблинский стадион",
+    "voiceUrls": [
+      "assets/cr_sounds/spear_gob_dep_01v2_7c8a941149.m4a"
+    ]
   },
   {
     "id": "Гоблины",
@@ -1801,7 +1912,10 @@
       }
     ],
     "arenaNum": 1,
-    "arenaLabel": "Арена 1 • Гоблинский стадион"
+    "arenaLabel": "Арена 1 • Гоблинский стадион",
+    "voiceUrls": [
+      "assets/cr_sounds/goblin_deploy_14_2dd5decf52.m4a"
+    ]
   },
   {
     "id": "Голем",
@@ -1869,7 +1983,11 @@
       }
     ],
     "arenaNum": 10,
-    "arenaLabel": "Арена 10 • Кабанья гора"
+    "arenaLabel": "Арена 10 • Кабанья гора",
+    "voiceUrls": [
+      "assets/cr_sounds/golem_deploy_01_5f842e3b31.m4a",
+      "assets/cr_sounds/stone_golem_deploy_02_0057de3f50.m4a"
+    ]
   },
   {
     "id": "Громовержец",
@@ -1932,7 +2050,12 @@
       }
     ],
     "arenaNum": 11,
-    "arenaLabel": "Арена 11 • Электрическая долина"
+    "arenaLabel": "Арена 11 • Электрическая долина",
+    "voiceUrls": [
+      "assets/cr_sounds/electro_wiz_deploy_01_044283813b.m4a",
+      "assets/cr_sounds/tesla_zap_01_d795b9371b.m4a",
+      "assets/cr_sounds/zap_02_d961f0c986.m4a"
+    ]
   },
   {
     "id": "Дракончик",
@@ -1991,7 +2114,10 @@
       }
     ],
     "arenaNum": 6,
-    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А."
+    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А.",
+    "voiceUrls": [
+      "assets/cr_sounds/babydragon_deploy_01_8aed9991eb.m4a"
+    ]
   },
   {
     "id": "Дровосек",
@@ -2050,7 +2176,11 @@
       }
     ],
     "arenaNum": 14,
-    "arenaLabel": "Арена 14 • Пик просветления"
+    "arenaLabel": "Арена 14 • Пик просветления",
+    "voiceUrls": [
+      "assets/cr_sounds/rage_barb_deploy_02_9ce577ee28.m4a",
+      "assets/cr_sounds/woodsman_deploy_01_6efad12ece.m4a"
+    ]
   },
   {
     "id": "Дух исцеления",
@@ -2094,7 +2224,10 @@
       }
     ],
     "arenaNum": 13,
-    "arenaLabel": "Арена 13 • Убежище разбойников"
+    "arenaLabel": "Арена 13 • Убежище разбойников",
+    "voiceUrls": [
+      "assets/cr_sounds/heal_spirit_deploy_vo_01_dl_92399de926.m4a"
+    ]
   },
   {
     "id": "Заморозка",
@@ -2130,7 +2263,10 @@
       }
     ],
     "arenaNum": 8,
-    "arenaLabel": "Арена 8 • Ледяной пик"
+    "arenaLabel": "Арена 8 • Ледяной пик",
+    "voiceUrls": [
+      "assets/cr_sounds/freeze_04_ad649c4b7a.m4a"
+    ]
   },
   {
     "id": "Землетрясение",
@@ -2166,7 +2302,10 @@
       }
     ],
     "arenaNum": 12,
-    "arenaLabel": "Арена 12 • Жуткий город"
+    "arenaLabel": "Арена 12 • Жуткий город",
+    "voiceUrls": [
+      "assets/cr_sounds/scrollearthquake01_9c47617a29.m4a"
+    ]
   },
   {
     "id": "Зеркало",
@@ -2201,7 +2340,10 @@
       }
     ],
     "arenaNum": 15,
-    "arenaLabel": "Арена 15 • Шахта"
+    "arenaLabel": "Арена 15 • Шахта",
+    "voiceUrls": [
+      "assets/cr_sounds/mirror_02_dl_41f0209084.m4a"
+    ]
   },
   {
     "id": "Золотой рыцарь",
@@ -2249,7 +2391,10 @@
       }
     ],
     "arenaNum": 16,
-    "arenaLabel": "Арена 16 • Кухня палача"
+    "arenaLabel": "Арена 16 • Кухня палача",
+    "voiceUrls": [
+      "assets/cr_sounds/golden_knight_deploy_01_769e37bd0c.m4a"
+    ]
   },
   {
     "id": "Императрица духов",
@@ -2297,7 +2442,13 @@
       }
     ],
     "arenaNum": 11,
-    "arenaLabel": "Арена 11 • Электрическая долина"
+    "arenaLabel": "Арена 11 • Электрическая долина",
+    "voiceUrls": [
+      "assets/cr_sounds/endary_spirit_empress_3elixir_deploy_96b4dff03c.m4a",
+      "assets/cr_sounds/endary_spirit_empress_6elixir_deploy_76060befd2.m4a",
+      "assets/cr_sounds/ry_spirit_empress_deploy_3cost_vo_01_4233df567f.m4a",
+      "assets/cr_sounds/ry_spirit_empress_deploy_3cost_vo_02_52f53ecd7c.m4a"
+    ]
   },
   {
     "id": "Кладбище",
@@ -2337,7 +2488,10 @@
       }
     ],
     "arenaNum": 12,
-    "arenaLabel": "Арена 12 • Жуткий город"
+    "arenaLabel": "Арена 12 • Жуткий город",
+    "voiceUrls": [
+      "assets/cr_sounds/cemetary_deploy_01_49be21d54c.m4a"
+    ]
   },
   {
     "id": "Клетка с гоблином",
@@ -2392,7 +2546,12 @@
       }
     ],
     "arenaNum": 1,
-    "arenaLabel": "Арена 1 • Гоблинский стадион"
+    "arenaLabel": "Арена 1 • Гоблинский стадион",
+    "voiceUrls": [
+      "assets/cr_sounds/building_place_01_742dc9c36c.m4a",
+      "assets/cr_sounds/cage_gob_dep_01_5440845dd5.m4a",
+      "assets/cr_sounds/prison_cage_gob_drop_02_7448f374cf.m4a"
+    ]
   },
   {
     "id": "Клон",
@@ -2420,7 +2579,10 @@
       }
     ],
     "arenaNum": 15,
-    "arenaLabel": "Арена 15 • Шахта"
+    "arenaLabel": "Арена 15 • Шахта",
+    "voiceUrls": [
+      "assets/cr_sounds/clone_spell_01_05862ec36d.m4a"
+    ]
   },
   {
     "id": "Колдун",
@@ -2485,7 +2647,12 @@
       }
     ],
     "arenaNum": 4,
-    "arenaLabel": "Арена 4 • Долина чар"
+    "arenaLabel": "Арена 4 • Долина чар",
+    "voiceUrls": [
+      "assets/cr_sounds/deploy_wizard_01_d1016a03be.m4a",
+      "assets/cr_sounds/wiz_deploy_vo_01_0ef9e2b865.m4a",
+      "assets/cr_sounds/wiz_deploy_vo_02_a5c4f4aaec.m4a"
+    ]
   },
   {
     "id": "Королева лучниц",
@@ -2544,7 +2711,10 @@
       }
     ],
     "arenaNum": 17,
-    "arenaLabel": "Арена 17 • Королевская гробница"
+    "arenaLabel": "Арена 17 • Королевская гробница",
+    "voiceUrls": [
+      "assets/cr_sounds/aq_dep_sfx_02_53a246c48b.m4a"
+    ]
   },
   {
     "id": "Королевская почта",
@@ -2592,7 +2762,10 @@
       }
     ],
     "arenaNum": 14,
-    "arenaLabel": "Арена 14 • Пик просветления"
+    "arenaLabel": "Арена 14 • Пик просветления",
+    "voiceUrls": [
+      "assets/cr_sounds/royal_recruit_deploy_01_6b2efac55d.m4a"
+    ]
   },
   {
     "id": "Королевские кабаны",
@@ -2651,7 +2824,10 @@
       }
     ],
     "arenaNum": 7,
-    "arenaLabel": "Арена 7 • Королевская арена"
+    "arenaLabel": "Арена 7 • Королевская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/deploy_hogs_01_f032b2a96f.m4a"
+    ]
   },
   {
     "id": "Королевские рекруты",
@@ -2710,7 +2886,10 @@
       }
     ],
     "arenaNum": 7,
-    "arenaLabel": "Арена 7 • Королевская арена"
+    "arenaLabel": "Арена 7 • Королевская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/rr_dep_01v2_2921ca5eb3.m4a"
+    ]
   },
   {
     "id": "Королевский гигант",
@@ -2769,7 +2948,10 @@
       }
     ],
     "arenaNum": 7,
-    "arenaLabel": "Арена 7 • Королевская арена"
+    "arenaLabel": "Арена 7 • Королевская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/royal_giant_deploy_01_30874cff8d.m4a"
+    ]
   },
   {
     "id": "Королевский призрак",
@@ -2828,7 +3010,10 @@
       }
     ],
     "arenaNum": 12,
-    "arenaLabel": "Арена 12 • Жуткий город"
+    "arenaLabel": "Арена 12 • Жуткий город",
+    "voiceUrls": [
+      "assets/cr_sounds/groy_dep_01_c2187f6916.m4a"
+    ]
   },
   {
     "id": "Король варваров",
@@ -2880,7 +3065,11 @@
       }
     ],
     "arenaNum": 3,
-    "arenaLabel": "Арена 3 • Варварская арена"
+    "arenaLabel": "Арена 3 • Варварская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/deploy_barbarians_01_c4fdf34436.m4a",
+      "assets/cr_sounds/elite_barbs_deploy_01_2139bd8619.m4a"
+    ]
   },
   {
     "id": "Король скелетов",
@@ -2928,7 +3117,11 @@
       }
     ],
     "arenaNum": 16,
-    "arenaLabel": "Арена 16 • Кухня палача"
+    "arenaLabel": "Арена 16 • Кухня палача",
+    "voiceUrls": [
+      "assets/cr_sounds/skele_king_deploy_01_f490a9953d.m4a",
+      "assets/cr_sounds/skele_king_summon_01_d217138b56.m4a"
+    ]
   },
   {
     "id": "Костяные драконы",
@@ -2980,7 +3173,10 @@
       }
     ],
     "arenaNum": 4,
-    "arenaLabel": "Арена 4 • Долина чар"
+    "arenaLabel": "Арена 4 • Долина чар",
+    "voiceUrls": [
+      "assets/cr_sounds/skele_dragons_deploy_01_dbf913fd99.m4a"
+    ]
   },
   {
     "id": "Ледяной голем",
@@ -3043,7 +3239,10 @@
       }
     ],
     "arenaNum": 8,
-    "arenaLabel": "Арена 8 • Ледяной пик"
+    "arenaLabel": "Арена 8 • Ледяной пик",
+    "voiceUrls": [
+      "assets/cr_sounds/deploy_ice_golem_01_025cdaff1c.m4a"
+    ]
   },
   {
     "id": "Ледяной дух",
@@ -3094,7 +3293,11 @@
       }
     ],
     "arenaNum": 8,
-    "arenaLabel": "Арена 8 • Ледяной пик"
+    "arenaLabel": "Арена 8 • Ледяной пик",
+    "voiceUrls": [
+      "assets/cr_sounds/ice_sp_deploy_01_3936b0514a.m4a",
+      "assets/cr_sounds/ice_sp_deploy_02_d55b35556a.m4a"
+    ]
   },
   {
     "id": "Ледяной колдун",
@@ -3157,7 +3360,12 @@
       }
     ],
     "arenaNum": 12,
-    "arenaLabel": "Арена 12 • Жуткий город"
+    "arenaLabel": "Арена 12 • Жуткий город",
+    "voiceUrls": [
+      "assets/cr_sounds/ice_wiz_dep_01_6b05751ec5.m4a",
+      "assets/cr_sounds/ice_wiz_dep_04_dcf68db912.m4a",
+      "assets/cr_sounds/ice_wiz_deploy_01_aac2570024.m4a"
+    ]
   },
   {
     "id": "Летучие мыши",
@@ -3216,7 +3424,10 @@
       }
     ],
     "arenaNum": 5,
-    "arenaLabel": "Арена 5 • Мастерская строителя"
+    "arenaLabel": "Арена 5 • Мастерская строителя",
+    "voiceUrls": [
+      "assets/cr_sounds/bat_deploy_01_2803bfae50.m4a"
+    ]
   },
   {
     "id": "Летучка",
@@ -3268,7 +3479,10 @@
       }
     ],
     "arenaNum": 5,
-    "arenaLabel": "Арена 5 • Мастерская строителя"
+    "arenaLabel": "Арена 5 • Мастерская строителя",
+    "voiceUrls": [
+      "assets/cr_sounds/cannon_deploy_01_611ad180a8.m4a"
+    ]
   },
   {
     "id": "Лоза",
@@ -3312,7 +3526,10 @@
       }
     ],
     "arenaNum": 8,
-    "arenaLabel": "Арена 8 • Ледяной пик"
+    "arenaLabel": "Арена 8 • Ледяной пик",
+    "voiceUrls": [
+      "assets/cr_sounds/card_epic_vines_cast_57557ef5bd.m4a"
+    ]
   },
   {
     "id": "Лучницы",
@@ -3371,7 +3588,10 @@
       }
     ],
     "arenaNum": 0,
-    "arenaLabel": "Арена 0 • Учебный лагерь"
+    "arenaLabel": "Арена 0 • Учебный лагерь",
+    "voiceUrls": [
+      "assets/cr_sounds/clash_archer_deploy_01_edb6c1d8f2.m4a"
+    ]
   },
   {
     "id": "Магический лучник",
@@ -3430,7 +3650,10 @@
       }
     ],
     "arenaNum": 13,
-    "arenaLabel": "Арена 13 • Убежище разбойников"
+    "arenaLabel": "Арена 13 • Убежище разбойников",
+    "voiceUrls": [
+      "assets/cr_sounds/magic_archer_dep_02_c2b38eec4a.m4a"
+    ]
   },
   {
     "id": "Маленький принц",
@@ -3478,7 +3701,13 @@
       }
     ],
     "arenaNum": 18,
-    "arenaLabel": "Арена 18 • Тихая обитель"
+    "arenaLabel": "Арена 18 • Тихая обитель",
+    "voiceUrls": [
+      "assets/cr_sounds/guard_spawn_vo_01_38d069a542.m4a",
+      "assets/cr_sounds/guard_spawn_vo_02_c9b1dfe9c0.m4a",
+      "assets/cr_sounds/guard_spawn_vo_03_760ba6f079.m4a",
+      "assets/cr_sounds/prince_dep_sfx_01_4cb20bd03a.m4a"
+    ]
   },
   {
     "id": "Мегаминьон",
@@ -3537,7 +3766,10 @@
       }
     ],
     "arenaNum": 3,
-    "arenaLabel": "Арена 3 • Варварская арена"
+    "arenaLabel": "Арена 3 • Варварская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/royal_min_dep_01_3f59dc8c60.m4a"
+    ]
   },
   {
     "id": "Мегарыцарь",
@@ -3600,7 +3832,10 @@
       }
     ],
     "arenaNum": 11,
-    "arenaLabel": "Арена 11 • Электрическая долина"
+    "arenaLabel": "Арена 11 • Электрическая долина",
+    "voiceUrls": [
+      "assets/cr_sounds/megaknight_dep_sfx_01_31656b5d84.m4a"
+    ]
   },
   {
     "id": "Мини-генераторы",
@@ -3656,7 +3891,11 @@
       }
     ],
     "arenaNum": 10,
-    "arenaLabel": "Арена 10 • Кабанья гора"
+    "arenaLabel": "Арена 10 • Кабанья гора",
+    "voiceUrls": [
+      "assets/cr_sounds/card_rare_zappies_deploy_9c459b643a.m4a",
+      "assets/cr_sounds/zap_02_ef59a8ff32.m4a"
+    ]
   },
   {
     "id": "Мини-П.Е.К.К.А.",
@@ -3715,7 +3954,10 @@
       }
     ],
     "arenaNum": 0,
-    "arenaLabel": "Арена 0 • Учебный лагерь"
+    "arenaLabel": "Арена 0 • Учебный лагерь",
+    "voiceUrls": [
+      "assets/cr_sounds/minipekka_deploy_01_5f1acaef79.m4a"
+    ]
   },
   {
     "id": "Миньон-гигант",
@@ -3767,7 +4009,11 @@
       }
     ],
     "arenaNum": 0,
-    "arenaLabel": "Арена 0 • Учебный лагерь"
+    "arenaLabel": "Арена 0 • Учебный лагерь",
+    "voiceUrls": [
+      "assets/cr_sounds/royal_min_dep_01_3f59dc8c60.m4a",
+      "assets/cr_sounds/minion_deploy_01_2b2660938d.m4a"
+    ]
   },
   {
     "id": "Миньоны",
@@ -3819,7 +4065,10 @@
       }
     ],
     "arenaNum": 0,
-    "arenaLabel": "Арена 0 • Учебный лагерь"
+    "arenaLabel": "Арена 0 • Учебный лагерь",
+    "voiceUrls": [
+      "assets/cr_sounds/minion_deploy_01_2b2660938d.m4a"
+    ]
   },
   {
     "id": "Молния",
@@ -3855,7 +4104,10 @@
       }
     ],
     "arenaNum": 8,
-    "arenaLabel": "Арена 8 • Ледяной пик"
+    "arenaLabel": "Арена 8 • Ледяной пик",
+    "voiceUrls": [
+      "assets/cr_sounds/lightning_02_fa7df31b12.m4a"
+    ]
   },
   {
     "id": "Монах",
@@ -3907,7 +4159,10 @@
       }
     ],
     "arenaNum": 18,
-    "arenaLabel": "Арена 18 • Тихая обитель"
+    "arenaLabel": "Арена 18 • Тихая обитель",
+    "voiceUrls": [
+      "assets/cr_sounds/monk_deploy_sfx_01_b6d78d8abf.m4a"
+    ]
   },
   {
     "id": "Мортира",
@@ -3962,7 +4217,10 @@
       }
     ],
     "arenaNum": 5,
-    "arenaLabel": "Арена 5 • Мастерская строителя"
+    "arenaLabel": "Арена 5 • Мастерская строителя",
+    "voiceUrls": [
+      "assets/cr_sounds/mortar_deploy_e0c4235ed4.m4a"
+    ]
   },
   {
     "id": "Мушкетер",
@@ -4027,7 +4285,10 @@
       }
     ],
     "arenaNum": 0,
-    "arenaLabel": "Арена 0 • Учебный лагерь"
+    "arenaLabel": "Арена 0 • Учебный лагерь",
+    "voiceUrls": [
+      "assets/cr_sounds/musketeer_deploy_01_93daae736f.m4a"
+    ]
   },
   {
     "id": "Надгробие",
@@ -4082,7 +4343,10 @@
       }
     ],
     "arenaNum": 2,
-    "arenaLabel": "Арена 2 • Костяная яма"
+    "arenaLabel": "Арена 2 • Костяная яма",
+    "voiceUrls": [
+      "assets/cr_sounds/tombstone_deploy_01_06b4a8aec3.m4a"
+    ]
   },
   {
     "id": "Ночная ведьма",
@@ -4142,7 +4406,11 @@
       }
     ],
     "arenaNum": 14,
-    "arenaLabel": "Арена 14 • Пик просветления"
+    "arenaLabel": "Арена 14 • Пик просветления",
+    "voiceUrls": [
+      "assets/cr_sounds/bat_deploy_01_db1d390c42.m4a",
+      "assets/cr_sounds/dw_deploy_01_9f5e2e559c.m4a"
+    ]
   },
   {
     "id": "Огненная лучница",
@@ -4201,7 +4469,11 @@
       }
     ],
     "arenaNum": 12,
-    "arenaLabel": "Арена 12 • Жуткий город"
+    "arenaLabel": "Арена 12 • Жуткий город",
+    "voiceUrls": [
+      "assets/cr_sounds/firecracker_dep_01_c7e3ef8810.m4a",
+      "assets/cr_sounds/firecracker_dep_vo_01_13cf81daed.m4a"
+    ]
   },
   {
     "id": "Огненный дух",
@@ -4245,7 +4517,12 @@
       }
     ],
     "arenaNum": 4,
-    "arenaLabel": "Арена 4 • Долина чар"
+    "arenaLabel": "Арена 4 • Долина чар",
+    "voiceUrls": [
+      "assets/cr_sounds/fire_hut_place_01_b063989fa7.m4a",
+      "assets/cr_sounds/fire_spirit_deploy_01_582688c4ed.m4a",
+      "assets/cr_sounds/fire_spirit_deploy_02_56dad6b0b1.m4a"
+    ]
   },
   {
     "id": "Огненный шар",
@@ -4281,7 +4558,10 @@
       }
     ],
     "arenaNum": 0,
-    "arenaLabel": "Арена 0 • Учебный лагерь"
+    "arenaLabel": "Арена 0 • Учебный лагерь",
+    "voiceUrls": [
+      "assets/cr_sounds/fire_ball_02_2993b71c12.m4a"
+    ]
   },
   {
     "id": "Орда миньонов",
@@ -4340,7 +4620,10 @@
       }
     ],
     "arenaNum": 10,
-    "arenaLabel": "Арена 10 • Кабанья гора"
+    "arenaLabel": "Арена 10 • Кабанья гора",
+    "voiceUrls": [
+      "assets/cr_sounds/card_evolution_minion_horde_deploy_8c86ab45e4.m4a"
+    ]
   },
   {
     "id": "Охотник",
@@ -4399,7 +4682,11 @@
       }
     ],
     "arenaNum": 10,
-    "arenaLabel": "Арена 10 • Кабанья гора"
+    "arenaLabel": "Арена 10 • Кабанья гора",
+    "voiceUrls": [
+      "assets/cr_sounds/hunter_deploy_02_154784618c.m4a",
+      "assets/cr_sounds/hunter_deploy_03_86ce85b365.m4a"
+    ]
   },
   {
     "id": "П.Е.К.К.А.",
@@ -4458,7 +4745,10 @@
       }
     ],
     "arenaNum": 6,
-    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А."
+    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А.",
+    "voiceUrls": [
+      "assets/cr_sounds/pekka_deploy_01_5ecdf3df69.m4a"
+    ]
   },
   {
     "id": "Палач",
@@ -4517,7 +4807,10 @@
       }
     ],
     "arenaNum": 14,
-    "arenaLabel": "Арена 14 • Пик просветления"
+    "arenaLabel": "Арена 14 • Пик просветления",
+    "voiceUrls": [
+      "assets/cr_sounds/deploy_executioner_01_f1e682c124.m4a"
+    ]
   },
   {
     "id": "Печь",
@@ -4568,7 +4861,12 @@
       }
     ],
     "arenaNum": 10,
-    "arenaLabel": "Арена 10 • Кабанья гора"
+    "arenaLabel": "Арена 10 • Кабанья гора",
+    "voiceUrls": [
+      "assets/cr_sounds/card_rare_furnace_deploy_0818a7b35c.m4a",
+      "assets/cr_sounds/rd_rare_furnace_fire_spirit_spawn_01_c03a63c2de.m4a",
+      "assets/cr_sounds/rd_rare_furnace_fire_spirit_spawn_02_c752b12e9d.m4a"
+    ]
   },
   {
     "id": "Пламенный дракон",
@@ -4627,7 +4925,10 @@
       }
     ],
     "arenaNum": 11,
-    "arenaLabel": "Арена 11 • Электрическая долина"
+    "arenaLabel": "Арена 11 • Электрическая долина",
+    "voiceUrls": [
+      "assets/cr_sounds/babydragon_deploy_01_0a54156174.m4a"
+    ]
   },
   {
     "id": "Повозка с пушкой",
@@ -4679,7 +4980,10 @@
       }
     ],
     "arenaNum": 15,
-    "arenaLabel": "Арена 15 • Шахта"
+    "arenaLabel": "Арена 15 • Шахта",
+    "voiceUrls": [
+      "assets/cr_sounds/rolling_cannon_deploy_01_966e2b1baa.m4a"
+    ]
   },
   {
     "id": "Подозрительный куст",
@@ -4723,7 +5027,11 @@
       }
     ],
     "arenaNum": 13,
-    "arenaLabel": "Арена 13 • Убежище разбойников"
+    "arenaLabel": "Арена 13 • Убежище разбойников",
+    "voiceUrls": [
+      "assets/cr_sounds/gob_bush_deploy_01_42afefc657.m4a",
+      "assets/cr_sounds/goblin_bush_deploy_nolaugh_0e5f89b6f1.m4a"
+    ]
   },
   {
     "id": "Подрывник",
@@ -4782,7 +5090,10 @@
       }
     ],
     "arenaNum": 2,
-    "arenaLabel": "Арена 2 • Костяная яма"
+    "arenaLabel": "Арена 2 • Костяная яма",
+    "voiceUrls": [
+      "assets/cr_sounds/deploy_skeleton_01_7753b443c8.m4a"
+    ]
   },
   {
     "id": "Принц",
@@ -4834,7 +5145,10 @@
       }
     ],
     "arenaNum": 7,
-    "arenaLabel": "Арена 7 • Королевская арена"
+    "arenaLabel": "Арена 7 • Королевская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/prince_deploy_01_28d2c67332.m4a"
+    ]
   },
   {
     "id": "Принцесса",
@@ -4893,7 +5207,13 @@
       }
     ],
     "arenaNum": 11,
-    "arenaLabel": "Арена 11 • Электрическая долина"
+    "arenaLabel": "Арена 11 • Электрическая долина",
+    "voiceUrls": [
+      "assets/cr_sounds/p_archer_dep_01_0e86859657.m4a",
+      "assets/cr_sounds/princess_archer_dep_vo_01_3a0effc58b.m4a",
+      "assets/cr_sounds/princess_archer_dep_vo_02_fb260ca337.m4a",
+      "assets/cr_sounds/princess_archer_dep_vo_03_dff3640d30.m4a"
+    ]
   },
   {
     "id": "Проклятие гоблинов",
@@ -4945,7 +5265,10 @@
       }
     ],
     "arenaNum": 1,
-    "arenaLabel": "Арена 1 • Гоблинский стадион"
+    "arenaLabel": "Арена 1 • Гоблинский стадион",
+    "voiceUrls": [
+      "assets/cr_sounds/goblin_curse_spell_02_1e9f7f9413.m4a"
+    ]
   },
   {
     "id": "Пушка",
@@ -5000,7 +5323,10 @@
       }
     ],
     "arenaNum": 3,
-    "arenaLabel": "Арена 3 • Варварская арена"
+    "arenaLabel": "Арена 3 • Варварская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/cannon_deploy_01_a5913c0676.m4a"
+    ]
   },
   {
     "id": "Разбойники",
@@ -5048,7 +5374,11 @@
       }
     ],
     "arenaNum": 13,
-    "arenaLabel": "Арена 13 • Убежище разбойников"
+    "arenaLabel": "Арена 13 • Убежище разбойников",
+    "voiceUrls": [
+      "assets/cr_sounds/fem_ras_dep_01_6319478021.m4a",
+      "assets/cr_sounds/male_ras_dep_01_6db9edfd4f.m4a"
+    ]
   },
   {
     "id": "Разряд",
@@ -5091,7 +5421,10 @@
       }
     ],
     "arenaNum": 5,
-    "arenaLabel": "Арена 5 • Мастерская строителя"
+    "arenaLabel": "Арена 5 • Мастерская строителя",
+    "voiceUrls": [
+      "assets/cr_sounds/zap_02_d3c6ed11b3.m4a"
+    ]
   },
   {
     "id": "Ракета",
@@ -5127,7 +5460,11 @@
       }
     ],
     "arenaNum": 5,
-    "arenaLabel": "Арена 5 • Мастерская строителя"
+    "arenaLabel": "Арена 5 • Мастерская строителя",
+    "voiceUrls": [
+      "assets/cr_sounds/rocket_launch_02v2_59f0340cdf.m4a",
+      "assets/cr_sounds/rocket_silo_launch_01_d2fe66f218.m4a"
+    ]
   },
   {
     "id": "Ронин",
@@ -5175,7 +5512,11 @@
       }
     ],
     "arenaNum": 14,
-    "arenaLabel": "Арена 14 • Пик просветления"
+    "arenaLabel": "Арена 14 • Пик просветления",
+    "voiceUrls": [
+      "assets/cr_sounds/monk_deploy_sfx_01_b6d78d8abf.m4a",
+      "assets/cr_sounds/bandit_deploy_01_3774256df3.m4a"
+    ]
   },
   {
     "id": "Руническая гигантша",
@@ -5231,7 +5572,10 @@
       }
     ],
     "arenaNum": 9,
-    "arenaLabel": "Арена 9 • Арена в джунглях"
+    "arenaLabel": "Арена 9 • Арена в джунглях",
+    "voiceUrls": [
+      "assets/cr_sounds/rune_giant_dep_01_dcb844f66b.m4a"
+    ]
   },
   {
     "id": "Рыбак",
@@ -5283,7 +5627,10 @@
       }
     ],
     "arenaNum": 15,
-    "arenaLabel": "Арена 15 • Шахта"
+    "arenaLabel": "Арена 15 • Шахта",
+    "voiceUrls": [
+      "assets/cr_sounds/fm_dep_01_f6bf60a3e5.m4a"
+    ]
   },
   {
     "id": "Рыцарь",
@@ -5348,7 +5695,10 @@
       }
     ],
     "arenaNum": 0,
-    "arenaLabel": "Арена 0 • Учебный лагерь"
+    "arenaLabel": "Арена 0 • Учебный лагерь",
+    "voiceUrls": [
+      "assets/cr_sounds/knight_deploy_31111_8b8f3c5657.m4a"
+    ]
   },
   {
     "id": "Сборщик эликсира",
@@ -5380,7 +5730,10 @@
       }
     ],
     "arenaNum": 15,
-    "arenaLabel": "Арена 15 • Шахта"
+    "arenaLabel": "Арена 15 • Шахта",
+    "voiceUrls": [
+      "assets/cr_sounds/elixir_collector_place_02_593871bd82.m4a"
+    ]
   },
   {
     "id": "Скелеты",
@@ -5439,7 +5792,10 @@
       }
     ],
     "arenaNum": 2,
-    "arenaLabel": "Арена 2 • Костяная яма"
+    "arenaLabel": "Арена 2 • Костяная яма",
+    "voiceUrls": [
+      "assets/cr_sounds/skeleton_deploy_03_59f100ab18.m4a"
+    ]
   },
   {
     "id": "Спарки",
@@ -5491,7 +5847,10 @@
       }
     ],
     "arenaNum": 11,
-    "arenaLabel": "Арена 11 • Электрическая долина"
+    "arenaLabel": "Арена 11 • Электрическая долина",
+    "voiceUrls": [
+      "assets/cr_sounds/zappy_drop_01_b5e919e9fa.m4a"
+    ]
   },
   {
     "id": "Стенобои",
@@ -5542,7 +5901,10 @@
       }
     ],
     "arenaNum": 12,
-    "arenaLabel": "Арена 12 • Жуткий город"
+    "arenaLabel": "Арена 12 • Жуткий город",
+    "voiceUrls": [
+      "assets/cr_sounds/dep_wallbreaker_01_b42aa3d9c3.m4a"
+    ]
   },
   {
     "id": "Стражи",
@@ -5594,7 +5956,10 @@
       }
     ],
     "arenaNum": 6,
-    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А."
+    "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А.",
+    "voiceUrls": [
+      "assets/cr_sounds/skele_warrior_dep_02_74717f38d8.m4a"
+    ]
   },
   {
     "id": "Стрелы",
@@ -5630,7 +5995,10 @@
       }
     ],
     "arenaNum": 0,
-    "arenaLabel": "Арена 0 • Учебный лагерь"
+    "arenaLabel": "Арена 0 • Учебный лагерь",
+    "voiceUrls": [
+      "assets/cr_sounds/arrow_norm_impact_06_63bbabc99a.m4a"
+    ]
   },
   {
     "id": "Темный принц",
@@ -5689,7 +6057,13 @@
       }
     ],
     "arenaNum": 7,
-    "arenaLabel": "Арена 7 • Королевская арена"
+    "arenaLabel": "Арена 7 • Королевская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/b_knight_deploy_01_ac45983292.m4a",
+      "assets/cr_sounds/b_knight_deploy_02_3f59518979.m4a",
+      "assets/cr_sounds/b_knight_deploy_03_70005e42a0.m4a",
+      "assets/cr_sounds/dark_prince_deploy_01_aca4b427d2.m4a"
+    ]
   },
   {
     "id": "Тесла",
@@ -5744,7 +6118,11 @@
       }
     ],
     "arenaNum": 10,
-    "arenaLabel": "Арена 10 • Кабанья гора"
+    "arenaLabel": "Арена 10 • Кабанья гора",
+    "voiceUrls": [
+      "assets/cr_sounds/building_place_01_322e4fd960.m4a",
+      "assets/cr_sounds/tesla_zap_01_1b5c4b657f.m4a"
+    ]
   },
   {
     "id": "Торнадо",
@@ -5780,7 +6158,10 @@
       }
     ],
     "arenaNum": 15,
-    "arenaLabel": "Арена 15 • Шахта"
+    "arenaLabel": "Арена 15 • Шахта",
+    "voiceUrls": [
+      "assets/cr_sounds/royale_tornado_01_f4f39ffb60.m4a"
+    ]
   },
   {
     "id": "Три мушкетера",
@@ -5832,7 +6213,10 @@
       }
     ],
     "arenaNum": 7,
-    "arenaLabel": "Арена 7 • Королевская арена"
+    "arenaLabel": "Арена 7 • Королевская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/card_rare_three_musketeers_deploy_6521c7daec.m4a"
+    ]
   },
   {
     "id": "Феникс",
@@ -5888,7 +6272,10 @@
       }
     ],
     "arenaNum": 12,
-    "arenaLabel": "Арена 12 • Жуткий город"
+    "arenaLabel": "Арена 12 • Жуткий город",
+    "voiceUrls": [
+      "assets/cr_sounds/phoenix_deploy_01_30af36065c.m4a"
+    ]
   },
   {
     "id": "Хижина варваров",
@@ -5936,7 +6323,11 @@
       }
     ],
     "arenaNum": 9,
-    "arenaLabel": "Арена 9 • Арена в джунглях"
+    "arenaLabel": "Арена 9 • Арена в джунглях",
+    "voiceUrls": [
+      "assets/cr_sounds/building_place_01_89b5c64141.m4a",
+      "assets/cr_sounds/deploy_barbarians_01_c4fdf34436.m4a"
+    ]
   },
   {
     "id": "Хижина гоблинов",
@@ -5984,7 +6375,11 @@
       }
     ],
     "arenaNum": 1,
-    "arenaLabel": "Арена 1 • Гоблинский стадион"
+    "arenaLabel": "Арена 1 • Гоблинский стадион",
+    "voiceUrls": [
+      "assets/cr_sounds/building_place_01_89b5c64141.m4a",
+      "assets/cr_sounds/card_rare_goblin_hut_deloy_sfx_4469e8fd43.m4a"
+    ]
   },
   {
     "id": "Целительница-воин",
@@ -6036,7 +6431,10 @@
       }
     ],
     "arenaNum": 8,
-    "arenaLabel": "Арена 8 • Ледяной пик"
+    "arenaLabel": "Арена 8 • Ледяной пик",
+    "voiceUrls": [
+      "assets/cr_sounds/bh_deploy_01_dl_caf546758d.m4a"
+    ]
   },
   {
     "id": "Шар",
@@ -6099,7 +6497,10 @@
       }
     ],
     "arenaNum": 7,
-    "arenaLabel": "Арена 7 • Королевская арена"
+    "arenaLabel": "Арена 7 • Королевская арена",
+    "voiceUrls": [
+      "assets/cr_sounds/deploy_balloon_06_9beff552f5.m4a"
+    ]
   },
   {
     "id": "Шахтер",
@@ -6151,7 +6552,11 @@
       }
     ],
     "arenaNum": 11,
-    "arenaLabel": "Арена 11 • Электрическая долина"
+    "arenaLabel": "Арена 11 • Электрическая долина",
+    "voiceUrls": [
+      "assets/cr_sounds/miner_dig_down_01_0d7209e8ab.m4a",
+      "assets/cr_sounds/miner_up_vo_01_2b5ca11661.m4a"
+    ]
   },
   {
     "id": "Шустрый шахтер",
@@ -6199,7 +6604,10 @@
       }
     ],
     "arenaNum": 16,
-    "arenaLabel": "Арена 16 • Кухня палача"
+    "arenaLabel": "Арена 16 • Кухня палача",
+    "voiceUrls": [
+      "assets/cr_sounds/mighty_miner_deploy_01_6d3605d853.m4a"
+    ]
   },
   {
     "id": "Электрический дух",
@@ -6243,7 +6651,12 @@
       }
     ],
     "arenaNum": 4,
-    "arenaLabel": "Арена 4 • Долина чар"
+    "arenaLabel": "Арена 4 • Долина чар",
+    "voiceUrls": [
+      "assets/cr_sounds/electro_spirit_dep_01_945d45750f.m4a",
+      "assets/cr_sounds/tesla_zap_01_82dd96f6ad.m4a",
+      "assets/cr_sounds/zap_02_88c20d0913.m4a"
+    ]
   },
   {
     "id": "Электрогигант",
@@ -6302,7 +6715,12 @@
       }
     ],
     "arenaNum": 13,
-    "arenaLabel": "Арена 13 • Убежище разбойников"
+    "arenaLabel": "Арена 13 • Убежище разбойников",
+    "voiceUrls": [
+      "assets/cr_sounds/elec_giant_dep_01_6bac226fba.m4a",
+      "assets/cr_sounds/giant_skelly_dep_vo_01_95fe96deef.m4a",
+      "assets/cr_sounds/zap_02_1d68e244a7.m4a"
+    ]
   },
   {
     "id": "Электродракон",
@@ -6361,7 +6779,10 @@
       }
     ],
     "arenaNum": 12,
-    "arenaLabel": "Арена 12 • Жуткий город"
+    "arenaLabel": "Арена 12 • Жуткий город",
+    "voiceUrls": [
+      "assets/cr_sounds/be_deploy_01_66cfa54bc6.m4a"
+    ]
   },
   {
     "id": "Эликсирный голем",
@@ -6413,7 +6834,12 @@
       }
     ],
     "arenaNum": 14,
-    "arenaLabel": "Арена 14 • Пик просветления"
+    "arenaLabel": "Арена 14 • Пик просветления",
+    "voiceUrls": [
+      "assets/cr_sounds/bigslime_dep_01_2e6f899d5f.m4a",
+      "assets/cr_sounds/medslime_dep_01_fcb34bc143.m4a",
+      "assets/cr_sounds/minislime_dep_01_aca7d7dd0c.m4a"
+    ]
   },
   {
     "id": "Элитные варвары",
@@ -6472,7 +6898,10 @@
       }
     ],
     "arenaNum": 10,
-    "arenaLabel": "Арена 10 • Кабанья гора"
+    "arenaLabel": "Арена 10 • Кабанья гора",
+    "voiceUrls": [
+      "assets/cr_sounds/elite_barbs_deploy_01_2139bd8619.m4a"
+    ]
   },
   {
     "id": "Яд",
@@ -6508,7 +6937,10 @@
       }
     ],
     "arenaNum": 9,
-    "arenaLabel": "Арена 9 • Арена в джунглях"
+    "arenaLabel": "Арена 9 • Арена в джунглях",
+    "voiceUrls": [
+      "assets/cr_sounds/poison_spell_01_f8e893ea36.m4a"
+    ]
   },
   {
     "id": "Ярость",
@@ -6544,6 +6976,9 @@
       }
     ],
     "arenaNum": 14,
-    "arenaLabel": "Арена 14 • Пик просветления"
+    "arenaLabel": "Арена 14 • Пик просветления",
+    "voiceUrls": [
+      "assets/cr_sounds/rage_spell_01_234c85c19a.m4a"
+    ]
   }
 ]
