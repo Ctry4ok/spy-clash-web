@@ -1,5 +1,5 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=36";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=36";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=37";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=37";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -40,6 +40,7 @@ const CATEGORIES = {
       { id: "elixir", label: "Эликсир" },
       { id: "rarity", label: "Редкость" },
       { id: "type", label: "По типу" },
+      { id: "arena", label: "Арена" },
     ],
   },
   brawl_stars: {
@@ -71,6 +72,20 @@ const CATEGORIES = {
     isSquare: false,
     isHearthstone: true,
     folder: "hs_cards",
+    sortModes: [],
+  },
+  minecraft: {
+    id: "minecraft",
+    title: "Minecraft",
+    icon: "assets/cat_minecraft.png",
+    deckTitle: "Мобы Minecraft",
+    deckShort: "Мобы",
+    itemWord: "мобов",
+    searchPlaceholder: "Поиск моба...",
+    hasElixir: false,
+    isSquare: true,
+    isMinecraft: true,
+    folder: "mc_mobs",
     sortModes: [],
   },
 };
@@ -153,9 +168,11 @@ const state = {
     hearthstone: [],
     hs_bg: [],
     hs_heroes: [],
+    minecraft: [],
   },
   category: "classic_spy",
   classicGroup: null,
+  mcTab: "all", // all | peaceful | hostile
   hsPools: loadHsPools(),
   hsPoolTab: "standard", // standard | bg | heroes
   hsFilter: { types: new Set(), rarities: new Set(), sets: new Set(), classes: new Set() },
@@ -172,6 +189,7 @@ const state = {
   },
   heroArmorFilter: new Set(),
   crElixirFilter: new Set(),
+  crArenaFilter: new Set(),
   hsFilterOpen: false,
   vibrationEnabled: loadVibrationPref(),
   route: "start", // start | games | categories | settings | home | pass_count | pass_names | pass_reveal | pass_play | pass_result | online_hub | online_room | deck | rules
@@ -334,13 +352,27 @@ function matchesHsFilter(card, f = state.hsFilter) {
   return true;
 }
 
-function getSortedDeckCards(searchText, sortMode, hsFilterObj = state.hsFilter, poolTab = state.hsPoolTab, locGroup = state.classicGroup, crElixirs = state.crElixirFilter) {
+function getSortedDeckCards(
+  searchText,
+  sortMode,
+  hsFilterObj = state.hsFilter,
+  poolTab = state.hsPoolTab,
+  locGroup = state.classicGroup,
+  crElixirs = state.crElixirFilter,
+  crArenas = state.crArenaFilter,
+  mcTab = state.mcTab
+) {
   const cat = currentCat();
   const q = (searchText || "").trim().toLowerCase();
   const list = cat.isHearthstone ? activeHsDeckCards(poolTab) : activeCards();
   let base = q ? list.filter((c) => c.name.toLowerCase().includes(q)) : [...list];
   if (cat.isClassicSpy) {
     if (locGroup) base = base.filter((c) => c.typeLabel === locGroup);
+    return base.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  }
+  if (cat.isMinecraft) {
+    if (mcTab === "peaceful") base = base.filter((c) => c.cardType === "peaceful");
+    else if (mcTab === "hostile") base = base.filter((c) => c.cardType === "hostile");
     return base.sort((a, b) => a.name.localeCompare(b.name, "ru"));
   }
   if (cat.isHearthstone) {
@@ -359,6 +391,18 @@ function getSortedDeckCards(searchText, sortMode, hsFilterObj = state.hsFilter, 
   }
   if (cat.hasElixir && crElixirs && crElixirs.size > 0) {
     base = base.filter((c) => crElixirs.has(String(c.elixirLabel ?? c.elixir ?? "?")));
+  }
+  if (cat.hasElixir && crArenas && crArenas.size > 0) {
+    base = base.filter((c) => crArenas.has(Number(c.arenaNum ?? 99)));
+  }
+  if (sortMode === "arena" && cat.hasElixir) {
+    return base.sort(
+      (a, b) =>
+        (a.arenaNum ?? 99) - (b.arenaNum ?? 99) ||
+        (a.elixir ?? 99) - (b.elixir ?? 99) ||
+        (a.rarityRank ?? 0) - (b.rarityRank ?? 0) ||
+        a.name.localeCompare(b.name, "ru")
+    );
   }
   if (sortMode === "elixir" && cat.hasElixir) {
     return base.sort(
@@ -398,11 +442,11 @@ function rarityHexCss(rarity, catId = state.category) {
   switch (rarity) {
     case "common": return catId === "hearthstone" ? "#cfd8dc" : "#8fa8b8";
     case "starter": return "#90caf9";
-    case "rare": return catId === "brawl_stars" ? "#5ce65c" : catId === "hearthstone" ? "#42a5f5" : "#ff9800";
+    case "rare": return catId === "brawl_stars" || catId === "minecraft" ? "#5ce65c" : catId === "hearthstone" ? "#42a5f5" : "#ff9800";
     case "super_rare": return "#42a5f5";
     case "epic": return "#ba68c8";
     case "mythic": return "#ff5252";
-    case "legendary": return catId === "brawl_stars" ? "#ffd54f" : catId === "hearthstone" ? "#ff9800" : "#26c6da";
+    case "legendary": return catId === "brawl_stars" || catId === "minecraft" ? "#ffd54f" : catId === "hearthstone" ? "#ff9800" : "#26c6da";
     case "ultra_legendary": return "#ff80ab";
     case "champion": return "#ffd54f";
     default: return "#e8c872";
@@ -442,7 +486,8 @@ function createDeckCardNode(c, idx, isSquare = currentCat().isSquare) {
   if (c.emoji) {
     node.innerHTML = `<div class="loc-emoji-thumb">${esc(c.emoji)}</div><span>${esc(c.name)}</span>`;
   } else {
-    node.innerHTML = `<img class="${isSquare ? "square-art" : ""}" src="${cardImgUrl(c)}" alt="${esc(c.name)}" loading="lazy" decoding="async" /><span>${esc(c.name)}</span>`;
+    const imgCls = currentCat().isMinecraft ? "mc-art" : isSquare ? "square-art" : "";
+    node.innerHTML = `<img class="${imgCls}" src="${cardImgUrl(c)}" alt="${esc(c.name)}" loading="lazy" decoding="async" /><span>${esc(c.name)}</span>`;
   }
   return node;
 }
@@ -596,6 +641,7 @@ function findCardById(id) {
     state.cardsByCat.hearthstone.find((c) => c.id === id) ||
     state.cardsByCat.hs_bg.find((c) => c.id === id) ||
     state.cardsByCat.hs_heroes.find((c) => c.id === id) ||
+    state.cardsByCat.minecraft.find((c) => c.id === id) ||
     null
   );
 }
@@ -1627,13 +1673,15 @@ function openHsFilterModal(groupKey, f, onApplied) {
 }
 
 function renderSortButtonsHtml(sortModes, activeMode, dataAttr) {
-  const segClass = sortModes.length === 4 ? "segmented seg-4" : "segmented";
+  const segClass =
+    sortModes.length === 5 ? "segmented seg-5" : sortModes.length === 4 ? "segmented seg-4" : "segmented";
   const iconFor = (id) => {
     switch (id) {
       case "name": return `<span>🔤</span>`;
       case "elixir": return ELIXIR_ICON_HTML;
       case "rarity": return `<span>💎</span>`;
       case "type": return `<span>⚔️</span>`;
+      case "arena": return `<span>🏟</span>`;
       default: return "";
     }
   };
@@ -1650,8 +1698,40 @@ function renderSortButtonsHtml(sortModes, activeMode, dataAttr) {
   `;
 }
 
-function renderCrFilterBtnHtml(btnId, selSet = state.crElixirFilter) {
-  const cnt = selSet.size;
+function renderMcTabBarHtml(barId, activeTab = state.mcTab) {
+  const all = state.cardsByCat.minecraft || [];
+  const peacefulCnt = all.filter((c) => c.cardType === "peaceful").length;
+  const hostileCnt = all.filter((c) => c.cardType === "hostile").length;
+  const tabs = [
+    ["all", `Все (${all.length})`],
+    ["peaceful", `Мирные (${peacefulCnt})`],
+    ["hostile", `Враждебные (${hostileCnt})`],
+  ];
+  return `
+    <div class="segmented" style="margin-top:10px;" id="${barId}">
+      ${tabs
+        .map(
+          ([id, lbl]) =>
+            `<button class="seg-btn ${activeTab === id ? "active" : ""}" data-mctab="${id}" style="font-size:12px;padding:0 4px;">${lbl}</button>`
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function getCrArenaMap() {
+  const cards = state.cardsByCat.clash_royale || [];
+  const map = new Map();
+  cards.forEach((c) => {
+    if (typeof c.arenaNum === "number" && c.arena) {
+      if (!map.has(c.arenaNum)) map.set(c.arenaNum, c.arena);
+    }
+  });
+  return map;
+}
+
+function renderCrFilterBtnHtml(btnId, selElixirs = state.crElixirFilter, selArenas = state.crArenaFilter) {
+  const cnt = (selElixirs?.size || 0) + (selArenas?.size || 0);
   return `
     <button type="button" class="cr-filter-btn ${cnt > 0 ? "active" : ""}" id="${btnId}">
       <span>🎛</span>${ELIXIR_ICON_HTML}<span>${cnt > 0 ? `Фильтр (${cnt})` : "Фильтр"}</span>
@@ -1687,7 +1767,7 @@ function renderHsFilterToggleBtnHtml(btnId, poolTab = state.hsPoolTab, isOpen = 
   `;
 }
 
-function openCrElixirFilterModal(selSet, onApplied) {
+function openCrFilterModal(selElixirs, selArenas, onApplied) {
   const cards = state.cardsByCat.clash_royale || [];
   const valMap = new Map();
   cards.forEach((c) => {
@@ -1695,40 +1775,76 @@ function openCrElixirFilterModal(selSet, onApplied) {
     const num = typeof c.elixir === "number" ? c.elixir : 99;
     if (!valMap.has(lbl)) valMap.set(lbl, num);
   });
-  const options = [...valMap.entries()].sort((a, b) => a[1] - b[1]).map((e) => e[0]);
+  const elixirOptions = [...valMap.entries()].sort((a, b) => a[1] - b[1]).map((e) => e[0]);
+  const arenaOptions = [...getCrArenaMap().entries()].sort((a, b) => a[0] - b[0]);
+  let activeTab = selArenas.size > 0 && selElixirs.size === 0 ? "arena" : "elixir";
 
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
   const draw = () => {
+    const totalSel = selElixirs.size + selArenas.size;
     modal.innerHTML = `
-      <div class="glass-card gold" style="width:min(90vw,380px);max-height:80dvh;display:flex;flex-direction:column;margin:0;padding:18px;border-color:rgba(216,118,255,0.65);">
+      <div class="glass-card gold" style="width:min(92vw,400px);max-height:82dvh;display:flex;flex-direction:column;margin:0;padding:18px;border-color:rgba(216,118,255,0.65);">
         <div class="row-between" style="margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:7px;font-size:18px;font-weight:800;color:#f3d4ff;">
-            ${ELIXIR_ICON_HTML}<span>Фильтр по эликсиру</span>
+            <span>🎛</span><span>Фильтр Clash Royale</span>
           </div>
-          ${selSet.size > 0 ? `<button id="crf-clear" style="background:none;border:none;color:var(--crimson);font-weight:800;cursor:pointer;">Сбросить</button>` : ""}
+          ${totalSel > 0 ? `<button id="crf-clear" style="background:none;border:none;color:var(--crimson);font-weight:800;cursor:pointer;">Сбросить</button>` : ""}
         </div>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;overflow-y:auto;margin-bottom:14px;">
-          ${options
-            .map((opt) => {
-              const checked = selSet.has(opt);
-              return `
-                <div class="hs-check-row ${checked ? "checked" : ""}" data-crelx="${esc(opt)}" style="${checked ? "background:rgba(192,38,211,0.22);border-color:#e879f9;color:#ffffff;" : ""}">
-                  <span style="width:18px;text-align:center;">${checked ? "☑" : "☐"}</span>
-                  ${ELIXIR_ICON_HTML}
-                  <span style="font-weight:800;font-size:15px;">${esc(opt)}</span>
-                </div>
-              `;
-            })
-            .join("")}
+        <div class="segmented" style="grid-template-columns:1fr 1fr;margin-bottom:12px;" id="crf-tabs">
+          <button class="seg-btn ${activeTab === "elixir" ? "active" : ""}" data-crftab="elixir">${ELIXIR_ICON_HTML}<span>Эликсир${selElixirs.size ? ` (${selElixirs.size})` : ""}</span></button>
+          <button class="seg-btn ${activeTab === "arena" ? "active" : ""}" data-crftab="arena"><span>🏟</span><span>Арена${selArenas.size ? ` (${selArenas.size})` : ""}</span></button>
         </div>
+        ${
+          activeTab === "elixir"
+            ? `
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;overflow-y:auto;margin-bottom:14px;">
+            ${elixirOptions
+              .map((opt) => {
+                const checked = selElixirs.has(opt);
+                return `
+                  <div class="hs-check-row ${checked ? "checked" : ""}" data-crelx="${esc(opt)}" style="${checked ? "background:rgba(192,38,211,0.22);border-color:#e879f9;color:#ffffff;" : ""}">
+                    <span style="width:18px;text-align:center;">${checked ? "☑" : "☐"}</span>
+                    ${ELIXIR_ICON_HTML}
+                    <span style="font-weight:800;font-size:15px;">${esc(opt)}</span>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        `
+            : `
+          <div style="display:flex;flex-direction:column;gap:7px;overflow-y:auto;flex:1;margin-bottom:14px;">
+            ${arenaOptions
+              .map(([num, name]) => {
+                const checked = selArenas.has(num);
+                return `
+                  <div class="hs-check-row ${checked ? "checked" : ""}" data-crar="${num}" style="${checked ? "background:rgba(232,200,114,0.18);border-color:var(--gold);color:#ffffff;" : ""}">
+                    <span style="width:18px;text-align:center;">${checked ? "☑" : "☐"}</span>
+                    <span>🏟</span>
+                    <span style="font-weight:800;color:var(--gold);white-space:nowrap;">Арена ${num}</span>
+                    <span style="color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;">— ${esc(name)}</span>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        `
+        }
         <button class="btn-gold" id="crf-done" style="height:48px;">Готово</button>
       </div>
     `;
+    modal.querySelectorAll("[data-crftab]").forEach((btn) => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.crftab;
+        draw();
+      };
+    });
     const clr = modal.querySelector("#crf-clear");
     if (clr) {
       clr.onclick = () => {
-        selSet.clear();
+        selElixirs.clear();
+        selArenas.clear();
         draw();
         onApplied(true);
       };
@@ -1736,8 +1852,17 @@ function openCrElixirFilterModal(selSet, onApplied) {
     modal.querySelectorAll("[data-crelx]").forEach((row) => {
       row.onclick = () => {
         const val = row.dataset.crelx;
-        if (selSet.has(val)) selSet.delete(val);
-        else selSet.add(val);
+        if (selElixirs.has(val)) selElixirs.delete(val);
+        else selElixirs.add(val);
+        draw();
+        onApplied(false);
+      };
+    });
+    modal.querySelectorAll("[data-crar]").forEach((row) => {
+      row.onclick = () => {
+        const val = Number(row.dataset.crar);
+        if (selArenas.has(val)) selArenas.delete(val);
+        else selArenas.add(val);
         draw();
         onApplied(false);
       };
@@ -1757,6 +1882,7 @@ function abilityKindHex(kind) {
     case "gadget": return "#66bb6a";
     case "hypercharge": return "#c06bff";
     case "gear": return "#42a5f5";
+    case "buffy": return "#ff6ec7";
     default: return "#e8c872";
   }
 }
@@ -1793,8 +1919,9 @@ function showCardPreviewModal(card, appendToOverlay = false) {
   const abilities = Array.isArray(card.abilities) ? card.abilities : [];
   const skins = Array.isArray(card.skins) ? card.skins : [];
   const hasVoices = Array.isArray(card.voiceUrls) && card.voiceUrls.length > 0;
-  let activeIdx = -1; // Clash Royale: -1 = Обычная, 0..n = Эво/Герой
-  let brawlerTab = 0; // Brawl Stars: 0 = Боец, 1 = Способности, 2 = Скины
+  let activeIdx = -1; // Clash Royale: -1 = Обычная, 0..n = Эво/Герой, 999 = Описание
+  let brawlerTab = 0; // Brawl Stars: 0 = Боец, 1 = Способности, 2 = Скины; Minecraft: 0 = Моб, 1 = Яйцо, 2 = Описание, 3 = Дроп
+  let expandedAbilityIdx = -1;
 
   if (hasVoices) playRandomBrawlerVoice(card);
 
@@ -1817,10 +1944,21 @@ function showCardPreviewModal(card, appendToOverlay = false) {
     const modalStyle = isUltraModal ? "" : `--rc:${accent};`;
     const metaText = cat.hasElixir
       ? `${card.typeLabel || "Воин"} • ${card.rarityLabel || ""} • ${card.elixirLabel || "?"} эл.`
-      : `${card.typeLabel || ""} • ${card.rarityLabel || ""}`;
+      : cat.isMinecraft
+        ? `${card.typeLabel || "Моб"}`
+        : `${card.typeLabel || ""} • ${card.rarityLabel || ""}`;
 
     let topTabsHtml = "";
-    if (cat.hasElixir) {
+    if (cat.isMinecraft) {
+      topTabsHtml = `
+        <div class="variant-tabs">
+          <button class="variant-tab ${brawlerTab === 0 ? "active-base" : ""}" style="${brawlerTab === 0 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="0">Моб</button>
+          <button class="variant-tab ${brawlerTab === 1 ? "active-base" : ""}" style="${brawlerTab === 1 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="1">Яйцо</button>
+          <button class="variant-tab ${brawlerTab === 2 ? "active-base" : ""}" style="${brawlerTab === 2 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="2">Описание</button>
+          <button class="variant-tab ${brawlerTab === 3 ? "active-base" : ""}" style="${brawlerTab === 3 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="3">Дроп</button>
+        </div>
+      `;
+    } else if (cat.hasElixir) {
       const hasCrInfo = Boolean(card.description || (Array.isArray(card.stats) && card.stats.length > 0));
       if (variants.length > 0 || hasCrInfo) {
         topTabsHtml = `
@@ -1867,13 +2005,78 @@ function showCardPreviewModal(card, appendToOverlay = false) {
     }
 
     let bodyHtml = "";
-    if (cat.hasElixir && activeIdx === 999) {
+    if (cat.isMinecraft && brawlerTab === 1) {
+      bodyHtml = `
+        <div style="font-size:21px;font-weight:900;color:${rarityHex};">${esc(card.name)}</div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--text-sec);margin-top:4px;">Яйцо призыва</div>
+        ${
+          card.spawnEggFile
+            ? `<div class="mc-egg-box"><img src="assets/mc_eggs/${encodeURIComponent(card.spawnEggFile)}" alt="Яйцо призыва: ${esc(card.name)}" /></div>`
+            : `<div class="hs-desc-box" style="margin:18px 0;text-align:center;color:var(--text-sec);">У этого моба нет яйца призыва в обычном Minecraft</div>`
+        }
+        <div class="preview-close-trigger" style="font-size:13px;font-weight:700;color:var(--text-sec);margin-top:12px;cursor:pointer;">
+          Закрыть
+        </div>
+      `;
+    } else if (cat.isMinecraft && brawlerTab === 2) {
       const statsList = Array.isArray(card.stats) ? card.stats : [];
+      bodyHtml = `
+        <div style="font-size:21px;font-weight:900;color:${rarityHex};">${esc(card.name)}</div>
+        <div style="margin-top:6px;">
+          <span class="pill" style="font-weight:800;color:${rarityHex};border-color:${rarityHex}66;">${esc(card.typeLabel || "Моб")}</span>
+        </div>
+        <div class="abilities-list">
+          ${card.description ? `<div class="hs-desc-box" style="border-color:${rarityHex}55;">${esc(card.description)}</div>` : ""}
+          ${statsList
+            .map(
+              (st) => `
+            <div class="hs-meta-row">
+              <span style="color:#c4c4d2;font-weight:700;">${esc(st.label)}</span>
+              <span style="color:${rarityHex};font-weight:800;text-align:right;max-width:62%;">${esc(st.value)}</span>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+        <div class="preview-close-trigger" style="font-size:13px;font-weight:700;color:var(--text-sec);margin-top:12px;cursor:pointer;">
+          Закрыть
+        </div>
+      `;
+    } else if (cat.isMinecraft && brawlerTab === 3) {
+      const drops = Array.isArray(card.drops) ? card.drops : [];
+      bodyHtml = `
+        <div style="font-size:20px;font-weight:900;color:${rarityHex};">${esc(card.name)} • Дроп</div>
+        <div class="abilities-list">
+          ${
+            drops.length > 0
+              ? drops
+                  .map(
+                    (dr) => `
+                  <div class="mc-drop-row" style="border-color:${rarityHex}44;">
+                    <div class="mc-drop-top">
+                      <span class="mc-drop-item">${esc(dr.item)}</span>
+                      ${dr.amount ? `<span class="mc-drop-amt">${esc(dr.amount)}</span>` : ""}
+                    </div>
+                    ${dr.chance ? `<div class="mc-drop-chance">${esc(dr.chance)}</div>` : ""}
+                  </div>
+                `
+                  )
+                  .join("")
+              : `<div class="hs-desc-box" style="text-align:center;color:var(--text-sec);">С этого моба не выпадает предметов</div>`
+          }
+        </div>
+        <div class="preview-close-trigger" style="font-size:13px;font-weight:700;color:var(--text-sec);margin-top:12px;cursor:pointer;">
+          Закрыть
+        </div>
+      `;
+    } else if (cat.hasElixir && activeIdx === 999) {
+      const statsList = Array.isArray(card.stats) ? card.stats : [];
+      const arenaText = card.arenaLabel || (typeof card.arenaNum === "number" && card.arena ? `Арена ${card.arenaNum} • ${card.arena}` : card.arena);
       bodyHtml = `
         <div style="font-size:21px;font-weight:900;color:${rarityHex};">${esc(card.name)}</div>
         <div style="margin-top:6px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
           <span class="pill" style="font-weight:800;">${esc(card.typeLabel || "Воин")} • ${esc(card.rarityLabel || "")} • ${ELIXIR_ICON_HTML} ${esc(card.elixirLabel || "?")}</span>
-          ${card.arena ? `<span class="pill" style="font-weight:800;color:var(--text);border-color:var(--subtle-border);background:rgba(255,255,255,0.06);">🏟 ${esc(card.arena)}</span>` : ""}
+          ${arenaText ? `<span class="pill" style="font-weight:800;color:var(--text);border-color:var(--subtle-border);background:rgba(255,255,255,0.06);">🏟 ${esc(arenaText)}</span>` : ""}
         </div>
         <div class="abilities-list">
           ${card.description ? `<div class="hs-desc-box" style="border-color:${rarityHex}55;">${esc(card.description)}</div>` : ""}
@@ -1955,17 +2158,30 @@ function showCardPreviewModal(card, appendToOverlay = false) {
     } else if (abilities.length > 0 && brawlerTab === 1) {
       bodyHtml = `
           <div style="font-size:20px;font-weight:800;color:${rarityHex};">${esc(card.name)}</div>
+          <div style="font-size:11.5px;color:var(--text-sec);margin-top:3px;">Нажмите на способность, чтобы открыть описание</div>
           <div class="abilities-list">
+            ${card.description ? `<div class="hs-desc-box" style="border-color:${rarityHex}55;">${esc(card.description)}</div>` : ""}
             ${abilities
-              .map((ab) => {
+              .map((ab, idx) => {
                 const col = abilityKindHex(ab.kind);
+                const hasDesc = Boolean(ab.description);
+                const isExp = expandedAbilityIdx === idx && hasDesc;
+                const iconHtml = ab.icon
+                  ? `<img src="assets/brawl_abilities/${encodeURIComponent(ab.icon)}" alt="${esc(ab.name)}" loading="lazy" />`
+                  : ab.imageUrl
+                    ? `<img src="${esc(ab.imageUrl)}" alt="${esc(ab.name)}" referrerpolicy="no-referrer" loading="lazy" />`
+                    : "";
                 return `
-                  <div class="ability-row" style="border-color:${col}44;">
-                    ${ab.icon ? `<img src="assets/brawl_abilities/${encodeURIComponent(ab.icon)}" alt="${esc(ab.name)}" loading="lazy" />` : ""}
-                    <div>
-                      <div class="ability-kind" style="color:${col};">${esc(ab.kindLabel)}</div>
-                      <div class="ability-name">${esc(ab.name)}</div>
+                  <div class="ability-row ${hasDesc ? "clickable" : ""}" data-abidx="${idx}" style="border-color:${isExp ? col : `${col}44`};${isExp ? `background:rgba(20,20,28,0.96);` : ""}">
+                    <div class="ability-row-head">
+                      ${iconHtml}
+                      <div style="flex:1;min-width:0;">
+                        <div class="ability-kind" style="color:${col};">${esc(ab.kindLabel)}</div>
+                        <div class="ability-name">${esc(ab.name)}</div>
+                      </div>
+                      ${hasDesc ? `<span style="color:${col};font-size:13px;font-weight:800;flex-shrink:0;">${isExp ? "▴" : "▾"}</span>` : ""}
                     </div>
+                    ${isExp ? `<div class="ability-desc-body">${esc(ab.description)}</div>` : ""}
                   </div>
                 `;
               })
@@ -1998,9 +2214,10 @@ function showCardPreviewModal(card, appendToOverlay = false) {
           </div>
         `;
     } else {
+      const artCls = cat.isMinecraft ? "mc-art" : cat.isSquare ? "square-art" : "";
       const artHtml = card.emoji
         ? `<div class="loc-emoji-large preview-close-trigger" style="cursor:pointer;">${esc(card.emoji)}</div>`
-        : `<img src="${imgSrc}" alt="${esc(title)}" class="${hasVoices ? "preview-voice-trigger" : "preview-close-trigger"} ${cat.isSquare ? "square-art" : ""}" style="cursor:pointer;" />`;
+        : `<img src="${imgSrc}" alt="${esc(title)}" class="${hasVoices ? "preview-voice-trigger" : "preview-close-trigger"} ${artCls}" style="cursor:pointer;" />`;
       bodyHtml = `
           ${artHtml}
           <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;">
@@ -2010,6 +2227,7 @@ function showCardPreviewModal(card, appendToOverlay = false) {
           <div style="margin-top:8px;">
             <span class="pill" style="font-weight:800;">${esc(card.emoji ? card.typeLabel : metaText)}</span>
           </div>
+          ${!cat.hasElixir && !cat.isHearthstone && !cat.isMinecraft && card.description ? `<div class="hs-desc-box" style="margin-top:10px;border-color:${rarityHex}44;font-size:13px;">${esc(card.description)}</div>` : ""}
           <div class="preview-close-trigger" style="font-size:12.5px;font-weight:600;color:var(--text-sec);margin-top:8px;cursor:pointer;">
             ${hasVoices ? "Нажмите на бойца для фразы • Закрыть" : "Нажмите, чтобы закрыть"}
           </div>
@@ -2034,7 +2252,22 @@ function showCardPreviewModal(card, appendToOverlay = false) {
       btn.onclick = (e) => {
         e.stopPropagation();
         brawlerTab = Number(btn.dataset.btab);
+        expandedAbilityIdx = -1;
         drawContent();
+      };
+    });
+    modal.querySelectorAll("[data-abidx]").forEach((row) => {
+      row.onclick = (e) => {
+        e.stopPropagation();
+        const idx = Number(row.dataset.abidx);
+        const ab = abilities[idx];
+        if (!ab || !ab.description) return;
+        const listEl = modal.querySelector(".abilities-list");
+        const prevTop = listEl ? listEl.scrollTop : 0;
+        expandedAbilityIdx = expandedAbilityIdx === idx ? -1 : idx;
+        drawContent();
+        const newListEl = modal.querySelector(".abilities-list");
+        if (newListEl) newListEl.scrollTop = prevTop;
       };
     });
     modal.querySelectorAll(".preview-voice-trigger").forEach((el) => {
@@ -2086,23 +2319,47 @@ function smoothScrollToTop(scrollContainer, durationMs = 360) {
   requestAnimationFrame(step);
 }
 
-function collectActiveFilterTags(poolTab = state.hsPoolTab, locGroup = state.classicGroup, onMutate, crElixirs = state.crElixirFilter) {
+function collectActiveFilterTags(
+  poolTab = state.hsPoolTab,
+  locGroup = state.classicGroup,
+  onMutate,
+  crElixirs = state.crElixirFilter,
+  crArenas = state.crArenaFilter
+) {
   const cat = currentCat();
   const tags = [];
-  if (cat.hasElixir && crElixirs && crElixirs.size > 0) {
-    [...crElixirs]
-      .sort((a, b) => (Number(a) || 99) - (Number(b) || 99))
-      .forEach((elx) => {
-        tags.push({
-          id: `crelx_${elx}`,
-          label: `${elx} эл.`,
-          isElixir: true,
-          remove: () => {
-            crElixirs.delete(elx);
-            onMutate("elixir");
-          },
+  if (cat.hasElixir) {
+    if (crElixirs && crElixirs.size > 0) {
+      [...crElixirs]
+        .sort((a, b) => (Number(a) || 99) - (Number(b) || 99))
+        .forEach((elx) => {
+          tags.push({
+            id: `crelx_${elx}`,
+            label: `${elx} эл.`,
+            isElixir: true,
+            remove: () => {
+              crElixirs.delete(elx);
+              onMutate("elixir");
+            },
+          });
         });
-      });
+    }
+    if (crArenas && crArenas.size > 0) {
+      const aMap = getCrArenaMap();
+      [...crArenas]
+        .sort((a, b) => a - b)
+        .forEach((num) => {
+          const nm = aMap.get(num) || "";
+          tags.push({
+            id: `crar_${num}`,
+            label: nm ? `🏟 Арена ${num} • ${nm}` : `🏟 Арена ${num}`,
+            remove: () => {
+              crArenas.delete(num);
+              onMutate("arena");
+            },
+          });
+        });
+    }
   } else if (cat.isClassicSpy) {
     if (locGroup) {
       tags.push({
@@ -2321,16 +2578,18 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
     const y = sc ? sc.scrollTop : 0;
     renderDeckOverlay(true, y);
   };
-  const activeTags = collectActiveFilterTags(state.hsPoolTab, state.classicGroup, rerenderOverlayTop);
+  const activeTags = collectActiveFilterTags(state.hsPoolTab, state.classicGroup, rerenderOverlayTop, state.crElixirFilter, state.crArenaFilter);
   const hsFilterBar = cat.isClassicSpy
     ? renderClassicCatBarHtml("ov-locg-bar", state.classicGroup)
-    : !cat.isHearthstone
-      ? renderSortButtonsHtml(cat.sortModes, state.deckSort, "ovsort")
-      : state.hsPoolTab === "bg"
-        ? renderBgFilterBarHtml("ov-bgf-bar")
-        : state.hsPoolTab === "heroes"
-          ? renderHeroFilterBarHtml("ov-hf-bar")
-          : renderHsFilterBarHtml(state.hsFilter, "ov-hsf-bar");
+    : cat.isMinecraft
+      ? renderMcTabBarHtml("ov-mctab-bar", state.mcTab)
+      : !cat.isHearthstone
+        ? renderSortButtonsHtml(cat.sortModes, state.deckSort, "ovsort")
+        : state.hsPoolTab === "bg"
+          ? renderBgFilterBarHtml("ov-bgf-bar")
+          : state.hsPoolTab === "heroes"
+            ? renderHeroFilterBarHtml("ov-hf-bar")
+            : renderHsFilterBarHtml(state.hsFilter, "ov-hsf-bar");
   const countWord = cat.isHearthstone && state.hsPoolTab === "heroes" ? "героев" : cat.itemWord;
 
   overlayRoot.innerHTML = `
@@ -2347,7 +2606,7 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
           ${cat.isHearthstone ? renderHsSubTabsHtml("ov-hstab-bar") : ""}
           ${
             cat.hasElixir
-              ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("ov-cr-filter-btn", state.crElixirFilter)}</div>`
+              ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("ov-cr-filter-btn", state.crElixirFilter, state.crArenaFilter)}</div>`
               : cat.isHearthstone
                 ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderHsFilterToggleBtnHtml("ov-hs-filter-btn", state.hsPoolTab, state.hsFilterOpen)}</div>`
                 : `<input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />`
@@ -2420,6 +2679,16 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
         renderDeckOverlay();
       };
     }
+  } else if (cat.isMinecraft) {
+    const mcBar = document.getElementById("ov-mctab-bar");
+    if (mcBar) {
+      mcBar.onclick = (e) => {
+        const btn = e.target.closest("[data-mctab]");
+        if (!btn) return;
+        state.mcTab = btn.dataset.mctab;
+        renderDeckOverlay();
+      };
+    }
   } else if (cat.isHearthstone) {
     const ovHsToggle = document.getElementById("ov-hs-filter-btn");
     if (ovHsToggle) {
@@ -2480,7 +2749,7 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
     };
     const ovCrBtn = document.getElementById("ov-cr-filter-btn");
     if (ovCrBtn) {
-      ovCrBtn.onclick = () => openCrElixirFilterModal(state.crElixirFilter, (reset) => (reset ? rerenderOverlayTop() : renderDeckOverlay()));
+      ovCrBtn.onclick = () => openCrFilterModal(state.crElixirFilter, state.crArenaFilter, (reset) => (reset ? rerenderOverlayTop() : renderDeckOverlay()));
     }
   }
 
@@ -2498,11 +2767,13 @@ function openSpyGuessModal() {
   let sortMode = "name";
   let guessTab = state.hsPoolTab || "standard";
   let guessLocGroup = null;
+  let guessMcTab = "all";
   let guessHsFilterOpen = false;
   const guessCrElixirs = new Set();
+  const guessCrArenas = new Set();
 
   const drawGuessModal = (scrollToTopAfter = false, prevY = 0) => {
-    const initialList = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup, guessCrElixirs);
+    const initialList = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup, guessCrElixirs, guessCrArenas, guessMcTab);
     const guessHsBar =
       guessTab === "bg"
         ? renderBgFilterBarHtml("gbgf-bar")
@@ -2513,7 +2784,7 @@ function openSpyGuessModal() {
       <div class="modal-backdrop" id="guess-backdrop">
         <div class="glass-card" id="guess-card-host" style="position:relative;width:min(94vw,440px);height:84dvh;display:flex;flex-direction:column;border-color:rgba(229,57,53,0.55);margin:0;padding:14px;">
           <div class="row-between" style="margin-bottom:8px;">
-            <div style="font-size:18px;font-weight:700;color:var(--gold);">${cat.isClassicSpy ? "Угадать локацию" : cat.isHearthstone ? "Угадать карту / героя" : cat.hasElixir ? "Угадать карту" : "Угадать персонажа"}</div>
+            <div style="font-size:18px;font-weight:700;color:var(--gold);">${cat.isClassicSpy ? "Угадать локацию" : cat.isMinecraft ? "Угадать моба" : cat.isHearthstone ? "Угадать карту / героя" : cat.hasElixir ? "Угадать карту" : "Угадать персонажа"}</div>
             <button class="back-btn" id="guess-close" style="width:34px;height:34px;font-size:16px;">✕</button>
           </div>
           ${
@@ -2527,7 +2798,7 @@ function openSpyGuessModal() {
           }
           ${
             cat.hasElixir
-              ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderCrFilterBtnHtml("guess-cr-filter-btn", guessCrElixirs)}</div>`
+              ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderCrFilterBtnHtml("guess-cr-filter-btn", guessCrElixirs, guessCrArenas)}</div>`
               : cat.isHearthstone
                 ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderHsFilterToggleBtnHtml("guess-hs-filter-btn", guessTab, guessHsFilterOpen)}</div>`
                 : `<input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />`
@@ -2535,11 +2806,13 @@ function openSpyGuessModal() {
           ${
             cat.isClassicSpy
               ? renderClassicCatBarHtml("glocg-bar", guessLocGroup)
-              : cat.isHearthstone
-                ? guessHsFilterOpen
-                  ? `<div class="hs-filter-drawer">${guessHsBar}</div>`
-                  : ""
-                : renderSortButtonsHtml(cat.sortModes, sortMode, "gsort")
+              : cat.isMinecraft
+                ? renderMcTabBarHtml("gmctab-bar", guessMcTab)
+                : cat.isHearthstone
+                  ? guessHsFilterOpen
+                    ? `<div class="hs-filter-drawer">${guessHsBar}</div>`
+                    : ""
+                  : renderSortButtonsHtml(cat.sortModes, sortMode, "gsort")
           }
           <div style="overflow-y:auto;flex:1;margin-top:8px;" id="guess-scroll">
             <div class="deck-grid ${cat.isHearthstone ? "hs-grid" : ""}" id="guess-grid" style="margin-top:0;gap:8px;"></div>
@@ -2561,31 +2834,55 @@ function openSpyGuessModal() {
     const gridEl = document.getElementById("guess-grid");
     const cardHost = document.getElementById("guess-card-host");
     mountSmartDeckGrid(gridEl, initialList, scrollEl);
-    const guessTags = cat.isClassicSpy && guessLocGroup
-      ? [{ id: `gloc_${guessLocGroup}`, label: guessLocGroup, remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessLocGroup = null; drawGuessModal(true, y); } }]
-      : cat.hasElixir && guessCrElixirs.size > 0
-        ? [...guessCrElixirs].sort((a, b) => (Number(a) || 99) - (Number(b) || 99)).map((elx) => ({
-            id: `gcrelx_${elx}`,
-            label: `${elx} эл.`,
-            isElixir: true,
-            remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessCrElixirs.delete(elx); drawGuessModal(true, y); },
-          }))
-        : [];
+    const guessTags = [];
+    if (cat.isClassicSpy && guessLocGroup) {
+      guessTags.push({ id: `gloc_${guessLocGroup}`, label: guessLocGroup, remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessLocGroup = null; drawGuessModal(true, y); } });
+    }
+    if (cat.hasElixir && guessCrElixirs.size > 0) {
+      [...guessCrElixirs].sort((a, b) => (Number(a) || 99) - (Number(b) || 99)).forEach((elx) => {
+        guessTags.push({
+          id: `gcrelx_${elx}`,
+          label: `${elx} эл.`,
+          isElixir: true,
+          remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessCrElixirs.delete(elx); drawGuessModal(true, y); },
+        });
+      });
+    }
+    if (cat.hasElixir && guessCrArenas.size > 0) {
+      const aMap = getCrArenaMap();
+      [...guessCrArenas].sort((a, b) => a - b).forEach((num) => {
+        const nm = aMap.get(num) || "";
+        guessTags.push({
+          id: `gcrar_${num}`,
+          label: nm ? `🏟 Арена ${num} • ${nm}` : `🏟 Арена ${num}`,
+          remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessCrArenas.delete(num); drawGuessModal(true, y); },
+        });
+      });
+    }
     mountDeckScrollHelpers({ scrollContainer: scrollEl, hostParent: cardHost, tags: guessTags, requireConfirm: true, insideModal: true });
     if (scrollToTopAfter && scrollEl && prevY > 2) {
       scrollEl.scrollTop = prevY;
       smoothScrollToTop(scrollEl, 340);
     }
     const applyGuessUpdate = () => {
-      const sorted = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup, guessCrElixirs);
+      const sorted = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup, guessCrElixirs, guessCrArenas, guessMcTab);
       flipReorderDeckGrid(gridEl, sorted, sortMode, scrollEl);
     };
     const gCrBtn = document.getElementById("guess-cr-filter-btn");
     if (gCrBtn) {
-      gCrBtn.onclick = () => openCrElixirFilterModal(guessCrElixirs, (reset) => {
+      gCrBtn.onclick = () => openCrFilterModal(guessCrElixirs, guessCrArenas, (reset) => {
         const y = scrollEl ? scrollEl.scrollTop : 0;
         drawGuessModal(reset, y);
       });
+    }
+    const gmcBar = document.getElementById("gmctab-bar");
+    if (gmcBar) {
+      gmcBar.onclick = (e) => {
+        const btn = e.target.closest("[data-mctab]");
+        if (!btn) return;
+        guessMcTab = btn.dataset.mctab;
+        drawGuessModal();
+      };
     }
 
     const glocBar = document.getElementById("glocg-bar");
@@ -3007,6 +3304,17 @@ function renderCategories() {
           <div style="color:var(--gold);font-size:22px;">›</div>
         </div>
       </div>
+
+      <div class="glass-card gold clickable" id="cat-mc">
+        <div class="mode-row">
+          <img src="assets/cat_minecraft.png" alt="Minecraft" class="cat-icon" />
+          <div style="flex:1;">
+            <div class="mode-title" style="font-size:19px;">Minecraft</div>
+            <div class="mode-desc">${state.cardsByCat.minecraft.length} мобов • Мирные, враждебные и боссы</div>
+          </div>
+          <div style="color:var(--gold);font-size:22px;">›</div>
+        </div>
+      </div>
     </div>
   `;
 
@@ -3035,6 +3343,12 @@ function renderCategories() {
   document.getElementById("cat-hs").onclick = () => {
     state.category = "hearthstone";
     resetHsFilter();
+    state.route = "home";
+    render();
+  };
+  document.getElementById("cat-mc").onclick = () => {
+    state.category = "minecraft";
+    state.mcTab = "all";
     state.route = "home";
     render();
   };
@@ -3467,13 +3781,13 @@ function renderPassReveal() {
                 <img class="spy-art-large" src="assets/spy.jpg" alt="Шпион" style="margin:18px 0 14px;" />
                 <div style="font-size:26px;font-weight:900;color:var(--crimson);letter-spacing:2px;">ШПИОН</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:6px;">
-                  ${allies.length ? `Напарник: ${esc(allies.join(", "))}<br/>` : ""}${currentCat().isClassicSpy ? "Вы не знаете загаданную локацию. Маскируйтесь!" : currentCat().isHearthstone ? "Вы не знаете карту/героя Hearthstone. Маскируйтесь!" : currentCat().hasElixir ? "Вы не знаете карту Clash Royale. Маскируйтесь!" : "Вы не знаете персонажа Brawl Stars. Маскируйтесь!"}
+                  ${allies.length ? `Напарник: ${esc(allies.join(", "))}<br/>` : ""}${currentCat().isClassicSpy ? "Вы не знаете загаданную локацию. Маскируйтесь!" : currentCat().isMinecraft ? "Вы не знаете загаданного моба Minecraft. Маскируйтесь!" : currentCat().isHearthstone ? "Вы не знаете карту/героя Hearthstone. Маскируйтесь!" : currentCat().hasElixir ? "Вы не знаете карту Clash Royale. Маскируйтесь!" : "Вы не знаете персонажа Brawl Stars. Маскируйтесь!"}
                 </div>
               `
                 : `
-                ${r.card.emoji ? `<div class="loc-emoji-large">${esc(r.card.emoji)}</div>` : `<img class="card-art-large" src="${cardImgUrl(r.card)}" alt="${esc(r.card.name)}" style="margin:14px 0 12px;" />`}
+                ${r.card.emoji ? `<div class="loc-emoji-large">${esc(r.card.emoji)}</div>` : `<img class="card-art-large" src="${cardImgUrl(r.card)}" alt="${esc(r.card.name)}" style="margin:14px 0 12px;${currentCat().isMinecraft ? "object-fit:contain;padding:10px;background:rgba(5,5,7,0.55);" : ""}" />`}
                 <div style="font-size:24px;font-weight:900;color:var(--gold);">${esc(r.card.name)}</div>
-                <div style="font-size:13.5px;font-weight:600;color:var(--text-sec);margin-top:4px;">${currentCat().isClassicSpy ? `${esc(r.card.typeLabel)} • Вычислите шпиона, не называя локацию` : "Вычислите шпиона, не называя карту"}</div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text-sec);margin-top:4px;">${currentCat().isClassicSpy ? `${esc(r.card.typeLabel)} • Вычислите шпиона, не называя локацию` : currentCat().isMinecraft ? `${esc(r.card.typeLabel)} • Вычислите шпиона, не называя моба` : "Вычислите шпиона, не называя карту"}</div>
               `
             }
           </div>
@@ -3566,7 +3880,7 @@ function renderPassPlay() {
       <button class="btn-outline" id="btn-open-deck-overlay">🃏 Открыть ${esc(currentCat().deckTitle.toLowerCase())} (${activeCards().length})</button>
 
       <div style="margin-top:auto;padding-top:20px;">
-        <button class="btn-gold" id="btn-reveal-round">👁 ${currentCat().hasElixir ? "Раскрыть шпиона и карту" : "Раскрыть шпиона и бойца"}</button>
+        <button class="btn-gold" id="btn-reveal-round">👁 ${currentCat().isClassicSpy ? "Раскрыть шпиона и локацию" : currentCat().isMinecraft ? "Раскрыть шпиона и моба" : currentCat().hasElixir || currentCat().isHearthstone ? "Раскрыть шпиона и карту" : "Раскрыть шпиона и бойца"}</button>
       </div>
     </div>
   `;
@@ -3611,12 +3925,12 @@ function renderPassResult() {
       </div>
 
       <div class="glass-card gold" style="text-align:center;padding:20px;">
-        <span class="pill">${currentCat().isClassicSpy ? "ЗАГАДАННАЯ ЛОКАЦИЯ" : currentCat().hasElixir ? "ЗАГАДАННАЯ КАРТА" : "ЗАГАДАННЫЙ ПЕРСОНАЖ"}</span>
+        <span class="pill">${currentCat().isClassicSpy ? "ЗАГАДАННАЯ ЛОКАЦИЯ" : currentCat().isMinecraft ? "ЗАГАДАННЫЙ МОБ" : currentCat().hasElixir || currentCat().isHearthstone ? "ЗАГАДАННАЯ КАРТА" : "ЗАГАДАННЫЙ ПЕРСОНАЖ"}</span>
         ${
           r.card.emoji
             ? `<div class="loc-emoji-large">${esc(r.card.emoji)}</div>`
             : `<div style="margin:16px auto 12px;width:78%;max-width:280px;">
-                <img src="${cardImgUrl(r.card)}" alt="${esc(r.card.name)}" style="width:100%;aspect-ratio:${currentCat().isSquare ? "1/1" : "97/120"};object-fit:${currentCat().isSquare ? "cover" : "fill"};border-radius:18px;display:block;" />
+                <img src="${cardImgUrl(r.card)}" alt="${esc(r.card.name)}" style="width:100%;aspect-ratio:${currentCat().isSquare ? "1/1" : "97/120"};object-fit:${currentCat().isMinecraft ? "contain" : currentCat().isSquare ? "cover" : "fill"};${currentCat().isMinecraft ? "padding:12px;background:rgba(5,5,7,0.55);" : ""}border-radius:18px;display:block;" />
               </div>`
         }
         <div style="font-size:26px;font-weight:800;color:var(--gold);">${esc(r.card.name)}</div>
@@ -3667,13 +3981,22 @@ function renderPassResult() {
 }
 
 function renderOnlineHub() {
+  const cat = currentCat();
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
         <button class="back-btn" id="back-home">←</button>
         <div>
-          <div class="topbar-sub">Можно играть на расстоянии</div>
+          <div class="topbar-sub">Шпион • ${esc(cat.title)}</div>
           <div class="topbar-title">Онлайн по коду</div>
+        </div>
+      </div>
+
+      <div class="lobby-game-banner">
+        <img src="${cat.icon}" alt="${esc(cat.title)}" style="${cat.isClassicSpy ? "background:#fff;" : ""}" />
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold);">Выбранный режим</div>
+          <div style="font-size:17px;font-weight:800;color:var(--text);margin-top:2px;">Шпион • ${esc(cat.title)}</div>
         </div>
       </div>
 
@@ -3826,7 +4149,12 @@ function renderOnlineRoom() {
       </div>
 
       <div class="glass-card">
-        <div style="font-weight:700;margin-bottom:10px;">Игроки (${players.length})</div>
+        <div class="row-between" style="margin-bottom:10px;">
+          <div style="font-weight:700;">Игроки</div>
+          <span class="pill ${players.length >= 3 ? "emerald" : ""}" style="font-size:12px;padding:4px 10px;">
+            ${players.length}/3 ${players.length >= 3 ? "✓ Готово" : "мин."}
+          </span>
+        </div>
         ${players
           .map(
             (p, i) => `
@@ -3913,7 +4241,16 @@ function renderOnlineRoom() {
               ? `<button class="btn-gold" id="btn-online-start" ${players.length < 3 || (currentCat().isHearthstone && !hasAnyHsPool()) ? "disabled" : ""}>
                   ${currentCat().isHearthstone && !hasAnyHsPool() ? "Включите хотя бы один список" : players.length < 3 ? `Ожидание игроков (${players.length}/3)` : "▶ Начать раунд"}
                 </button>`
-              : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ожидаем старт игры «Шпион • ${esc(roomCat.title)}» от организатора...</div>`
+              : `<div class="glass-card" style="text-align:center;">
+                  <div style="margin-bottom:8px;">
+                    <span class="pill ${players.length >= 3 ? "emerald" : ""}" style="font-size:13px;padding:5px 12px;">
+                      Участников: ${players.length}/3 ${players.length >= 3 ? "✓" : ""}
+                    </span>
+                  </div>
+                  <div style="color:var(--text-sec);font-size:14px;">
+                    ${players.length >= 3 ? `Минимум набран! Ожидаем старт «Шпион • ${esc(roomCat.title)}» от организатора...` : `Ожидаем игроков и старт «Шпион • ${esc(roomCat.title)}» от организатора...`}
+                  </div>
+                </div>`
           }
         `;
       })()}
@@ -3949,11 +4286,11 @@ function renderOnlineRoom() {
                 <img class="spy-art-large" src="assets/spy.jpg" alt="Шпион" style="margin:18px 0 14px;" />
                 <div style="font-size:26px;font-weight:900;color:var(--crimson);letter-spacing:2px;">ШПИОН</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:6px;">
-                  ${allies.length ? `Напарник: ${esc(allies.join(", "))}<br/>` : ""}${currentCat().isClassicSpy ? "Слушайте подсказки и угадайте загаданную локацию!" : currentCat().isHearthstone ? "Слушайте подсказки и угадайте карту/героя Hearthstone!" : currentCat().hasElixir ? "Слушайте подсказки и угадайте карту Clash Royale!" : "Слушайте подсказки и угадайте персонажа Brawl Stars!"}
+                  ${allies.length ? `Напарник: ${esc(allies.join(", "))}<br/>` : ""}${roomCat.isClassicSpy ? "Слушайте подсказки и угадайте загаданную локацию!" : roomCat.isMinecraft ? "Слушайте подсказки и угадайте загаданного моба Minecraft!" : roomCat.isHearthstone ? "Слушайте подсказки и угадайте карту/героя Hearthstone!" : roomCat.hasElixir ? "Слушайте подсказки и угадайте карту Clash Royale!" : "Слушайте подсказки и угадайте персонажа Brawl Stars!"}
                 </div>
               `
                 : `
-                ${card ? (card.emoji ? `<div class="loc-emoji-large">${esc(card.emoji)}</div>` : `<img class="card-art-large" src="${cardImgUrl(card)}" alt="${esc(card.name)}" style="margin:14px 0 12px;" />`) : ""}
+                ${card ? (card.emoji ? `<div class="loc-emoji-large">${esc(card.emoji)}</div>` : `<img class="card-art-large" src="${cardImgUrl(card)}" alt="${esc(card.name)}" style="margin:14px 0 12px;${roomCat.isMinecraft ? "object-fit:contain;padding:10px;background:rgba(5,5,7,0.55);" : ""}" />`) : ""}
                 <div style="font-size:24px;font-weight:800;color:var(--gold);">${esc(r.cardName)}</div>
               `
             }
@@ -3962,8 +4299,8 @@ function renderOnlineRoom() {
       </div>
 
       <button class="btn-gold" id="btn-online-vote" style="margin-top:18px;">🗳 Начать голосование</button>
-      ${isSpy ? `<button class="btn-outline crimson" id="btn-online-guess" style="margin-top:10px;">🎯 Угадать карту (Шпион)</button>` : ""}
-      <button class="btn-outline" id="btn-online-deck" style="margin-top:10px;">🃏 Открыть колоду</button>
+      ${isSpy ? `<button class="btn-outline crimson" id="btn-online-guess" style="margin-top:10px;">🎯 ${roomCat.isClassicSpy ? "Угадать локацию" : roomCat.isMinecraft ? "Угадать моба" : roomCat.hasElixir || roomCat.isHearthstone ? "Угадать карту" : "Угадать персонажа"} (Шпион)</button>` : ""}
+      <button class="btn-outline" id="btn-online-deck" style="margin-top:10px;">🃏 Открыть ${esc(roomCat.deckTitle.toLowerCase())}</button>
       ${isHost ? `<button class="btn-outline" id="btn-online-reveal" style="margin-top:10px;">👁 Завершить и раскрыть карты</button>` : ""}
     `;
   } else if (r.phase === "VOTING") {
@@ -4002,7 +4339,7 @@ function renderOnlineRoom() {
           card
             ? card.emoji
               ? `<div class="loc-emoji-large">${esc(card.emoji)}</div>`
-              : `<div style="margin:14px auto 12px;width:78%;max-width:280px;"><img src="${cardImgUrl(card)}" style="width:100%;aspect-ratio:${currentCat().isSquare ? "1/1" : "97/120"};object-fit:${currentCat().isSquare ? "cover" : "fill"};border-radius:18px;display:block;" /></div>`
+              : `<div style="margin:14px auto 12px;width:78%;max-width:280px;"><img src="${cardImgUrl(card)}" style="width:100%;aspect-ratio:${roomCat.isSquare ? "1/1" : "97/120"};object-fit:${roomCat.isMinecraft ? "contain" : roomCat.isSquare ? "cover" : "fill"};${roomCat.isMinecraft ? "padding:12px;background:rgba(5,5,7,0.55);" : ""}border-radius:18px;display:block;" /></div>`
             : ""
         }
         <div style="font-size:26px;font-weight:800;color:var(--gold);">${esc(r.cardName)}</div>
@@ -4037,7 +4374,7 @@ function renderOnlineRoom() {
       <div class="topbar">
         <button class="back-btn" id="online-leave">←</button>
         <div>
-          <div class="topbar-sub">${r.phase === "LOBBY" ? `Шпион • ${esc(roomCat.title)}` : esc(r.roomName)}</div>
+          <div class="topbar-sub">Шпион • ${esc(roomCat.title)}</div>
           <div class="topbar-title">Код: ${esc(r.code)}</div>
         </div>
         ${onlineTopCornerHtml}
@@ -4161,16 +4498,18 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
     const y = window.scrollY;
     renderDeck(true, y);
   };
-  const activeTags = collectActiveFilterTags(state.hsPoolTab, state.classicGroup, rerenderDeckTop);
+  const activeTags = collectActiveFilterTags(state.hsPoolTab, state.classicGroup, rerenderDeckTop, state.crElixirFilter, state.crArenaFilter);
   const filterOrSortHtml = cat.isClassicSpy
     ? renderClassicCatBarHtml("locg-deck-bar", state.classicGroup)
-    : !cat.isHearthstone
-      ? renderSortButtonsHtml(cat.sortModes, state.deckSort, "dsort")
-      : state.hsPoolTab === "bg"
-        ? renderBgFilterBarHtml("bgf-deck-bar")
-        : state.hsPoolTab === "heroes"
-          ? renderHeroFilterBarHtml("hf-deck-bar")
-          : renderHsFilterBarHtml(state.hsFilter, "hsf-deck-bar");
+    : cat.isMinecraft
+      ? renderMcTabBarHtml("mctab-deck-bar", state.mcTab)
+      : !cat.isHearthstone
+        ? renderSortButtonsHtml(cat.sortModes, state.deckSort, "dsort")
+        : state.hsPoolTab === "bg"
+          ? renderBgFilterBarHtml("bgf-deck-bar")
+          : state.hsPoolTab === "heroes"
+            ? renderHeroFilterBarHtml("hf-deck-bar")
+            : renderHsFilterBarHtml(state.hsFilter, "hsf-deck-bar");
 
   appEl.innerHTML = `
     <div class="screen">
@@ -4184,7 +4523,7 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
       ${cat.isHearthstone ? renderHsSubTabsHtml("hstab-deck-bar") : ""}
       ${
         cat.hasElixir
-          ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("deck-cr-filter-btn", state.crElixirFilter)}</div>`
+          ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("deck-cr-filter-btn", state.crElixirFilter, state.crArenaFilter)}</div>`
           : cat.isHearthstone
             ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderHsFilterToggleBtnHtml("deck-hs-filter-btn", state.hsPoolTab, state.hsFilterOpen)}</div>`
             : `<input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />`
@@ -4251,6 +4590,16 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
         if (!btn) return;
         const g = btn.dataset.locg || null;
         state.classicGroup = state.classicGroup === g ? null : g;
+        renderDeck();
+      };
+    }
+  } else if (cat.isMinecraft) {
+    const mcBar = document.getElementById("mctab-deck-bar");
+    if (mcBar) {
+      mcBar.onclick = (e) => {
+        const btn = e.target.closest("[data-mctab]");
+        if (!btn) return;
+        state.mcTab = btn.dataset.mctab;
         renderDeck();
       };
     }
@@ -4325,7 +4674,7 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
     };
     const crFilterBtn = document.getElementById("deck-cr-filter-btn");
     if (crFilterBtn) {
-      crFilterBtn.onclick = () => openCrElixirFilterModal(state.crElixirFilter, (reset) => (reset ? rerenderDeckTop() : renderDeck()));
+      crFilterBtn.onclick = () => openCrFilterModal(state.crElixirFilter, state.crArenaFilter, (reset) => (reset ? rerenderDeckTop() : renderDeck()));
     }
   }
 
@@ -4342,6 +4691,7 @@ function renderRules() {
   const isClassic = cat.id === "classic_spy";
   const isBrawl = cat.id === "brawl_stars";
   const isHs = cat.id === "hearthstone";
+  const isMc = cat.id === "minecraft";
   const blocks = isClassic
     ? [
         [
@@ -4363,6 +4713,29 @@ function renderRules() {
           "Шаг 04",
           "Победа шпиона",
           "Не выдайте себя на голосовании ИЛИ в любой момент рискните и точно назовите загаданную локацию из списка.",
+        ],
+      ]
+    : isMc
+    ? [
+        [
+          "Шаг 01",
+          "Раздача мобов Minecraft",
+          "Все мирные игроки получают одного и того же моба из оригинального Minecraft. Шпион моба не знает и должен маскироваться.",
+        ],
+        [
+          "Шаг 02",
+          "Вопросы и намёки",
+          "Игроки по очереди задают вопросы о мобе: мирный он, нейтральный или враждебный, в каком измерении и биоме спаунится (Обычный мир, Незер, Край), сколько у него здоровья, какой дроп с него падает, есть ли яйцо призыва или приручение. Называть моба напрямую нельзя!",
+        ],
+        [
+          "Шаг 03",
+          "Победа мирных",
+          "Вычислите шпиона по неточным или слишком общим ответам и проголосуйте против него.",
+        ],
+        [
+          "Шаг 04",
+          "Победа шпиона",
+          "Останьтесь незамеченным на голосовании ИЛИ рискните в любой момент и точно выберите загаданного моба из списка.",
         ],
       ]
     : isHs
@@ -4487,13 +4860,14 @@ async function init() {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
   try {
-    const [locRes, crRes, bsRes, hsRes, bgRes, heroRes] = await Promise.all([
+    const [locRes, crRes, bsRes, hsRes, bgRes, heroRes, mcRes] = await Promise.all([
       fetch("assets/classic_spy.json"),
       fetch("assets/cards.json"),
       fetch("assets/brawlers.json"),
       fetch("assets/hearthstone.json"),
       fetch("assets/hs_bg.json"),
       fetch("assets/hs_heroes.json"),
+      fetch("assets/minecraft.json"),
     ]);
     const loc = await locRes.json();
     const cr = await crRes.json();
@@ -4501,12 +4875,14 @@ async function init() {
     const hs = await hsRes.json();
     const bg = await bgRes.json();
     const heroes = await heroRes.json();
+    const mc = await mcRes.json();
     state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "" }));
     state.cardsByCat.clash_royale = cr.map((c) => ({ ...c, _folder: "cards" }));
     state.cardsByCat.brawl_stars = bs.map((c) => ({ ...c, _folder: "brawlers" }));
     state.cardsByCat.hearthstone = hs.map((c) => ({ ...c, _folder: "hs_cards" }));
     state.cardsByCat.hs_bg = bg.map((c) => ({ ...c, _folder: "hs_bg" }));
     state.cardsByCat.hs_heroes = heroes.map((c) => ({ ...c, _folder: "hs_heroes" }));
+    state.cardsByCat.minecraft = mc.map((c) => ({ ...c, _folder: "mc_mobs" }));
   } catch {
     state.cardsByCat.classic_spy = [];
     state.cardsByCat.clash_royale = [];
@@ -4514,6 +4890,7 @@ async function init() {
     state.cardsByCat.hearthstone = [];
     state.cardsByCat.hs_bg = [];
     state.cardsByCat.hs_heroes = [];
+    state.cardsByCat.minecraft = [];
   }
   render();
 }

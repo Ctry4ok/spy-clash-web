@@ -1055,19 +1055,19 @@ export function renderMafiaRoom(appEl) {
   const isMod = r.moderatorId === myId;
 
   const phaseLabels = {
-    LOBBY: "Лобби • ожидание игроков",
-    ROLE_SETUP: "Распределение ролей",
-    ROLE_REVEAL: "Раздача ролей",
-    NIGHT: `🌙 Ночь ${r.nightNumber}`,
-    NIGHT_SUMMARY: `🌅 Итоги ${r.nightNumber}-й ночи`,
-    DAY: `☀️ День ${r.dayNumber} • Обсуждение`,
-    NOMINATION: `☀️ День ${r.dayNumber} • Выставление`,
-    VOTING: `🗳 День ${r.dayNumber} • Голосование`,
-    VOTE_TIE: "⚖️ Ничья по голосам",
-    EXILE_CHOICE: "⚖️ Изгнание игрока",
-    DAY_DONE: `🌆 Итог дня ${r.dayNumber}`,
-    MODERATOR_DECISION: "⚔️ Дуэль 1 на 1 • Выбор ведущего",
-    FINISHED: "🏆 Партия завершена",
+    LOBBY: "Мафия • Лобби",
+    ROLE_SETUP: "Мафия • Распределение ролей",
+    ROLE_REVEAL: "Мафия • Раздача ролей",
+    NIGHT: `Мафия • 🌙 Ночь ${r.nightNumber}`,
+    NIGHT_SUMMARY: `Мафия • 🌅 Итоги ${r.nightNumber}-й ночи`,
+    DAY: `Мафия • ☀️ День ${r.dayNumber}`,
+    NOMINATION: `Мафия • Выставление`,
+    VOTING: `Мафия • 🗳 Голосование`,
+    VOTE_TIE: "Мафия • ⚖️ Ничья",
+    EXILE_CHOICE: "Мафия • ⚖️ Изгнание",
+    DAY_DONE: `Мафия • 🌆 Итог дня ${r.dayNumber}`,
+    MODERATOR_DECISION: "Мафия • ⚔️ Дуэль 1 на 1",
+    FINISHED: "Мафия • 🏆 Партия завершена",
   };
 
   let bodyHtml = "";
@@ -1091,7 +1091,10 @@ export function renderMafiaRoom(appEl) {
       </div>
 
       <div class="glass-card">
-        <div style="font-weight:700;margin-bottom:10px;">Игроки (${players.length}) • минимум 4</div>
+        <div class="row-between" style="margin-bottom:10px;">
+          <div style="font-weight:700;">Игроки</div>
+          <span class="pill ${players.length >= 4 ? "emerald" : ""}" style="font-weight:800;">${players.length}/4 ${players.length >= 4 ? "✓ Готово" : "мин."}</span>
+        </div>
         ${players
           .map(
             (p, i) => `
@@ -1163,7 +1166,10 @@ export function renderMafiaRoom(appEl) {
               ? `<button class="btn-gold" id="m-start-lobby" ${players.length < 4 ? "disabled" : ""}>
                   ${players.length < 4 ? `Ожидание игроков (${players.length}/4)` : "▶ Начать игру"}
                 </button>`
-              : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ожидаем старт игры «Мафия» от организатора...</div>`
+              : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">
+                  <div>Ожидаем старт игры «Мафия» от организатора...</div>
+                  <div style="margin-top:8px;"><span class="pill ${players.length >= 4 ? "emerald" : ""}" style="font-weight:800;">Участников: ${players.length}/4</span></div>
+                </div>`
           }
         `;
       })()}
