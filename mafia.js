@@ -847,7 +847,7 @@ export function renderMafiaHub(appEl) {
   `;
 
   document.getElementById("mhub-back").onclick = () => {
-    deps.setRoute("start");
+    deps.setRoute("games");
     renderHostApp();
   };
   document.getElementById("mhub-cards").onclick = () => {

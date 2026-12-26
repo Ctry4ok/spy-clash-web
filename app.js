@@ -1,5 +1,7 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=32";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=32";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=33";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=33";
+
+const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -169,8 +171,9 @@ const state = {
     tavernCoins: new Set(),
   },
   heroArmorFilter: new Set(),
+  crElixirFilter: new Set(),
   vibrationEnabled: loadVibrationPref(),
-  route: "start", // start | categories | settings | home | pass_count | pass_names | pass_reveal | pass_play | pass_result | online_hub | online_room | deck | rules
+  route: "start", // start | games | categories | settings | home | pass_count | pass_names | pass_reveal | pass_play | pass_result | online_hub | online_room | deck | rules
   // Pass & Play
   playerCount: 4,
   spyCount: 1,
@@ -330,7 +333,7 @@ function matchesHsFilter(card, f = state.hsFilter) {
   return true;
 }
 
-function getSortedDeckCards(searchText, sortMode, hsFilterObj = state.hsFilter, poolTab = state.hsPoolTab, locGroup = state.classicGroup) {
+function getSortedDeckCards(searchText, sortMode, hsFilterObj = state.hsFilter, poolTab = state.hsPoolTab, locGroup = state.classicGroup, crElixirs = state.crElixirFilter) {
   const cat = currentCat();
   const q = (searchText || "").trim().toLowerCase();
   const list = cat.isHearthstone ? activeHsDeckCards(poolTab) : activeCards();
@@ -352,6 +355,9 @@ function getSortedDeckCards(searchText, sortMode, hsFilterObj = state.hsFilter, 
     }
     base = base.filter((c) => matchesHsFilter(c, hsFilterObj));
     return base.sort((a, b) => (a.elixir ?? 0) - (b.elixir ?? 0) || a.name.localeCompare(b.name, "ru"));
+  }
+  if (cat.hasElixir && crElixirs && crElixirs.size > 0) {
+    base = base.filter((c) => crElixirs.has(String(c.elixirLabel ?? c.elixir ?? "?")));
   }
   if (sortMode === "elixir" && cat.hasElixir) {
     return base.sort(
@@ -1621,16 +1627,97 @@ function openHsFilterModal(groupKey, f, onApplied) {
 
 function renderSortButtonsHtml(sortModes, activeMode, dataAttr) {
   const segClass = sortModes.length === 4 ? "segmented seg-4" : "segmented";
+  const iconFor = (id) => {
+    switch (id) {
+      case "name": return `<span>🔤</span>`;
+      case "elixir": return ELIXIR_ICON_HTML;
+      case "rarity": return `<span>💎</span>`;
+      case "type": return `<span>⚔️</span>`;
+      default: return "";
+    }
+  };
   return `
+    <div class="sort-section-label">↕ Сортировка</div>
     <div class="${segClass}" style="margin-top:10px;" id="${dataAttr}-bar">
       ${sortModes
         .map(
           (m) =>
-            `<button class="seg-btn ${activeMode === m.id ? "active" : ""}" data-${dataAttr}="${m.id}">${m.label}</button>`
+            `<button class="seg-btn ${activeMode === m.id ? "active" : ""}" data-${dataAttr}="${m.id}">${iconFor(m.id)}<span>${m.label}</span></button>`
         )
         .join("")}
     </div>
   `;
+}
+
+function renderCrFilterBtnHtml(btnId, selSet = state.crElixirFilter) {
+  const cnt = selSet.size;
+  return `
+    <button type="button" class="cr-filter-btn ${cnt > 0 ? "active" : ""}" id="${btnId}">
+      <span>🎛</span>${ELIXIR_ICON_HTML}<span>${cnt > 0 ? `Фильтр (${cnt})` : "Фильтр"}</span>
+    </button>
+  `;
+}
+
+function openCrElixirFilterModal(selSet, onApplied) {
+  const cards = state.cardsByCat.clash_royale || [];
+  const valMap = new Map();
+  cards.forEach((c) => {
+    const lbl = String(c.elixirLabel ?? c.elixir ?? "?");
+    const num = typeof c.elixir === "number" ? c.elixir : 99;
+    if (!valMap.has(lbl)) valMap.set(lbl, num);
+  });
+  const options = [...valMap.entries()].sort((a, b) => a[1] - b[1]).map((e) => e[0]);
+
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  const draw = () => {
+    modal.innerHTML = `
+      <div class="glass-card gold" style="width:min(90vw,380px);max-height:80dvh;display:flex;flex-direction:column;margin:0;padding:18px;border-color:rgba(216,118,255,0.65);">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:7px;font-size:18px;font-weight:800;color:#f3d4ff;">
+            ${ELIXIR_ICON_HTML}<span>Фильтр по эликсиру</span>
+          </div>
+          ${selSet.size > 0 ? `<button id="crf-clear" style="background:none;border:none;color:var(--crimson);font-weight:800;cursor:pointer;">Сбросить</button>` : ""}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;overflow-y:auto;margin-bottom:14px;">
+          ${options
+            .map((opt) => {
+              const checked = selSet.has(opt);
+              return `
+                <div class="hs-check-row ${checked ? "checked" : ""}" data-crelx="${esc(opt)}" style="${checked ? "background:rgba(192,38,211,0.22);border-color:#e879f9;color:#ffffff;" : ""}">
+                  <span style="width:18px;text-align:center;">${checked ? "☑" : "☐"}</span>
+                  ${ELIXIR_ICON_HTML}
+                  <span style="font-weight:800;font-size:15px;">${esc(opt)}</span>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+        <button class="btn-gold" id="crf-done" style="height:48px;">Готово</button>
+      </div>
+    `;
+    const clr = modal.querySelector("#crf-clear");
+    if (clr) {
+      clr.onclick = () => {
+        selSet.clear();
+        draw();
+        onApplied(true);
+      };
+    }
+    modal.querySelectorAll("[data-crelx]").forEach((row) => {
+      row.onclick = () => {
+        const val = row.dataset.crelx;
+        if (selSet.has(val)) selSet.delete(val);
+        else selSet.add(val);
+        draw();
+        onApplied(false);
+      };
+    });
+    modal.querySelector("#crf-done").onclick = () => modal.remove();
+  };
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  overlayRoot.appendChild(modal);
+  draw();
 }
 
 function abilityKindHex(kind) {
@@ -1691,7 +1778,7 @@ function showCardPreviewModal(card, appendToOverlay = false) {
   };
 
   const drawContent = () => {
-    const v = activeIdx >= 0 ? variants[activeIdx] : null;
+    const v = activeIdx >= 0 && activeIdx < variants.length ? variants[activeIdx] : null;
     const imgSrc = v ? variantImgUrl(v) : cardImgUrl(card);
     const title = v ? (v.name || card.name) : card.name;
     const rarityHex = rarityHexCss(card.rarity);
@@ -1704,7 +1791,23 @@ function showCardPreviewModal(card, appendToOverlay = false) {
       : `${card.typeLabel || ""} • ${card.rarityLabel || ""}`;
 
     let topTabsHtml = "";
-    if (variants.length > 0) {
+    if (cat.hasElixir) {
+      const hasCrInfo = Boolean(card.description || (Array.isArray(card.stats) && card.stats.length > 0));
+      if (variants.length > 0 || hasCrInfo) {
+        topTabsHtml = `
+          <div class="variant-tabs">
+            <button class="variant-tab ${activeIdx === -1 ? "active-base" : ""}" style="${activeIdx === -1 ? `background:${rarityHex};color:#050507;` : ""}" data-vidx="-1">${variants.length > 0 ? "Обычная" : "Карта"}</button>
+            ${variants
+              .map(
+                (item, idx) =>
+                  `<button class="variant-tab ${activeIdx === idx ? (item.kind === "evo" ? "active-evo" : "active-hero") : ""}" data-vidx="${idx}">${esc(item.label)}</button>`
+              )
+              .join("")}
+            ${hasCrInfo ? `<button class="variant-tab ${activeIdx === 999 ? "active-base" : ""}" style="${activeIdx === 999 ? `background:${rarityHex};color:#050507;` : ""}" data-vidx="999">Описание</button>` : ""}
+          </div>
+        `;
+      }
+    } else if (variants.length > 0) {
       topTabsHtml = `
         <div class="variant-tabs">
           <button class="variant-tab ${activeIdx === -1 ? "active-base" : ""}" data-vidx="-1">Обычная</button>
@@ -1735,7 +1838,32 @@ function showCardPreviewModal(card, appendToOverlay = false) {
     }
 
     let bodyHtml = "";
-    if (cat.isHearthstone && brawlerTab === 1) {
+    if (cat.hasElixir && activeIdx === 999) {
+      const statsList = Array.isArray(card.stats) ? card.stats : [];
+      bodyHtml = `
+        <div style="font-size:21px;font-weight:900;color:${rarityHex};">${esc(card.name)}</div>
+        <div style="margin-top:6px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
+          <span class="pill" style="font-weight:800;">${esc(card.typeLabel || "Воин")} • ${esc(card.rarityLabel || "")} • ${ELIXIR_ICON_HTML} ${esc(card.elixirLabel || "?")}</span>
+          ${card.arena ? `<span class="pill" style="font-weight:800;color:var(--text);border-color:var(--subtle-border);background:rgba(255,255,255,0.06);">🏟 ${esc(card.arena)}</span>` : ""}
+        </div>
+        <div class="abilities-list">
+          ${card.description ? `<div class="hs-desc-box" style="border-color:${rarityHex}55;">${esc(card.description)}</div>` : ""}
+          ${statsList
+            .map(
+              (st) => `
+            <div class="hs-meta-row">
+              <span style="color:#c4c4d2;font-weight:700;">${esc(st.label)}</span>
+              <span style="color:${rarityHex};font-weight:800;text-align:right;">${esc(st.value)}</span>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+        <div class="preview-close-trigger" style="font-size:13px;font-weight:700;color:var(--text-sec);margin-top:12px;cursor:pointer;">
+          Закрыть
+        </div>
+      `;
+    } else if (cat.isHearthstone && brawlerTab === 1) {
       const isHero = card._folder === "hs_heroes" || card.cardType === "hero";
       const isBg = card._folder === "hs_bg";
       const hpSrc = card.hsHeroPowerUrl || (card.hsHeroPowerFile ? `assets/hs_heropowers/${encodeURIComponent(card.hsHeroPowerFile)}` : "");
@@ -1929,10 +2057,24 @@ function smoothScrollToTop(scrollContainer, durationMs = 360) {
   requestAnimationFrame(step);
 }
 
-function collectActiveFilterTags(poolTab = state.hsPoolTab, locGroup = state.classicGroup, onMutate) {
+function collectActiveFilterTags(poolTab = state.hsPoolTab, locGroup = state.classicGroup, onMutate, crElixirs = state.crElixirFilter) {
   const cat = currentCat();
   const tags = [];
-  if (cat.isClassicSpy) {
+  if (cat.hasElixir && crElixirs && crElixirs.size > 0) {
+    [...crElixirs]
+      .sort((a, b) => (Number(a) || 99) - (Number(b) || 99))
+      .forEach((elx) => {
+        tags.push({
+          id: `crelx_${elx}`,
+          label: `${elx} эл.`,
+          isElixir: true,
+          remove: () => {
+            crElixirs.delete(elx);
+            onMutate("elixir");
+          },
+        });
+      });
+  } else if (cat.isClassicSpy) {
     if (locGroup) {
       tags.push({
         id: `loc_${locGroup}`,
@@ -2018,7 +2160,7 @@ function renderActiveFiltersStripHtml(tags, stripId) {
         .map(
           (t, i) => `
         <button class="active-filter-chip" data-rfidx="${i}">
-          <span>${esc(t.label)}</span>
+          ${t.isElixir ? ELIXIR_ICON_HTML : ""}<span>${esc(t.label)}</span>
           <span class="afc-x">✕</span>
         </button>
       `
@@ -2069,7 +2211,7 @@ function mountDeckScrollHelpers({ scrollContainer, hostParent, tags = [], requir
           .map(
             (t, i) => `
           <div class="floating-filter-pill" data-fc-idx="${i}">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.label)}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.isElixir ? ELIXIR_ICON_HTML : ""}${esc(t.label)}</span>
             <span class="afc-x">✕</span>
           </div>
         `
@@ -2174,7 +2316,12 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
             </div>
           </div>
           ${cat.isHearthstone ? renderHsSubTabsHtml("ov-hstab-bar") : ""}
-          <input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />
+          ${
+            cat.hasElixir
+              ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("ov-cr-filter-btn", state.crElixirFilter)}</div>`
+              : `<input class="input" id="deck-overlay-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />`
+          }
+          ${cat.isHearthstone ? `<div class="filter-section-label">🎛 Фильтры</div>` : ""}
           ${hsFilterBar}
           ${renderActiveFiltersStripHtml(activeTags, "ov-active-filters")}
           ${
@@ -2288,6 +2435,10 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
       );
       applyOverlayUpdate();
     };
+    const ovCrBtn = document.getElementById("ov-cr-filter-btn");
+    if (ovCrBtn) {
+      ovCrBtn.onclick = () => openCrElixirFilterModal(state.crElixirFilter, (reset) => (reset ? rerenderOverlayTop() : renderDeckOverlay()));
+    }
   }
 
   gridEl.onclick = (e) => {
@@ -2304,9 +2455,10 @@ function openSpyGuessModal() {
   let sortMode = "name";
   let guessTab = state.hsPoolTab || "standard";
   let guessLocGroup = null;
+  const guessCrElixirs = new Set();
 
   const drawGuessModal = (scrollToTopAfter = false, prevY = 0) => {
-    const initialList = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup);
+    const initialList = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup, guessCrElixirs);
     overlayRoot.innerHTML = `
       <div class="modal-backdrop" id="guess-backdrop">
         <div class="glass-card" id="guess-card-host" style="position:relative;width:min(94vw,440px);height:84dvh;display:flex;flex-direction:column;border-color:rgba(229,57,53,0.55);margin:0;padding:14px;">
@@ -2323,7 +2475,11 @@ function openSpyGuessModal() {
                 </div>`
               : ""
           }
-          <input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />
+          ${
+            cat.hasElixir
+              ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderCrFilterBtnHtml("guess-cr-filter-btn", guessCrElixirs)}</div>`
+              : `<input class="input" id="guess-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />`
+          }
           ${cat.isClassicSpy ? renderClassicCatBarHtml("glocg-bar", guessLocGroup) : cat.isHearthstone ? "" : renderSortButtonsHtml(cat.sortModes, sortMode, "gsort")}
           <div style="overflow-y:auto;flex:1;margin-top:8px;" id="guess-scroll">
             <div class="deck-grid ${cat.isHearthstone ? "hs-grid" : ""}" id="guess-grid" style="margin-top:0;gap:8px;"></div>
@@ -2347,16 +2503,30 @@ function openSpyGuessModal() {
     mountSmartDeckGrid(gridEl, initialList, scrollEl);
     const guessTags = cat.isClassicSpy && guessLocGroup
       ? [{ id: `gloc_${guessLocGroup}`, label: guessLocGroup, remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessLocGroup = null; drawGuessModal(true, y); } }]
-      : [];
+      : cat.hasElixir && guessCrElixirs.size > 0
+        ? [...guessCrElixirs].sort((a, b) => (Number(a) || 99) - (Number(b) || 99)).map((elx) => ({
+            id: `gcrelx_${elx}`,
+            label: `${elx} эл.`,
+            isElixir: true,
+            remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessCrElixirs.delete(elx); drawGuessModal(true, y); },
+          }))
+        : [];
     mountDeckScrollHelpers({ scrollContainer: scrollEl, hostParent: cardHost, tags: guessTags, requireConfirm: true, insideModal: true });
     if (scrollToTopAfter && scrollEl && prevY > 2) {
       scrollEl.scrollTop = prevY;
       smoothScrollToTop(scrollEl, 340);
     }
     const applyGuessUpdate = () => {
-      const sorted = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup);
+      const sorted = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup, guessCrElixirs);
       flipReorderDeckGrid(gridEl, sorted, sortMode, scrollEl);
     };
+    const gCrBtn = document.getElementById("guess-cr-filter-btn");
+    if (gCrBtn) {
+      gCrBtn.onclick = () => openCrElixirFilterModal(guessCrElixirs, (reset) => {
+        const y = scrollEl ? scrollEl.scrollTop : 0;
+        drawGuessModal(reset, y);
+      });
+    }
 
     const glocBar = document.getElementById("glocg-bar");
     if (glocBar) {
@@ -2419,6 +2589,9 @@ function render() {
     case "start":
       renderStart();
       break;
+    case "games":
+      renderGamesMenu();
+      break;
     case "categories":
       renderCategories();
       break;
@@ -2472,59 +2645,82 @@ function render() {
 
 function renderStart() {
   stopPassTimer();
-  const catCount = Object.keys(CATEGORIES).length;
-  const catWord = catCount % 100 >= 11 && catCount % 100 <= 14 ? "категорий" : catCount % 10 === 1 ? "категория" : catCount % 10 >= 2 && catCount % 10 <= 4 ? "категории" : "категорий";
   appEl.innerHTML = `
-    <div class="screen" style="justify-content:space-between;align-items:center;text-align:center;padding-top:28px;padding-bottom:28px;">
-      <div style="margin-top:10px;display:flex;flex-direction:column;align-items:center;">
+    <div class="screen start-center-screen">
+      <div style="display:flex;flex-direction:column;align-items:center;">
         <span class="pill">ИГРЫ ДЛЯ КОМПАНИИ</span>
         <img src="icon-512.png" alt="Шпион и Мафия" class="start-hero-icon" style="margin:20px 0 18px;" />
         <h1 class="hero-title" style="margin:0 0 8px;font-size:34px;letter-spacing:3px;">ШПИОН & МАФИЯ</h1>
-        <p class="hero-sub" style="margin:0;max-width:320px;">
-          Выберите игру для вашей компании — на одном телефоне или онлайн по коду.
+        <p class="hero-sub" style="margin:0;max-width:300px;">
+          На одном телефоне или онлайн по коду с друзьями.
         </p>
       </div>
 
-      <div style="width:100%;display:flex;flex-direction:column;gap:12px;">
-        <div class="glass-card gold clickable" id="btn-start-categories" style="margin:0;padding:16px 20px;text-align:left;">
+      <div class="start-actions-col">
+        <button class="start-play-btn" id="btn-start-play">ИГРАТЬ</button>
+        <button class="start-settings-btn" id="btn-start-settings">⚙️ НАСТРОЙКИ</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-start-play").onclick = () => {
+    state.route = "games";
+    render();
+  };
+  document.getElementById("btn-start-settings").onclick = () => {
+    state.route = "settings";
+    render();
+  };
+}
+
+function renderGamesMenu() {
+  stopPassTimer();
+  const catCount = Object.keys(CATEGORIES).length;
+  const catWord = catCount % 100 >= 11 && catCount % 100 <= 14 ? "категорий" : catCount % 10 === 1 ? "категория" : catCount % 10 >= 2 && catCount % 10 <= 4 ? "категории" : "категорий";
+  appEl.innerHTML = `
+    <div class="screen">
+      <div class="topbar">
+        <button class="back-btn" id="games-back">←</button>
+        <div>
+          <div class="topbar-sub">Выбор режима</div>
+          <div class="topbar-title">Выберите игру</div>
+        </div>
+      </div>
+
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding-bottom:36px;">
+        <div class="glass-card gold clickable" id="btn-start-categories" style="margin:0;padding:20px;text-align:left;">
           <div class="row-between">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <span style="font-size:24px;">🕵️</span>
+            <div style="display:flex;align-items:center;gap:14px;">
+              <span style="font-size:30px;">🕵️</span>
               <div>
-                <div style="font-weight:800;font-size:18px;color:var(--gold);">Шпион</div>
-                <div style="font-size:12.5px;color:var(--text-sec);">${catCount} ${catWord} • Выбор вселенной</div>
+                <div style="font-weight:800;font-size:20px;color:var(--gold);">Шпион</div>
+                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${catCount} ${catWord} • Выбор вселенной</div>
               </div>
             </div>
-            <span style="color:var(--gold);font-size:22px;">›</span>
+            <span style="color:var(--gold);font-size:24px;">›</span>
           </div>
         </div>
 
-        <div class="glass-card gold clickable" id="btn-start-mafia" style="margin:0;padding:16px 20px;text-align:left;">
+        <div class="glass-card gold clickable" id="btn-start-mafia" style="margin:0;padding:20px;text-align:left;">
           <div class="row-between">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <span style="font-size:24px;">🎩</span>
+            <div style="display:flex;align-items:center;gap:14px;">
+              <span style="font-size:30px;">🎩</span>
               <div>
-                <div style="font-weight:800;font-size:18px;color:var(--gold);">Мафия</div>
-                <div style="font-size:12.5px;color:var(--text-sec);">Онлайн по коду • от 4 игроков • 7 ролей</div>
+                <div style="font-weight:800;font-size:20px;color:var(--gold);">Мафия</div>
+                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">Онлайн по коду • от 4 игроков • 7 ролей</div>
               </div>
             </div>
-            <span style="color:var(--gold);font-size:22px;">›</span>
-          </div>
-        </div>
-
-        <div class="glass-card clickable" id="btn-start-settings" style="margin:0;padding:15px 20px;">
-          <div class="row-between">
-            <div style="display:flex;align-items:center;gap:12px;font-weight:700;font-size:16px;">
-              <span>⚙️</span>
-              <span>Настройки</span>
-            </div>
-            <span style="color:var(--text-sec);font-size:20px;">›</span>
+            <span style="color:var(--gold);font-size:24px;">›</span>
           </div>
         </div>
       </div>
     </div>
   `;
 
+  document.getElementById("games-back").onclick = () => {
+    state.route = "start";
+    render();
+  };
   document.getElementById("btn-start-categories").onclick = () => {
     state.route = "categories";
     render();
@@ -2532,10 +2728,6 @@ function renderStart() {
   document.getElementById("btn-start-mafia").onclick = () => {
     mafiaState.error = "";
     state.route = "mafia_hub";
-    render();
-  };
-  document.getElementById("btn-start-settings").onclick = () => {
-    state.route = "settings";
     render();
   };
 }
@@ -2598,7 +2790,7 @@ function renderCategories() {
   `;
 
   document.getElementById("cat-back").onclick = () => {
-    state.route = "start";
+    state.route = "games";
     render();
   };
   document.getElementById("cat-classic").onclick = () => {
@@ -3763,7 +3955,12 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
         </div>
       </div>
       ${cat.isHearthstone ? renderHsSubTabsHtml("hstab-deck-bar") : ""}
-      <input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />
+      ${
+        cat.hasElixir
+          ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />${renderCrFilterBtnHtml("deck-cr-filter-btn", state.crElixirFilter)}</div>`
+          : `<input class="input" id="deck-search" placeholder="${esc(cat.searchPlaceholder)}" value="${esc(state.deckSearch)}" />`
+      }
+      ${cat.isHearthstone ? `<div class="filter-section-label">🎛 Фильтры</div>` : ""}
       ${filterOrSortHtml}
       ${renderActiveFiltersStripHtml(activeTags, "deck-active-filters")}
       ${
@@ -3885,6 +4082,10 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
       );
       applyDeckUpdate();
     };
+    const crFilterBtn = document.getElementById("deck-cr-filter-btn");
+    if (crFilterBtn) {
+      crFilterBtn.onclick = () => openCrElixirFilterModal(state.crElixirFilter, (reset) => (reset ? rerenderDeckTop() : renderDeck()));
+    }
   }
 
   gridEl.onclick = (e) => {
