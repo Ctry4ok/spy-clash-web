@@ -1036,13 +1036,32 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 }
 .mc-drop-row {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
   border-radius: 12px;
   background: rgba(5, 5, 7, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.12);
   text-align: left;
+}
+.mc-drop-icon {
+  width: 36px !important;
+  height: 36px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  image-rendering: pixelated;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 4px;
+  flex-shrink: 0;
+}
+.mc-drop-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 .mc-drop-top {
   display: flex;
