@@ -1,5 +1,5 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=34";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=34";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=35";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=35";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -2704,26 +2704,6 @@ const ROUTE_DEPTH = {
 let lastRenderedRoute = "";
 let waterDropInFlight = false;
 
-function spawnWaterDropRing(x, y, maxR) {
-  const ring = document.createElement("div");
-  ring.className = "water-drop-ring";
-  const d = maxR * 2;
-  ring.style.width = `${d}px`;
-  ring.style.height = `${d}px`;
-  ring.style.left = `${x - maxR}px`;
-  ring.style.top = `${y - maxR}px`;
-  document.body.appendChild(ring);
-  const anim = ring.animate(
-    [
-      { transform: "scale(0.01)", opacity: 0.95 },
-      { transform: "scale(0.45)", opacity: 0.72, offset: 0.45 },
-      { transform: "scale(1.03)", opacity: 0 },
-    ],
-    { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
-  );
-  anim.onfinish = () => ring.remove();
-}
-
 function triggerWaterDropTransition(ev, actionFn) {
   let x = window.innerWidth / 2;
   let y = window.innerHeight / 2;
@@ -2746,14 +2726,13 @@ function triggerWaterDropTransition(ev, actionFn) {
     });
     vt.ready
       .then(() => {
-        spawnWaterDropRing(x, y, maxR);
         document.documentElement.animate(
           {
             clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`],
           },
           {
-            duration: 620,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            duration: 720,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
             pseudoElement: "::view-transition-new(root)",
           }
         );
@@ -2767,7 +2746,7 @@ function triggerWaterDropTransition(ev, actionFn) {
     return;
   }
 
-  // Fallback для браузеров без View Transitions API: клон старого экрана под расширяющимся кругом
+  // Fallback для браузеров без View Transitions API: один чистый круг без обводки
   waterDropInFlight = true;
   const underlay = document.createElement("div");
   underlay.className = "water-drop-fallback-underlay";
@@ -2779,13 +2758,12 @@ function triggerWaterDropTransition(ev, actionFn) {
   appEl.style.position = "relative";
   appEl.style.zIndex = "9995";
   actionFn();
-  spawnWaterDropRing(x, y, maxR);
   const anim = appEl.animate(
     [
       { clipPath: `circle(0px at ${x}px ${y}px)` },
       { clipPath: `circle(${maxR}px at ${x}px ${y}px)` },
     ],
-    { duration: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    { duration: 720, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
   );
   anim.onfinish = () => {
     underlay.remove();
