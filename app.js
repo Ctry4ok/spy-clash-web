@@ -1,5 +1,5 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=31";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=31";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=32";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=32";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1784,8 +1784,8 @@ function showCardPreviewModal(card, appendToOverlay = false) {
             .map(
               ([k, val]) => `
             <div class="hs-meta-row">
-              <span style="color:var(--text-muted);">${k}</span>
-              <span style="color:${rarityHex};font-weight:700;text-align:right;">${esc(val)}</span>
+              <span style="color:#c4c4d2;font-weight:700;">${k}</span>
+              <span style="color:${rarityHex};font-weight:800;text-align:right;">${esc(val)}</span>
             </div>
           `
             )
@@ -1847,13 +1847,13 @@ function showCardPreviewModal(card, appendToOverlay = false) {
       bodyHtml = `
           ${artHtml}
           <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;">
-            <span style="font-size:24px;font-weight:800;color:${accent};">${esc(title)}</span>
+            <span style="font-size:24px;font-weight:900;color:${accent};">${esc(title)}</span>
             ${hasVoices ? `<span class="preview-voice-trigger" style="font-size:20px;cursor:pointer;" title="Реплика">🔊</span>` : ""}
           </div>
           <div style="margin-top:8px;">
-            <span class="pill">${esc(card.emoji ? card.typeLabel : metaText)}</span>
+            <span class="pill" style="font-weight:800;">${esc(card.emoji ? card.typeLabel : metaText)}</span>
           </div>
-          <div class="preview-close-trigger" style="font-size:12px;color:var(--text-muted);margin-top:8px;cursor:pointer;">
+          <div class="preview-close-trigger" style="font-size:12.5px;font-weight:600;color:var(--text-sec);margin-top:8px;cursor:pointer;">
             ${hasVoices ? "Нажмите на бойца для фразы • Закрыть" : "Нажмите, чтобы закрыть"}
           </div>
         `;
@@ -2135,7 +2135,7 @@ function mountDeckScrollHelpers({ scrollContainer, hostParent, tags = [], requir
   };
 }
 
-function renderDeckOverlay() {
+function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
   if (!state.deckOverlayOpen) {
     cleanupDeckScrollHelpers();
     overlayRoot.innerHTML = "";
@@ -2145,7 +2145,12 @@ function renderDeckOverlay() {
   const total = cat.isHearthstone ? activeHsDeckCards().length : activeCards().length;
   if (!cat.isHearthstone && !cat.sortModes.some((m) => m.id === state.deckSort)) state.deckSort = "name";
   const list = getSortedDeckCards(state.deckSearch, state.deckSort, state.hsFilter, state.hsPoolTab);
-  const activeTags = collectActiveFilterTags(state.hsPoolTab, state.classicGroup, () => renderDeckOverlay());
+  const rerenderOverlayTop = () => {
+    const sc = document.getElementById("deck-overlay-scroll");
+    const y = sc ? sc.scrollTop : 0;
+    renderDeckOverlay(true, y);
+  };
+  const activeTags = collectActiveFilterTags(state.hsPoolTab, state.classicGroup, rerenderOverlayTop);
   const hsFilterBar = cat.isClassicSpy
     ? renderClassicCatBarHtml("ov-locg-bar", state.classicGroup)
     : !cat.isHearthstone
@@ -2195,6 +2200,10 @@ function renderDeckOverlay() {
   const gridEl = document.getElementById("deck-overlay-grid");
   mountSmartDeckGrid(gridEl, list, scrollEl);
   mountDeckScrollHelpers({ scrollContainer: scrollEl, hostParent: scrollEl, tags: activeTags, requireConfirm: true });
+  if (scrollToTopAfter && scrollEl && prevScrollY > 2) {
+    scrollEl.scrollTop = prevScrollY;
+    smoothScrollToTop(scrollEl, 340);
+  }
   const countEl = document.getElementById("deck-overlay-count");
   const applyOverlayUpdate = () => {
     const sorted = getSortedDeckCards(state.deckSearch, state.deckSort, state.hsFilter, state.hsPoolTab);
@@ -2242,7 +2251,7 @@ function renderDeckOverlay() {
         if (!btn) return;
         if (btn.dataset.hsf === "all") {
           resetHsFilter();
-          renderDeckOverlay();
+          rerenderOverlayTop();
         } else {
           openHsFilterModal(btn.dataset.hsf, state.hsFilter, () => renderDeckOverlay());
         }
@@ -2254,7 +2263,7 @@ function renderDeckOverlay() {
         const btn = e.target.closest("[data-bgf]");
         if (!btn) return;
         const g = btn.dataset.bgf;
-        if (g === "all") { resetBgFilter(); renderDeckOverlay(); }
+        if (g === "all") { resetBgFilter(); rerenderOverlayTop(); }
         else if (g === "power") openBgPowerModal(() => renderDeckOverlay());
         else if (g === "tavern") openBgTavernModal(() => renderDeckOverlay());
         else openBgFilterModal(g, () => renderDeckOverlay());
@@ -2265,7 +2274,7 @@ function renderDeckOverlay() {
       hfBar.onclick = (e) => {
         const btn = e.target.closest("[data-hf]");
         if (!btn) return;
-        if (btn.dataset.hf === "all") { state.heroArmorFilter.clear(); renderDeckOverlay(); }
+        if (btn.dataset.hf === "all") { state.heroArmorFilter.clear(); rerenderOverlayTop(); }
         else openHeroArmorModal(() => renderDeckOverlay());
       };
     }
@@ -2296,7 +2305,7 @@ function openSpyGuessModal() {
   let guessTab = state.hsPoolTab || "standard";
   let guessLocGroup = null;
 
-  const drawGuessModal = () => {
+  const drawGuessModal = (scrollToTopAfter = false, prevY = 0) => {
     const initialList = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup);
     overlayRoot.innerHTML = `
       <div class="modal-backdrop" id="guess-backdrop">
@@ -2337,9 +2346,13 @@ function openSpyGuessModal() {
     const cardHost = document.getElementById("guess-card-host");
     mountSmartDeckGrid(gridEl, initialList, scrollEl);
     const guessTags = cat.isClassicSpy && guessLocGroup
-      ? [{ id: `gloc_${guessLocGroup}`, label: guessLocGroup, remove: () => { guessLocGroup = null; drawGuessModal(); } }]
+      ? [{ id: `gloc_${guessLocGroup}`, label: guessLocGroup, remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessLocGroup = null; drawGuessModal(true, y); } }]
       : [];
     mountDeckScrollHelpers({ scrollContainer: scrollEl, hostParent: cardHost, tags: guessTags, requireConfirm: true, insideModal: true });
+    if (scrollToTopAfter && scrollEl && prevY > 2) {
+      scrollEl.scrollTop = prevY;
+      smoothScrollToTop(scrollEl, 340);
+    }
     const applyGuessUpdate = () => {
       const sorted = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup);
       flipReorderDeckGrid(gridEl, sorted, sortMode, scrollEl);
@@ -2479,7 +2492,7 @@ function renderStart() {
               <span style="font-size:24px;">🕵️</span>
               <div>
                 <div style="font-weight:800;font-size:18px;color:var(--gold);">Шпион</div>
-                <div style="font-size:12.5px;color:var(--text-sec);">Категории (${catCount} ${catWord}) • Выбор вселенной</div>
+                <div style="font-size:12.5px;color:var(--text-sec);">${catCount} ${catWord} • Выбор вселенной</div>
               </div>
             </div>
             <span style="color:var(--gold);font-size:22px;">›</span>
@@ -2713,7 +2726,7 @@ function renderHome() {
           <div class="mode-icon">🌐</div>
           <div style="flex:1;">
             <div class="mode-title">Онлайн по коду</div>
-            <div class="mode-desc">Кроссплей iPhone ↔ Android • вход по 6-значному коду</div>
+            <div class="mode-desc">Можно играть на расстоянии • вход по 6-значному коду</div>
           </div>
           <div style="color:var(--gold);font-size:20px;">›</div>
         </div>
@@ -3044,8 +3057,8 @@ function renderPassReveal() {
               `
                 : `
                 ${r.card.emoji ? `<div class="loc-emoji-large">${esc(r.card.emoji)}</div>` : `<img class="card-art-large" src="${cardImgUrl(r.card)}" alt="${esc(r.card.name)}" style="margin:14px 0 12px;" />`}
-                <div style="font-size:24px;font-weight:800;color:var(--gold);">${esc(r.card.name)}</div>
-                <div style="font-size:13px;color:var(--text-sec);margin-top:4px;">${currentCat().isClassicSpy ? `${esc(r.card.typeLabel)} • Вычислите шпиона, не называя локацию` : "Вычислите шпиона, не называя карту"}</div>
+                <div style="font-size:24px;font-weight:900;color:var(--gold);">${esc(r.card.name)}</div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text-sec);margin-top:4px;">${currentCat().isClassicSpy ? `${esc(r.card.typeLabel)} • Вычислите шпиона, не называя локацию` : "Вычислите шпиона, не называя карту"}</div>
               `
             }
           </div>
@@ -3099,6 +3112,7 @@ function renderPassPlay() {
   if (!r) return;
   const spiesCount = r.players.filter((p) => p.isSpy).length;
 
+  const hsHint = currentCat().isHearthstone ? formatHsPoolsShort(currentHsPoolIds()) : "";
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -3106,6 +3120,10 @@ function renderPassPlay() {
         <div>
           <div class="topbar-sub">Обсуждение</div>
           <div class="topbar-title">На одном телефоне</div>
+        </div>
+        <div class="topbar-settings-badge">
+          <div>⚙ Шпионов: ${spiesCount}</div>
+          <div>⏱ ${esc(formatTimerLabel(state.timerSeconds))}${hsHint ? ` • ${esc(hsHint)}` : ""}</div>
         </div>
       </div>
 
@@ -3129,11 +3147,6 @@ function renderPassPlay() {
         <div style="font-size:28px;font-weight:800;color:var(--gold);margin:6px 0 12px;">${esc(r.firstPlayerName)}</div>
         <div style="font-size:13px;color:var(--text-sec);">Шпионов: ${spiesCount} • Игроков: ${r.players.length}</div>
       </div>
-
-      ${(() => {
-        const hsHint = currentCat().isHearthstone ? formatHsPoolsShort(currentHsPoolIds()) : "";
-        return `<div class="ingame-settings-corner">⚙ Шпионов: ${spiesCount} • Таймер: ${formatTimerLabel(state.timerSeconds)}${hsHint ? ` • ${hsHint}` : ""}</div>`;
-      })()}
 
       <button class="btn-outline" id="btn-open-deck-overlay">🃏 Открыть ${esc(currentCat().deckTitle.toLowerCase())} (${activeCards().length})</button>
 
@@ -3240,7 +3253,7 @@ function renderOnlineHub() {
       <div class="topbar">
         <button class="back-btn" id="back-home">←</button>
         <div>
-          <div class="topbar-sub">Кроссплей iPhone ↔ Android</div>
+          <div class="topbar-sub">Можно играть на расстоянии</div>
           <div class="topbar-title">Онлайн по коду</div>
         </div>
       </div>
@@ -3257,31 +3270,25 @@ function renderOnlineHub() {
       <p class="eyebrow" style="margin-top:10px;">Выберите действие</p>
 
       <button class="btn-gold" id="btn-create-room" ${state.onlineLoading ? "disabled" : ""}>
-        ${state.onlineLoading && !state.showJoinBox ? "Создание комнаты..." : "＋ Создать комнату"}
+        ${state.onlineLoading ? "Загрузка..." : "＋ Создать комнату"}
       </button>
 
-      <button class="btn-outline" id="btn-toggle-join" style="margin-top:12px;" ${state.onlineLoading ? "disabled" : ""}>
-        🔑 Войти по коду
-      </button>
-
-      ${
-        state.showJoinBox
-          ? `
-          <div class="glass-card gold" style="margin-top:14px;">
-            <div style="font-weight:600;margin-bottom:10px;">Введите 6-значный код</div>
-            <input class="input code-input" id="online-code" maxlength="8" placeholder="K7M9PX" value="${esc(state.joinCode)}" />
-            <button class="btn-gold" id="btn-join-room" style="margin-top:12px;" ${state.onlineLoading || state.joinCode.trim().length < 4 ? "disabled" : ""}>
-              ${state.onlineLoading ? "Подключение..." : "Войти в комнату"}
-            </button>
-          </div>
-        `
-          : ""
-      }
+      <fieldset class="join-code-fieldset">
+        <legend class="join-code-legend">Вход по коду</legend>
+        <div class="code-input-row">
+          <input class="input code-input" id="online-code" maxlength="8" placeholder="K7M9PX" value="${esc(state.joinCode)}" />
+          <button type="button" class="paste-code-btn" id="btn-paste-online-code" title="Вставить код из буфера обмена">
+            <span>📋</span><span>Вставить</span>
+          </button>
+        </div>
+        <button class="btn-gold" id="btn-join-room" style="margin-top:12px;" ${state.onlineLoading || state.joinCode.trim().length < 4 ? "disabled" : ""}>
+          ${state.onlineLoading ? "Подключение..." : "🔑 Войти в комнату"}
+        </button>
+      </fieldset>
     </div>
   `;
 
   document.getElementById("back-home").onclick = () => {
-    state.showJoinBox = false;
     state.route = "home";
     render();
   };
@@ -3331,22 +3338,39 @@ function renderOnlineHub() {
   document.getElementById("btn-create-room").onclick = () => {
     if (requireOnlineName()) onlineCreateRoom();
   };
-  document.getElementById("btn-toggle-join").onclick = () => {
-    if (requireOnlineName()) {
-      state.showJoinBox = !state.showJoinBox;
-      renderOnlineHub();
-    }
-  };
   const codeInp = document.getElementById("online-code");
+  const joinBtn = document.getElementById("btn-join-room");
+  const syncCodeUi = () => {
+    if (codeInp) codeInp.value = state.joinCode;
+    if (joinBtn) joinBtn.disabled = state.onlineLoading || state.joinCode.trim().length < 4;
+  };
   if (codeInp) {
     codeInp.oninput = (e) => {
-      state.joinCode = e.target.value.toUpperCase();
-      e.target.value = state.joinCode;
-      const joinBtn = document.getElementById("btn-join-room");
-      if (joinBtn) joinBtn.disabled = state.onlineLoading || state.joinCode.trim().length < 4;
+      state.joinCode = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+      syncCodeUi();
     };
   }
-  const joinBtn = document.getElementById("btn-join-room");
+  const pasteBtn = document.getElementById("btn-paste-online-code");
+  if (pasteBtn) {
+    pasteBtn.onclick = async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        const cleaned = (text || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+        if (cleaned) {
+          state.joinCode = cleaned;
+          syncCodeUi();
+          pasteBtn.classList.add("pasted");
+          pasteBtn.innerHTML = `<span>✓</span><span>Готово</span>`;
+          setTimeout(() => {
+            pasteBtn.classList.remove("pasted");
+            pasteBtn.innerHTML = `<span>📋</span><span>Вставить</span>`;
+          }, 1200);
+          return;
+        }
+      } catch {}
+      codeInp?.focus();
+    };
+  }
   if (joinBtn) {
     joinBtn.onclick = () => {
       if (requireOnlineName()) onlineJoinRoom();
@@ -3361,10 +3385,19 @@ function renderOnlineRoom() {
   const isHost = r.hostId === state.myPlayerId;
   const isSpy = (r.spyIds || []).includes(state.myPlayerId);
 
+  const roomCat = CATEGORIES[r.category] || currentCat();
   let bodyHtml = "";
   if (r.phase === "LOBBY") {
     const maxS = maxSpiesFor(Math.max(players.length, 3));
     bodyHtml = `
+      <div class="lobby-game-banner">
+        <img src="${roomCat.icon}" alt="${esc(roomCat.title)}" style="${roomCat.isClassicSpy ? "background:#fff;" : ""}" />
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold);">Ожидание игры</div>
+          <div style="font-size:17px;font-weight:800;color:var(--text);margin-top:2px;">Шпион • ${esc(roomCat.title)}</div>
+        </div>
+      </div>
+
       <div class="glass-card gold clickable" id="copy-code-card" style="text-align:center;">
         <div class="eyebrow">Код комнаты</div>
         <div class="code-banner">${esc(r.code)}</div>
@@ -3461,7 +3494,7 @@ function renderOnlineRoom() {
               ? `<button class="btn-gold" id="btn-online-start" ${players.length < 3 || (currentCat().isHearthstone && !hasAnyHsPool()) ? "disabled" : ""}>
                   ${currentCat().isHearthstone && !hasAnyHsPool() ? "Включите хотя бы один список" : players.length < 3 ? `Ожидание игроков (${players.length}/3)` : "▶ Начать раунд"}
                 </button>`
-              : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ожидаем, пока организатор начнёт раунд...</div>`
+              : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ожидаем старт игры «Шпион • ${esc(roomCat.title)}» от организатора...</div>`
           }
         `;
       })()}
@@ -3567,24 +3600,30 @@ function renderOnlineRoom() {
     `;
   }
 
+  const onlineTopCornerHtml =
+    r.phase === "PLAYING" || r.phase === "VOTING"
+      ? (() => {
+          const hsHint = roomCat.isHearthstone ? formatHsPoolsShort(r.hsPools || currentHsPoolIds()) : "";
+          return `
+            <div class="topbar-settings-badge">
+              <div>⚙ Шпионов: ${r.spyCount || 1}</div>
+              <div>⏱ ${esc(formatTimerLabel(r.timerSeconds || 0))}${hsHint ? ` • ${esc(hsHint)}` : ""}</div>
+            </div>
+          `;
+        })()
+      : "";
+
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
         <button class="back-btn" id="online-leave">←</button>
         <div>
-          <div class="topbar-sub">${esc(r.roomName)}</div>
+          <div class="topbar-sub">${r.phase === "LOBBY" ? `Шпион • ${esc(roomCat.title)}` : esc(r.roomName)}</div>
           <div class="topbar-title">Код: ${esc(r.code)}</div>
         </div>
+        ${onlineTopCornerHtml}
       </div>
       ${bodyHtml}
-      ${
-        r.phase === "PLAYING" || r.phase === "VOTING"
-          ? (() => {
-              const hsHint = currentCat().isHearthstone ? formatHsPoolsShort(r.hsPools || currentHsPoolIds()) : "";
-              return `<div class="ingame-settings-corner">⚙ Шпионов: ${r.spyCount || 1} • Таймер: ${formatTimerLabel(r.timerSeconds || 0)}${hsHint ? ` • ${hsHint}` : ""}</div>`;
-            })()
-          : ""
-      }
     </div>
   `;
 
@@ -3693,13 +3732,17 @@ function renderOnlineRoom() {
   if (lobbyBtn) lobbyBtn.onclick = () => onlineBackToLobby();
 }
 
-function renderDeck() {
+function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
   const cat = currentCat();
   const total = cat.isHearthstone ? activeHsDeckCards().length : activeCards().length;
   if (!cat.isHearthstone && !cat.sortModes.some((m) => m.id === state.deckSort)) state.deckSort = "name";
   const list = getSortedDeckCards(state.deckSearch, state.deckSort, state.hsFilter, state.hsPoolTab);
   const countWord = cat.isHearthstone && state.hsPoolTab === "heroes" ? "героев" : cat.itemWord;
-  const activeTags = collectActiveFilterTags(state.hsPoolTab, state.classicGroup, () => renderDeck());
+  const rerenderDeckTop = () => {
+    const y = window.scrollY;
+    renderDeck(true, y);
+  };
+  const activeTags = collectActiveFilterTags(state.hsPoolTab, state.classicGroup, rerenderDeckTop);
   const filterOrSortHtml = cat.isClassicSpy
     ? renderClassicCatBarHtml("locg-deck-bar", state.classicGroup)
     : !cat.isHearthstone
@@ -3741,6 +3784,10 @@ function renderDeck() {
   const gridEl = document.getElementById("deck-grid");
   mountSmartDeckGrid(gridEl, list, null);
   mountDeckScrollHelpers({ scrollContainer: null, hostParent: document.body, tags: activeTags, requireConfirm: false });
+  if (scrollToTopAfter && prevScrollY > 2) {
+    window.scrollTo(0, prevScrollY);
+    smoothScrollToTop(null, 340);
+  }
   const countEl = document.getElementById("deck-count");
   const applyDeckUpdate = () => {
     const sorted = getSortedDeckCards(state.deckSearch, state.deckSort, state.hsFilter, state.hsPoolTab);
@@ -3791,7 +3838,7 @@ function renderDeck() {
         const g = btn.dataset.hsf;
         if (g === "all") {
           resetHsFilter();
-          renderDeck();
+          rerenderDeckTop();
         } else {
           openHsFilterModal(g, state.hsFilter, () => renderDeck());
         }
@@ -3805,7 +3852,7 @@ function renderDeck() {
         const g = btn.dataset.bgf;
         if (g === "all") {
           resetBgFilter();
-          renderDeck();
+          rerenderDeckTop();
         } else if (g === "power") {
           openBgPowerModal(() => renderDeck());
         } else if (g === "tavern") {
@@ -3822,7 +3869,7 @@ function renderDeck() {
         if (!btn) return;
         if (btn.dataset.hf === "all") {
           state.heroArmorFilter.clear();
-          renderDeck();
+          rerenderDeckTop();
         } else {
           openHeroArmorModal(() => renderDeck());
         }

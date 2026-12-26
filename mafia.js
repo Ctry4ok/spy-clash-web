@@ -809,7 +809,7 @@ export function renderMafiaHub(appEl) {
       <div class="topbar">
         <button class="back-btn" id="mhub-back">←</button>
         <div>
-          <div class="topbar-sub">Онлайн по коду • от 4 игроков</div>
+          <div class="topbar-sub">Можно играть на расстоянии • от 4 игроков</div>
           <div class="topbar-title">Мафия</div>
         </div>
       </div>
@@ -825,33 +825,28 @@ export function renderMafiaHub(appEl) {
 
       <p class="eyebrow" style="margin-top:10px;">Выберите действие</p>
       <button class="btn-gold" id="mhub-create" ${mafiaState.loading ? "disabled" : ""}>
-        ${mafiaState.loading && !mafiaState.showJoinBox ? "Создание комнаты..." : "＋ Создать комнату"}
-      </button>
-      <button class="btn-outline" id="mhub-toggle-join" style="margin-top:12px;" ${mafiaState.loading ? "disabled" : ""}>
-        🔑 Войти по коду
+        ${mafiaState.loading ? "Загрузка..." : "＋ Создать комнату"}
       </button>
 
-      ${
-        mafiaState.showJoinBox
-          ? `
-          <div class="glass-card gold" style="margin-top:14px;">
-            <div style="font-weight:600;margin-bottom:10px;">Введите 6-значный код</div>
-            <input class="input code-input" id="mhub-code" maxlength="8" placeholder="K7M9PX" value="${esc(mafiaState.joinCode)}" />
-            <button class="btn-gold" id="mhub-join" style="margin-top:12px;" ${mafiaState.loading || mafiaState.joinCode.trim().length < 4 ? "disabled" : ""}>
-              ${mafiaState.loading ? "Подключение..." : "Войти в комнату"}
-            </button>
-          </div>
-        `
-          : ""
-      }
+      <fieldset class="join-code-fieldset">
+        <legend class="join-code-legend">Вход по коду</legend>
+        <div class="code-input-row">
+          <input class="input code-input" id="mhub-code" maxlength="8" placeholder="K7M9PX" value="${esc(mafiaState.joinCode)}" />
+          <button type="button" class="paste-code-btn" id="mhub-paste" title="Вставить код из буфера обмена">
+            <span>📋</span><span>Вставить</span>
+          </button>
+        </div>
+        <button class="btn-gold" id="mhub-join" style="margin-top:12px;" ${mafiaState.loading || mafiaState.joinCode.trim().length < 4 ? "disabled" : ""}>
+          ${mafiaState.loading ? "Подключение..." : "🔑 Войти в комнату"}
+        </button>
+      </fieldset>
 
-      <button class="btn-outline" id="mhub-cards" style="margin-top:12px;">🃏 Карты ролей Мафии (7)</button>
+      <button class="btn-outline" id="mhub-cards" style="margin-top:14px;">🃏 Карты ролей Мафии (7)</button>
       <button class="btn-outline" id="mhub-rules" style="margin-top:10px;">📖 Правила Мафии и роли</button>
     </div>
   `;
 
   document.getElementById("mhub-back").onclick = () => {
-    mafiaState.showJoinBox = false;
     deps.setRoute("start");
     renderHostApp();
   };
@@ -894,22 +889,39 @@ export function renderMafiaHub(appEl) {
     }
   };
   document.getElementById("mhub-create").onclick = () => { if (requireName()) mafiaCreateRoom(); };
-  document.getElementById("mhub-toggle-join").onclick = () => {
-    if (requireName()) {
-      mafiaState.showJoinBox = !mafiaState.showJoinBox;
-      renderHostApp();
-    }
-  };
   const codeInp = document.getElementById("mhub-code");
+  const jb = document.getElementById("mhub-join");
+  const syncMCode = () => {
+    if (codeInp) codeInp.value = mafiaState.joinCode;
+    if (jb) jb.disabled = mafiaState.loading || mafiaState.joinCode.trim().length < 4;
+  };
   if (codeInp) {
     codeInp.oninput = (e) => {
-      mafiaState.joinCode = e.target.value.toUpperCase();
-      e.target.value = mafiaState.joinCode;
-      const jb = document.getElementById("mhub-join");
-      if (jb) jb.disabled = mafiaState.loading || mafiaState.joinCode.trim().length < 4;
+      mafiaState.joinCode = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+      syncMCode();
     };
   }
-  const jb = document.getElementById("mhub-join");
+  const pasteBtn = document.getElementById("mhub-paste");
+  if (pasteBtn) {
+    pasteBtn.onclick = async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        const cleaned = (text || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+        if (cleaned) {
+          mafiaState.joinCode = cleaned;
+          syncMCode();
+          pasteBtn.classList.add("pasted");
+          pasteBtn.innerHTML = `<span>✓</span><span>Готово</span>`;
+          setTimeout(() => {
+            pasteBtn.classList.remove("pasted");
+            pasteBtn.innerHTML = `<span>📋</span><span>Вставить</span>`;
+          }, 1200);
+          return;
+        }
+      } catch {}
+      codeInp?.focus();
+    };
+  }
   if (jb) jb.onclick = () => { if (requireName()) mafiaJoinRoom(); };
 }
 
@@ -939,10 +951,10 @@ export function renderMafiaCards(appEl) {
           .map(
             (ro) => `
           <div class="mafia-role-card" data-mrole="${ro.id}" style="border-color:${ro.color}99;">
-            <span class="pill" style="color:${ro.color};border-color:${ro.color}66;font-size:10px;padding:3px 7px;">${esc(ro.minP)}</span>
+            <span class="pill" style="color:${ro.color};border-color:${ro.color}66;font-size:10px;font-weight:800;padding:3px 7px;">${esc(ro.minP)}</span>
             <div class="mafia-role-card-emoji">${ro.emoji}</div>
-            <div style="font-size:17px;font-weight:800;color:${ro.color};">${esc(ro.title)}</div>
-            <div style="font-size:11.5px;color:var(--text-sec);margin-top:4px;line-height:1.35;">${esc(ro.team)}</div>
+            <div style="font-size:17.5px;font-weight:900;color:${ro.color};">${esc(ro.title)}</div>
+            <div style="font-size:12px;font-weight:600;color:var(--text);margin-top:4px;line-height:1.35;opacity:0.85;">${esc(ro.team)}</div>
           </div>
         `
           )
@@ -967,8 +979,8 @@ export function renderMafiaCards(appEl) {
           <span class="pill" style="color:${ro.color};border-color:${ro.color}88;">${esc(ro.team.toUpperCase())}</span>
           <div style="font-size:74px;margin:14px 0 8px;">${ro.emoji}</div>
           <div style="font-size:26px;font-weight:900;color:${ro.color};">${esc(ro.title)}</div>
-          <div style="font-size:12.5px;color:var(--gold);margin-top:4px;font-weight:700;">${esc(ro.minP)}</div>
-          <div style="font-size:14.5px;color:var(--text-sec);margin:14px 0 20px;line-height:1.5;">${esc(ro.desc)}</div>
+          <div style="font-size:13px;color:var(--gold);margin-top:4px;font-weight:800;">${esc(ro.minP)}</div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin:14px 0 20px;line-height:1.5;">${esc(ro.desc)}</div>
           <button class="btn-gold" id="mrole-close" style="height:46px;">Закрыть</button>
         </div>
       `;
@@ -1062,6 +1074,14 @@ export function renderMafiaRoom(appEl) {
 
   if (r.phase === "LOBBY") {
     bodyHtml = `
+      <div class="lobby-game-banner">
+        <div class="lobby-game-banner-emoji">🎩</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold);">Ожидание игры</div>
+          <div style="font-size:17px;font-weight:800;color:var(--text);margin-top:2px;">Мафия • 7 ролей</div>
+        </div>
+      </div>
+
       <div class="glass-card gold clickable" id="m-copy-code" style="text-align:center;">
         <div class="eyebrow">Код комнаты</div>
         <div class="code-banner">${esc(r.code)}</div>
@@ -1143,7 +1163,7 @@ export function renderMafiaRoom(appEl) {
               ? `<button class="btn-gold" id="m-start-lobby" ${players.length < 4 ? "disabled" : ""}>
                   ${players.length < 4 ? `Ожидание игроков (${players.length}/4)` : "▶ Начать игру"}
                 </button>`
-              : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ожидаем, пока организатор начнёт партию...</div>`
+              : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ожидаем старт игры «Мафия» от организатора...</div>`
           }
         `;
       })()}
@@ -1678,6 +1698,20 @@ export function renderMafiaRoom(appEl) {
     `;
   })();
 
+  const mafiaCornerHtml =
+    r.phase !== "LOBBY" && r.phase !== "FINISHED"
+      ? `<div class="topbar-settings-badge">
+          <div>⚙ Вед.: ${r.hostIsModerator ? "Хост" : "Случ."}</div>
+          <div>🃏 Вылет: ${
+            (r.revealOnElimination || "choice") === "auto"
+              ? "Авто"
+              : (r.revealOnElimination || "choice") === "never"
+                ? "Нет"
+                : "По жел."
+          }</div>
+        </div>`
+      : "";
+
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -1686,6 +1720,7 @@ export function renderMafiaRoom(appEl) {
           <div class="topbar-sub">${esc(phaseLabels[r.phase] || "Мафия")}</div>
           <div class="topbar-title">Код: ${esc(r.code)}</div>
         </div>
+        ${mafiaCornerHtml}
       </div>
       ${myHeaderHtml}
       ${
@@ -1699,17 +1734,6 @@ export function renderMafiaRoom(appEl) {
           : ""
       }
       ${bodyHtml}
-      ${
-        r.phase !== "LOBBY" && r.phase !== "FINISHED"
-          ? `<div class="ingame-settings-corner">⚙ Ведущий: ${r.hostIsModerator ? "Хост" : "Случ."} • Вылет: ${
-              (r.revealOnElimination || "choice") === "auto"
-                ? "Авто"
-                : (r.revealOnElimination || "choice") === "never"
-                  ? "Нет"
-                  : "По жел."
-            }</div>`
-          : ""
-      }
     </div>
   `;
 
