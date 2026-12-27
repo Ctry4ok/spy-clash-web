@@ -2,7 +2,7 @@ const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 export const MAFIA_ROLES = {
-  host_mod: { id: "host_mod", title: "Ведущий", emoji: "🎩", color: "#e8c872", desc: "Видит роли, управляет ночью, днём и голосованием", arts: [] },
+  host_mod: { id: "host_mod", title: "Ведущий", emoji: "🎩", color: "#e8c872", desc: "Видит роли, управляет ночью, днём и голосованием", arts: ["assets/mafia/host_1.jpg", "assets/mafia/host_2.jpg", "assets/mafia/host_3.jpg"] },
   mafia: { id: "mafia", title: "Мафия", emoji: "🔫", color: "#e53935", desc: "Ночью выбирает жертву вместе с напарниками", arts: ["assets/mafia/mafia_1.jpg", "assets/mafia/mafia_2.jpg", "assets/mafia/mafia_3.jpg"] },
   commissar: { id: "commissar", title: "Комиссар", emoji: "🕵️", color: "#42a5f5", desc: "Ночью проверяет одного игрока: мафия он или нет", arts: ["assets/mafia/commissar_1.jpg", "assets/mafia/commissar_2.jpg", "assets/mafia/commissar_3.jpg"] },
   doctor: { id: "doctor", title: "Доктор", emoji: "🩺", color: "#2ecc71", desc: "Ночью спасает игрока (нельзя себя в 1-ю ночь и 2 раза подряд одного)", arts: ["assets/mafia/doctor_1.jpg", "assets/mafia/doctor_2.jpg", "assets/mafia/doctor_3.jpg"] },
@@ -1367,9 +1367,22 @@ export function renderMafiaRoom(appEl) {
     }
   } else if (r.phase === "ROLE_REVEAL") {
     if (isMod) {
+      const hostArt = pickMafiaRoleArt("host_mod", `${r.code}:${r.moderatorId || myId}`);
       bodyHtml = `
+        <div class="glass-card gold" style="text-align:center;padding:18px;">
+          <span class="pill">ВАША РОЛЬ • ВЕДУЩИЙ</span>
+          ${
+            hostArt
+              ? `<div class="mafia-modal-art-wrap" style="border-color:rgba(232,200,114,0.75);max-width:210px;margin:12px auto 6px;">
+                  <img class="mafia-modal-art" src="${hostArt}" alt="Ведущий" />
+                </div>`
+              : ""
+          }
+          <div style="font-size:22px;font-weight:900;color:var(--gold);margin-top:4px;">Ведущий</div>
+          <div style="color:var(--text-sec);font-size:13px;margin-top:4px;">Вы управляете ночью, днём и голосованием</div>
+        </div>
         <div class="glass-card gold">
-          <span class="pill">ВЕДУЩИЙ • СПИСОК РОЛЕЙ</span>
+          <span class="pill">СПИСОК РОЛЕЙ ИГРОКОВ</span>
           <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
             ${players
               .map((p) => {
