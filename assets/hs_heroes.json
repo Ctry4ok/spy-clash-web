@@ -17,7 +17,13 @@
     "hsHeroPowerName": "Прокрастинация",
     "hsHeroPowerText": "Вы пропускаете первые два хода и раскапываете существ из таверны 3-го и 4-го уровня.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_044.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_044.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_044.png",
+    "nameEn": "A. F. Kay",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 13",
+    "hsHeroPowerNameEn": "Procrastinate",
+    "hsHeroPowerTextEn": "Skip your first two turns, then Discover a minion from Tier 3 and Tier 4."
   },
   {
     "id": "hsh_64403",
@@ -37,7 +43,13 @@
     "hsHeroPowerName": "Назойливые мухи",
     "hsHeroPowerText": "Начало боя: ваше крайнее левое существо получает «Неистовство ветра», «Божественный щит» и «Провокацию».",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_086.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_086.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_086.png",
+    "nameEn": "Al'Akir",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Swatting Insects",
+    "hsHeroPowerTextEn": "Start of Combat: Give your left-most minion Windfury, Divine Shield, and Taunt."
   },
   {
     "id": "hsh_61488",
@@ -57,7 +69,13 @@
     "hsHeroPowerName": "Королева драконов",
     "hsHeroPowerText": "Вы раскапываете дракона. (Открывается на 4-м уровне.)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_064.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_064.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_064.png",
+    "nameEn": "Alexstrasza",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Queen of Dragons",
+    "hsHeroPowerTextEn": "Discover a Dragon. (Unlocks at Tier 4.)"
   },
   {
     "id": "hsh_61910",
@@ -77,7 +95,13 @@
     "hsHeroPowerName": "Уроки охоты на демонов",
     "hsHeroPowerText": "После того как 14 ваших существ атакуют, первое существо на каждом ходу вы будете приобретать бесплатно. (Еще 14!)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_065.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_065.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_065.png",
+    "nameEn": "Aranna Starseeker",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 16",
+    "hsHeroPowerNameEn": "Demon Hunter Training",
+    "hsHeroPowerTextEn": "After 14 friendly minions attack, the first minion you buy each turn is free. (14 left!)"
   },
   {
     "id": "hsh_118510",
@@ -97,7 +121,13 @@
     "hsHeroPowerName": "Врата искривления",
     "hsHeroPowerText": "В начале игры вы выбираете одно из 2 существ-протоссов. Вы получите его, купив 14 карт. (Еще 14!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_802p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_802p.png",
+    "nameEn": "Artanis",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 20",
+    "hsHeroPowerNameEn": "Warp Gate",
+    "hsHeroPowerTextEn": "At the start of the game, choose from 2 Protoss minions to get after you buy 14 cards. (14 left!)"
   },
   {
     "id": "hsh_58021",
@@ -117,7 +147,13 @@
     "hsHeroPowerName": "Престидижитация",
     "hsHeroPowerText": "Вы выбираете секрет и выкладываете его.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_020.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_020.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_020.png",
+    "nameEn": "The Great Akazamzarak",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 12",
+    "hsHeroPowerNameEn": "Prestidigitation",
+    "hsHeroPowerTextEn": "Choose a Secret. Put it into the battlefield."
   },
   {
     "id": "hsh_104567",
@@ -137,7 +173,13 @@
     "hsHeroPowerName": "[x]",
     "hsHeroPowerText": "Начало боя: копирует силу героя вашего союзника.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BGDUO_HERO_100p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BGDUO_HERO_100p.png",
+    "nameEn": "The Nameless One",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 12",
+    "hsHeroPowerNameEn": "[x]",
+    "hsHeroPowerTextEn": "Start of Game: Copy your teammate's Hero Power."
   },
   {
     "id": "hsh_67356",
@@ -157,7 +199,13 @@
     "hsHeroPowerName": "Витрина с призами",
     "hsHeroPowerText": "Каждые 4 хода вы раскапываете приз ярмарки Новолуния. (Еще 4 хода!)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_106.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_106.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_106.png",
+    "nameEn": "Tickatus",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 17",
+    "hsHeroPowerNameEn": "Prize Wall",
+    "hsHeroPowerTextEn": "Every 4 turns, Discover a Darkmoon Prize. (4 turns left!)"
   },
   {
     "id": "hsh_79719",
@@ -177,7 +225,13 @@
     "hsHeroPowerName": "Объятия стихий",
     "hsHeroPowerText": "Выберите стихию. Начало боя: взывает к этой стихии.",
     "hsHeroPowerFile": "hp_BG22_HERO_001p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_001p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_001p.png",
+    "nameEn": "Bru'kan",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Embrace the Elements",
+    "hsHeroPowerTextEn": "Choose an Element. Start of Combat: Call upon that Element."
   },
   {
     "id": "hsh_75702",
@@ -197,7 +251,13 @@
     "hsHeroPowerName": "Грифон Дунгара",
     "hsHeroPowerText": "Выберите новый летный маршрут. Достигнув цели, вы получите бонус!",
     "hsHeroPowerFile": "hp_BG20_HERO_283p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_283p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_283p.png",
+    "nameEn": "Galewing",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Dungar's Gryphon",
+    "hsHeroPowerTextEn": "Choose a new flightpath. Complete it to get a bonus!"
   },
   {
     "id": "hsh_80247",
@@ -217,7 +277,13 @@
     "hsHeroPowerName": "Сила Грозовой Вершины",
     "hsHeroPowerText": "В каждом бою, когда на поле появляется место, призывает копию вашего существа с самым высоким здоровьем. (Открывается на 7 ходу.)",
     "hsHeroPowerFile": "hp_BG22_HERO_003p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_003p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_003p.png",
+    "nameEn": "Vanndar Stormpike",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Stormpike Strength",
+    "hsHeroPowerTextEn": "Once you have space each combat, summon a copy of your highest-Health minion. (Unlocks on Turn 7.)"
   },
   {
     "id": "hsh_79615",
@@ -237,7 +303,13 @@
     "hsHeroPowerName": "Две головы лучше",
     "hsHeroPowerText": "После обновления таверны копирует существо самого высокого уровня и замораживает копию вместе с оригиналом.",
     "hsHeroPowerFile": "hp_BG22_HERO_004p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_004p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_004p.png",
+    "nameEn": "Varden Dawngrasp",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Twice as Nice",
+    "hsHeroPowerTextEn": "After the Tavern is Refreshed, copy its highest-Tier minion and Freeze them both."
   },
   {
     "id": "hsh_71458",
@@ -257,7 +329,13 @@
     "hsHeroPowerName": "Узы крови",
     "hsHeroPowerText": "Вы получаете 2 кровавых самоцвета. (Срабатывает дважды за ход.)",
     "hsHeroPowerFile": "hp_BG20_HERO_103p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_103p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_103p.png",
+    "nameEn": "Death Speaker Blackthorn",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Bloodbound",
+    "hsHeroPowerTextEn": "Get 2 Blood Gems. (Twice per turn.)"
   },
   {
     "id": "hsh_58534",
@@ -277,7 +355,13 @@
     "hsHeroPowerName": "Таверна времени",
     "hsHeroPowerText": "Обновляет выбор существ в таверне. Включает двух существ таверны уровнем выше.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_028.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_028.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_028.png",
+    "nameEn": "Infinite Toki",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Temporal Tavern",
+    "hsHeroPowerTextEn": "Refresh the Tavern. Include two minions from a Tier higher than yours."
   },
   {
     "id": "hsh_136236",
@@ -297,7 +381,13 @@
     "hsHeroPowerName": "Рассвет Бесконечности",
     "hsHeroPowerText": "Вы пропускаете первый ход и попадаете в ключевую хрономалию. Купленные там карты блокируются, пока вы не потратите 45 золотых. (Еще 45!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG37_HERO_301p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG37_HERO_301p.png",
+    "nameEn": "Eternus",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Dawn of the Infinite",
+    "hsHeroPowerTextEn": "Skip your first turn to visit the Major Timewarp instead. Lock cards you buy until you spend 45 Gold. (45 left!)"
   },
   {
     "id": "hsh_71454",
@@ -317,7 +407,13 @@
     "hsHeroPowerName": "За Орду!",
     "hsHeroPowerText": "Существа в таверне получают +1/+1. Улучшается после того, как вы покупаете 3 существ. (Еще 3!)",
     "hsHeroPowerFile": "hp_BG20_HERO_102p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_102p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_102p.png",
+    "nameEn": "Overlord Saurfang",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "For the Horde!",
+    "hsHeroPowerTextEn": "Minions in the Tavern have +1/+1. Improves after you buy 3 minions. (3 left!)"
   },
   {
     "id": "hsh_71463",
@@ -337,7 +433,13 @@
     "hsHeroPowerName": "Духовный обмен",
     "hsHeroPowerText": "Выберите 2 существ. Их атака складывается до следующего хода.",
     "hsHeroPowerFile": "hp_BG20_HERO_201p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_201p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_201p.png",
+    "nameEn": "Vol'jin",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 17",
+    "hsHeroPowerNameEn": "Spirit Swap",
+    "hsHeroPowerTextEn": "Choose 2 minions. They gain each other's Attack until next turn."
   },
   {
     "id": "hsh_57635",
@@ -357,7 +459,13 @@
     "hsHeroPowerName": "Алчность Галакронда",
     "hsHeroPowerText": "Вы выбираете существо в таверне. Затем вы выбираете существо уровнем выше, которое его заменит.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_011.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_011.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_011.png",
+    "nameEn": "Galakrond",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 16",
+    "hsHeroPowerNameEn": "Galakrond's Greed",
+    "hsHeroPowerTextEn": "Choose a minion in the Tavern. Then choose a higher Tier minion to replace it."
   },
   {
     "id": "hsh_104982",
@@ -377,7 +485,13 @@
     "hsHeroPowerName": "Двойная неприятность",
     "hsHeroPowerText": "Когда вы разыгрываете золотое существо, Чо тоже получает награду за триплет. (Еще 3!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BGDUO_HERO_223p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BGDUO_HERO_223p.png",
+    "nameEn": "Gall",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Double Trouble",
+    "hsHeroPowerTextEn": "Whenever you play a Golden minion, both you and Cho get a Triple Reward. (3 left!)"
   },
   {
     "id": "hsh_68129",
@@ -397,7 +511,13 @@
     "hsHeroPowerName": "Равновесие природы",
     "hsHeroPowerText": "После того как вы покупаете карты с суммарным уровнем 20, вы получаете награду за триплет. (Еще 20!)",
     "hsHeroPowerFile": "hp_BG20_HERO_242p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_242p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_242p.png",
+    "nameEn": "Guff Runetotem",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 12",
+    "hsHeroPowerNameEn": "Natural Balance",
+    "hsHeroPowerTextEn": "After you buy 20 Tiers' worth of cards, get a Triple Reward. (20 left!)"
   },
   {
     "id": "hsh_136099",
@@ -417,7 +537,13 @@
     "hsHeroPowerName": "Стратегическое преимущество",
     "hsHeroPowerText": "Вы раскапываете существо 1-го уровня. (Улучшается за каждое существо, которое вы купили на этом ходу!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG37_HERO_300p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG37_HERO_300p.png",
+    "nameEn": "Vanessa the Ringleader",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Strategic Edge",
+    "hsHeroPowerTextEn": "Discover a Tier 1 minion. (Improved by each minion you've bought this turn!)"
   },
   {
     "id": "hsh_126532",
@@ -437,7 +563,13 @@
     "hsHeroPowerName": "Ускоренный темп",
     "hsHeroPowerText": "Нужно всего 2 копии существа, чтобы сделать его золотым. Золотые существа дают монетки таверны вместо наград за триплет.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG34_HERO_002p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG34_HERO_002p.png",
+    "nameEn": "Mister Clocksworth",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Double Time",
+    "hsHeroPowerTextEn": "You only need 2 copies to make minions Golden. They give Tavern Coins instead of Triple Rewards."
   },
   {
     "id": "hsh_60372",
@@ -457,7 +589,13 @@
     "hsHeroPowerName": "Рыбалка",
     "hsHeroPowerText": "Когда вы продаете 5 существ, вы получаете случайного мурлока. (Еще 5.)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_056.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_056.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_056.png",
+    "nameEn": "Fungalmancer Flurgl",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 12",
+    "hsHeroPowerNameEn": "Gone Fishing",
+    "hsHeroPowerTextEn": "After you sell 5 minions, get a random Murloc. (5 left!)"
   },
   {
     "id": "hsh_134502",
@@ -477,7 +615,13 @@
     "hsHeroPowerName": "Инкубация",
     "hsHeroPowerText": "Вы сбрасываете карту и получаете случайную аберрацию.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG36_HERO_000p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG36_HERO_000p.png",
+    "nameEn": "Drest'agath",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Incubate",
+    "hsHeroPowerTextEn": "Discard a card to get a random Aberration."
   },
   {
     "id": "hsh_63601",
@@ -497,7 +641,13 @@
     "hsHeroPowerName": "Честный обмен",
     "hsHeroPowerText": "Заменяет ваше незолотое существо на случайное из таверны.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_084.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_084.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_084.png",
+    "nameEn": "Jandice Barov",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Swap, Lock, & Shop It",
+    "hsHeroPowerTextEn": "Swap a friendly non-Golden minion with a random one in the Tavern."
   },
   {
     "id": "hsh_118509",
@@ -517,7 +667,13 @@
     "hsHeroPowerName": "Взлет",
     "hsHeroPowerText": "Вы начинаете матч с крейсером 2/2. После каждого обновления в таверну добавляется улучшение крейсера.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_801p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_801p.png",
+    "nameEn": "Jim Raynor",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 20",
+    "hsHeroPowerNameEn": "Lift Off",
+    "hsHeroPowerTextEn": "Start the game with a 2/2 Battlecruiser. Whenever the Tavern is Refreshed, add a Battlecruiser Upgrade to it."
   },
   {
     "id": "hsh_57929",
@@ -537,7 +693,13 @@
     "hsHeroPowerName": "Дар Света",
     "hsHeroPowerText": "Существо получает «Божественный щит».",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_010.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_010.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_010.png",
+    "nameEn": "George the Fallen",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Boon of Light",
+    "hsHeroPowerTextEn": "Give a minion Divine Shield."
   },
   {
     "id": "hsh_105434",
@@ -557,7 +719,13 @@
     "hsHeroPowerName": "Благословение девяти лягушек",
     "hsHeroPowerText": "Вы получаете случайное заклинание из таверны.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG28_HERO_801p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG28_HERO_801p.png",
+    "nameEn": "Doctor Holli'dae",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Blessing of the Nine Frogs",
+    "hsHeroPowerTextEn": "Get a random Tavern spell."
   },
   {
     "id": "hsh_127696",
@@ -577,7 +745,13 @@
     "hsHeroPowerName": "Альтернативная история",
     "hsHeroPowerText": "На 8-м ходу вы попадаете в ключевую хрономалию. (Еще 7 ходов!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG34_HERO_000p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG34_HERO_000p.png",
+    "nameEn": "Murozond, Unbounded",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 12",
+    "hsHeroPowerNameEn": "Alternate Timeline",
+    "hsHeroPowerTextEn": "On Turn 8, visit the Major Timewarp. (7 turns left!)"
   },
   {
     "id": "hsh_80239",
@@ -597,7 +771,13 @@
     "hsHeroPowerName": "Рвение Северного Волка",
     "hsHeroPowerText": "В каждом бою, когда на поле появляется место, призывает копию вашего существа с самой высокой атакой. (Открывается на 7 ходу.)",
     "hsHeroPowerFile": "hp_BG22_HERO_002p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_002p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_002p.png",
+    "nameEn": "Drek'Thar",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Frostwolf Fervor",
+    "hsHeroPowerTextEn": "Once you have space each combat, summon a copy of your highest-Attack minion. (Unlocks on Turn 7.)"
   },
   {
     "id": "hsh_58027",
@@ -617,7 +797,13 @@
     "hsHeroPowerName": "Злопастность",
     "hsHeroPowerText": "Активирует «Боевой клич» вашего существа. (Открывается на 3-м ходу.)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_022.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_022.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_022.png",
+    "nameEn": "Shudderwock",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Snicker-snack",
+    "hsHeroPowerTextEn": "Trigger a friendly minion's Battlecry. (Unlocks on Turn 3.)"
   },
   {
     "id": "hsh_64485",
@@ -637,7 +823,13 @@
     "hsHeroPowerName": "Три желания",
     "hsHeroPowerText": "Если у вас есть две копии существа, вы находите третью. (Осталось 3 желания!).",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_102.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_102.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_102.png",
+    "nameEn": "Zephrys, the Great",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 17",
+    "hsHeroPowerNameEn": "Three Wishes",
+    "hsHeroPowerTextEn": "If you have two copies of a minion, find the third. (3 Wishes left!)"
   },
   {
     "id": "hsh_70956",
@@ -657,7 +849,13 @@
     "hsHeroPowerName": "Озарение Светом",
     "hsHeroPowerText": "Выберите существо в таверне. Его характеристики становятся равны 2/2. Вы кладете его в руку.",
     "hsHeroPowerFile": "hp_BG20_HERO_101p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_101p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_101p.png",
+    "nameEn": "Xyrella",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "See the Light",
+    "hsHeroPowerTextEn": "Choose a minion in the Tavern. Set its stats to 2 and add it to your hand."
   },
   {
     "id": "hsh_105314",
@@ -677,7 +875,13 @@
     "hsHeroPowerName": "Удачный бросок",
     "hsHeroPowerText": "Вы бросаете 6-гранный кубик и получаете выпавшее количество золотых.(Следующий бросок через столько же ходов!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG28_HERO_400p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG28_HERO_400p.png",
+    "nameEn": "Snake Eyes",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 8",
+    "hsHeroPowerNameEn": "Lucky Roll",
+    "hsHeroPowerTextEn": "Roll a 6-sided die. Gain that much Gold. (Cannot be used again for that many turns!)"
   },
   {
     "id": "hsh_66196",
@@ -697,7 +901,13 @@
     "hsHeroPowerName": "Отдайся ярости",
     "hsHeroPowerText": "Начало боя: вы призываете существо текущего уровня таверны и получаете его копию.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_103.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_103.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_103.png",
+    "nameEn": "Y'Shaarj",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 20",
+    "hsHeroPowerNameEn": "Embrace Your Rage",
+    "hsHeroPowerTextEn": "Start of Combat: Summon and get a minion of your Tier."
   },
   {
     "id": "hsh_60370",
@@ -717,7 +927,13 @@
     "hsHeroPowerName": "Портал в Сон",
     "hsHeroPowerText": "После обновления в таверне всегда появляется дополнительный дракон.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_062.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_062.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_062.png",
+    "nameEn": "Ysera",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 17",
+    "hsHeroPowerNameEn": "Dream Portal",
+    "hsHeroPowerTextEn": "The Tavern offers an extra Dragon whenever it is Refreshed."
   },
   {
     "id": "hsh_57634",
@@ -737,7 +953,13 @@
     "hsHeroPowerName": "Два крыла",
     "hsHeroPowerText": "Начало боя: ваше крайнее левое и правое существо получают +2/+1 и сразу же атакуют.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_069.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_069.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_069.png",
+    "nameEn": "Illidan Stormrage",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Wingmen",
+    "hsHeroPowerTextEn": "Start of Combat: Your left- and right-most minions gain +2/+1 and attack immediately."
   },
   {
     "id": "hsh_103500",
@@ -757,7 +979,13 @@
     "hsHeroPowerName": "Мажорный гимн",
     "hsHeroPowerText": "Существо получает бонус к атаке, равный вашему уровню. Применяется дважды за ход. (На следующем ходу меняется на здоровье!)",
     "hsHeroPowerFile": "hp_BG26_HERO_102p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG26_HERO_102p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG26_HERO_102p.png",
+    "nameEn": "Inge, the Iron Hymn",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Major Hymn",
+    "hsHeroPowerTextEn": "Twice per turn, give a minion Attack equal to your Tier. (Swaps to Health next turn!)"
   },
   {
     "id": "hsh_80832",
@@ -777,7 +1005,13 @@
     "hsHeroPowerName": "МехГайвер",
     "hsHeroPowerText": "Когда погибает 9 ваших существ, вы получаете случайный механизм.",
     "hsHeroPowerFile": "hp_BG22_HERO_200p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_200p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_200p.png",
+    "nameEn": "Ini Stormcoil",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "MechGyver",
+    "hsHeroPowerTextEn": "After 9 friendly minions die, get a random Mech."
   },
   {
     "id": "hsh_126537",
@@ -797,7 +1031,13 @@
     "hsHeroPowerName": "Мана в минуту",
     "hsHeroPowerText": "Обновляет таверну и заполняет ее заклинаниями таверны.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG34_HERO_001p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG34_HERO_001p.png",
+    "nameEn": "Time Twister Chromie",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Mana Per Minute",
+    "hsHeroPowerTextEn": "Refresh the Tavern with Tavern spells."
   },
   {
     "id": "hsh_59805",
@@ -817,7 +1057,13 @@
     "hsHeroPowerName": "Шкатулка с секретом",
     "hsHeroPowerText": "В начале вашего хода вы применяете случайное заклинание таверны. (Открывается на 3-м ходу.)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_039t.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_039t.png",
+    "nameEn": "Yogg-Saron, Hope's End",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Puzzle Box",
+    "hsHeroPowerTextEn": "At the start of your turn, cast a random Tavern spell. (Unlocks on Turn 3.)"
   },
   {
     "id": "hsh_58535",
@@ -837,7 +1083,13 @@
     "hsHeroPowerName": "К'Тун-игрун!",
     "hsHeroPowerText": "В конце хода ваше существо получает +1/+1. Повторяется 0 раз. (Улучшается каждый ход!)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_104.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_104.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_104.png",
+    "nameEn": "C'Thun",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Saturday C'Thuns!",
+    "hsHeroPowerTextEn": "At end of turn, give a friendly minion +1/+1. Repeat 0 times. (Improves each turn!)"
   },
   {
     "id": "hsh_101130",
@@ -857,7 +1109,13 @@
     "hsHeroPowerName": "Теперь я тут капитан",
     "hsHeroPowerText": "Вербуя пирата, вы получаете 1 золотой.",
     "hsHeroPowerFile": "hp_BG26_HERO_101p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG26_HERO_101p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG26_HERO_101p.png",
+    "nameEn": "Cap'n Hoggarr",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "I'm the Cap'n Now",
+    "hsHeroPowerTextEn": "After you buy a Pirate, gain 1 Gold."
   },
   {
     "id": "hsh_62266",
@@ -877,7 +1135,13 @@
     "hsHeroPowerName": "Никудышное сокровище",
     "hsHeroPowerText": "Вы убираете ваше существо и раскапываете существо из таверны уровнем ниже.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_075.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_075.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_075.png",
+    "nameEn": "Captain Hooktusk",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Trash for Treasure",
+    "hsHeroPowerTextEn": "Remove a friendly minion. Discover one from a Tier lower to get."
   },
   {
     "id": "hsh_62242",
@@ -897,7 +1161,13 @@
     "hsHeroPowerName": "Зарытое сокровище",
     "hsHeroPowerText": "Вы выкапываете золотое существо! (Осталось копать: 4)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_074.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_074.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_074.png",
+    "nameEn": "Captain Eudora",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Buried Treasure",
+    "hsHeroPowerTextEn": "Dig for a Golden minion! (4 Digs left.)"
   },
   {
     "id": "hsh_73940",
@@ -917,7 +1187,13 @@
     "hsHeroPowerName": "Убежденность",
     "hsHeroPowerText": "1 ваше случайное существо получают +1/+1. Пассивный эффект: после каждого боя вы выбираете улучшение.",
     "hsHeroPowerFile": "hp_BG21_HERO_000p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG21_HERO_000p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG21_HERO_000p.png",
+    "nameEn": "Cariel Roame",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Conviction",
+    "hsHeroPowerTextEn": "Give 1 random friendly minion +1/+1. Passive: After each combat, choose an improvement."
   },
   {
     "id": "hsh_120358",
@@ -937,7 +1213,13 @@
     "hsHeroPowerName": "Омут рождения",
     "hsHeroPowerText": "Открывает зергов 2-го уровня. Стоит на (1) меньше каждый ход. Пассивный эффект: вы начинаете матч с личинкой 2/2.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_811p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_811p.png",
+    "nameEn": "Kerrigan, Queen of Blades",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Spawning Pool",
+    "hsHeroPowerTextEn": "Unlock Tier 2 Zerg. Costs (1) less each turn. Passive: Start the game with a 2/2 Larva."
   },
   {
     "id": "hsh_134504",
@@ -957,7 +1239,13 @@
     "hsHeroPowerName": "Темный ритуал",
     "hsHeroPowerText": "Вы получаете 2 случайных существ. Разыграв одно из них, вы сбрасываете второе.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG36_HERO_002p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG36_HERO_002p.png",
+    "nameEn": "Kith'ix",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 8",
+    "hsHeroPowerNameEn": "Dark Ritual",
+    "hsHeroPowerTextEn": "Get 2 random minions. When you play one, discard the other."
   },
   {
     "id": "hsh_117409",
@@ -977,7 +1265,13 @@
     "hsHeroPowerName": "Галерея клонов",
     "hsHeroPowerText": "Один раз за игру призывает точную копию вашего существа.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_005p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_005p.png",
+    "nameEn": "Zerek, Master Cloner",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 12",
+    "hsHeroPowerNameEn": "Cloning Gallery",
+    "hsHeroPowerTextEn": "Once per game, summon an exact copy of a friendly minion."
   },
   {
     "id": "hsh_120649",
@@ -997,7 +1291,13 @@
     "hsHeroPowerName": "Растущая коллекция",
     "hsHeroPowerText": "На 8-м ходу вы покупаете большой аксессуар на выбор. (Еще 7 ходов!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG32_HERO_002p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG32_HERO_002p.png",
+    "nameEn": "Buttons",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 16",
+    "hsHeroPowerNameEn": "Growing Collection",
+    "hsHeroPowerTextEn": "On Turn 8, choose a Greater Trinket to buy. (7 turns left!)"
   },
   {
     "id": "hsh_77516",
@@ -1017,7 +1317,13 @@
     "hsHeroPowerName": "В котел!",
     "hsHeroPowerText": "Бросает существо в ваш котел. Накопив 3, вы раскапываете существо того же типа, что и одно из существ в котле. (Еще 3!)",
     "hsHeroPowerFile": "hp_BG21_HERO_020p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG21_HERO_020p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG21_HERO_020p.png",
+    "nameEn": "Cookie the Cook",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 8",
+    "hsHeroPowerNameEn": "Stir the Pot",
+    "hsHeroPowerTextEn": "Throw a minion in your pot. When you've gathered 3, Discover from their types. (3 left!)"
   },
   {
     "id": "hsh_79618",
@@ -1037,7 +1343,13 @@
     "hsHeroPowerName": "Амбиции Азшары",
     "hsHeroPowerText": "Когда суммарный показатель атаки вашей армии достигает 30, вы начинаете «Наступление наг».",
     "hsHeroPowerFile": "hp_BG22_HERO_007p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_007p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_007p.png",
+    "nameEn": "Queen Azshara",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 12",
+    "hsHeroPowerNameEn": "Azshara's Ambition",
+    "hsHeroPowerTextEn": "When your warband reaches 30 total Attack, begin your Naga Conquest."
   },
   {
     "id": "hsh_57924",
@@ -1057,7 +1369,13 @@
     "hsHeroPowerName": "Войска воска",
     "hsHeroPowerText": "Начало боя: одно ваше существо каждого типа получает +1/+1. (Улучшается, когда вы тратите 10 золотых!)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_037a.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_037a.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_037a.png",
+    "nameEn": "Queen Wagtoggle",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Wax Warband",
+    "hsHeroPowerTextEn": "Start of Combat: Give a friendly minion of each type +1/+1. (Improves after you spend 10 Gold!)"
   },
   {
     "id": "hsh_59814",
@@ -1077,7 +1395,13 @@
     "hsHeroPowerName": "Бананарама",
     "hsHeroPowerText": "В начале каждого хода вы получаете 2 копии «Банана в меню» и выдаете всем остальным по одной копии.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_038.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_038.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_038.png",
+    "nameEn": "King Mukla",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 16",
+    "hsHeroPowerNameEn": "Bananarama",
+    "hsHeroPowerTextEn": "At the start of each turn, get 2 Tavern Dish Bananas and give everyone else one."
   },
   {
     "id": "hsh_129684",
@@ -1097,7 +1421,13 @@
     "hsHeroPowerName": "Король двойственности",
     "hsHeroPowerText": "На 4-м ходу вы раскапываете две силы героя на замену этой силе. (Еще 3 хода!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG35_HERO_001p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG35_HERO_001p.png",
+    "nameEn": "Genn, Worgen King",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 7",
+    "hsHeroPowerNameEn": "King of Duality",
+    "hsHeroPowerTextEn": "On Turn 4, Discover two Hero Powers to replace this. (3 turns left!)"
   },
   {
     "id": "hsh_86291",
@@ -1117,7 +1447,13 @@
     "hsHeroPowerName": "Идеальное преступление",
     "hsHeroPowerText": "Крадет все карты из таверны. Каждый ход стоимость следующего применения силы героя уменьшается на (1).",
     "hsHeroPowerFile": "hp_BG23_HERO_305p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG23_HERO_305p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG23_HERO_305p.png",
+    "nameEn": "Heistbaron Togwaggle",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 16",
+    "hsHeroPowerNameEn": "The Perfect Crime",
+    "hsHeroPowerTextEn": "Steal all cards from the Tavern. Each turn, your next Hero Power costs (1) less."
   },
   {
     "id": "hsh_58024",
@@ -1137,7 +1473,13 @@
     "hsHeroPowerName": "Ритуал перерождения",
     "hsHeroPowerText": "Выбранное существо получает «Перерождение» до следующего хода.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_024.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_024.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_024.png",
+    "nameEn": "The Lich King",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Reborn Rites",
+    "hsHeroPowerTextEn": "Give a minion Reborn until next turn."
   },
   {
     "id": "hsh_62268",
@@ -1157,7 +1499,13 @@
     "hsHeroPowerName": "Свинка-копилка",
     "hsHeroPowerText": "Вы получаете 2 золотых. Увеличивается каждый ход. (Один раз за игру.)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_076.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_076.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_076.png",
+    "nameEn": "Skycap'n Kragg",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Piggy Bank",
+    "hsHeroPowerTextEn": "Gain 2 Gold. Increases by 1 each turn. (Once per game.)"
   },
   {
     "id": "hsh_57893",
@@ -1177,7 +1525,13 @@
     "hsHeroPowerName": "Сказание о королях",
     "hsHeroPowerText": "Вы раскапываете существо определенного типа. Тип существа меняется каждый ход.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_041.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_041.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_041.png",
+    "nameEn": "The Rat King",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "A Tale of Kings",
+    "hsHeroPowerTextEn": "Discover a minion of a specific minion type. Swaps type each turn."
   },
   {
     "id": "hsh_74631",
@@ -1197,7 +1551,13 @@
     "hsHeroPowerName": "Рикошет глефы",
     "hsHeroPowerText": "Раз за ход, когда вы вербуете 3 существ, вы получаете простую копию одного из них. (Еще 3!)",
     "hsHeroPowerFile": "hp_BG20_HERO_280p5.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_280p5.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_280p5.png",
+    "nameEn": "Kurtrus Ashfallen",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 16",
+    "hsHeroPowerNameEn": "Glaive Ricochet",
+    "hsHeroPowerTextEn": "Once per turn, after you buy 3 minions, get a plain copy of one of them. (3 left!)"
   },
   {
     "id": "hsh_85125",
@@ -1217,7 +1577,13 @@
     "hsHeroPowerName": "Реликвии глубин",
     "hsHeroPowerText": "В начале каждого хода вы получаете случайное чародейское заклинание.",
     "hsHeroPowerFile": "hp_BG23_HERO_304p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG23_HERO_304p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG23_HERO_304p.png",
+    "nameEn": "Lady Vashj",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 16",
+    "hsHeroPowerNameEn": "Relics of the Deep",
+    "hsHeroPowerTextEn": "At the start of each turn, get a random Spellcraft spell."
   },
   {
     "id": "hsh_116920",
@@ -1237,7 +1603,13 @@
     "hsHeroPowerName": "Мудрость Древних",
     "hsHeroPowerText": "Увеличивает максимальное количество золота на (1).",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG32_HERO_001p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG32_HERO_001p.png",
+    "nameEn": "Forest Lord Cenarius",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 17",
+    "hsHeroPowerNameEn": "Wisdom of Ancients",
+    "hsHeroPowerTextEn": "Increase your maximum Gold by 1."
   },
   {
     "id": "hsh_58044",
@@ -1257,7 +1629,13 @@
     "hsHeroPowerName": "Темная лич-ность",
     "hsHeroPowerText": "Вы крадете карту из таверны и получаете 2 ед. урона.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_049.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_049.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_049.png",
+    "nameEn": "Lich Baz'hial",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 20",
+    "hsHeroPowerNameEn": "Graveyard Shift",
+    "hsHeroPowerTextEn": "Steal a card from the Tavern. Take 2 damage."
   },
   {
     "id": "hsh_122925",
@@ -1277,7 +1655,13 @@
     "hsHeroPowerName": "Героическое вдохновение",
     "hsHeroPowerText": "После того как 15 ваших существ атакуют, вы получаете награду за триплет. (Еще 15!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG33_HERO_001p_ALT.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG33_HERO_001p_ALT.png",
+    "nameEn": "Loh, the Living Legend",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 19",
+    "hsHeroPowerNameEn": "Heroic Inspiration",
+    "hsHeroPowerTextEn": "After 15 friendly minions attack, get a Triple Reward. (15 left!)"
   },
   {
     "id": "hsh_63602",
@@ -1297,7 +1681,13 @@
     "hsHeroPowerName": "Дружеская ставка",
     "hsHeroPowerText": "Вы пытаетесь угадать, кто победит в следующем бою. Угадав, вы получаете 3 монетки таверны.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_081.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_081.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_081.png",
+    "nameEn": "Lord Barov",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Friendly Wager",
+    "hsHeroPowerTextEn": "Guess which player will win their next combat. If you're correct, get 3 Tavern Coins."
   },
   {
     "id": "hsh_59807",
@@ -1317,7 +1707,13 @@
     "hsHeroPowerName": "Кровавая ярость",
     "hsHeroPowerText": "После того как ваши существа нанесут 150 ед. урона, откры[d]вает портал в Круговерть Пустоты! (Еще 150!)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_036.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_036.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_036.png",
+    "nameEn": "Lord Jaraxxus",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Bloodfury",
+    "hsHeroPowerTextEn": "After friendly minions deal 150 damage, open a portal to the Twisting Nether! (150 left!)"
   },
   {
     "id": "hsh_59397",
@@ -1337,7 +1733,13 @@
     "hsHeroPowerName": "Заплатки",
     "hsHeroPowerText": "Начинает матч с 30 ед. дополнительного здоровья.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_035.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_035.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_035.png",
+    "nameEn": "Patchwerk",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 0",
+    "hsHeroPowerNameEn": "All Patched Up",
+    "hsHeroPowerTextEn": "Start the game with 30 extra Health."
   },
   {
     "id": "hsh_107183",
@@ -1357,7 +1759,13 @@
     "hsHeroPowerName": "Выгодный обмен",
     "hsHeroPowerText": "Передает незолотое существо.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BGDUO_HERO_104p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BGDUO_HERO_104p.png",
+    "nameEn": "Madam Goya",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 8",
+    "hsHeroPowerNameEn": "Efficient Exchange",
+    "hsHeroPowerTextEn": "Pass a non-Golden minion."
   },
   {
     "id": "hsh_61914",
@@ -1377,7 +1785,13 @@
     "hsHeroPowerName": "Заточение",
     "hsHeroPowerText": "Вы кладете в руку карту из таверны. Карта блокируется и становится доступной через 2 хода.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_068.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_068.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_068.png",
+    "nameEn": "Maiev Shadowsong",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Imprison",
+    "hsHeroPowerTextEn": "Choose a card in the Tavern to lock in your hand. After 2 turns, unlock it."
   },
   {
     "id": "hsh_61490",
@@ -1397,7 +1811,13 @@
     "hsHeroPowerName": "Чародейское превращение",
     "hsHeroPowerText": "Заменяет карту на случайную того же уровня. (Срабатывает дважды за ход.)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_052.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_052.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_052.png",
+    "nameEn": "Malygos",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 17",
+    "hsHeroPowerNameEn": "Arcane Alteration",
+    "hsHeroPowerTextEn": "Replace a card with a random one of the same Tier. (Twice per turn.)"
   },
   {
     "id": "hsh_71908",
@@ -1417,7 +1837,13 @@
     "hsHeroPowerName": "Сила бури",
     "hsHeroPowerText": "В начале каждого хода вы можете выбрать одну из двух сил героя.",
     "hsHeroPowerFile": "hp_BG20_HERO_202p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_202p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_202p.png",
+    "nameEn": "Master Nguyen",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Power of the Storm",
+    "hsHeroPowerTextEn": "At the start of every turn, choose from 2 new Hero Powers."
   },
   {
     "id": "hsh_113310",
@@ -1437,7 +1863,13 @@
     "hsHeroPowerName": "Фантастическое сокровище",
     "hsHeroPowerText": "На 5-м ходу вы покупаете малый аксессуар на выбор. (Еще 4 хода!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG30_HERO_304p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG30_HERO_304p.png",
+    "nameEn": "Marin the Manager",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 12",
+    "hsHeroPowerNameEn": "Fantastic Treasure",
+    "hsHeroPowerTextEn": "On Turn 5, choose a Lesser Trinket to buy. (4 turns left!)"
   },
   {
     "id": "hsh_96870",
@@ -1457,7 +1889,13 @@
     "hsHeroPowerName": "Усиляция",
     "hsHeroPowerText": "После обновления таверны случайное существо в ней дважды получает случайное бонусное свойство.",
     "hsHeroPowerFile": "hp_BG24_HERO_204p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG24_HERO_204p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG24_HERO_204p.png",
+    "nameEn": "Enhance-o Mechano",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Enhancification",
+    "hsHeroPowerTextEn": "After the Tavern is Refreshed, give a random minion in it a random Bonus Keyword, twice."
   },
   {
     "id": "hsh_57946",
@@ -1477,7 +1915,13 @@
     "hsHeroPowerName": "Изобретательность",
     "hsHeroPowerText": "Вы раскапываете механизм с «Магнетизмом». (Открывается на 4-м уровне.)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_015.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_015.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_015.png",
+    "nameEn": "Millificent Manastorm",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Tinker",
+    "hsHeroPowerTextEn": "Discover a Magnetic Mech. (Unlocks at Tier 4.)"
   },
   {
     "id": "hsh_60366",
@@ -1497,7 +1941,13 @@
     "hsHeroPowerName": "Манашторм",
     "hsHeroPowerText": "Вербовка и обновление стоят (2). Улучшение таверны стоит на (1) больше.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_054.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_054.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_054.png",
+    "nameEn": "Millhouse Manastorm",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 16",
+    "hsHeroPowerNameEn": "Manastorm",
+    "hsHeroPowerTextEn": "Minions and Refreshes cost 2 Gold. Upgrading the Tavern costs (1) more."
   },
   {
     "id": "hsh_63319",
@@ -1517,7 +1967,13 @@
     "hsHeroPowerName": "Котик Кел'Тузада",
     "hsHeroPowerText": "Когда погибает другой герой, вы раскапываете существо из его армии. Чары на нем сохраняются.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_080.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_080.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_080.png",
+    "nameEn": "Mr. Bigglesworth",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 19",
+    "hsHeroPowerNameEn": "Kel'Thuzad's Kitty",
+    "hsHeroPowerTextEn": "After another hero dies, Discover a minion from their warband. It keeps enchantments."
   },
   {
     "id": "hsh_129173",
@@ -1537,7 +1993,13 @@
     "hsHeroPowerName": "Хрономальный Перекресток",
     "hsHeroPowerText": "На 5-м ходу вы попадаете в малую хрономалию. (Еще 4 хода!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG34_HERO_004p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG34_HERO_004p.png",
+    "nameEn": "Morchie",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 7",
+    "hsHeroPowerNameEn": "Warped Conflux",
+    "hsHeroPowerTextEn": "On Turn 5, visit the Minor Timewarp. (4 turns left!)"
   },
   {
     "id": "hsh_101345",
@@ -1557,7 +2019,13 @@
     "hsHeroPowerName": "Новый контракт",
     "hsHeroPowerText": "Вы раскапываете компаньона. (Открывается на 2-м уровне.)",
     "hsHeroPowerFile": "hp_BG25_HERO_105p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG25_HERO_105p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG25_HERO_105p.png",
+    "nameEn": "E.T.C., Band Manager",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 16",
+    "hsHeroPowerNameEn": "Sign a New Artist",
+    "hsHeroPowerTextEn": "Discover a Buddy. (Unlocks at Tier 2.)"
   },
   {
     "id": "hsh_84867",
@@ -1577,7 +2045,13 @@
     "hsHeroPowerName": "Наемный детектив",
     "hsHeroPowerText": "Вы смотрите на 2 существ. Угадайте, какое из них было у противника в прошлом бою, чтобы получить монетку таверны.",
     "hsHeroPowerFile": "hp_BG23_HERO_303p2.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG23_HERO_303p2.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG23_HERO_303p2.png",
+    "nameEn": "Murloc Holmes",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 12",
+    "hsHeroPowerNameEn": "Detective for Hire",
+    "hsHeroPowerTextEn": "Look at 2 minions. Guess which one your next opponent had last combat for a Tavern Coin."
   },
   {
     "id": "hsh_71916",
@@ -1597,7 +2071,13 @@
     "hsHeroPowerName": "Пожирание",
     "hsHeroPowerText": "Вы продаете ваше существо и наделяете другое его характеристиками.",
     "hsHeroPowerFile": "hp_BG20_HERO_301p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_301p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_301p.png",
+    "nameEn": "Mutanus the Devourer",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 20",
+    "hsHeroPowerNameEn": "Devour",
+    "hsHeroPowerTextEn": "Sell a friendly minion. Spit its stats onto another."
   },
   {
     "id": "hsh_66483",
@@ -1617,7 +2097,13 @@
     "hsHeroPowerName": "Воплощение Н'Зота",
     "hsHeroPowerText": "Вы начинаете игру с рыбой 2/2, получающей в бою все «Предсмертные хрипы» ваших карт.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_105.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_105.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_105.png",
+    "nameEn": "N'Zoth",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 12",
+    "hsHeroPowerNameEn": "Avatar of N'Zoth",
+    "hsHeroPowerTextEn": "Start the game with a 2/2 Fish that gains all your Deathrattles in combat."
   },
   {
     "id": "hsh_64475",
@@ -1637,7 +2123,13 @@
     "hsHeroPowerName": "Лавина",
     "hsHeroPowerText": "Когда вы разыгрываете 3 элементалей, стоимость улучшения таверны уменьшается на (3).",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_088.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_088.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_088.png",
+    "nameEn": "Chenvaala",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Avalanche",
+    "hsHeroPowerTextEn": "After you play 3 Elementals, reduce the Cost of upgrading the Tavern by (3)."
   },
   {
     "id": "hsh_61489",
@@ -1657,7 +2149,13 @@
     "hsHeroPowerName": "Ясновидение",
     "hsHeroPowerText": "В начале хода вы получаете бесплатное обновление.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_063.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_063.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_063.png",
+    "nameEn": "Nozdormu",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 13",
+    "hsHeroPowerNameEn": "Clairvoyance",
+    "hsHeroPowerTextEn": "At the start of your turn, gain a free Refresh."
   },
   {
     "id": "hsh_86013",
@@ -1677,7 +2175,13 @@
     "hsHeroPowerName": "Чаща щупалец",
     "hsHeroPowerText": "В каждом бою, когда на поле появляется место, призывает щупальце 2/2 с «Провокацией». (Получает +1/+1, когда вы продаете существо.)",
     "hsHeroPowerFile": "hp_BG23_HERO_201p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG23_HERO_201p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG23_HERO_201p.png",
+    "nameEn": "Ozumat",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Tentacular",
+    "hsHeroPowerTextEn": "Once you have space each combat, summon a 2/2 Tentacle with Taunt. (Gains +1/+1 after you sell a minion!)"
   },
   {
     "id": "hsh_82110",
@@ -1697,7 +2201,13 @@
     "hsHeroPowerName": "Мать Драконов",
     "hsHeroPowerText": "Месть (4): призывает дракончика 2/2. Он тут же атакует. Этот эффект улучшается на +1/+1.",
     "hsHeroPowerFile": "hp_BG22_HERO_305p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_305p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_305p.png",
+    "nameEn": "Onyxia",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Broodmother",
+    "hsHeroPowerTextEn": "Avenge (4): Summon a 1/1 Whelp that attacks immediately. Improve this by +1/+1."
   },
   {
     "id": "hsh_59831",
@@ -1717,7 +2227,13 @@
     "hsHeroPowerName": "Камень за камнем",
     "hsHeroPowerText": "Вы крадете случайное существо из таверны. При этом его здоровье удваивается.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_040.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_040.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_040.png",
+    "nameEn": "Pyramad",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Brick by Brick",
+    "hsHeroPowerTextEn": "Steal a random minion from the Tavern. Double its Health."
   },
   {
     "id": "hsh_57947",
@@ -1737,7 +2253,13 @@
     "hsHeroPowerName": "Пиратская команда!",
     "hsHeroPowerText": "Вы получаете пирата. После того как вы вербуете пирата, ваша следующая сила героя стоит на (1) меньше.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_072.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_072.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_072.png",
+    "nameEn": "Patches the Pirate",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 19",
+    "hsHeroPowerNameEn": "Pirate Parrrrty!",
+    "hsHeroPowerTextEn": "Get a Pirate. After you buy a Pirate, your next Hero Power costs (1) less."
   },
   {
     "id": "hsh_132608",
@@ -1757,7 +2279,13 @@
     "hsHeroPowerName": "Познай силу разрушения!",
     "hsHeroPowerText": "Каждые 4 хода вы раскапываете существо с «Темным даром». (Еще 4 хода!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG36_HERO_105p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG36_HERO_105p.png",
+    "nameEn": "Nightmare Lord Xavius",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 6",
+    "hsHeroPowerNameEn": "Feel Devastation",
+    "hsHeroPowerTextEn": "Every 4 turns, Discover a minion with a Dark Gift. (4 turns left!)"
   },
   {
     "id": "hsh_81569",
@@ -1777,7 +2305,13 @@
     "hsHeroPowerName": "Планирование экспедиции",
     "hsHeroPowerText": "Вы пропускаете первый ход и раскапываете существ, которых получите на 6, 4 и 2 уровне таверны.",
     "hsHeroPowerFile": "hp_BG22_HERO_201p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_201p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_201p.png",
+    "nameEn": "Ambassador Faelin",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Expedition Plans",
+    "hsHeroPowerTextEn": "Skip your first turn. Discover minions from Tiers 6, 4, and 2 to get at those Tiers."
   },
   {
     "id": "hsh_116926",
@@ -1797,7 +2331,13 @@
     "hsHeroPowerName": "Галактическая линза",
     "hsHeroPowerText": "Вы получаете копию последнего разыгранного вами заклинания из таверны. Каждый ход ваша следующая сила героя стоит на (1) меньше.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_003p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_003p.png",
+    "nameEn": "Farseer Nobundo",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "The Galaxy's Lens",
+    "hsHeroPowerTextEn": "Get a copy of the last Tavern spell you cast. Each turn, your next Hero Power costs (1) less."
   },
   {
     "id": "hsh_57891",
@@ -1817,7 +2357,13 @@
     "hsHeroPowerName": "Хитрая заначка",
     "hsHeroPowerText": "После того как вы продаете существо, вы получаете 1 золотой на следующем ходу.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_008.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_008.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_008.png",
+    "nameEn": "Trade Prince Gallywix",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 5",
+    "hsHeroPowerNameEn": "Smart Savings",
+    "hsHeroPowerTextEn": "After you sell a minion, gain 1 Gold next turn."
   },
   {
     "id": "hsh_61912",
@@ -1837,7 +2383,13 @@
     "hsHeroPowerName": "Зеленеющие сферы",
     "hsHeroPowerText": "После того как вы вербуете 3 существ, вы получаете монетку таверны.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_066.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_066.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_066.png",
+    "nameEn": "Kael'thas Sunstrider",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Verdant Spheres",
+    "hsHeroPowerTextEn": "After you buy 3 minions, get a Tavern Coin."
   },
   {
     "id": "hsh_97813",
@@ -1857,7 +2409,13 @@
     "hsHeroPowerName": "Конструктор нежити",
     "hsHeroPowerText": "Создает нежить. (Еще 3!)",
     "hsHeroPowerFile": "hp_BG25_HERO_100p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG25_HERO_100p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG25_HERO_100p.png",
+    "nameEn": "Professor Putricide",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 12",
+    "hsHeroPowerNameEn": "Build-An-Undead",
+    "hsHeroPowerTextEn": "Craft a custom Undead. (3 Creations left!)"
   },
   {
     "id": "hsh_57892",
@@ -1877,7 +2435,13 @@
     "hsHeroPowerName": "КУПИ, НАСЕКОМОЕ!",
     "hsHeroPowerText": "После того как вы покупаете 12 карт, вы получаете Сульфурас. (Еще 12!)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_087.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_087.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_087.png",
+    "nameEn": "Ragnaros the Firelord",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "BUY, INSECT!",
+    "hsHeroPowerTextEn": "After you buy 12 cards, get Sulfuras. (12 left!)"
   },
   {
     "id": "hsh_64400",
@@ -1897,7 +2461,13 @@
     "hsHeroPowerName": "Огонек таверны",
     "hsHeroPowerText": "Ваши заклинания таверны дают еще +1/+1. Улучшается в начале каждого 3-го хода. (Еще 3 хода!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_085t.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_085t.png",
+    "nameEn": "Rakanishu",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Tavern Lighting",
+    "hsHeroPowerTextEn": "Your Tavern spells give an extra +1/+1. At the start of every 3 turns, improve this. (3 turns left!)"
   },
   {
     "id": "hsh_60212",
@@ -1917,7 +2487,13 @@
     "hsHeroPowerName": "Нас ждет богатство!",
     "hsHeroPowerText": "Делает ваше существо золотым (один раз за матч).",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_046.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_046.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_046.png",
+    "nameEn": "Reno Jackson",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Gonna Be Rich!",
+    "hsHeroPowerTextEn": "Once per game, make a friendly minion Golden."
   },
   {
     "id": "hsh_99033",
@@ -1937,7 +2513,13 @@
     "hsHeroPowerName": "Бодрая гармония",
     "hsHeroPowerText": "В конце каждого 3-го хода вы получаете простую копию крайней левой карты в вашей руке. (Еще 3 хода!)",
     "hsHeroPowerFile": "hp_BG26_HERO_104p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG26_HERO_104p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG26_HERO_104p.png",
+    "nameEn": "Rock Master Voone",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Upbeat Harmony",
+    "hsHeroPowerTextEn": "At the end of every 3 turns, get a plain copy of the left- most card in your hand. (3 turns left!)"
   },
   {
     "id": "hsh_70838",
@@ -1957,7 +2539,13 @@
     "hsHeroPowerName": "Слава боя",
     "hsHeroPowerText": "После того как ваше существо убивает противника, оно навсегда получает +1 к атаке.",
     "hsHeroPowerFile": "hp_BG20_HERO_100p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_100p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_100p.png",
+    "nameEn": "Rokara",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 20",
+    "hsHeroPowerNameEn": "Glory of Combat",
+    "hsHeroPowerTextEn": "After a friendly minion kills an enemy, give it +1 Attack permanently."
   },
   {
     "id": "hsh_64480",
@@ -1977,7 +2565,13 @@
     "hsHeroPowerName": "Подходите, подходите все!",
     "hsHeroPowerText": "В таверне появились купоны ярмарки! Соберите 3 купона, чтобы раскопать существо вашего уровня.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_101.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_101.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_101.png",
+    "nameEn": "Silas Darkmoon",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 16",
+    "hsHeroPowerNameEn": "Come One, Come All!",
+    "hsHeroPowerTextEn": "Darkmoon Tickets are in the Tavern! Get 3 to Discover a minion of your Tier."
   },
   {
     "id": "hsh_67553",
@@ -1997,7 +2591,13 @@
     "hsHeroPowerName": "Пустим корни!",
     "hsHeroPowerText": "Существа, призванные вами во время боя, получают +1/+2 и «Провокацию».",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_107.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_107.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_107.png",
+    "nameEn": "Greybough",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Sprout It Out!",
+    "hsHeroPowerTextEn": "Give +1/+2 and Taunt to minions you summon during combat."
   },
   {
     "id": "hsh_89293",
@@ -2017,7 +2617,13 @@
     "hsHeroPowerName": "Возвращенные души",
     "hsHeroPowerText": "Вы раскапываете простую копию существа, погибшего в прошлом бою. (Открывается на 3-м ходу.)",
     "hsHeroPowerFile": "hp_BG23_HERO_306p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG23_HERO_306p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG23_HERO_306p.png",
+    "nameEn": "Sylvanas Windrunner",
+    "hsDescriptionEn": "Don't bother asking her for drinks. She will never serve.",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 8",
+    "hsHeroPowerNameEn": "Reclaimed Souls",
+    "hsHeroPowerTextEn": "Discover a plain copy of a minion that died last combat. (Unlocks on Turn 3.)"
   },
   {
     "id": "hsh_58435",
@@ -2037,7 +2643,13 @@
     "hsHeroPowerName": "Бодрящий мороз",
     "hsHeroPowerText": "Существа стоят (2). В таверне на одно существо меньше, и она замораживается в конце каждого хода.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_014.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_014.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_014.png",
+    "nameEn": "Sindragosa",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Stay Frosty",
+    "hsHeroPowerTextEn": "Minions cost (2). The Tavern offers one fewer minion and Freezes at the end of each turn."
   },
   {
     "id": "hsh_92960",
@@ -2057,7 +2669,13 @@
     "hsHeroPowerName": "Детективный роман",
     "hsHeroPowerText": "В начале матча вы выбираете одну из двух задач.",
     "hsHeroPowerFile": "hp_BG24_HERO_100p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG24_HERO_100p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG24_HERO_100p.png",
+    "nameEn": "Sire Denathrius",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 11",
+    "hsHeroPowerNameEn": "Whodunit?",
+    "hsHeroPowerTextEn": "At the start of the game, choose one of two Quests."
   },
   {
     "id": "hsh_76562",
@@ -2077,7 +2695,13 @@
     "hsHeroPowerName": "Я все вижу",
     "hsHeroPowerText": "Вы раскапываете случайную копию существа из армии противника.",
     "hsHeroPowerFile": "hp_BG21_HERO_010p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG21_HERO_010p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG21_HERO_010p.png",
+    "nameEn": "Scabbs Cutterbutter",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "I Spy",
+    "hsHeroPowerTextEn": "Discover a plain copy of a minion from your next opponent's warband."
   },
   {
     "id": "hsh_60369",
@@ -2097,7 +2721,13 @@
     "hsHeroPowerName": "Все сгорит!",
     "hsHeroPowerText": "Начало боя: ВСЕ существа получают +2 к атаке до конца матча.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_061.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_061.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_061.png",
+    "nameEn": "Deathwing",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "ALL Will Burn!",
+    "hsHeroPowerTextEn": "Start of Combat: Give ALL minions +2 Attack permanently."
   },
   {
     "id": "hsh_59203",
@@ -2117,7 +2747,13 @@
     "hsHeroPowerName": "Доступ к зверинцу",
     "hsHeroPowerText": "Вы начинаете матч со Слиянием 2/2 с «Токсичностью» (является существом всех типов).",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_033.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_033.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_033.png",
+    "nameEn": "The Curator",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 16",
+    "hsHeroPowerNameEn": "Menagerist",
+    "hsHeroPowerTextEn": "Start the game with a 2/2 Amalgam with Venomous and all minion types."
   },
   {
     "id": "hsh_76521",
@@ -2137,7 +2773,13 @@
     "hsHeroPowerName": "Управление крошшером",
     "hsHeroPowerText": "Вы начинаете матч с крошшером 2/1, который призывает существо из вашей руки и дает ему «Божественный щит».",
     "hsHeroPowerFile": "hp_BG21_HERO_030p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG21_HERO_030p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG21_HERO_030p.png",
+    "nameEn": "Sneed",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Pilot the Shredder",
+    "hsHeroPowerTextEn": "Start the game with a 2/1 Shredder that summons a minion from your hand and gives it Divine Shield."
   },
   {
     "id": "hsh_63604",
@@ -2157,7 +2799,13 @@
     "hsHeroPowerName": "Вечное Цветение",
     "hsHeroPowerText": "Когда вы улучшаете таверну, вы получаете 2 золотых.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_082.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_082.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_082.png",
+    "nameEn": "Forest Warden Omu",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 6",
+    "hsHeroPowerNameEn": "Everbloom",
+    "hsHeroPowerTextEn": "After you upgrade the Tavern, gain 2 Gold."
   },
   {
     "id": "hsh_60362",
@@ -2177,7 +2825,13 @@
     "hsHeroPowerName": "Мне это нужно!",
     "hsHeroPowerText": "В следующем бою вы получаете простую копию первого убитого вами существа.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_053.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_053.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_053.png",
+    "nameEn": "Arch-Villain Rafaam",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "I'll Take That!",
+    "hsHeroPowerTextEn": "Next combat, get a plain copy of the first minion you kill."
   },
   {
     "id": "hsh_60211",
@@ -2197,7 +2851,13 @@
     "hsHeroPowerName": "Приключение!",
     "hsHeroPowerText": "В начале матча вы раскапываете силу героя.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_057.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_057.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_057.png",
+    "nameEn": "Sir Finley Mrrgglton",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Adventure!",
+    "hsHeroPowerTextEn": "At the start of the game, Discover a Hero Power."
   },
   {
     "id": "hsh_77987",
@@ -2217,7 +2877,13 @@
     "hsHeroPowerName": "На изготовку!",
     "hsHeroPowerText": "Удаляет существо из таверны. Когда в следующем бою на поле боя появляется место, стреляет этим существом в случайное существо противника.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_000p_Alt.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG22_HERO_000p_Alt.png",
+    "nameEn": "Tavish Stormpike",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Lock and Load",
+    "hsHeroPowerTextEn": "Remove a minion in the Tavern. Once you have space next combat, fire it at a random enemy minion."
   },
   {
     "id": "hsh_74646",
@@ -2237,7 +2903,13 @@
     "hsHeroPowerName": "Благоухающая филактерия",
     "hsHeroPowerText": "Начало боя: ваше существо с самой низкой атакой получает «Предсмертный хрип: ваши остальные существа получают характеристики этого существа».",
     "hsHeroPowerFile": "hp_BG20_HERO_282p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_282p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG20_HERO_282p.png",
+    "nameEn": "Tamsin Roame",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Fragrant Phylactery",
+    "hsHeroPowerTextEn": "Start of Combat: Give your lowest-Attack minion \"Deathrattle: Give your other minions this minion's stats.\""
   },
   {
     "id": "hsh_59806",
@@ -2257,7 +2929,13 @@
     "hsHeroPowerName": "Дело в шляпе",
     "hsHeroPowerText": "Когда вы разыгрываете существо, оно получает шляпу, дающую +1/+1. Если вы продаете его, оно передает шляпу другому вашему существу.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_042.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_042.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_042.png",
+    "nameEn": "Dancin' Deryl",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Hat Trick",
+    "hsHeroPowerTextEn": "When you play a minion, give it a +1/+1 hat that passes to a friendly minion when sold."
   },
   {
     "id": "hsh_105431",
@@ -2277,7 +2955,13 @@
     "hsHeroPowerName": "Исследование реликвий",
     "hsHeroPowerText": "Каждое третье заклинание таверны стоит (0). (Еще 2!)",
     "hsHeroPowerFile": "hp_BG28_HERO_800p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG28_HERO_800p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG28_HERO_800p.png",
+    "nameEn": "Tae'thelan Bloodwatcher",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Reliquary Research",
+    "hsHeroPowerTextEn": "Every third Tavern spell you buy costs (0). (2 left!)"
   },
   {
     "id": "hsh_98726",
@@ -2297,7 +2981,13 @@
     "hsHeroPowerName": "Быстрое воскрешение",
     "hsHeroPowerText": "Выберите ваше существо. Начало боя: уничтожает это существо. Когда на вашей стороне появляется место, призывает его точную копию.",
     "hsHeroPowerFile": "hp_BG25_HERO_103p.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG25_HERO_103p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG25_HERO_103p.png",
+    "nameEn": "Teron Gorefiend",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Rapid Reanimation",
+    "hsHeroPowerTextEn": "Choose a friendly minion. Start of Combat: Destroy it. Once you have space, resummon an exact copy."
   },
   {
     "id": "hsh_60367",
@@ -2317,7 +3007,13 @@
     "hsHeroPowerName": "Взлом таверны",
     "hsHeroPowerText": "Обновляет таверну и заполняет ее простыми копиями существ из армии предыдущего противника.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_077.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_077.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_077.png",
+    "nameEn": "Tess Greymane",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 17",
+    "hsHeroPowerNameEn": "Bob's Burgles",
+    "hsHeroPowerTextEn": "Refresh the Tavern with plain copies of your last opponent's warband."
   },
   {
     "id": "hsh_103477",
@@ -2337,7 +3033,13 @@
     "hsHeroPowerName": "Выберите защитника",
     "hsHeroPowerText": "Пассивный эффект: в начале игры вы раскапываете существо 7-го уровня и получаете его, потратив 60 золотых. (Еще 60!)",
     "hsHeroPowerFile": "hp_BG27_HERO_801p2.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG27_HERO_801p2.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG27_HERO_801p2.png",
+    "nameEn": "Thorim, Stormlord",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Choose Your Champion",
+    "hsHeroPowerTextEn": "Passive. At the start of the game, Discover a Tier 7 minion to get after you spend 60 Gold. (60 left!)"
   },
   {
     "id": "hsh_132578",
@@ -2357,7 +3059,13 @@
     "hsHeroPowerName": "Сила Бездны",
     "hsHeroPowerText": "В начале матча вы раскапываете существо 5-го уровня с «Темным даром». Оно станет доступно на 7-ом ходу. (Еще 6 ходов!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG36_HERO_101p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG36_HERO_101p.png",
+    "nameEn": "Tras'tath, Soul Parasite",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Void Power",
+    "hsHeroPowerTextEn": "At the start of the game, Discover a Tier 5 minion with a Dark Gift. It unlocks on Turn 7. (6 turns left!)"
   },
   {
     "id": "hsh_97186",
@@ -2377,7 +3085,13 @@
     "hsHeroPowerName": "Руна проклятия",
     "hsHeroPowerText": "Уничтожает ваше существо-нежить и дает вам случайную нежить. (Открывается на 2-м уровне.)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_702t.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_702t.png",
+    "nameEn": "The Jailer",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 10",
+    "hsHeroPowerNameEn": "Rune of Damnation",
+    "hsHeroPowerTextEn": "Destroy a friendly Undead to get a random Undead. (Unlocks at Tier 2.)"
   },
   {
     "id": "hsh_60214",
@@ -2397,7 +3111,13 @@
     "hsHeroPowerName": "Бранное дело",
     "hsHeroPowerText": "Завербовав 4 существ с «Боевым кличем», вы получаете Бранна Бронзоборода. (Один раз за игру.)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_048.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_048.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_048.png",
+    "nameEn": "Dinotamer Brann",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Battle Brand",
+    "hsHeroPowerTextEn": "After you buy 4 Battlecry minions, get a Brann Bronzebeard. (Once per game.)"
   },
   {
     "id": "hsh_104671",
@@ -2417,7 +3137,13 @@
     "hsHeroPowerName": "Шикарный шлеп",
     "hsHeroPowerText": "Выберите ваше существо. Начало боя: оно превращается в существо союзника наивысшего уровня.",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BGDUO_HERO_101p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BGDUO_HERO_101p.png",
+    "nameEn": "Flobbidinous Floop",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Glorious Gloop",
+    "hsHeroPowerTextEn": "Choose a friendly minion. Start of Combat: Transform it into your teammate's highest-Tier minion."
   },
   {
     "id": "hsh_104981",
@@ -2437,7 +3163,13 @@
     "hsHeroPowerName": "Двойная неприятность",
     "hsHeroPowerText": "Когда вы разыгрываете золотое существо, Галл тоже получает награду за триплет. (Еще 3!)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BGDUO_HERO_222p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BGDUO_HERO_222p.png",
+    "nameEn": "Cho",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 14",
+    "hsHeroPowerNameEn": "Double Trouble",
+    "hsHeroPowerTextEn": "Whenever you play a Golden minion, both you and Gall get a Triple Reward. (3 left!)"
   },
   {
     "id": "hsh_57633",
@@ -2457,7 +3189,13 @@
     "hsHeroPowerName": "Заточка клинков",
     "hsHeroPowerText": "Выбранное существо получает +2/+2. Улучшается после того, как вы покупаете 4 карты. (Еще 4!)",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_001.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_001.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_001.png",
+    "nameEn": "Edwin VanCleef",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 18",
+    "hsHeroPowerNameEn": "Sharpen Blades",
+    "hsHeroPowerTextEn": "Give a minion +2/+2. Improves after you buy 4 cards. (4 left!)"
   },
   {
     "id": "hsh_117425",
@@ -2477,7 +3215,13 @@
     "hsHeroPowerName": "Тайное знание",
     "hsHeroPowerText": "Следующее заклинание из таверны стоит на (1) меньше. (Открывается на 3-м ходу.)",
     "hsHeroPowerFile": "",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_006p.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/BG31_HERO_006p.png",
+    "nameEn": "Exarch Othaar",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Arcane Knowledge",
+    "hsHeroPowerTextEn": "The next Tavern spell you buy costs (1) less. (Unlocks on Turn 3.)"
   },
   {
     "id": "hsh_60213",
@@ -2497,6 +3241,12 @@
     "hsHeroPowerName": "Ведущая исследовательница",
     "hsHeroPowerText": "Вы раскапываете существо вашего текущего уровня. Стоит на (1) больше после каждого применения.",
     "hsHeroPowerFile": "hp_TB_BaconShop_HP_047.png",
-    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_047.png"
+    "hsHeroPowerUrl": "https://art.hearthstonejson.com/v1/render/latest/ruRU/512x/TB_BaconShop_HP_047.png",
+    "nameEn": "Elise Starseeker",
+    "hsDescriptionEn": "",
+    "typeLabelEn": "Hero",
+    "rarityLabelEn": "Armor: 15",
+    "hsHeroPowerNameEn": "Lead Explorer",
+    "hsHeroPowerTextEn": "Discover a minion from your Tier. Costs (1) more after each use."
   }
 ]

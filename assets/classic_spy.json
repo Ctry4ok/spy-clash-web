@@ -11,7 +11,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Airport",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_002",
@@ -25,7 +28,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Bank",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_003",
@@ -39,7 +45,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Hospital",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_004",
@@ -53,7 +62,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Train Station",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_005",
@@ -67,7 +79,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Casino",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_006",
@@ -81,7 +96,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Cinema",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_007",
@@ -95,7 +113,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Hotel",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_008",
@@ -109,7 +130,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Police Station",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_009",
@@ -123,7 +147,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Embassy",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_010",
@@ -137,7 +164,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Restaurant",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_011",
@@ -151,7 +181,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Day Spa",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_012",
@@ -165,7 +198,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Supermarket",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_013",
@@ -179,7 +215,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Street Market",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_014",
@@ -193,7 +232,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "University",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_015",
@@ -207,7 +249,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "School",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_016",
@@ -221,7 +266,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Post Office",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_017",
@@ -235,7 +283,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Pharmacy",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_018",
@@ -249,7 +300,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Car Wash",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_019",
@@ -263,7 +317,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Auto Repair Shop",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_020",
@@ -277,7 +334,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Hair Salon",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_021",
@@ -291,7 +351,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Gas Station",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_022",
@@ -305,7 +368,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Shopping Mall",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_023",
@@ -319,7 +385,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "City Hall",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_024",
@@ -333,7 +402,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Fire Station",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_025",
@@ -347,7 +419,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Subway Station",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_026",
@@ -361,7 +436,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Laundromat",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_027",
@@ -375,7 +453,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Pawn Shop",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_028",
@@ -389,7 +470,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Notary Office",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_029",
@@ -403,7 +487,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Bakery",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_030",
@@ -417,7 +504,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Coffee Shop",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_031",
@@ -431,7 +521,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Barbershop",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_032",
@@ -445,7 +538,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Jewelry Store",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_033",
@@ -459,7 +555,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Bookstore",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_034",
@@ -473,7 +572,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Veterinary Clinic",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_035",
@@ -487,7 +589,10 @@
     "rarityRank": 0,
     "cardType": "city",
     "typeLabel": "Классика и город",
-    "typeRank": 0
+    "typeRank": 0,
+    "nameEn": "Dental Clinic",
+    "typeLabelEn": "Classic & City",
+    "rarityLabelEn": "Classic & City"
   },
   {
     "id": "loc_036",
@@ -501,7 +606,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Library",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_037",
@@ -515,7 +623,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Zoo",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_038",
@@ -529,7 +640,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Museum",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_039",
@@ -543,7 +657,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Amusement Park",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_040",
@@ -557,7 +674,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Beach",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_041",
@@ -571,7 +691,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Theater",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_042",
@@ -585,7 +708,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Circus",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_043",
@@ -599,7 +725,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Water Park",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_044",
@@ -613,7 +742,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Aquarium",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_045",
@@ -627,7 +759,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Planetarium",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_046",
@@ -641,7 +776,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Botanical Garden",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_047",
@@ -655,7 +793,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Art Gallery",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_048",
@@ -669,7 +810,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Nightclub",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_049",
@@ -683,7 +827,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Karaoke Bar",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_050",
@@ -697,7 +844,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Bowling Alley",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_051",
@@ -711,7 +861,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Escape Room",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_052",
@@ -725,7 +878,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Board Game Cafe",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_053",
@@ -739,7 +895,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Concert Hall",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_054",
@@ -753,7 +912,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Opera House",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_055",
@@ -767,7 +929,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Rock Concert",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_056",
@@ -781,7 +946,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Music Festival",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_057",
@@ -795,7 +963,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Campsite",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_058",
@@ -809,7 +980,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Ski Resort",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_059",
@@ -823,7 +997,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Health Resort",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_060",
@@ -837,7 +1014,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Dolphinarium",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_061",
@@ -851,7 +1031,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Winery",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_062",
@@ -865,7 +1048,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Brewery",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_063",
@@ -879,7 +1065,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Comedy Club",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_064",
@@ -893,7 +1082,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Street Fair",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_065",
@@ -907,7 +1099,10 @@
     "rarityRank": 1,
     "cardType": "culture",
     "typeLabel": "Отдых и культура",
-    "typeRank": 1
+    "typeRank": 1,
+    "nameEn": "Racecourse",
+    "typeLabelEn": "Leisure & Culture",
+    "rarityLabelEn": "Leisure & Culture"
   },
   {
     "id": "loc_066",
@@ -921,7 +1116,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Passenger Train",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_067",
@@ -935,7 +1133,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Space Station",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_068",
@@ -949,7 +1150,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Cruise Liner",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_069",
@@ -963,7 +1167,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Submarine",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_070",
@@ -977,7 +1184,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Polar Station",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_071",
@@ -991,7 +1201,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Construction Site",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_072",
@@ -1005,7 +1218,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Yacht",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_073",
@@ -1019,7 +1235,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Airplane",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_074",
@@ -1033,7 +1252,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Helicopter",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_075",
@@ -1047,7 +1269,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Hot Air Balloon",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_076",
@@ -1061,7 +1286,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Ferry",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_077",
@@ -1075,7 +1303,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Icebreaker",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_078",
@@ -1089,7 +1320,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Cargo Ship",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_079",
@@ -1103,7 +1337,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Cable Car",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_080",
@@ -1117,7 +1354,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Subway Car",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_081",
@@ -1131,7 +1371,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Semi-Truck",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_082",
@@ -1145,7 +1388,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Camper Van",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_083",
@@ -1159,7 +1405,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Bus Terminal",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_084",
@@ -1173,7 +1422,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Mountaineer Camp",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_085",
@@ -1187,7 +1439,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Skydiving Club",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_086",
@@ -1201,7 +1456,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Diving Center",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_087",
@@ -1215,7 +1473,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Mountain Cave",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_088",
@@ -1229,7 +1490,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Oil Rig",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_089",
@@ -1243,7 +1507,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Lighthouse",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_090",
@@ -1257,7 +1524,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Coal Mine",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_091",
@@ -1271,7 +1541,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Nuclear Power Plant",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_092",
@@ -1285,7 +1558,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Seaport",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_093",
@@ -1299,7 +1575,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Spaceport",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_094",
@@ -1313,7 +1592,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Aircraft Carrier",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_095",
@@ -1327,7 +1609,10 @@
     "rarityRank": 2,
     "cardType": "transport",
     "typeLabel": "Транспорт и экстрим",
-    "typeRank": 2
+    "typeRank": 2,
+    "nameEn": "Bus Stop",
+    "typeLabelEn": "Transport & Extreme",
+    "rarityLabelEn": "Transport & Extreme"
   },
   {
     "id": "loc_096",
@@ -1341,7 +1626,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Military Base",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_097",
@@ -1355,7 +1643,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Movie Studio",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_098",
@@ -1369,7 +1660,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Laboratory",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_099",
@@ -1383,7 +1677,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "IT Startup Office",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_100",
@@ -1397,7 +1694,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Film Set",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_101",
@@ -1411,7 +1711,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Courtroom",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_102",
@@ -1425,7 +1728,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Prison",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_103",
@@ -1439,7 +1745,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Secret Bunker",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_104",
@@ -1453,7 +1762,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Intelligence HQ",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_105",
@@ -1467,7 +1779,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Psychiatric Clinic",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_106",
@@ -1481,7 +1796,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Research Institute",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_107",
@@ -1495,7 +1813,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Cemetery",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_108",
@@ -1509,7 +1830,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Abandoned Factory",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_109",
@@ -1523,7 +1847,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Detective Agency",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_110",
@@ -1537,7 +1864,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Printing House",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_111",
@@ -1551,7 +1881,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Radio Station",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_112",
@@ -1565,7 +1898,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "TV Studio",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_113",
@@ -1579,7 +1915,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Data Center",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_114",
@@ -1593,7 +1932,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Call Center",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_115",
@@ -1607,7 +1949,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Auction House",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_116",
@@ -1621,7 +1966,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Antique Shop",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_117",
@@ -1635,7 +1983,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Watchmaker Shop",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_118",
@@ -1649,7 +2000,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Artist Studio",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_119",
@@ -1663,7 +2017,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Photo Studio",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_120",
@@ -1677,7 +2034,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Recording Studio",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_121",
@@ -1691,7 +2051,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Parliament",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_122",
@@ -1705,7 +2068,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Stock Exchange",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_123",
@@ -1719,7 +2085,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Customs Checkpoint",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_124",
@@ -1733,7 +2102,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Corporate HQ",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_125",
@@ -1747,7 +2119,10 @@
     "rarityRank": 3,
     "cardType": "thematic",
     "typeLabel": "Тематические и секретные",
-    "typeRank": 3
+    "typeRank": 3,
+    "nameEn": "Observatory",
+    "typeLabelEn": "Themed & Secret",
+    "rarityLabelEn": "Themed & Secret"
   },
   {
     "id": "loc_126",
@@ -1761,7 +2136,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Forest Cabin",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_127",
@@ -1775,7 +2153,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Village",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_128",
@@ -1789,7 +2170,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Farm",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_129",
@@ -1803,7 +2187,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Apiary",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_130",
@@ -1817,7 +2204,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Hunting Lodge",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_131",
@@ -1831,7 +2221,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Safari Park",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_132",
@@ -1845,7 +2238,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Desert Oasis",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_133",
@@ -1859,7 +2255,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Tropical Island",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_134",
@@ -1873,7 +2272,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Volcano Crater",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_135",
@@ -1887,7 +2289,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Waterfall",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_136",
@@ -1901,7 +2306,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Deep Canyon",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_137",
@@ -1915,7 +2323,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Nature Reserve",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_138",
@@ -1929,7 +2340,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Fishing Pier",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_139",
@@ -1943,7 +2357,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Vineyard",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_140",
@@ -1957,7 +2374,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Horse Stable",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_141",
@@ -1971,7 +2391,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Greenhouse",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_142",
@@ -1985,7 +2408,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Sawmill",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_143",
@@ -1999,7 +2425,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Mountain Pass",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_144",
@@ -2013,7 +2442,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Boathouse",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_145",
@@ -2027,7 +2459,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Beach Bungalow",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_146",
@@ -2041,7 +2476,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Ancient Ruins",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_147",
@@ -2055,7 +2493,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Egyptian Pyramids",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_148",
@@ -2069,7 +2510,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Geyser Valley",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_149",
@@ -2083,7 +2527,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Siberian Taiga",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_150",
@@ -2097,7 +2544,10 @@
     "rarityRank": 4,
     "cardType": "nature",
     "typeLabel": "Природа и путешествия",
-    "typeRank": 4
+    "typeRank": 4,
+    "nameEn": "Archaeological Dig",
+    "typeLabelEn": "Nature & Travel",
+    "rarityLabelEn": "Nature & Travel"
   },
   {
     "id": "loc_151",
@@ -2111,7 +2561,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Football Stadium",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_152",
@@ -2125,7 +2578,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Gym",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_153",
@@ -2139,7 +2595,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Swimming Pool",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_154",
@@ -2153,7 +2612,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Ice Rink",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_155",
@@ -2167,7 +2629,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Boxing Ring",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_156",
@@ -2181,7 +2646,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Tennis Court",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_157",
@@ -2195,7 +2663,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Golf Club",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_158",
@@ -2209,7 +2680,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Climbing Gym",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_159",
@@ -2223,7 +2697,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Go-Kart Track",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_160",
@@ -2237,7 +2714,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Shooting Range",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_161",
@@ -2251,7 +2731,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Billiards Hall",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_162",
@@ -2265,7 +2748,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Chess Club",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_163",
@@ -2279,7 +2765,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Esports Arena",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_164",
@@ -2293,7 +2782,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Skatepark",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_165",
@@ -2307,7 +2799,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Basketball Court",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_166",
@@ -2321,7 +2816,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Velodrome",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_167",
@@ -2335,7 +2833,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Yacht Club",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_168",
@@ -2349,7 +2850,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Rowing Channel",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_169",
@@ -2363,7 +2867,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Martial Arts Dojo",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_170",
@@ -2377,7 +2884,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Locker Room",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_171",
@@ -2391,7 +2901,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Trampoline Park",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_172",
@@ -2405,7 +2918,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Paintball Arena",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_173",
@@ -2419,7 +2935,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Airsoft Field",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_174",
@@ -2433,7 +2952,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Race Track",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_175",
@@ -2447,7 +2969,10 @@
     "rarityRank": 5,
     "cardType": "sport",
     "typeLabel": "Спорт и соревнования",
-    "typeRank": 5
+    "typeRank": 5,
+    "nameEn": "Dance Studio",
+    "typeLabelEn": "Sports & Competition",
+    "rarityLabelEn": "Sports & Competition"
   },
   {
     "id": "loc_176",
@@ -2461,7 +2986,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Medieval Castle",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_177",
@@ -2475,7 +3003,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Pirate Ship",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_178",
@@ -2489,7 +3020,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Wizard Tower",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_179",
@@ -2503,7 +3037,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Fantasy Tavern",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_180",
@@ -2517,7 +3054,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Dragon Lair",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_181",
@@ -2531,7 +3071,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Roman Colosseum",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_182",
@@ -2545,7 +3088,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Viking Longship",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_183",
@@ -2559,7 +3105,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Pharaoh's Tomb",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_184",
@@ -2573,7 +3122,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Jousting Tournament",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_185",
@@ -2587,7 +3139,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Wild West Saloon",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_186",
@@ -2601,7 +3156,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Lost Atlantis",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_187",
@@ -2615,7 +3173,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Alchemist Lab",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_188",
@@ -2629,7 +3190,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Trap Dungeon",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_189",
@@ -2643,7 +3207,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Sultan's Palace",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_190",
@@ -2657,7 +3224,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Samurai Temple",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_191",
@@ -2671,7 +3241,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Ninja Hideout",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_192",
@@ -2685,7 +3258,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Haunted House",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_193",
@@ -2699,7 +3275,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Ghost Ship",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_194",
@@ -2713,7 +3292,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Mars Colony",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_195",
@@ -2727,7 +3309,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Cyberpunk City",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_196",
@@ -2741,7 +3326,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Time Machine",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_197",
@@ -2755,7 +3343,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Dinosaur Island",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_198",
@@ -2769,7 +3360,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Floating Island",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_199",
@@ -2783,7 +3377,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Secret Society",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_200",
@@ -2797,7 +3394,10 @@
     "rarityRank": 6,
     "cardType": "fantasy",
     "typeLabel": "История и фэнтези",
-    "typeRank": 6
+    "typeRank": 6,
+    "nameEn": "Ancient Order Library",
+    "typeLabelEn": "History & Fantasy",
+    "rarityLabelEn": "History & Fantasy"
   },
   {
     "id": "loc_201",
@@ -2811,7 +3411,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Studio Apartment",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_202",
@@ -2825,7 +3428,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Country Cottage",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_203",
@@ -2839,7 +3445,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Student Dormitory",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_204",
@@ -2853,7 +3462,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Shared Apartment",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_205",
@@ -2867,7 +3479,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Garage",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_206",
@@ -2881,7 +3496,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Attic",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_207",
@@ -2895,7 +3513,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Basement",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_208",
@@ -2909,7 +3530,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Restaurant Kitchen",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_209",
@@ -2923,7 +3547,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Wedding Banquet",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_210",
@@ -2937,7 +3564,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Office Party",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_211",
@@ -2951,7 +3581,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "School Prom",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_212",
@@ -2965,7 +3598,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Kindergarten",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_213",
@@ -2979,7 +3615,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Summer Camp",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_214",
@@ -2993,7 +3632,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Country Hotel",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_215",
@@ -3007,7 +3649,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Sauna",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_216",
@@ -3021,7 +3666,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Tailor Shop",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_217",
@@ -3035,7 +3683,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Board Game Shop",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_218",
@@ -3049,7 +3700,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Electronics Store",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_219",
@@ -3063,7 +3717,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Pet Shop",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_220",
@@ -3077,7 +3734,10 @@
     "rarityRank": 7,
     "cardType": "daily",
     "typeLabel": "Дом и повседневность",
-    "typeRank": 7
+    "typeRank": 7,
+    "nameEn": "Gaming Cafe",
+    "typeLabelEn": "Home & Everyday",
+    "rarityLabelEn": "Home & Everyday"
   },
   {
     "id": "loc_221",
@@ -3091,7 +3751,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Russia",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_222",
@@ -3105,7 +3768,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "USA",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_223",
@@ -3119,7 +3785,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "France",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_224",
@@ -3133,7 +3802,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Japan",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_225",
@@ -3147,7 +3819,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Italy",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_226",
@@ -3161,7 +3836,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Germany",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_227",
@@ -3175,7 +3853,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "China",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_228",
@@ -3189,7 +3870,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "United Kingdom",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_229",
@@ -3203,7 +3887,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Spain",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_230",
@@ -3217,7 +3904,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Brazil",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_231",
@@ -3231,7 +3921,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Egypt",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_232",
@@ -3245,7 +3938,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Turkey",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_233",
@@ -3259,7 +3955,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Greece",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_234",
@@ -3273,7 +3972,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "India",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_235",
@@ -3287,7 +3989,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Canada",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_236",
@@ -3301,7 +4006,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Australia",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_237",
@@ -3315,7 +4023,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Mexico",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_238",
@@ -3329,7 +4040,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "South Korea",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_239",
@@ -3343,7 +4057,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Thailand",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_240",
@@ -3357,7 +4074,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Switzerland",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_241",
@@ -3371,7 +4091,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "UAE",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_242",
@@ -3385,7 +4108,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Argentina",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_243",
@@ -3399,7 +4125,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Norway",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_244",
@@ -3413,7 +4142,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Netherlands",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_245",
@@ -3427,7 +4159,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Portugal",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_246",
@@ -3441,7 +4176,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Moscow",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_247",
@@ -3455,7 +4193,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Saint Petersburg",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_248",
@@ -3469,7 +4210,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Paris",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_249",
@@ -3483,7 +4227,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "London",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_250",
@@ -3497,7 +4244,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "New York",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_251",
@@ -3511,7 +4261,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Tokyo",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_252",
@@ -3525,7 +4278,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Beijing",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_253",
@@ -3539,7 +4295,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Rome",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_254",
@@ -3553,7 +4312,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Dubai",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_255",
@@ -3567,7 +4329,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Istanbul",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_256",
@@ -3581,7 +4346,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Barcelona",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_257",
@@ -3595,7 +4363,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Venice",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_258",
@@ -3609,7 +4380,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Amsterdam",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_259",
@@ -3623,7 +4397,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Berlin",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_260",
@@ -3637,7 +4414,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Prague",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_261",
@@ -3651,7 +4431,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Seoul",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_262",
@@ -3665,7 +4448,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Shanghai",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_263",
@@ -3679,7 +4465,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Los Angeles",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_264",
@@ -3693,7 +4482,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Las Vegas",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_265",
@@ -3707,7 +4499,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Miami",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_266",
@@ -3721,7 +4516,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Rio de Janeiro",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_267",
@@ -3735,7 +4533,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Sydney",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_268",
@@ -3749,7 +4550,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Cairo",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_269",
@@ -3763,7 +4567,10 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Athens",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   },
   {
     "id": "loc_270",
@@ -3777,6 +4584,9 @@
     "rarityRank": 8,
     "cardType": "countries_cities",
     "typeLabel": "Страны и города",
-    "typeRank": 8
+    "typeRank": 8,
+    "nameEn": "Singapore",
+    "typeLabelEn": "Countries & Cities",
+    "rarityLabelEn": "Countries & Cities"
   }
 ]

@@ -1,15 +1,19 @@
+import { tr, isEn } from "./i18n.js?v=55";
+
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 export const MAFIA_ROLES = {
-  host_mod: { id: "host_mod", title: "Ведущий", emoji: "🎩", color: "#e8c872", desc: "Видит роли, управляет ночью, днём и голосованием", arts: ["assets/mafia/host_1.jpg?v=2", "assets/mafia/host_2.jpg?v=2", "assets/mafia/host_3.jpg?v=2"] },
-  mafia: { id: "mafia", title: "Мафия", emoji: "🔫", color: "#e53935", desc: "Ночью выбирает жертву вместе с напарниками", arts: ["assets/mafia/mafia_1.jpg?v=2", "assets/mafia/mafia_2.jpg?v=2", "assets/mafia/mafia_3.jpg?v=2"] },
-  commissar: { id: "commissar", title: "Комиссар", emoji: "🕵️", color: "#42a5f5", desc: "Ночью проверяет одного игрока: мафия он или нет", arts: ["assets/mafia/commissar_1.jpg?v=2", "assets/mafia/commissar_2.jpg?v=2", "assets/mafia/commissar_3.jpg?v=2"] },
-  doctor: { id: "doctor", title: "Доктор", emoji: "🩺", color: "#2ecc71", desc: "Ночью спасает игрока (нельзя себя в 1-ю ночь и 2 раза подряд одного)", arts: ["assets/mafia/doctor_1.jpg?v=2", "assets/mafia/doctor_2.jpg?v=2", "assets/mafia/doctor_3.jpg?v=2"] },
-  butterfly: { id: "butterfly", title: "Ночная бабочка", emoji: "🦋", color: "#e066ff", desc: "Забирает игрока: защита и алиби на день (нельзя к себе и 2 раза подряд)", arts: ["assets/mafia/butterfly_1.jpg?v=2", "assets/mafia/butterfly_2.jpg?v=2", "assets/mafia/butterfly_3.jpg?v=2"] },
-  maniac: { id: "maniac", title: "Маньяк", emoji: "🔪", color: "#ff9800", desc: "Играет сам за себя, ночью может убить любого, даже мафию", arts: ["assets/mafia/maniac_1.jpg?v=2", "assets/mafia/maniac_2.jpg?v=2", "assets/mafia/maniac_3.jpg?v=2"] },
-  civilian: { id: "civilian", title: "Мирный", emoji: "🧑", color: "#9a9aaa", desc: "Днём ищет мафию и маньяка и голосует на изгнании", arts: ["assets/mafia/civilian_1.jpg?v=2", "assets/mafia/civilian_2.jpg?v=2", "assets/mafia/civilian_3.jpg?v=2"] },
+  host_mod: { id: "host_mod", title: "Ведущий", titleEn: "Host", emoji: "🎩", color: "#e8c872", desc: "Видит роли, управляет ночью, днём и голосованием", descEn: "Sees all roles and runs Night, Day & Voting phases", arts: ["assets/mafia/host_1.jpg?v=2", "assets/mafia/host_2.jpg?v=2", "assets/mafia/host_3.jpg?v=2"] },
+  mafia: { id: "mafia", title: "Мафия", titleEn: "Mafia", emoji: "🔫", color: "#e53935", desc: "Ночью выбирает жертву вместе с напарниками", descEn: "Eliminates a target at night together with teammates", arts: ["assets/mafia/mafia_1.jpg?v=2", "assets/mafia/mafia_2.jpg?v=2", "assets/mafia/mafia_3.jpg?v=2"] },
+  commissar: { id: "commissar", title: "Комиссар", titleEn: "Detective", emoji: "🕵️", color: "#42a5f5", desc: "Ночью проверяет одного игрока: мафия он или нет", descEn: "Investigates one player each night to learn if they are Mafia", arts: ["assets/mafia/commissar_1.jpg?v=2", "assets/mafia/commissar_2.jpg?v=2", "assets/mafia/commissar_3.jpg?v=2"] },
+  doctor: { id: "doctor", title: "Доктор", titleEn: "Doctor", emoji: "🩺", color: "#2ecc71", desc: "Ночью спасает игрока (нельзя себя в 1-ю ночь и 2 раза подряд одного)", descEn: "Heals one player at night (can't self-heal Night 1 or same target twice)", arts: ["assets/mafia/doctor_1.jpg?v=2", "assets/mafia/doctor_2.jpg?v=2", "assets/mafia/doctor_3.jpg?v=2"] },
+  butterfly: { id: "butterfly", title: "Ночная бабочка", titleEn: "Escort", emoji: "🦋", color: "#e066ff", desc: "Забирает игрока: защита и алиби на день (нельзя к себе и 2 раза подряд)", descEn: "Protects a player at night & grants day-vote alibi (can't self-pick or repeat)", arts: ["assets/mafia/butterfly_1.jpg?v=2", "assets/mafia/butterfly_2.jpg?v=2", "assets/mafia/butterfly_3.jpg?v=2"] },
+  maniac: { id: "maniac", title: "Маньяк", titleEn: "Serial Killer", emoji: "🔪", color: "#ff9800", desc: "Играет сам за себя, ночью может убить любого, даже мафию", descEn: "Solo neutral killer — eliminates any player at night, even Mafia", arts: ["assets/mafia/maniac_1.jpg?v=2", "assets/mafia/maniac_2.jpg?v=2", "assets/mafia/maniac_3.jpg?v=2"] },
+  civilian: { id: "civilian", title: "Мирный", titleEn: "Civilian", emoji: "🧑", color: "#9a9aaa", desc: "Днём ищет мафию и маньяка и голосует на изгнании", descEn: "Hunts Mafia & Serial Killer during the day and votes to banish suspects", arts: ["assets/mafia/civilian_1.jpg?v=2", "assets/mafia/civilian_2.jpg?v=2", "assets/mafia/civilian_3.jpg?v=2"] },
 };
+function roleTitle(r) { return isEn() ? (r?.titleEn || r?.title || "") : (r?.title || ""); }
+function roleDesc(r) { return isEn() ? (r?.descEn || r?.desc || "") : (r?.desc || ""); }
 
 function pickMafiaRoleArt(roleId, seed = "") {
   const ro = MAFIA_ROLES[roleId];
@@ -820,40 +824,40 @@ export function renderMafiaHub(appEl) {
       <div class="topbar">
         <button class="back-btn" id="mhub-back">←</button>
         <div>
-          <div class="topbar-sub">Можно играть на расстоянии • от 4 игроков</div>
-          <div class="topbar-title">Мафия</div>
+          <div class="topbar-sub">${tr("Можно играть на расстоянии • от 4 игроков", "Play remotely • 4+ players")}</div>
+          <div class="topbar-title">${tr("Мафия", "Mafia")}</div>
         </div>
       </div>
 
       ${mafiaState.error ? `<div class="error-box">${esc(mafiaState.error)}</div>` : ""}
 
-      <p class="eyebrow">Профиль игрока</p>
+      <p class="eyebrow">${tr("Профиль игрока", "Player Profile")}</p>
       <div class="glass-card gold" id="mhub-name-card">
-        <div id="mhub-name-title" style="font-weight:700;margin-bottom:4px;">👤 Ваше имя</div>
-        <div style="font-size:13px;color:var(--text-sec);margin-bottom:10px;">Сохраняется автоматически для всех онлайн-игр.</div>
-        <input class="input" id="mhub-name" placeholder="Например: Артём" value="${esc(playerName)}" />
+        <div id="mhub-name-title" style="font-weight:700;margin-bottom:4px;">👤 ${tr("Ваше имя", "Your Name")}</div>
+        <div style="font-size:13px;color:var(--text-sec);margin-bottom:10px;">${tr("Сохраняется автоматически для всех онлайн-игр.", "Saved automatically for all online games.")}</div>
+        <input class="input" id="mhub-name" placeholder="${tr("Например: Артём", "e.g. Alex")}" value="${esc(playerName)}" />
       </div>
 
-      <p class="eyebrow" style="margin-top:10px;">Выберите действие</p>
+      <p class="eyebrow" style="margin-top:10px;">${tr("Выберите действие", "Choose Action")}</p>
       <button class="btn-gold" id="mhub-create" ${mafiaState.loading ? "disabled" : ""}>
-        ${mafiaState.loading ? "Загрузка..." : "＋ Создать комнату"}
+        ${mafiaState.loading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
       </button>
 
       <fieldset class="join-code-fieldset">
-        <legend class="join-code-legend">Вход по коду</legend>
+        <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
         <div class="code-input-row">
           <input class="input code-input" id="mhub-code" maxlength="8" placeholder="K7M9PX" value="${esc(mafiaState.joinCode)}" />
-          <button type="button" class="paste-code-btn" id="mhub-paste" title="Вставить код из буфера обмена">
-            <span>📋</span><span>Вставить</span>
+          <button type="button" class="paste-code-btn" id="mhub-paste" title="${tr("Вставить код из буфера обмена", "Paste room code")}">
+            <span>📋</span><span>${tr("Вставить", "Paste")}</span>
           </button>
         </div>
         <button class="btn-gold" id="mhub-join" style="margin-top:12px;" ${mafiaState.loading || mafiaState.joinCode.trim().length < 4 ? "disabled" : ""}>
-          ${mafiaState.loading ? "Подключение..." : "🔑 Войти в комнату"}
+          ${mafiaState.loading ? tr("Подключение...", "Connecting...") : tr("🔑 Войти в комнату", "🔑 Join Room")}
         </button>
       </fieldset>
 
-      <button class="btn-outline" id="mhub-cards" style="margin-top:14px;">🃏 Карты ролей Мафии (7)</button>
-      <button class="btn-outline" id="mhub-rules" style="margin-top:10px;">📖 Правила Мафии и роли</button>
+      <button class="btn-outline" id="mhub-cards" style="margin-top:14px;">🃏 ${tr("Карты ролей Мафии (7)", "Mafia Role Cards (7)")}</button>
+      <button class="btn-outline" id="mhub-rules" style="margin-top:10px;">📖 ${tr("Правила Мафии и роли", "Mafia Rules & Roles")}</button>
     </div>
   `;
 
@@ -938,13 +942,13 @@ export function renderMafiaHub(appEl) {
 
 export function renderMafiaCards(appEl) {
   const roleList = [
-    { ...MAFIA_ROLES.host_mod, team: "Управление игрой", minP: "Базовый" },
-    { ...MAFIA_ROLES.mafia, team: "Команда Мафии", minP: "Базовый" },
-    { ...MAFIA_ROLES.commissar, team: "Команда Мирных", minP: "Базовый" },
-    { ...MAFIA_ROLES.civilian, team: "Команда Мирных", minP: "Базовый" },
-    { ...MAFIA_ROLES.doctor, team: "Команда Мирных", minP: "От 5 игроков" },
-    { ...MAFIA_ROLES.butterfly, team: "Команда Мирных", minP: "От 6 игроков" },
-    { ...MAFIA_ROLES.maniac, team: "Нейтрал (сам за себя)", minP: "От 7 игроков" },
+    { ...MAFIA_ROLES.host_mod, team: tr("Управление игрой", "Game Host"), minP: tr("Базовый", "Core") },
+    { ...MAFIA_ROLES.mafia, team: tr("Команда Мафии", "Mafia Team"), minP: tr("Базовый", "Core") },
+    { ...MAFIA_ROLES.commissar, team: tr("Команда Мирных", "Town Team"), minP: tr("Базовый", "Core") },
+    { ...MAFIA_ROLES.civilian, team: tr("Команда Мирных", "Town Team"), minP: tr("Базовый", "Core") },
+    { ...MAFIA_ROLES.doctor, team: tr("Команда Мирных", "Town Team"), minP: tr("От 5 игроков", "5+ players") },
+    { ...MAFIA_ROLES.butterfly, team: tr("Команда Мирных", "Town Team"), minP: tr("От 6 игроков", "6+ players") },
+    { ...MAFIA_ROLES.maniac, team: tr("Нейтрал (сам за себя)", "Neutral Solo"), minP: tr("От 7 игроков", "7+ players") },
   ];
 
   appEl.innerHTML = `
@@ -952,8 +956,8 @@ export function renderMafiaCards(appEl) {
       <div class="topbar">
         <button class="back-btn" id="mcards-back">←</button>
         <div>
-          <div class="topbar-sub">Все роли • 7 карт</div>
-          <div class="topbar-title">Карты Мафии</div>
+          <div class="topbar-sub">${tr("Все роли • 7 карт", "All Roles • 7 Cards")}</div>
+          <div class="topbar-title">${tr("Карты Мафии", "Mafia Cards")}</div>
         </div>
       </div>
 
@@ -966,12 +970,12 @@ export function renderMafiaCards(appEl) {
             ${
               ro.arts && ro.arts.length > 0
                 ? `<div class="mafia-role-card-art-wrap">
-                    <img class="mafia-role-card-art" src="${ro.arts[0]}" alt="${esc(ro.title)}" loading="lazy" decoding="async" />
-                    ${ro.arts.length > 1 ? `<span class="mafia-art-badge">${ro.arts.length} арта</span>` : ""}
+                    <img class="mafia-role-card-art" src="${ro.arts[0]}" alt="${esc(roleTitle(ro))}" loading="lazy" decoding="async" />
+                    ${ro.arts.length > 1 ? `<span class="mafia-art-badge">${ro.arts.length} ${tr("арта", "arts")}</span>` : ""}
                   </div>`
                 : `<div class="mafia-role-card-emoji">${ro.emoji}</div>`
             }
-            <div style="font-size:17.5px;font-weight:900;color:${ro.color};">${esc(ro.title)}</div>
+            <div style="font-size:17.5px;font-weight:900;color:${ro.color};">${esc(roleTitle(ro))}</div>
             <div style="font-size:12px;font-weight:600;color:var(--text);margin-top:4px;line-height:1.35;opacity:0.85;">${esc(ro.team)}</div>
           </div>
         `

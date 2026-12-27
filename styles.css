@@ -952,6 +952,74 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   object-fit: cover;
   border-radius: 14px;
 }
+.card-preview-modal img.dota-render-art {
+  width: 100%;
+  max-width: 310px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border-radius: 18px;
+  padding: 6px;
+  background: radial-gradient(circle at 50% 58%, rgba(255, 255, 255, 0.08), rgba(5, 5, 7, 0.88) 76%);
+}
+.card-preview-modal img.dota-item-art {
+  width: 180px;
+  aspect-ratio: 11 / 8;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+}
+.dota-hero-scroll-body {
+  max-height: 62dvh;
+  overflow-y: auto;
+  padding-right: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.dota-voice-badges {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.dota-vbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-sec);
+}
+.dota-vbadge.active {
+  background: rgba(46, 204, 113, 0.18);
+  border-color: rgba(46, 204, 113, 0.72);
+  color: #86efac;
+}
+.dota-vbadge.unavailable {
+  background: rgba(229, 57, 53, 0.10);
+  border-color: rgba(229, 57, 53, 0.35);
+  color: rgba(255, 138, 128, 0.72);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.dota-voice-bar {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--subtle-border);
+}
+.dota-voice-warn {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-sec);
+  text-align: center;
+}
 
 .deck-item img.square-art {
   aspect-ratio: 1 / 1;
@@ -967,6 +1035,11 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 }
 .deck-item img.dota-art {
   aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.deck-item img.dota-item-art {
+  aspect-ratio: 11 / 8;
   object-fit: cover;
   border-radius: 10px;
 }

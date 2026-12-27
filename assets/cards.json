@@ -48,6 +48,41 @@
     "arenaLabel": "Арена 4 • Долина чар",
     "voiceUrls": [
       "assets/cr_sounds/place_inferno_02_6f246678d8.m4a"
+    ],
+    "nameEn": "Inferno Tower",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Building",
+    "arenaEn": "Spell Valley",
+    "arenaLabelEn": "Arena 4 • Spell Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,749"
+      },
+      {
+        "label": "Lifetime",
+        "value": "30 сек"
+      },
+      {
+        "label": "Damage",
+        "value": "42-848"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "0.4 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "105—2,120"
+      },
+      {
+        "label": "Range",
+        "value": "6"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -116,6 +151,57 @@
     "voiceUrls": [
       "assets/cr_sounds/deploy_lava_hound_02_c8660b7ab0.m4a",
       "assets/cr_sounds/lava_hound_deploy_01_fa9370793e.m4a"
+    ],
+    "nameEn": "Lava Hound",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Rascal's Hideout",
+    "arenaLabelEn": "Arena 13 • Rascal's Hideout",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "3,581"
+      },
+      {
+        "label": "Damage",
+        "value": "54"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.3 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "41"
+      },
+      {
+        "label": "Range",
+        "value": "3.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Адские щенки"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "После смерти"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "6"
+      },
+      {
+        "label": "Targets",
+        "value": "Строения"
+      },
+      {
+        "label": "Speed",
+        "value": "Медленная (45)"
+      }
     ]
   },
   {
@@ -167,6 +253,41 @@
     "arenaLabel": "Арена 10 • Кабанья гора",
     "voiceUrls": [
       "assets/cr_sounds/xbow_place_02_cb3846d8d8.m4a"
+    ],
+    "nameEn": "X-Bow",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Building",
+    "arenaEn": "Hog Mountain",
+    "arenaLabelEn": "Arena 10 • Hog Mountain",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,600"
+      },
+      {
+        "label": "Lifetime",
+        "value": "30 сек"
+      },
+      {
+        "label": "Damage",
+        "value": "41"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "0.3 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "113"
+      },
+      {
+        "label": "Range",
+        "value": "11.5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      }
     ]
   },
   {
@@ -186,7 +307,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Армия скелетов",
-        "file": "evo_skeleton-army.png"
+        "file": "evo_skeleton-army.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Skeleton Army"
       }
     ],
     "description": "Призывает армию скелетов. Познакомься: это Ларри, Гарри, Джерри, Терри, Мэри и т.д.",
@@ -229,6 +352,45 @@
     "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А.",
     "voiceUrls": [
       "assets/cr_sounds/card_evolution_skeleton_army_deploy_88c597a5ae.m4a"
+    ],
+    "nameEn": "Skeleton Army",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "P.E.K.K.A's Playhouse",
+    "arenaLabelEn": "Arena 6 • P.E.K.K.A's Playhouse",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "81"
+      },
+      {
+        "label": "Damage",
+        "value": "81"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "81"
+      },
+      {
+        "label": "Range",
+        "value": "0.5"
+      },
+      {
+        "label": "Count",
+        "value": "15"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -285,6 +447,45 @@
     "voiceUrls": [
       "assets/cr_sounds/goblin_deploy_14_2dd5decf52.m4a",
       "assets/cr_sounds/spear_gob_dep_01v2_7c8a941149.m4a"
+    ],
+    "nameEn": "Goblin Gang",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Jungle Arena",
+    "arenaLabelEn": "Arena 9 • Jungle Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "202/133"
+      },
+      {
+        "label": "Damage",
+        "value": "120/81"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1/1.7"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "109/47"
+      },
+      {
+        "label": "Range",
+        "value": "0.5/5.5"
+      },
+      {
+        "label": "Count",
+        "value": "3/2"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -340,6 +541,45 @@
     "arenaLabel": "Арена 13 • Убежище разбойников",
     "voiceUrls": [
       "assets/cr_sounds/bandit_deploy_01_3774256df3.m4a"
+    ],
+    "nameEn": "Bandit",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Rascal's Hideout",
+    "arenaLabelEn": "Arena 13 • Rascal's Hideout",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "907"
+      },
+      {
+        "label": "Damage",
+        "value": "193"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "193"
+      },
+      {
+        "label": "Range",
+        "value": "0.75"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -391,6 +631,41 @@
     "arenaLabel": "Арена 4 • Долина чар",
     "voiceUrls": [
       "assets/cr_sounds/cannon_deploy_01_a5913c0676.m4a"
+    ],
+    "nameEn": "Bomb Tower",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Building",
+    "arenaEn": "Spell Valley",
+    "arenaLabelEn": "Arena 4 • Spell Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,356"
+      },
+      {
+        "label": "Lifetime",
+        "value": "30 сек"
+      },
+      {
+        "label": "Damage",
+        "value": "222"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.8 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "115"
+      },
+      {
+        "label": "Range",
+        "value": "6"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      }
     ]
   },
   {
@@ -442,6 +717,41 @@
     "arenaLabel": "Арена 15 • Шахта",
     "voiceUrls": [
       "assets/cr_sounds/dark_void_spell_01_3721cba893.m4a"
+    ],
+    "nameEn": "Void",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Miner's Mine",
+    "arenaLabelEn": "Arena 15 • Miner's Mine",
+    "statsEn": [
+      {
+        "label": "Урон (1 цель)",
+        "value": "696 x3"
+      },
+      {
+        "label": "Урон (2–4 цели)",
+        "value": "307 x3"
+      },
+      {
+        "label": "Урон (5+ целей)",
+        "value": "153 x3"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "97 x3"
+      },
+      {
+        "label": "Radius",
+        "value": "2.5"
+      },
+      {
+        "label": "Время действия",
+        "value": "4 сек"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -461,7 +771,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Берсеркша-герой",
-        "file": "hero_berserker.png"
+        "file": "hero_berserker.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Berserker"
       }
     ],
     "description": "Неудивительно, что ей так часто приходится затачивать топоры, - она просто обожает рубить ими все вокруг.",
@@ -507,6 +819,45 @@
       "assets/cr_sounds/card_common_berserker_deploy_vo_01_026989fde7.m4a",
       "assets/cr_sounds/card_common_berserker_deploy_vo_02_77d76cafc0.m4a",
       "assets/cr_sounds/card_common_berserker_deploy_vo_03_2cbe065675.m4a"
+    ],
+    "nameEn": "Berserker",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Jungle Arena",
+    "arenaLabelEn": "Arena 9 • Jungle Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "896"
+      },
+      {
+        "label": "Damage",
+        "value": "102"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "0.6 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "170"
+      },
+      {
+        "label": "Range",
+        "value": "0.8"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Высокая (90)"
+      }
     ]
   },
   {
@@ -526,7 +877,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Боевой таран",
-        "file": "evo_battle-ram.png"
+        "file": "evo_battle-ram.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Battle Ram"
       }
     ],
     "description": "Два варвара с огромным бревном в руках бросаются на ближайшее здание, наносят ударом значительный урон, а потом берутся за мечи!",
@@ -573,6 +926,49 @@
     "arenaLabel": "Арена 3 • Варварская арена",
     "voiceUrls": [
       "assets/cr_sounds/battleram_deploy_01_300deae471.m4a"
+    ],
+    "nameEn": "Battle Ram",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Barbarian Bowl",
+    "arenaLabelEn": "Arena 3 • Barbarian Bowl",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "966"
+      },
+      {
+        "label": "Damage",
+        "value": "286"
+      },
+      {
+        "label": "Range",
+        "value": "0.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Варвары"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "После уничтожения тарана"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "2"
+      },
+      {
+        "label": "Targets",
+        "value": "Здания"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60), Очень высокая (120) при разгоне"
+      }
     ]
   },
   {
@@ -592,7 +988,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Бочка со скелетами",
-        "file": "evo_skeleton-barrel.png"
+        "file": "evo_skeleton-barrel.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Skeleton Barrel"
       }
     ],
     "description": "Скелеты резвятся в воздухе, пока целы шары... а потом они резвятся на земле!",
@@ -643,6 +1041,53 @@
     "arenaLabel": "Арена 9 • Арена в джунглях",
     "voiceUrls": [
       "assets/cr_sounds/deploy_balloon_06_a61d17ba11.m4a"
+    ],
+    "nameEn": "Skeleton Barrel",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Jungle Arena",
+    "arenaLabelEn": "Arena 9 • Jungle Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "532"
+      },
+      {
+        "label": "Damage",
+        "value": "133"
+      },
+      {
+        "label": "Death Damage",
+        "value": "133"
+      },
+      {
+        "label": "Range",
+        "value": "0.35"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Скелеты"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "После уничтожения"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "7"
+      },
+      {
+        "label": "Targets",
+        "value": "Строения"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -682,6 +1127,29 @@
     "arenaLabel": "Арена 11 • Электрическая долина",
     "voiceUrls": [
       "assets/cr_sounds/log_vocal_01_bca53433a8.m4a"
+    ],
+    "nameEn": "The Log",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Electro Valley",
+    "arenaLabelEn": "Arena 11 • Electro Valley",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "290"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "58"
+      },
+      {
+        "label": "Radius",
+        "value": "Дальность — 10.1 клеток, ширина — 3.9"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      }
     ]
   },
   {
@@ -701,13 +1169,17 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Валькирия",
-        "file": "evo_valkyrie.png"
+        "file": "evo_valkyrie.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Valkyrie"
       },
       {
         "kind": "hero",
         "label": "Герой",
         "name": "Валькирия-герой",
-        "file": "hero_valkyrie.png"
+        "file": "hero_valkyrie.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Valkyrie"
       }
     ],
     "description": "Суровый воин ближнего боя, наносящий урон вокруг себя. Толпа, орда, рать? Не проблема! Она порвет всех на кусочки парой движений.",
@@ -750,6 +1222,45 @@
     "arenaLabel": "Арена 2 • Костяная яма",
     "voiceUrls": [
       "assets/cr_sounds/valkyrie_deploy_02_851be59e73.m4a"
+    ],
+    "nameEn": "Valkyrie",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Bone Pit",
+    "arenaLabelEn": "Arena 2 • Bone Pit",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,908"
+      },
+      {
+        "label": "Damage",
+        "value": "267"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.5 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "178"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "1.4 сек"
+      }
     ]
   },
   {
@@ -769,7 +1280,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Варварская бочка-герой",
-        "file": "hero_barbarian-barrel.png"
+        "file": "hero_barbarian-barrel.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Barbarian Barrel"
       }
     ],
     "description": "Катится и наносит урон всему, что попадётся на пути, а затем разламывается, и из неё появляется варвар! Как он вообще там оказался?!",
@@ -808,6 +1321,41 @@
     "arenaLabel": "Арена 9 • Арена в джунглях",
     "voiceUrls": [
       "assets/cr_sounds/card_hero_barbarian_barrel_deploy_9811bc256f.m4a"
+    ],
+    "nameEn": "Barbarian Barrel",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Jungle Arena",
+    "arenaLabelEn": "Arena 9 • Jungle Arena",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "241"
+      },
+      {
+        "label": "Radius",
+        "value": "Дальность — 4.5 клеток, ширина — 2.6"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Варвар"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "После уничтожения"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -827,7 +1375,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Варвары",
-        "file": "evo_barbarians.png"
+        "file": "evo_barbarians.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Barbarians"
       }
     ],
     "description": "Орда воинов ближнего боя с неухоженными усами и жутким характером.",
@@ -870,6 +1420,45 @@
     "arenaLabel": "Арена 3 • Варварская арена",
     "voiceUrls": [
       "assets/cr_sounds/deploy_barbarians_01_c4fdf34436.m4a"
+    ],
+    "nameEn": "Barbarians",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Barbarian Bowl",
+    "arenaLabelEn": "Arena 3 • Barbarian Bowl",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "670"
+      },
+      {
+        "label": "Damage",
+        "value": "192"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.3 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "147"
+      },
+      {
+        "label": "Range",
+        "value": "0.7"
+      },
+      {
+        "label": "Count",
+        "value": "5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -889,7 +1478,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Ведьма",
-        "file": "evo_witch.png"
+        "file": "evo_witch.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Witch"
       }
     ],
     "description": "Призывает скелетов, выпускает смертоносные лучи и обладает сияющими розовыми глазами, которые, к сожалению, не стреляют лазерами.",
@@ -941,6 +1532,53 @@
     "voiceUrls": [
       "assets/cr_sounds/summon_witch_01_2d629faf39.m4a",
       "assets/cr_sounds/witch_summon_02_bc3d458f2e.m4a"
+    ],
+    "nameEn": "Witch",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "P.E.K.K.A's Playhouse",
+    "arenaLabelEn": "Arena 6 • P.E.K.K.A's Playhouse",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "838"
+      },
+      {
+        "label": "Damage",
+        "value": "134"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "121"
+      },
+      {
+        "label": "Range",
+        "value": "5.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Скелеты"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "По 4 каждые 7 секунд"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -999,6 +1637,45 @@
       "assets/cr_sounds/summon_witch_01_926c4e74b4.m4a",
       "assets/cr_sounds/swamphag_dep_vo_01_5b31fa17bb.m4a",
       "assets/cr_sounds/swamphag_dep_vo_02_94f17c344f.m4a"
+    ],
+    "nameEn": "Mother Witch",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Miner's Mine",
+    "arenaLabelEn": "Arena 15 • Miner's Mine",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "532"
+      },
+      {
+        "label": "Damage",
+        "value": "133"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "120"
+      },
+      {
+        "label": "Range",
+        "value": "5.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -1054,6 +1731,45 @@
     "arenaLabel": "Арена 5 • Мастерская строителя",
     "voiceUrls": [
       "assets/cr_sounds/hogrider_deploy_01_7bd3206c0c.m4a"
+    ],
+    "nameEn": "Hog Rider",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Builder's Workshop",
+    "arenaLabelEn": "Arena 5 • Builder's Workshop",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,696"
+      },
+      {
+        "label": "Damage",
+        "value": "318"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.6 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "198"
+      },
+      {
+        "label": "Range",
+        "value": "0.8"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Строения"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -1109,6 +1825,45 @@
     "arenaLabel": "Арена 11 • Электрическая долина",
     "voiceUrls": [
       "assets/cr_sounds/ramrider_deploy_01_bc2117e919.m4a"
+    ],
+    "nameEn": "Ram Rider",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Electro Valley",
+    "arenaLabelEn": "Arena 11 • Electro Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,767"
+      },
+      {
+        "label": "Damage",
+        "value": "266/104"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.8/1.1"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "147/94"
+      },
+      {
+        "label": "Range",
+        "value": "0.8/5.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Строения"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -1128,7 +1883,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Вышибала-герой",
-        "file": "hero_bowler.png"
+        "file": "hero_bowler.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Bowler"
       }
     ],
     "description": "Фиолетовому здоровяку по душе простые развлечения: напитки из чёрного эликсира и швыряние камней. Брошенные им глыбы прокатываются по цели и поражают то, что за ней!",
@@ -1171,6 +1928,45 @@
     "arenaLabel": "Арена 13 • Убежище разбойников",
     "voiceUrls": [
       "assets/cr_sounds/bowler_deploy_vo_01_a29c84c852.m4a"
+    ],
+    "nameEn": "Bowler",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Rascal's Hideout",
+    "arenaLabelEn": "Arena 13 • Rascal's Hideout",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "2,080"
+      },
+      {
+        "label": "Damage",
+        "value": "288"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "2.5 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "115"
+      },
+      {
+        "label": "Range",
+        "value": "4"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Медленная (45)"
+      }
     ]
   },
   {
@@ -1190,13 +1986,17 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Гигант",
-        "file": "evo_giant.png"
+        "file": "evo_giant.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Giant"
       },
       {
         "kind": "hero",
         "label": "Герой",
         "name": "Гигант-герой",
-        "file": "hero_giant.png"
+        "file": "hero_giant.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Giant"
       }
     ],
     "description": "Медленный, но стойкий. Атакует только здания. Тот самый случай, когда один в поле воин!",
@@ -1240,6 +2040,45 @@
     "voiceUrls": [
       "assets/cr_sounds/giant_deploy_01_536ab508b5.m4a",
       "assets/cr_sounds/giant_skelly_dep_vo_01_66ca479723.m4a"
+    ],
+    "nameEn": "Giant",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Training Camp",
+    "arenaLabelEn": "Arena 0 • Training Camp",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "4,091"
+      },
+      {
+        "label": "Damage",
+        "value": "254"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.5 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "169"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Здания"
+      },
+      {
+        "label": "Speed",
+        "value": "Медленная (45)"
+      }
     ]
   },
   {
@@ -1300,6 +2139,49 @@
     "voiceUrls": [
       "assets/cr_sounds/big_skeleton_summon_01_3f7345ea1a.m4a",
       "assets/cr_sounds/skele_king_deploy_01_d570838a41.m4a"
+    ],
+    "nameEn": "Giant Skeleton",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Frozen Peak",
+    "arenaLabelEn": "Arena 8 • Frozen Peak",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "3,616"
+      },
+      {
+        "label": "Damage",
+        "value": "267"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.4 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "190"
+      },
+      {
+        "label": "Death Damage",
+        "value": "534"
+      },
+      {
+        "label": "Range",
+        "value": "0.8"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -1319,7 +2201,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Гигантский снежок",
-        "file": "evo_giant-snowball.png"
+        "file": "evo_giant-snowball.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Giant Snowball"
       }
     ],
     "description": "Он ОГРОМЕН! Когда он покатился с Ледяного пика, его было не остановить. Отбрасывает назад и замедляет врагов. Наносит пониженный урон королевским башням.",
@@ -1347,6 +2231,29 @@
     "voiceUrls": [
       "assets/cr_sounds/snowball_impact_01_6060ee0f66.m4a",
       "assets/cr_sounds/throw_snowball_01_1fbc9ef508.m4a"
+    ],
+    "nameEn": "Giant Snowball",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Frozen Peak",
+    "arenaLabelEn": "Arena 8 • Frozen Peak",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "179"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "54"
+      },
+      {
+        "label": "Radius",
+        "value": "2.5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -1410,6 +2317,53 @@
     "arenaLabel": "Арена 17 • Королевская гробница",
     "voiceUrls": [
       "assets/cr_sounds/card_champion_boss_bandit_deploy_sfx_8ffad71e56.m4a"
+    ],
+    "nameEn": "Boss Bandit",
+    "rarityLabelEn": "Champion",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Royal Crypt",
+    "arenaLabelEn": "Arena 17 • Royal Crypt",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "2,624"
+      },
+      {
+        "label": "Damage",
+        "value": "245"
+      },
+      {
+        "label": "Урон рывка",
+        "value": "491"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "221"
+      },
+      {
+        "label": "Range",
+        "value": "0.8"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Стоимость навыка",
+        "value": "1 эл."
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Высокая (90)"
+      }
     ]
   },
   {
@@ -1429,7 +2383,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Гоблин с дротиками",
-        "file": "evo_dart-goblin.png"
+        "file": "evo_dart-goblin.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Dart Goblin"
       }
     ],
     "description": "Бегает быстро, стреляет далеко и жуёт жвачку. Как он умудряется стрелять дротиками с набитым ртом? Годы практики игры на диджериду.",
@@ -1472,6 +2428,45 @@
     "arenaLabel": "Арена 9 • Арена в джунглях",
     "voiceUrls": [
       "assets/cr_sounds/blowdart_deploy_01_e3a58c9bcb.m4a"
+    ],
+    "nameEn": "Dart Goblin",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Jungle Arena",
+    "arenaLabelEn": "Arena 9 • Jungle Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "260"
+      },
+      {
+        "label": "Damage",
+        "value": "131"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "0.7 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "187"
+      },
+      {
+        "label": "Range",
+        "value": "6.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -1491,7 +2486,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Гоблин-гигант",
-        "file": "evo_goblin-giant.png"
+        "file": "evo_goblin-giant.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Goblin Giant"
       }
     ],
     "description": "Жизнерадостный зелёный гоблин-гигант всюду носит с собой двух гоблинов-копейщиков и направляется прямо к вражескому зданию. Странный формат, но рабочий.",
@@ -1546,6 +2543,57 @@
     "arenaLabel": "Арена 9 • Арена в джунглях",
     "voiceUrls": [
       "assets/cr_sounds/gobgiant_dep_01_71c3e540ba.m4a"
+    ],
+    "nameEn": "Goblin Giant",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Jungle Arena",
+    "arenaLabelEn": "Arena 9 • Jungle Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "3,232"
+      },
+      {
+        "label": "Damage",
+        "value": "176"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.5 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "117"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Гоблины-копейщики"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "После смерти"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "2"
+      },
+      {
+        "label": "Targets",
+        "value": "Здания"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -1578,6 +2626,21 @@
     "voiceUrls": [
       "assets/cr_sounds/gob_demo_dep_01_fa86f6da35.m4a",
       "assets/cr_sounds/gob_demo_dep_vo_01_1d69bb832f.m4a"
+    ],
+    "nameEn": "Goblin Demolisher",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Jungle Arena",
+    "arenaLabelEn": "Arena 9 • Jungle Arena",
+    "statsEn": [
+      {
+        "label": "Targets",
+        "value": "Земля/Здания"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)/Высокая"
+      }
     ]
   },
   {
@@ -1597,7 +2660,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Гоблинская бочка",
-        "file": "evo_goblin-barrel.png"
+        "file": "evo_goblin-barrel.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Goblin Barrel"
       }
     ],
     "description": "Где угодно на арене появляются три гоблина. Покатаемся с ветерком, ребята!",
@@ -1628,6 +2693,33 @@
     "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А.",
     "voiceUrls": [
       "assets/cr_sounds/barrel_drawback_14_dce2b1c59c.m4a"
+    ],
+    "nameEn": "Goblin Barrel",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "P.E.K.K.A's Playhouse",
+    "arenaLabelEn": "Arena 6 • P.E.K.K.A's Playhouse",
+    "statsEn": [
+      {
+        "label": "Призываемые войска",
+        "value": "Гоблины"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "После падения"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "3"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -1684,6 +2776,45 @@
     "voiceUrls": [
       "assets/cr_sounds/gob_machine_dep_01_4518a4011b.m4a",
       "assets/cr_sounds/gob_machine_dep_vo_08d0bc199d.m4a"
+    ],
+    "nameEn": "Goblin Machine",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Goblin Stadium",
+    "arenaLabelEn": "Arena 1 • Goblin Stadium",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "202"
+      },
+      {
+        "label": "Damage",
+        "value": "120"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "109"
+      },
+      {
+        "label": "Range",
+        "value": "0.5 (Рукопашная: ближняя)"
+      },
+      {
+        "label": "Count",
+        "value": "4"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -1703,7 +2834,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Гоблинский бур",
-        "file": "evo_goblin-drill.png"
+        "file": "evo_goblin-drill.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Goblin Drill"
       }
     ],
     "description": "Здание, которое прячется под землёй и появляется где угодно на арене. Выпускает по одному гоблину, пока не окажется разрушено, а затем ещё нескольких, чтоб уж точно всем досталось.",
@@ -1742,6 +2875,41 @@
     "arenaLabel": "Арена 14 • Пик просветления",
     "voiceUrls": [
       "assets/cr_sounds/miner_up_vo_01_d36365e538.m4a"
+    ],
+    "nameEn": "Goblin Drill",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Building",
+    "arenaEn": "Serenity Peak",
+    "arenaLabelEn": "Arena 14 • Serenity Peak",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,312"
+      },
+      {
+        "label": "Lifetime",
+        "value": "10 сек"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Гоблины"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "Каждые 3 секунды и после уничтожения"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -1798,6 +2966,45 @@
     "voiceUrls": [
       "assets/cr_sounds/gobstein_dep_sfx_01_61489ce736.m4a",
       "assets/cr_sounds/gobstein_dep_vo_01_28a9df2e83.m4a"
+    ],
+    "nameEn": "Goblinstein",
+    "rarityLabelEn": "Champion",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Silent Sanctuary",
+    "arenaLabelEn": "Arena 18 • Silent Sanctuary",
+    "statsEn": [
+      {
+        "label": "Здоровье (Монстр / Доктор)",
+        "value": "2,240 / 721"
+      },
+      {
+        "label": "Урон (Монстр / Доктор)",
+        "value": "128 / 92"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.5 / 1.8 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "85 / 51"
+      },
+      {
+        "label": "Range",
+        "value": "1.2 / 5.5"
+      },
+      {
+        "label": "Count",
+        "value": "2"
+      },
+      {
+        "label": "Стоимость навыка",
+        "value": "2 эл."
+      },
+      {
+        "label": "Targets",
+        "value": "Строения / Земля и воздух"
+      }
     ]
   },
   {
@@ -1853,6 +3060,45 @@
     "arenaLabel": "Арена 1 • Гоблинский стадион",
     "voiceUrls": [
       "assets/cr_sounds/spear_gob_dep_01v2_7c8a941149.m4a"
+    ],
+    "nameEn": "Spear Goblins",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Goblin Stadium",
+    "arenaLabelEn": "Arena 1 • Goblin Stadium",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "133"
+      },
+      {
+        "label": "Damage",
+        "value": "81"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.7 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "47"
+      },
+      {
+        "label": "Range",
+        "value": "5.5"
+      },
+      {
+        "label": "Count",
+        "value": "3"
+      },
+      {
+        "label": "Targets",
+        "value": "Воздух и земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -1872,7 +3118,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Гоблины-герой",
-        "file": "hero_goblins.png"
+        "file": "hero_goblins.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Goblins"
       }
     ],
     "description": "Три быстрых незащищённых воина ближнего боя. Маленькие, шустрые, зелёные и очень вредные!",
@@ -1915,6 +3163,45 @@
     "arenaLabel": "Арена 1 • Гоблинский стадион",
     "voiceUrls": [
       "assets/cr_sounds/goblin_deploy_14_2dd5decf52.m4a"
+    ],
+    "nameEn": "Goblins",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Goblin Stadium",
+    "arenaLabelEn": "Arena 1 • Goblin Stadium",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "202"
+      },
+      {
+        "label": "Damage",
+        "value": "120"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "109"
+      },
+      {
+        "label": "Range",
+        "value": "0.5"
+      },
+      {
+        "label": "Count",
+        "value": "3"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -1987,6 +3274,61 @@
     "voiceUrls": [
       "assets/cr_sounds/golem_deploy_01_5f842e3b31.m4a",
       "assets/cr_sounds/stone_golem_deploy_02_0057de3f50.m4a"
+    ],
+    "nameEn": "Golem",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Hog Mountain",
+    "arenaLabelEn": "Arena 10 • Hog Mountain",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "5,120"
+      },
+      {
+        "label": "Damage",
+        "value": "312"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "2.5 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "124"
+      },
+      {
+        "label": "Death Damage",
+        "value": "224"
+      },
+      {
+        "label": "Range",
+        "value": "0.75"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Големчики"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "После смерти"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "2"
+      },
+      {
+        "label": "Targets",
+        "value": "Строения"
+      },
+      {
+        "label": "Speed",
+        "value": "Медленная (45)"
+      }
     ]
   },
   {
@@ -2006,7 +3348,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Громовержец-герой",
-        "file": "hero_electro-wizard.png"
+        "file": "hero_electro-wizard.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Electro Wizard"
       }
     ],
     "description": "Он появляется со звуком \"ПИУ!\", парализует ближайших противников и бросает молнии обеими руками! Вот ведь показушник.",
@@ -2055,6 +3399,49 @@
       "assets/cr_sounds/electro_wiz_deploy_01_044283813b.m4a",
       "assets/cr_sounds/tesla_zap_01_d795b9371b.m4a",
       "assets/cr_sounds/zap_02_d961f0c986.m4a"
+    ],
+    "nameEn": "Electro Wizard",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Electro Valley",
+    "arenaLabelEn": "Arena 11 • Electro Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "713"
+      },
+      {
+        "label": "Damage",
+        "value": "110 (x2)"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.8 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "61 (x2)"
+      },
+      {
+        "label": "Death Damage",
+        "value": "192"
+      },
+      {
+        "label": "Range",
+        "value": "5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -2074,7 +3461,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Дракончик",
-        "file": "evo_baby-dragon.png"
+        "file": "evo_baby-dragon.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Baby Dragon"
       }
     ],
     "description": "Плюётся огненными шарами, которые наносят урон по области. Дракончики - вечно голодные симпатяги, всегда мечтающие о шашлыке.",
@@ -2117,6 +3506,45 @@
     "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А.",
     "voiceUrls": [
       "assets/cr_sounds/babydragon_deploy_01_8aed9991eb.m4a"
+    ],
+    "nameEn": "Baby Dragon",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "P.E.K.K.A's Playhouse",
+    "arenaLabelEn": "Arena 6 • P.E.K.K.A's Playhouse",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,152"
+      },
+      {
+        "label": "Damage",
+        "value": "160"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.5 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "106"
+      },
+      {
+        "label": "Range",
+        "value": "3.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая"
+      }
     ]
   },
   {
@@ -2136,7 +3564,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Дровосек",
-        "file": "evo_lumberjack.png"
+        "file": "evo_lumberjack.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Lumberjack"
       }
     ],
     "description": "Днём он рубит деревья, а ночью охотится на бревно. Когда его побеждают, то из его бутылочки повсюду проливается ярость.",
@@ -2180,6 +3610,45 @@
     "voiceUrls": [
       "assets/cr_sounds/rage_barb_deploy_02_9ce577ee28.m4a",
       "assets/cr_sounds/woodsman_deploy_01_6efad12ece.m4a"
+    ],
+    "nameEn": "Lumberjack",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Serenity Peak",
+    "arenaLabelEn": "Arena 14 • Serenity Peak",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,282"
+      },
+      {
+        "label": "Damage",
+        "value": "242"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "0.8 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "302"
+      },
+      {
+        "label": "Range",
+        "value": "0.7"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -2227,6 +3696,37 @@
     "arenaLabel": "Арена 13 • Убежище разбойников",
     "voiceUrls": [
       "assets/cr_sounds/heal_spirit_deploy_vo_01_dl_92399de926.m4a"
+    ],
+    "nameEn": "Heal Spirit",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Rascal's Hideout",
+    "arenaLabelEn": "Arena 13 • Rascal's Hideout",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "231"
+      },
+      {
+        "label": "Damage",
+        "value": "110"
+      },
+      {
+        "label": "Range",
+        "value": "2.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -2266,6 +3766,29 @@
     "arenaLabel": "Арена 8 • Ледяной пик",
     "voiceUrls": [
       "assets/cr_sounds/freeze_04_ad649c4b7a.m4a"
+    ],
+    "nameEn": "Freeze",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Frozen Peak",
+    "arenaLabelEn": "Arena 8 • Frozen Peak",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "115"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "35"
+      },
+      {
+        "label": "Radius",
+        "value": "3"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -2305,6 +3828,29 @@
     "arenaLabel": "Арена 12 • Жуткий город",
     "voiceUrls": [
       "assets/cr_sounds/scrollearthquake01_9c47617a29.m4a"
+    ],
+    "nameEn": "Earthquake",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Spooky Town",
+    "arenaLabelEn": "Arena 12 • Spooky Town",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "82 x3 (287 x3 по строениям)"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "54 x3"
+      },
+      {
+        "label": "Radius",
+        "value": "3.5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      }
     ]
   },
   {
@@ -2324,7 +3870,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Зеркало",
-        "file": "evo_mirror.png"
+        "file": "evo_mirror.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Mirror"
       }
     ],
     "description": "Копирует последнюю сыгранную карту, что стоит на 1 каплю эликсира больше. Не появляется среди начальных карт.",
@@ -2343,6 +3891,21 @@
     "arenaLabel": "Арена 15 • Шахта",
     "voiceUrls": [
       "assets/cr_sounds/mirror_02_dl_41f0209084.m4a"
+    ],
+    "nameEn": "Mirror",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Miner's Mine",
+    "arenaLabelEn": "Arena 15 • Miner's Mine",
+    "statsEn": [
+      {
+        "label": "Эффект",
+        "value": "Копия последней карты (+1 ур.)"
+      },
+      {
+        "label": "Стоимость",
+        "value": "+1 эликсир к исходной карте"
+      }
     ]
   },
   {
@@ -2394,6 +3957,41 @@
     "arenaLabel": "Арена 16 • Кухня палача",
     "voiceUrls": [
       "assets/cr_sounds/golden_knight_deploy_01_769e37bd0c.m4a"
+    ],
+    "nameEn": "Golden Knight",
+    "rarityLabelEn": "Champion",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Executioner's Kitchen",
+    "arenaLabelEn": "Arena 16 • Executioner's Kitchen",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,800"
+      },
+      {
+        "label": "Damage",
+        "value": "160"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "0.9 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "177"
+      },
+      {
+        "label": "Range",
+        "value": "Рукопашная: средняя"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -2448,6 +4046,41 @@
       "assets/cr_sounds/endary_spirit_empress_6elixir_deploy_76060befd2.m4a",
       "assets/cr_sounds/ry_spirit_empress_deploy_3cost_vo_01_4233df567f.m4a",
       "assets/cr_sounds/ry_spirit_empress_deploy_3cost_vo_02_52f53ecd7c.m4a"
+    ],
+    "nameEn": "Spirit Empress",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Electro Valley",
+    "arenaLabelEn": "Arena 11 • Electro Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1.318"
+      },
+      {
+        "label": "Damage",
+        "value": "1.134"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.6 сек."
+      },
+      {
+        "label": "Damage per sec",
+        "value": "307"
+      },
+      {
+        "label": "Range",
+        "value": "? (Рукопашная: ближняя)"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -2491,6 +4124,33 @@
     "arenaLabel": "Арена 12 • Жуткий город",
     "voiceUrls": [
       "assets/cr_sounds/cemetary_deploy_01_49be21d54c.m4a"
+    ],
+    "nameEn": "Graveyard",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Spooky Town",
+    "arenaLabelEn": "Arena 12 • Spooky Town",
+    "statsEn": [
+      {
+        "label": "Призываемые войска",
+        "value": "Скелеты"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "Каждые 0.5 секунды"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "16"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -2510,7 +4170,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Клетка с гоблином",
-        "file": "evo_goblin-cage.png"
+        "file": "evo_goblin-cage.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Goblin Cage"
       }
     ],
     "description": "Если сломать клетку, на арену вырвется гоблин-громила! Гоблин-громила никогда не тренирует ноги.",
@@ -2551,6 +4213,41 @@
       "assets/cr_sounds/building_place_01_742dc9c36c.m4a",
       "assets/cr_sounds/cage_gob_dep_01_5440845dd5.m4a",
       "assets/cr_sounds/prison_cage_gob_drop_02_7448f374cf.m4a"
+    ],
+    "nameEn": "Goblin Cage",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Building",
+    "arenaEn": "Goblin Stadium",
+    "arenaLabelEn": "Arena 1 • Goblin Stadium",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "742"
+      },
+      {
+        "label": "Lifetime",
+        "value": "20 сек"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Гоблин-громила"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "После уничтожения"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -2582,6 +4279,21 @@
     "arenaLabel": "Арена 15 • Шахта",
     "voiceUrls": [
       "assets/cr_sounds/clone_spell_01_05862ec36d.m4a"
+    ],
+    "nameEn": "Clone",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Miner's Mine",
+    "arenaLabelEn": "Arena 15 • Miner's Mine",
+    "statsEn": [
+      {
+        "label": "Radius",
+        "value": "3"
+      },
+      {
+        "label": "Targets",
+        "value": "Дружеские войска"
+      }
     ]
   },
   {
@@ -2601,13 +4313,17 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Колдун",
-        "file": "evo_wizard.png"
+        "file": "evo_wizard.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Wizard"
       },
       {
         "kind": "hero",
         "label": "Герой",
         "name": "Колдун-герой",
-        "file": "hero_wizard.png"
+        "file": "hero_wizard.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Wizard"
       }
     ],
     "description": "Самый крутой чувак из всех, кто когда-либо выходил на Арену. Колдун сразит тебя наповал своим обаянием... или огненным шаром.",
@@ -2652,6 +4368,45 @@
       "assets/cr_sounds/deploy_wizard_01_d1016a03be.m4a",
       "assets/cr_sounds/wiz_deploy_vo_01_0ef9e2b865.m4a",
       "assets/cr_sounds/wiz_deploy_vo_02_a5c4f4aaec.m4a"
+    ],
+    "nameEn": "Wizard",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Spell Valley",
+    "arenaLabelEn": "Arena 4 • Spell Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "720"
+      },
+      {
+        "label": "Damage",
+        "value": "281"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.4 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "200"
+      },
+      {
+        "label": "Range",
+        "value": "5.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Воздух и земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -2671,7 +4426,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Королева лучниц",
-        "file": "evo_archer-queen.png"
+        "file": "evo_archer-queen.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Archer Queen"
       }
     ],
     "description": "Быстрая, смертоносная и неуловимая воительница. Берегись её арбалета и смотри в оба - стоит зазеваться, и упустишь её из виду!",
@@ -2714,6 +4471,45 @@
     "arenaLabel": "Арена 17 • Королевская гробница",
     "voiceUrls": [
       "assets/cr_sounds/aq_dep_sfx_02_53a246c48b.m4a"
+    ],
+    "nameEn": "Archer Queen",
+    "rarityLabelEn": "Champion",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Royal Crypt",
+    "arenaLabelEn": "Arena 17 • Royal Crypt",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,000"
+      },
+      {
+        "label": "Damage",
+        "value": "225"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.2 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "187/525"
+      },
+      {
+        "label": "Range",
+        "value": "5"
+      },
+      {
+        "label": "Время действия",
+        "value": "3 сек."
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -2765,6 +4561,41 @@
     "arenaLabel": "Арена 14 • Пик просветления",
     "voiceUrls": [
       "assets/cr_sounds/royal_recruit_deploy_01_6b2efac55d.m4a"
+    ],
+    "nameEn": "Royal Delivery",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Serenity Peak",
+    "arenaLabelEn": "Arena 14 • Serenity Peak",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "437"
+      },
+      {
+        "label": "Radius",
+        "value": "3"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Королевский рекрут"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "После уничтожения"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -2784,7 +4615,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Королевские кабаны",
-        "file": "evo_royal-hogs.png"
+        "file": "evo_royal-hogs.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Royal Hogs"
       }
     ],
     "description": "Сбежавшие домашние питомцы короля! Они обожают яблоки и башни... Кто выпустил кабанов на волю?!",
@@ -2827,6 +4660,45 @@
     "arenaLabel": "Арена 7 • Королевская арена",
     "voiceUrls": [
       "assets/cr_sounds/deploy_hogs_01_f032b2a96f.m4a"
+    ],
+    "nameEn": "Royal Hogs",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Royal Arena",
+    "arenaLabelEn": "Arena 7 • Royal Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "837"
+      },
+      {
+        "label": "Damage",
+        "value": "74"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.2 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "61"
+      },
+      {
+        "label": "Range",
+        "value": "0.7"
+      },
+      {
+        "label": "Count",
+        "value": "4"
+      },
+      {
+        "label": "Targets",
+        "value": "Строения"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -2846,7 +4718,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Королевские рекруты",
-        "file": "evo_royal-recruits.png"
+        "file": "evo_royal-recruits.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Royal Recruits"
       }
     ],
     "description": "Выпускает на арену новобранцев, снаряжённых копьями, щитами и деревянными вёдрами. Они мечтают, что когда-нибудь им дадут по пони и железному ведру.",
@@ -2889,6 +4763,45 @@
     "arenaLabel": "Арена 7 • Королевская арена",
     "voiceUrls": [
       "assets/cr_sounds/rr_dep_01v2_2921ca5eb3.m4a"
+    ],
+    "nameEn": "Royal Recruits",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Royal Arena",
+    "arenaLabelEn": "Arena 7 • Royal Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "547 (+240)"
+      },
+      {
+        "label": "Damage",
+        "value": "133"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.3 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "102"
+      },
+      {
+        "label": "Range",
+        "value": "1.6"
+      },
+      {
+        "label": "Count",
+        "value": "6"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -2908,7 +4821,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Королевский гигант",
-        "file": "evo_royal-giant.png"
+        "file": "evo_royal-giant.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Royal Giant"
       }
     ],
     "description": "Уничтожение зданий огромной пушкой - его работа. Поддержание светлой бороды в отличном состоянии - его страсть.",
@@ -2951,6 +4866,45 @@
     "arenaLabel": "Арена 7 • Королевская арена",
     "voiceUrls": [
       "assets/cr_sounds/royal_giant_deploy_01_30874cff8d.m4a"
+    ],
+    "nameEn": "Royal Giant",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Royal Arena",
+    "arenaLabelEn": "Arena 7 • Royal Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "3,164"
+      },
+      {
+        "label": "Damage",
+        "value": "307"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.7 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "180"
+      },
+      {
+        "label": "Range",
+        "value": "5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Здания"
+      },
+      {
+        "label": "Speed",
+        "value": "Медленная (45)"
+      }
     ]
   },
   {
@@ -2970,7 +4924,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Королевский призрак",
-        "file": "evo_royal-ghost.png"
+        "file": "evo_royal-ghost.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Royal Ghost"
       }
     ],
     "description": "Незаметно парит над ареной, пока его не напугает кто-нибудь из врагов. Тогда он бросается в бой! А потом снова становится невидимым. Эй, где ты?",
@@ -3013,6 +4969,45 @@
     "arenaLabel": "Арена 12 • Жуткий город",
     "voiceUrls": [
       "assets/cr_sounds/groy_dep_01_c2187f6916.m4a"
+    ],
+    "nameEn": "Royal Ghost",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Spooky Town",
+    "arenaLabelEn": "Arena 12 • Spooky Town",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,210"
+      },
+      {
+        "label": "Damage",
+        "value": "261"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.8 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "145"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -3069,6 +5064,45 @@
     "voiceUrls": [
       "assets/cr_sounds/deploy_barbarians_01_c4fdf34436.m4a",
       "assets/cr_sounds/elite_barbs_deploy_01_2139bd8619.m4a"
+    ],
+    "nameEn": "Barbarian King",
+    "rarityLabelEn": "Champion",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Barbarian Bowl",
+    "arenaLabelEn": "Arena 3 • Barbarian Bowl",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "670"
+      },
+      {
+        "label": "Damage",
+        "value": "192"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.3 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "147"
+      },
+      {
+        "label": "Range",
+        "value": "0.7 (Рукопашная: ближняя)"
+      },
+      {
+        "label": "Count",
+        "value": "5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -3121,6 +5155,41 @@
     "voiceUrls": [
       "assets/cr_sounds/skele_king_deploy_01_f490a9953d.m4a",
       "assets/cr_sounds/skele_king_summon_01_d217138b56.m4a"
+    ],
+    "nameEn": "Skeleton King",
+    "rarityLabelEn": "Champion",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Executioner's Kitchen",
+    "arenaLabelEn": "Arena 16 • Executioner's Kitchen",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "2,300"
+      },
+      {
+        "label": "Damage",
+        "value": "205"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.6 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "128"
+      },
+      {
+        "label": "Range",
+        "value": "1.2 (Рукопашная: средняя)"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -3176,6 +5245,45 @@
     "arenaLabel": "Арена 4 • Долина чар",
     "voiceUrls": [
       "assets/cr_sounds/skele_dragons_deploy_01_dbf913fd99.m4a"
+    ],
+    "nameEn": "Skeleton Dragons",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Spell Valley",
+    "arenaLabelEn": "Arena 4 • Spell Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "563"
+      },
+      {
+        "label": "Damage",
+        "value": "161"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.9 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "84"
+      },
+      {
+        "label": "Range",
+        "value": "3.5"
+      },
+      {
+        "label": "Count",
+        "value": "2"
+      },
+      {
+        "label": "Targets",
+        "value": "Воздух и земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -3195,7 +5303,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Ледяной голем-герой",
-        "file": "hero_ice-golem.png"
+        "file": "hero_ice-golem.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Ice Golem"
       }
     ],
     "description": "Он крутой, нападает на строения и взрывается при уничтожении, замедляя ближайших противников. И весь сделан изо льда... Да?! Да!",
@@ -3242,6 +5352,49 @@
     "arenaLabel": "Арена 8 • Ледяной пик",
     "voiceUrls": [
       "assets/cr_sounds/deploy_ice_golem_01_025cdaff1c.m4a"
+    ],
+    "nameEn": "Ice Golem",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Frozen Peak",
+    "arenaLabelEn": "Arena 8 • Frozen Peak",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,197"
+      },
+      {
+        "label": "Damage",
+        "value": "84"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "2.5 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "33"
+      },
+      {
+        "label": "Death Damage",
+        "value": "84"
+      },
+      {
+        "label": "Range",
+        "value": "0,75"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Здания"
+      },
+      {
+        "label": "Speed",
+        "value": "45 (Медленная)"
+      }
     ]
   },
   {
@@ -3261,7 +5414,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Ледяной дух",
-        "file": "evo_ice-spirit.png"
+        "file": "evo_ice-spirit.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Ice Spirit"
       }
     ],
     "description": "Призывает маленького ледяного духа, замораживающего группу противников. Охладись!",
@@ -3297,6 +5452,37 @@
     "voiceUrls": [
       "assets/cr_sounds/ice_sp_deploy_01_3936b0514a.m4a",
       "assets/cr_sounds/ice_sp_deploy_02_d55b35556a.m4a"
+    ],
+    "nameEn": "Ice Spirit",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Frozen Peak",
+    "arenaLabelEn": "Arena 8 • Frozen Peak",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "230"
+      },
+      {
+        "label": "Damage",
+        "value": "110"
+      },
+      {
+        "label": "Range",
+        "value": "2.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -3316,7 +5502,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Ледяной колдун-герой",
-        "file": "hero_ice-wizard.png"
+        "file": "hero_ice-wizard.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Ice Wizard"
       }
     ],
     "description": "Аж мурашки по коже! Стреляет во врагов кусочками льда, замедляя скорость передвижения и атаки. Пусть он и ледяной, но у него усы горячего парня.",
@@ -3365,6 +5553,49 @@
       "assets/cr_sounds/ice_wiz_dep_01_6b05751ec5.m4a",
       "assets/cr_sounds/ice_wiz_dep_04_dcf68db912.m4a",
       "assets/cr_sounds/ice_wiz_deploy_01_aac2570024.m4a"
+    ],
+    "nameEn": "Ice Wizard",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Spooky Town",
+    "arenaLabelEn": "Arena 12 • Spooky Town",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "688"
+      },
+      {
+        "label": "Damage",
+        "value": "90"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.7 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "52"
+      },
+      {
+        "label": "Death Damage",
+        "value": "83"
+      },
+      {
+        "label": "Range",
+        "value": "5.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -3384,7 +5615,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Летучие мыши",
-        "file": "evo_bats.png"
+        "file": "evo_bats.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Bats"
       }
     ],
     "description": "Выпускает несколько маленьких летающих существ. Фиолетовые милашки... разносят всё ВДРЕБЕЗГИ!",
@@ -3427,6 +5660,45 @@
     "arenaLabel": "Арена 5 • Мастерская строителя",
     "voiceUrls": [
       "assets/cr_sounds/bat_deploy_01_2803bfae50.m4a"
+    ],
+    "nameEn": "Bats",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Builder's Workshop",
+    "arenaLabelEn": "Arena 5 • Builder's Workshop",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "81"
+      },
+      {
+        "label": "Damage",
+        "value": "81"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.3 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "62"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -3482,6 +5754,45 @@
     "arenaLabel": "Арена 5 • Мастерская строителя",
     "voiceUrls": [
       "assets/cr_sounds/cannon_deploy_01_611ad180a8.m4a"
+    ],
+    "nameEn": "Flying Machine",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Builder's Workshop",
+    "arenaLabelEn": "Arena 5 • Builder's Workshop",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "675"
+      },
+      {
+        "label": "Damage",
+        "value": "171"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "155"
+      },
+      {
+        "label": "Range",
+        "value": "6"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -3529,6 +5840,37 @@
     "arenaLabel": "Арена 8 • Ледяной пик",
     "voiceUrls": [
       "assets/cr_sounds/card_epic_vines_cast_57557ef5bd.m4a"
+    ],
+    "nameEn": "Vines",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Frozen Peak",
+    "arenaLabelEn": "Arena 8 • Frozen Peak",
+    "statsEn": [
+      {
+        "label": "Damage per sec",
+        "value": "162"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "30"
+      },
+      {
+        "label": "Radius",
+        "value": "2.5"
+      },
+      {
+        "label": "Count",
+        "value": "3"
+      },
+      {
+        "label": "Время действия",
+        "value": "2.5 сек"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -3548,7 +5890,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Лучницы",
-        "file": "evo_archers.png"
+        "file": "evo_archers.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Archers"
       }
     ],
     "description": "Пара воинов дальнего боя в легкой броне. Атакуют наземные и воздушные войска, но лучше не советуйся с ними насчет цвета волос.",
@@ -3591,6 +5935,45 @@
     "arenaLabel": "Арена 0 • Учебный лагерь",
     "voiceUrls": [
       "assets/cr_sounds/clash_archer_deploy_01_edb6c1d8f2.m4a"
+    ],
+    "nameEn": "Archers",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Training Camp",
+    "arenaLabelEn": "Arena 0 • Training Camp",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "304"
+      },
+      {
+        "label": "Damage",
+        "value": "107"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "0.9 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "118"
+      },
+      {
+        "label": "Range",
+        "value": "5"
+      },
+      {
+        "label": "Count",
+        "value": "2"
+      },
+      {
+        "label": "Targets",
+        "value": "Воздух и земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -3610,7 +5993,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Магический лучник-герой",
-        "file": "hero_magic-archer.png"
+        "file": "hero_magic-archer.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Magic Archer"
       }
     ],
     "description": "Вроде и не колдун, но и не лучник. Стреляет магической стрелой, пронзающей и наносящей урон всем врагам на своём пути. Никакого мошенничества, а сплошное волшебство!",
@@ -3653,6 +6038,45 @@
     "arenaLabel": "Арена 13 • Убежище разбойников",
     "voiceUrls": [
       "assets/cr_sounds/magic_archer_dep_02_c2b38eec4a.m4a"
+    ],
+    "nameEn": "Magic Archer",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Rascal's Hideout",
+    "arenaLabelEn": "Arena 13 • Rascal's Hideout",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "532"
+      },
+      {
+        "label": "Damage",
+        "value": "134"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "121"
+      },
+      {
+        "label": "Range",
+        "value": "7"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -3707,6 +6131,41 @@
       "assets/cr_sounds/guard_spawn_vo_02_c9b1dfe9c0.m4a",
       "assets/cr_sounds/guard_spawn_vo_03_760ba6f079.m4a",
       "assets/cr_sounds/prince_dep_sfx_01_4cb20bd03a.m4a"
+    ],
+    "nameEn": "Little Prince",
+    "rarityLabelEn": "Champion",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Silent Sanctuary",
+    "arenaLabelEn": "Arena 18 • Silent Sanctuary",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "700"
+      },
+      {
+        "label": "Damage",
+        "value": "110"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.2-0.4 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "91/273"
+      },
+      {
+        "label": "Range",
+        "value": "6"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -3726,7 +6185,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Мегаминьон-герой",
-        "file": "hero_mega-minion.png"
+        "file": "hero_mega-minion.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Mega Minion"
       }
     ],
     "description": "Летуч, вооружён и силён. Есть ли у него слабость?! Да. Кексики.",
@@ -3769,6 +6230,45 @@
     "arenaLabel": "Арена 3 • Варварская арена",
     "voiceUrls": [
       "assets/cr_sounds/royal_min_dep_01_3f59dc8c60.m4a"
+    ],
+    "nameEn": "Mega Minion",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Barbarian Bowl",
+    "arenaLabelEn": "Arena 3 • Barbarian Bowl",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "837"
+      },
+      {
+        "label": "Damage",
+        "value": "311"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.5 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "194"
+      },
+      {
+        "label": "Range",
+        "value": "1.6"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -3788,7 +6288,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Мегарыцарь",
-        "file": "evo_mega-knight.png"
+        "file": "evo_mega-knight.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Mega Knight"
       }
     ],
     "description": "Обладая силой тысячи усов, он с лёгкостью расправляется с врагами, нанося огромный урон по области. Посторонись!",
@@ -3835,6 +6337,49 @@
     "arenaLabel": "Арена 11 • Электрическая долина",
     "voiceUrls": [
       "assets/cr_sounds/megaknight_dep_sfx_01_31656b5d84.m4a"
+    ],
+    "nameEn": "Mega Knight",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Electro Valley",
+    "arenaLabelEn": "Arena 11 • Electro Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "3,993"
+      },
+      {
+        "label": "Damage",
+        "value": "268"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.7 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "157"
+      },
+      {
+        "label": "Death Damage",
+        "value": "429"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -3895,6 +6440,49 @@
     "voiceUrls": [
       "assets/cr_sounds/card_rare_zappies_deploy_9c459b643a.m4a",
       "assets/cr_sounds/zap_02_ef59a8ff32.m4a"
+    ],
+    "nameEn": "Zappies",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Hog Mountain",
+    "arenaLabelEn": "Arena 10 • Hog Mountain",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "530"
+      },
+      {
+        "label": "Damage",
+        "value": "116"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "2.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "55"
+      },
+      {
+        "label": "Range",
+        "value": "4.5"
+      },
+      {
+        "label": "Count",
+        "value": "3"
+      },
+      {
+        "label": "Время действия",
+        "value": "0.5 сек"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -3914,7 +6502,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Мини-П.Е.К.К.А.-герой",
-        "file": "hero_mini-pekka.png"
+        "file": "hero_mini-pekka.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Mini P.E.K.K.A"
       }
     ],
     "description": "Никаких бабочек и прочей ерунды! У П.Е.К.К.А. на арене одна цель, и эта цель - разрушение.",
@@ -3957,6 +6547,45 @@
     "arenaLabel": "Арена 0 • Учебный лагерь",
     "voiceUrls": [
       "assets/cr_sounds/minipekka_deploy_01_5f1acaef79.m4a"
+    ],
+    "nameEn": "Mini P.E.K.K.A",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Training Camp",
+    "arenaLabelEn": "Arena 0 • Training Camp",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,361"
+      },
+      {
+        "label": "Damage",
+        "value": "720"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.6 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "450"
+      },
+      {
+        "label": "Range",
+        "value": "0.8"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -4013,6 +6642,45 @@
     "voiceUrls": [
       "assets/cr_sounds/royal_min_dep_01_3f59dc8c60.m4a",
       "assets/cr_sounds/minion_deploy_01_2b2660938d.m4a"
+    ],
+    "nameEn": "Mega Minion",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Training Camp",
+    "arenaLabelEn": "Arena 0 • Training Camp",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "230"
+      },
+      {
+        "label": "Damage",
+        "value": "117"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "117"
+      },
+      {
+        "label": "Range",
+        "value": "1.6 (Рукопашная: большая)"
+      },
+      {
+        "label": "Count",
+        "value": "3"
+      },
+      {
+        "label": "Targets",
+        "value": "Воздух и земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -4068,6 +6736,45 @@
     "arenaLabel": "Арена 0 • Учебный лагерь",
     "voiceUrls": [
       "assets/cr_sounds/minion_deploy_01_2b2660938d.m4a"
+    ],
+    "nameEn": "Minions",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Training Camp",
+    "arenaLabelEn": "Arena 0 • Training Camp",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "230"
+      },
+      {
+        "label": "Damage",
+        "value": "117"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "117"
+      },
+      {
+        "label": "Range",
+        "value": "1.6"
+      },
+      {
+        "label": "Count",
+        "value": "3"
+      },
+      {
+        "label": "Targets",
+        "value": "Воздух и земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -4107,6 +6814,29 @@
     "arenaLabel": "Арена 8 • Ледяной пик",
     "voiceUrls": [
       "assets/cr_sounds/lightning_02_fa7df31b12.m4a"
+    ],
+    "nameEn": "Lightning",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Frozen Peak",
+    "arenaLabelEn": "Arena 8 • Frozen Peak",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "1,056"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "317"
+      },
+      {
+        "label": "Radius",
+        "value": "3.5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -4162,6 +6892,45 @@
     "arenaLabel": "Арена 18 • Тихая обитель",
     "voiceUrls": [
       "assets/cr_sounds/monk_deploy_sfx_01_b6d78d8abf.m4a"
+    ],
+    "nameEn": "Monk",
+    "rarityLabelEn": "Champion",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Silent Sanctuary",
+    "arenaLabelEn": "Arena 18 • Silent Sanctuary",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "2,000"
+      },
+      {
+        "label": "Damage",
+        "value": "140"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "0.8 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "175"
+      },
+      {
+        "label": "Range",
+        "value": "1.2 (Рукопашная: средняя)"
+      },
+      {
+        "label": "Время действия",
+        "value": "4 сек."
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -4181,7 +6950,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Мортира",
-        "file": "evo_mortar.png"
+        "file": "evo_mortar.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Mortar"
       }
     ],
     "description": "Оборонное сооружение дальнего боя. Стреляет здоровыми глыбами, наносящими урон по зоне. Не умеет стрелять по близким мишеням!",
@@ -4220,6 +6991,41 @@
     "arenaLabel": "Арена 5 • Мастерская строителя",
     "voiceUrls": [
       "assets/cr_sounds/mortar_deploy_e0c4235ed4.m4a"
+    ],
+    "nameEn": "Mortar",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Building",
+    "arenaEn": "Builder's Workshop",
+    "arenaLabelEn": "Arena 5 • Builder's Workshop",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,369"
+      },
+      {
+        "label": "Lifetime",
+        "value": "30 сек"
+      },
+      {
+        "label": "Damage",
+        "value": "266"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "5 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "53"
+      },
+      {
+        "label": "Range",
+        "value": "3—11.5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      }
     ]
   },
   {
@@ -4239,13 +7045,17 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Мушкетер",
-        "file": "evo_musketeer.png"
+        "file": "evo_musketeer.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Musketeer"
       },
       {
         "kind": "hero",
         "label": "Герой",
         "name": "Мушкетер-герой",
-        "file": "hero_musketeer.png"
+        "file": "hero_musketeer.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Musketeer"
       }
     ],
     "description": "Пусть тебя не обманывает изящная прическа с пышными локонами. Мушкетёр — отличный стрелок",
@@ -4288,6 +7098,45 @@
     "arenaLabel": "Арена 0 • Учебный лагерь",
     "voiceUrls": [
       "assets/cr_sounds/musketeer_deploy_01_93daae736f.m4a"
+    ],
+    "nameEn": "Musketeer",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Training Camp",
+    "arenaLabelEn": "Arena 0 • Training Camp",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "720"
+      },
+      {
+        "label": "Damage",
+        "value": "218"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "218"
+      },
+      {
+        "label": "Range",
+        "value": "6"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Воздух и земля"
+      },
+      {
+        "label": "Speed",
+        "value": "1 сек"
+      }
     ]
   },
   {
@@ -4307,7 +7156,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Надгробие-герой",
-        "file": "hero_tombstone.png"
+        "file": "hero_tombstone.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Tombstone"
       }
     ],
     "description": "Здание, из которого периодически выходят скелеты, чтобы сразиться с врагами. При разрушении на его месте появляются ещё 4 скелета. Жуть какая!",
@@ -4346,6 +7197,41 @@
     "arenaLabel": "Арена 2 • Костяная яма",
     "voiceUrls": [
       "assets/cr_sounds/tombstone_deploy_01_06b4a8aec3.m4a"
+    ],
+    "nameEn": "Tombstone",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Building",
+    "arenaEn": "Bone Pit",
+    "arenaLabelEn": "Arena 2 • Bone Pit",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "530"
+      },
+      {
+        "label": "Lifetime",
+        "value": "30 сек"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Скелеты"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "По 2 каждые 4 секунды и 4 после уничтожения"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "20"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -4410,6 +7296,53 @@
     "voiceUrls": [
       "assets/cr_sounds/bat_deploy_01_db1d390c42.m4a",
       "assets/cr_sounds/dw_deploy_01_9f5e2e559c.m4a"
+    ],
+    "nameEn": "Night Witch",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Serenity Peak",
+    "arenaLabelEn": "Arena 14 • Serenity Peak",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "907"
+      },
+      {
+        "label": "Damage",
+        "value": "314"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.3 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "242"
+      },
+      {
+        "label": "Range",
+        "value": "1.6"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Летучие мыши"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "По 2 каждые 5 секунд и 1 после уничтожения"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -4429,7 +7362,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Огненная лучница",
-        "file": "evo_firecracker.png"
+        "file": "evo_firecracker.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Firecracker"
       }
     ],
     "description": "Выпускает фейерверк, который взрывается при ударе и наносит урон самой цели, а также осыпает искрами всё, что находится сразу за ней. Вот на что способна скучающая лучница!",
@@ -4473,6 +7408,45 @@
     "voiceUrls": [
       "assets/cr_sounds/firecracker_dep_01_c7e3ef8810.m4a",
       "assets/cr_sounds/firecracker_dep_vo_01_13cf81daed.m4a"
+    ],
+    "nameEn": "Firecracker",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Spooky Town",
+    "arenaLabelEn": "Arena 12 • Spooky Town",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "304"
+      },
+      {
+        "label": "Damage",
+        "value": "64 (x5)"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "3 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "21 (x5)"
+      },
+      {
+        "label": "Range",
+        "value": "6"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -4522,6 +7496,37 @@
       "assets/cr_sounds/fire_hut_place_01_b063989fa7.m4a",
       "assets/cr_sounds/fire_spirit_deploy_01_582688c4ed.m4a",
       "assets/cr_sounds/fire_spirit_deploy_02_56dad6b0b1.m4a"
+    ],
+    "nameEn": "Fire Spirit",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Spell Valley",
+    "arenaLabelEn": "Arena 4 • Spell Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "230"
+      },
+      {
+        "label": "Damage",
+        "value": "207"
+      },
+      {
+        "label": "Range",
+        "value": "2"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -4561,6 +7566,29 @@
     "arenaLabel": "Арена 0 • Учебный лагерь",
     "voiceUrls": [
       "assets/cr_sounds/fire_ball_02_2993b71c12.m4a"
+    ],
+    "nameEn": "Fireball",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Training Camp",
+    "arenaLabelEn": "Arena 0 • Training Camp",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "689"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "207"
+      },
+      {
+        "label": "Radius",
+        "value": "2.5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -4580,7 +7608,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Орда миньонов",
-        "file": "evo_minion-horde.png"
+        "file": "evo_minion-horde.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Minion Horde"
       }
     ],
     "description": "Шестеро быстрых, незащищённых воздушных воинов. Три - толпа, шестеро - рать!",
@@ -4623,6 +7653,45 @@
     "arenaLabel": "Арена 10 • Кабанья гора",
     "voiceUrls": [
       "assets/cr_sounds/card_evolution_minion_horde_deploy_8c86ab45e4.m4a"
+    ],
+    "nameEn": "Minion Horde",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Hog Mountain",
+    "arenaLabelEn": "Arena 10 • Hog Mountain",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "230"
+      },
+      {
+        "label": "Damage",
+        "value": "117"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "117"
+      },
+      {
+        "label": "Range",
+        "value": "1.6"
+      },
+      {
+        "label": "Count",
+        "value": "6"
+      },
+      {
+        "label": "Targets",
+        "value": "Воздух и земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -4642,7 +7711,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Охотник",
-        "file": "evo_hunter.png"
+        "file": "evo_hunter.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Hunter"
       }
     ],
     "description": "Наносит большой урон на близком расстоянии и не такой большой, если отойти подальше. Недостаток меткости он компенсирует своими невероятно густыми бровями.",
@@ -4686,6 +7757,45 @@
     "voiceUrls": [
       "assets/cr_sounds/hunter_deploy_02_154784618c.m4a",
       "assets/cr_sounds/hunter_deploy_03_86ce85b365.m4a"
+    ],
+    "nameEn": "Hunter",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Hog Mountain",
+    "arenaLabelEn": "Arena 10 • Hog Mountain",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "838"
+      },
+      {
+        "label": "Damage",
+        "value": "84 (x10)"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "2.2 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "38 (x10)"
+      },
+      {
+        "label": "Range",
+        "value": "4-6.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -4705,7 +7815,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво П.Е.К.К.А.",
-        "file": "evo_pekka.png"
+        "file": "evo_pekka.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: P.E.K.K.A"
       }
     ],
     "description": "Медленный воин ближнего боя в тяжёлой броне. Бьёт от бедра, но наносит впечатляющий урон.",
@@ -4748,6 +7860,45 @@
     "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А.",
     "voiceUrls": [
       "assets/cr_sounds/pekka_deploy_01_5ecdf3df69.m4a"
+    ],
+    "nameEn": "P.E.K.K.A",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "P.E.K.K.A's Playhouse",
+    "arenaLabelEn": "Arena 6 • P.E.K.K.A's Playhouse",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "3,760"
+      },
+      {
+        "label": "Damage",
+        "value": "816"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.8 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "453"
+      },
+      {
+        "label": "Range",
+        "value": "1.6"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Медленная (45)"
+      }
     ]
   },
   {
@@ -4767,7 +7918,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Палач",
-        "file": "evo_executioner.png"
+        "file": "evo_executioner.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Executioner"
       }
     ],
     "description": "Его топор летит как бумеранг, поражая врагов на пути и туда, и обратно. Не пытайтесь повторить дома!",
@@ -4810,6 +7963,45 @@
     "arenaLabel": "Арена 14 • Пик просветления",
     "voiceUrls": [
       "assets/cr_sounds/deploy_executioner_01_f1e682c124.m4a"
+    ],
+    "nameEn": "Executioner",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Serenity Peak",
+    "arenaLabelEn": "Arena 14 • Serenity Peak",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,280"
+      },
+      {
+        "label": "Damage",
+        "value": "169 (x2)"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "2.4 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "70 (x2)"
+      },
+      {
+        "label": "Range",
+        "value": "4.5 — 7.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -4829,7 +8021,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Печь",
-        "file": "evo_furnace.png"
+        "file": "evo_furnace.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Furnace"
       }
     ],
     "description": "Из печи появляются огненные духи по одному за раз и наносит урон особым зельем из своего котла. А ещё в ней получаются замечательные блинчики.",
@@ -4866,6 +8060,37 @@
       "assets/cr_sounds/card_rare_furnace_deploy_0818a7b35c.m4a",
       "assets/cr_sounds/rd_rare_furnace_fire_spirit_spawn_01_c03a63c2de.m4a",
       "assets/cr_sounds/rd_rare_furnace_fire_spirit_spawn_02_c752b12e9d.m4a"
+    ],
+    "nameEn": "Furnace",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Hog Mountain",
+    "arenaLabelEn": "Arena 10 • Hog Mountain",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "727"
+      },
+      {
+        "label": "Damage",
+        "value": "179"
+      },
+      {
+        "label": "Range",
+        "value": "6"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "7 сек."
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Медленная (45)"
+      }
     ]
   },
   {
@@ -4885,7 +8110,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Пламенный дракон",
-        "file": "evo_inferno-dragon.png"
+        "file": "evo_inferno-dragon.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Inferno Dragon"
       }
     ],
     "description": "Стреляет концентрированным огненным лучом. Урон со временем повышается. Носит шлем - техника безопасности важнее всего.",
@@ -4928,6 +8155,45 @@
     "arenaLabel": "Арена 11 • Электрическая долина",
     "voiceUrls": [
       "assets/cr_sounds/babydragon_deploy_01_0a54156174.m4a"
+    ],
+    "nameEn": "Inferno Dragon",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Electro Valley",
+    "arenaLabelEn": "Arena 11 • Electro Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,294"
+      },
+      {
+        "label": "Damage",
+        "value": "36—423"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "0.4 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "90—1,057"
+      },
+      {
+        "label": "Range",
+        "value": "3.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -4983,6 +8249,45 @@
     "arenaLabel": "Арена 15 • Шахта",
     "voiceUrls": [
       "assets/cr_sounds/rolling_cannon_deploy_01_966e2b1baa.m4a"
+    ],
+    "nameEn": "Cannon Cart",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Miner's Mine",
+    "arenaLabelEn": "Arena 15 • Miner's Mine",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "820 (+892)"
+      },
+      {
+        "label": "Damage",
+        "value": "212"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "212"
+      },
+      {
+        "label": "Range",
+        "value": "5.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -5031,6 +8336,37 @@
     "voiceUrls": [
       "assets/cr_sounds/gob_bush_deploy_01_42afefc657.m4a",
       "assets/cr_sounds/goblin_bush_deploy_nolaugh_0e5f89b6f1.m4a"
+    ],
+    "nameEn": "Suspicious Bush",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Rascal's Hideout",
+    "arenaLabelEn": "Arena 13 • Rascal's Hideout",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "81"
+      },
+      {
+        "label": "Damage",
+        "value": "256"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "182"
+      },
+      {
+        "label": "Range",
+        "value": "0,5 (Рукопашная: ближняя)"
+      },
+      {
+        "label": "Targets",
+        "value": "Здания"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -5050,7 +8386,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Подрывник",
-        "file": "evo_bomber.png"
+        "file": "evo_bomber.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Bomber"
       }
     ],
     "description": "Маленький, почти незащищенный скелетик, бросающий бомбы. Наносит урон по области, способен уничтожить небольшую группу врагов.",
@@ -5093,6 +8431,45 @@
     "arenaLabel": "Арена 2 • Костяная яма",
     "voiceUrls": [
       "assets/cr_sounds/deploy_skeleton_01_7753b443c8.m4a"
+    ],
+    "nameEn": "Bomber",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Bone Pit",
+    "arenaLabelEn": "Arena 2 • Bone Pit",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "332"
+      },
+      {
+        "label": "Damage",
+        "value": "222"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.8 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "123"
+      },
+      {
+        "label": "Range",
+        "value": "4.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -5148,6 +8525,45 @@
     "arenaLabel": "Арена 7 • Королевская арена",
     "voiceUrls": [
       "assets/cr_sounds/prince_deploy_01_28d2c67332.m4a"
+    ],
+    "nameEn": "Prince",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Royal Arena",
+    "arenaLabelEn": "Arena 7 • Royal Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,920"
+      },
+      {
+        "label": "Damage",
+        "value": "392"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.4 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "280"
+      },
+      {
+        "label": "Range",
+        "value": "1.6"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -5167,7 +8583,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Принцесса",
-        "file": "evo_princess.png"
+        "file": "evo_princess.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Princess"
       }
     ],
     "description": "Эта обворожительная принцесса стреляет с большого расстояния огненными стрелами. Если у тебя возникли к ней тёплые чувства, то ты, скорее всего, горишь!",
@@ -5213,6 +8631,45 @@
       "assets/cr_sounds/princess_archer_dep_vo_01_3a0effc58b.m4a",
       "assets/cr_sounds/princess_archer_dep_vo_02_fb260ca337.m4a",
       "assets/cr_sounds/princess_archer_dep_vo_03_dff3640d30.m4a"
+    ],
+    "nameEn": "Princess",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Electro Valley",
+    "arenaLabelEn": "Arena 11 • Electro Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "261"
+      },
+      {
+        "label": "Damage",
+        "value": "169"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "3 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "56"
+      },
+      {
+        "label": "Range",
+        "value": "9"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -5268,6 +8725,45 @@
     "arenaLabel": "Арена 1 • Гоблинский стадион",
     "voiceUrls": [
       "assets/cr_sounds/goblin_curse_spell_02_1e9f7f9413.m4a"
+    ],
+    "nameEn": "Goblin Curse",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Goblin Stadium",
+    "arenaLabelEn": "Arena 1 • Goblin Stadium",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "202"
+      },
+      {
+        "label": "Damage",
+        "value": "120"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "109"
+      },
+      {
+        "label": "Range",
+        "value": "0.5 (Рукопашная: ближняя)"
+      },
+      {
+        "label": "Count",
+        "value": "4"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -5287,7 +8783,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Пушка",
-        "file": "evo_cannon.png"
+        "file": "evo_cannon.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Cannon"
       }
     ],
     "description": "Оборонное сооружение. Стреляет смертоносными пушечными ядрами, но не умеет целиться в летающих противников.",
@@ -5326,6 +8824,41 @@
     "arenaLabel": "Арена 3 • Варварская арена",
     "voiceUrls": [
       "assets/cr_sounds/cannon_deploy_01_a5913c0676.m4a"
+    ],
+    "nameEn": "Cannon",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Building",
+    "arenaEn": "Barbarian Bowl",
+    "arenaLabelEn": "Arena 3 • Barbarian Bowl",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "824"
+      },
+      {
+        "label": "Lifetime",
+        "value": "30 сек"
+      },
+      {
+        "label": "Damage",
+        "value": "212"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "0.9 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "194"
+      },
+      {
+        "label": "Range",
+        "value": "5.5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      }
     ]
   },
   {
@@ -5378,6 +8911,41 @@
     "voiceUrls": [
       "assets/cr_sounds/fem_ras_dep_01_6319478021.m4a",
       "assets/cr_sounds/male_ras_dep_01_6db9edfd4f.m4a"
+    ],
+    "nameEn": "Rascals",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Rascal's Hideout",
+    "arenaLabelEn": "Arena 13 • Rascal's Hideout",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,940"
+      },
+      {
+        "label": "Damage",
+        "value": "133"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.5 сек"
+      },
+      {
+        "label": "Range",
+        "value": "0.8 (Рукопашная: ближняя)"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -5397,7 +8965,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Разряд",
-        "file": "evo_zap.png"
+        "file": "evo_zap.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Zap"
       }
     ],
     "description": "Наносит урон в небольшом радиусе и ненадолго парализует врагов. Повреждение королевской башни уменьшено.",
@@ -5424,6 +8994,29 @@
     "arenaLabel": "Арена 5 • Мастерская строителя",
     "voiceUrls": [
       "assets/cr_sounds/zap_02_d3c6ed11b3.m4a"
+    ],
+    "nameEn": "Zap",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Builder's Workshop",
+    "arenaLabelEn": "Arena 5 • Builder's Workshop",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "192"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "58"
+      },
+      {
+        "label": "Radius",
+        "value": "2.5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -5464,6 +9057,29 @@
     "voiceUrls": [
       "assets/cr_sounds/rocket_launch_02v2_59f0340cdf.m4a",
       "assets/cr_sounds/rocket_silo_launch_01_d2fe66f218.m4a"
+    ],
+    "nameEn": "Rocket",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Builder's Workshop",
+    "arenaLabelEn": "Arena 5 • Builder's Workshop",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "1,484"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "371"
+      },
+      {
+        "label": "Radius",
+        "value": "2"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -5516,6 +9132,41 @@
     "voiceUrls": [
       "assets/cr_sounds/monk_deploy_sfx_01_b6d78d8abf.m4a",
       "assets/cr_sounds/bandit_deploy_01_3774256df3.m4a"
+    ],
+    "nameEn": "Ronin",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Serenity Peak",
+    "arenaLabelEn": "Arena 14 • Serenity Peak",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1779"
+      },
+      {
+        "label": "Damage",
+        "value": "371"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.4 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "265"
+      },
+      {
+        "label": "Range",
+        "value": "1.2 (Рукопашная: средняя)"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Высокая (90)"
+      }
     ]
   },
   {
@@ -5575,6 +9226,49 @@
     "arenaLabel": "Арена 9 • Арена в джунглях",
     "voiceUrls": [
       "assets/cr_sounds/rune_giant_dep_01_dcb844f66b.m4a"
+    ],
+    "nameEn": "Rune Giant",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Jungle Arena",
+    "arenaLabelEn": "Arena 9 • Jungle Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "2,662"
+      },
+      {
+        "label": "Damage",
+        "value": "120"
+      },
+      {
+        "label": "Бонусный урон рун",
+        "value": "220"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.5 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "80"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Строения"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -5630,6 +9324,45 @@
     "arenaLabel": "Арена 15 • Шахта",
     "voiceUrls": [
       "assets/cr_sounds/fm_dep_01_f6bf60a3e5.m4a"
+    ],
+    "nameEn": "Fisherman",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Miner's Mine",
+    "arenaLabelEn": "Arena 15 • Miner's Mine",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "871"
+      },
+      {
+        "label": "Damage",
+        "value": "193"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.3 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "148"
+      },
+      {
+        "label": "Range",
+        "value": "1.2/7"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -5649,13 +9382,17 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Рыцарь",
-        "file": "evo_knight.png"
+        "file": "evo_knight.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Knight"
       },
       {
         "kind": "hero",
         "label": "Герой",
         "name": "Рыцарь-герой",
-        "file": "hero_knight.png"
+        "file": "hero_knight.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Knight"
       }
     ],
     "description": "Крутой солдат ближнего боя. Милый, окультуренный родственник варвара. Ходят слухи, что его посвятили в рыцари за красивые усы.",
@@ -5698,6 +9435,45 @@
     "arenaLabel": "Арена 0 • Учебный лагерь",
     "voiceUrls": [
       "assets/cr_sounds/knight_deploy_31111_8b8f3c5657.m4a"
+    ],
+    "nameEn": "Knight",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Training Camp",
+    "arenaLabelEn": "Arena 0 • Training Camp",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,766"
+      },
+      {
+        "label": "Damage",
+        "value": "202"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.2 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "168"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -5733,6 +9509,25 @@
     "arenaLabel": "Арена 15 • Шахта",
     "voiceUrls": [
       "assets/cr_sounds/elixir_collector_place_02_593871bd82.m4a"
+    ],
+    "nameEn": "Elixir Collector",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Building",
+    "arenaEn": "Miner's Mine",
+    "arenaLabelEn": "Arena 15 • Miner's Mine",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,070"
+      },
+      {
+        "label": "Lifetime",
+        "value": "86 сек"
+      },
+      {
+        "label": "Speed",
+        "value": "9 сек."
+      }
     ]
   },
   {
@@ -5752,7 +9547,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Скелеты",
-        "file": "evo_skeletons.png"
+        "file": "evo_skeletons.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Skeletons"
       }
     ],
     "description": "Три быстрых воина ближнего боя. Окружи противника кучей костей!",
@@ -5795,6 +9592,45 @@
     "arenaLabel": "Арена 2 • Костяная яма",
     "voiceUrls": [
       "assets/cr_sounds/skeleton_deploy_03_59f100ab18.m4a"
+    ],
+    "nameEn": "Skeletons",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Bone Pit",
+    "arenaLabelEn": "Arena 2 • Bone Pit",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "81"
+      },
+      {
+        "label": "Damage",
+        "value": "81"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "81"
+      },
+      {
+        "label": "Range",
+        "value": "0.5"
+      },
+      {
+        "label": "Count",
+        "value": "3"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -5850,6 +9686,45 @@
     "arenaLabel": "Арена 11 • Электрическая долина",
     "voiceUrls": [
       "assets/cr_sounds/zappy_drop_01_b5e919e9fa.m4a"
+    ],
+    "nameEn": "Sparky",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Electro Valley",
+    "arenaLabelEn": "Arena 11 • Electro Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,452"
+      },
+      {
+        "label": "Damage",
+        "value": "1,331"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "4 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "332"
+      },
+      {
+        "label": "Range",
+        "value": "5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Медленная (45)"
+      }
     ]
   },
   {
@@ -5869,7 +9744,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Стенобои",
-        "file": "evo_wall-breakers.png"
+        "file": "evo_wall-breakers.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Wall Breakers"
       }
     ],
     "description": "Пара бесстрашных подрывников. Ничто так не греет холодные сердца стенобоев, как взрывающиеся здания.",
@@ -5904,6 +9781,37 @@
     "arenaLabel": "Арена 12 • Жуткий город",
     "voiceUrls": [
       "assets/cr_sounds/dep_wallbreaker_01_b42aa3d9c3.m4a"
+    ],
+    "nameEn": "Wall Breakers",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Spooky Town",
+    "arenaLabelEn": "Arena 12 • Spooky Town",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "331"
+      },
+      {
+        "label": "Damage",
+        "value": "392"
+      },
+      {
+        "label": "Range",
+        "value": "0.5"
+      },
+      {
+        "label": "Count",
+        "value": "2"
+      },
+      {
+        "label": "Targets",
+        "value": "Строения"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -5959,6 +9867,45 @@
     "arenaLabel": "Арена 6 • Игровой домик П.Е.К.К.А.",
     "voiceUrls": [
       "assets/cr_sounds/skele_warrior_dep_02_74717f38d8.m4a"
+    ],
+    "nameEn": "Guards",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "P.E.K.K.A's Playhouse",
+    "arenaLabelEn": "Arena 6 • P.E.K.K.A's Playhouse",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "81 (+256)"
+      },
+      {
+        "label": "Damage",
+        "value": "121"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "121"
+      },
+      {
+        "label": "Range",
+        "value": "1.6"
+      },
+      {
+        "label": "Count",
+        "value": "3"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -5998,6 +9945,29 @@
     "arenaLabel": "Арена 0 • Учебный лагерь",
     "voiceUrls": [
       "assets/cr_sounds/arrow_norm_impact_06_63bbabc99a.m4a"
+    ],
+    "nameEn": "Arrows",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Training Camp",
+    "arenaLabelEn": "Arena 0 • Training Camp",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "122 x3"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "34 x3"
+      },
+      {
+        "label": "Radius",
+        "value": "4.2"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -6017,7 +9987,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Темный принц-герой",
-        "file": "hero_dark-prince.png"
+        "file": "hero_dark-prince.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Dark Prince"
       }
     ],
     "description": "Тёмный принц наносит урон по области, позволяя палице говорить за него (когда говорит он сам, то это звучит так, будто у него на голове ведро.",
@@ -6063,6 +10035,45 @@
       "assets/cr_sounds/b_knight_deploy_02_3f59518979.m4a",
       "assets/cr_sounds/b_knight_deploy_03_70005e42a0.m4a",
       "assets/cr_sounds/dark_prince_deploy_01_aca4b427d2.m4a"
+    ],
+    "nameEn": "Dark Prince",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Royal Arena",
+    "arenaLabelEn": "Arena 7 • Royal Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,200 (+240)"
+      },
+      {
+        "label": "Damage",
+        "value": "248"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.3 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "190"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -6082,7 +10093,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Тесла",
-        "file": "evo_tesla.png"
+        "file": "evo_tesla.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Tesla"
       }
     ],
     "description": "Защитное сооружение. Пока не бьёт по врагам, электричество лучше заземлить.",
@@ -6122,6 +10135,41 @@
     "voiceUrls": [
       "assets/cr_sounds/building_place_01_322e4fd960.m4a",
       "assets/cr_sounds/tesla_zap_01_1b5c4b657f.m4a"
+    ],
+    "nameEn": "Tesla",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Building",
+    "arenaEn": "Hog Mountain",
+    "arenaLabelEn": "Arena 10 • Hog Mountain",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,152"
+      },
+      {
+        "label": "Lifetime",
+        "value": "30 сек"
+      },
+      {
+        "label": "Damage",
+        "value": "230"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "209"
+      },
+      {
+        "label": "Range",
+        "value": "5.5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -6161,6 +10209,29 @@
     "arenaLabel": "Арена 15 • Шахта",
     "voiceUrls": [
       "assets/cr_sounds/royale_tornado_01_f4f39ffb60.m4a"
+    ],
+    "nameEn": "Tornado",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Miner's Mine",
+    "arenaLabelEn": "Arena 15 • Miner's Mine",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "168"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "58"
+      },
+      {
+        "label": "Radius",
+        "value": "5.5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -6216,6 +10287,45 @@
     "arenaLabel": "Арена 7 • Королевская арена",
     "voiceUrls": [
       "assets/cr_sounds/card_rare_three_musketeers_deploy_6521c7daec.m4a"
+    ],
+    "nameEn": "Three Musketeers",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Royal Arena",
+    "arenaLabelEn": "Arena 7 • Royal Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "720"
+      },
+      {
+        "label": "Damage",
+        "value": "218"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "218"
+      },
+      {
+        "label": "Range",
+        "value": "6"
+      },
+      {
+        "label": "Count",
+        "value": "3"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя"
+      }
     ]
   },
   {
@@ -6275,6 +10385,49 @@
     "arenaLabel": "Арена 12 • Жуткий город",
     "voiceUrls": [
       "assets/cr_sounds/phoenix_deploy_01_30af36065c.m4a"
+    ],
+    "nameEn": "Phoenix",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Spooky Town",
+    "arenaLabelEn": "Arena 12 • Spooky Town",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,052"
+      },
+      {
+        "label": "Damage",
+        "value": "217"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "217"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "48"
+      },
+      {
+        "label": "Range",
+        "value": "1.6 (Рукопашная: большая)"
+      },
+      {
+        "label": "Время действия",
+        "value": "4.3 сек"
+      },
+      {
+        "label": "Targets",
+        "value": "Воздух и земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -6327,6 +10480,41 @@
     "voiceUrls": [
       "assets/cr_sounds/building_place_01_89b5c64141.m4a",
       "assets/cr_sounds/deploy_barbarians_01_c4fdf34436.m4a"
+    ],
+    "nameEn": "Barbarian Hut",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Building",
+    "arenaEn": "Jungle Arena",
+    "arenaLabelEn": "Arena 9 • Jungle Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,166"
+      },
+      {
+        "label": "Lifetime",
+        "value": "30 сек"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Варвары"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "По 3 каждые 15 секунд и 1 после уничтожения"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "7"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -6379,6 +10567,41 @@
     "voiceUrls": [
       "assets/cr_sounds/building_place_01_89b5c64141.m4a",
       "assets/cr_sounds/card_rare_goblin_hut_deloy_sfx_4469e8fd43.m4a"
+    ],
+    "nameEn": "Goblin Hut",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Building",
+    "arenaEn": "Goblin Stadium",
+    "arenaLabelEn": "Arena 1 • Goblin Stadium",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "848"
+      },
+      {
+        "label": "Lifetime",
+        "value": "29 сек"
+      },
+      {
+        "label": "Призываемые войска",
+        "value": "Гоблины-копейщики"
+      },
+      {
+        "label": "Скорость призыва",
+        "value": "По 3 каждые 11 секунд и 1 после уничтожения"
+      },
+      {
+        "label": "Лимит призыва",
+        "value": "11"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -6434,6 +10657,45 @@
     "arenaLabel": "Арена 8 • Ледяной пик",
     "voiceUrls": [
       "assets/cr_sounds/bh_deploy_01_dl_caf546758d.m4a"
+    ],
+    "nameEn": "Battle Healer",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Frozen Peak",
+    "arenaLabelEn": "Arena 8 • Frozen Peak",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,717"
+      },
+      {
+        "label": "Damage",
+        "value": "149"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.5 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "98"
+      },
+      {
+        "label": "Range",
+        "value": "1.6"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -6453,7 +10715,9 @@
         "kind": "hero",
         "label": "Герой",
         "name": "Шар-герой",
-        "file": "hero_balloon.png"
+        "file": "hero_balloon.png",
+        "labelEn": "Hero",
+        "nameEn": "Hero: Balloon"
       }
     ],
     "description": "Выглядят они, конечно, красиво, но ты точно не обрадуешься, увидев эти шары на горизонте. Они сбрасывают бомбы, а при уничтожении взрываются, нанося урон по области.",
@@ -6500,6 +10764,49 @@
     "arenaLabel": "Арена 7 • Королевская арена",
     "voiceUrls": [
       "assets/cr_sounds/deploy_balloon_06_9beff552f5.m4a"
+    ],
+    "nameEn": "Balloon",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Royal Arena",
+    "arenaLabelEn": "Arena 7 • Royal Arena",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,680"
+      },
+      {
+        "label": "Damage",
+        "value": "640"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "2 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "320"
+      },
+      {
+        "label": "Death Damage",
+        "value": "240"
+      },
+      {
+        "label": "Range",
+        "value": "0.1"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Здания"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -6556,6 +10863,45 @@
     "voiceUrls": [
       "assets/cr_sounds/miner_dig_down_01_0d7209e8ab.m4a",
       "assets/cr_sounds/miner_up_vo_01_2b5ca11661.m4a"
+    ],
+    "nameEn": "Miner",
+    "rarityLabelEn": "Legendary",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Electro Valley",
+    "arenaLabelEn": "Arena 11 • Electro Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,210"
+      },
+      {
+        "label": "Damage",
+        "value": "193"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.2 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "160"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -6607,6 +10953,41 @@
     "arenaLabel": "Арена 16 • Кухня палача",
     "voiceUrls": [
       "assets/cr_sounds/mighty_miner_deploy_01_6d3605d853.m4a"
+    ],
+    "nameEn": "Mighty Miner",
+    "rarityLabelEn": "Champion",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Executioner's Kitchen",
+    "arenaLabelEn": "Arena 16 • Executioner's Kitchen",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "2,250"
+      },
+      {
+        "label": "Damage",
+        "value": "40/200/400"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "0.45 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "100/500/1000"
+      },
+      {
+        "label": "Range",
+        "value": "1.6 (Рукопашная: большая)"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -6656,6 +11037,37 @@
       "assets/cr_sounds/electro_spirit_dep_01_945d45750f.m4a",
       "assets/cr_sounds/tesla_zap_01_82dd96f6ad.m4a",
       "assets/cr_sounds/zap_02_88c20d0913.m4a"
+    ],
+    "nameEn": "Electro Spirit",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Spell Valley",
+    "arenaLabelEn": "Arena 4 • Spell Valley",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "230"
+      },
+      {
+        "label": "Damage",
+        "value": "99 x9"
+      },
+      {
+        "label": "Range",
+        "value": "2.5"
+      },
+      {
+        "label": "Время действия",
+        "value": "0.5 сек"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Очень быстрая (120)"
+      }
     ]
   },
   {
@@ -6675,7 +11087,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Электрогигант",
-        "file": "evo_electro-giant.png"
+        "file": "evo_electro-giant.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Electro Giant"
       }
     ],
     "description": "Снаряжён уникальным приспособлением, которое поражает разрядом тока и оглушает ближайших атакующих его врагов. И не смейся над его привычкой стрелять пальцами, а то и тебе достанется!",
@@ -6720,6 +11134,45 @@
       "assets/cr_sounds/elec_giant_dep_01_6bac226fba.m4a",
       "assets/cr_sounds/giant_skelly_dep_vo_01_95fe96deef.m4a",
       "assets/cr_sounds/zap_02_1d68e244a7.m4a"
+    ],
+    "nameEn": "Electro Giant",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Rascal's Hideout",
+    "arenaLabelEn": "Arena 13 • Rascal's Hideout",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "3,856"
+      },
+      {
+        "label": "Damage",
+        "value": "163"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "2.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "77"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Строения"
+      },
+      {
+        "label": "Speed",
+        "value": "Медленная (45)"
+      }
     ]
   },
   {
@@ -6739,7 +11192,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Электродракон",
-        "file": "evo_electro-dragon.png"
+        "file": "evo_electro-dragon.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Electro Dragon"
       }
     ],
     "description": "Изрыгает электрические молнии, поражающие до трёх целей. Вдобавок страдает синдромом среднего ребёнка.",
@@ -6782,6 +11237,45 @@
     "arenaLabel": "Арена 12 • Жуткий город",
     "voiceUrls": [
       "assets/cr_sounds/be_deploy_01_66cfa54bc6.m4a"
+    ],
+    "nameEn": "Electro Dragon",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Spooky Town",
+    "arenaLabelEn": "Arena 12 • Spooky Town",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "950"
+      },
+      {
+        "label": "Damage",
+        "value": "192 (x3)"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "2.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "91 (x3)"
+      },
+      {
+        "label": "Range",
+        "value": "3.5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      },
+      {
+        "label": "Speed",
+        "value": "Средняя (60)"
+      }
     ]
   },
   {
@@ -6839,6 +11333,45 @@
       "assets/cr_sounds/bigslime_dep_01_2e6f899d5f.m4a",
       "assets/cr_sounds/medslime_dep_01_fcb34bc143.m4a",
       "assets/cr_sounds/minislime_dep_01_aca7d7dd0c.m4a"
+    ],
+    "nameEn": "Elixir Golem",
+    "rarityLabelEn": "Rare",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Serenity Peak",
+    "arenaLabelEn": "Arena 14 • Serenity Peak",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,568"
+      },
+      {
+        "label": "Damage",
+        "value": "254"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "230"
+      },
+      {
+        "label": "Range",
+        "value": "0.75"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
+        "label": "Targets",
+        "value": "Здания"
+      },
+      {
+        "label": "Speed",
+        "value": "Медленная (45)"
+      }
     ]
   },
   {
@@ -6858,7 +11391,9 @@
         "kind": "evo",
         "label": "Эволюция",
         "name": "Эво Элитные варвары",
-        "file": "evo_elite-barbarians.png"
+        "file": "evo_elite-barbarians.png",
+        "labelEn": "Evolution",
+        "nameEn": "Evolution: Elite Barbarians"
       }
     ],
     "description": "Cоздаёт варваров повышенного уровня. Они такие же, как обычные варвары, только крепче, лучше, быстрее и сильнее.",
@@ -6901,6 +11436,45 @@
     "arenaLabel": "Арена 10 • Кабанья гора",
     "voiceUrls": [
       "assets/cr_sounds/elite_barbs_deploy_01_2139bd8619.m4a"
+    ],
+    "nameEn": "Elite Barbarians",
+    "rarityLabelEn": "Common",
+    "typeLabelEn": "Troop",
+    "arenaEn": "Hog Mountain",
+    "arenaLabelEn": "Arena 10 • Hog Mountain",
+    "statsEn": [
+      {
+        "label": "Hitpoints",
+        "value": "1,341"
+      },
+      {
+        "label": "Damage",
+        "value": "384"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.4 сек"
+      },
+      {
+        "label": "Damage per sec",
+        "value": "274"
+      },
+      {
+        "label": "Range",
+        "value": "1.2"
+      },
+      {
+        "label": "Count",
+        "value": "2"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля"
+      },
+      {
+        "label": "Speed",
+        "value": "Быстрая (90)"
+      }
     ]
   },
   {
@@ -6940,6 +11514,29 @@
     "arenaLabel": "Арена 9 • Арена в джунглях",
     "voiceUrls": [
       "assets/cr_sounds/poison_spell_01_f8e893ea36.m4a"
+    ],
+    "nameEn": "Poison",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Jungle Arena",
+    "arenaLabelEn": "Arena 9 • Jungle Arena",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "91 x8"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "23 x8"
+      },
+      {
+        "label": "Radius",
+        "value": "3.5"
+      },
+      {
+        "label": "Targets",
+        "value": "Земля и воздух"
+      }
     ]
   },
   {
@@ -6979,6 +11576,29 @@
     "arenaLabel": "Арена 14 • Пик просветления",
     "voiceUrls": [
       "assets/cr_sounds/rage_spell_01_234c85c19a.m4a"
+    ],
+    "nameEn": "Rage",
+    "rarityLabelEn": "Epic",
+    "typeLabelEn": "Spell",
+    "arenaEn": "Serenity Peak",
+    "arenaLabelEn": "Arena 14 • Serenity Peak",
+    "statsEn": [
+      {
+        "label": "Damage",
+        "value": "192"
+      },
+      {
+        "label": "Урон по башням",
+        "value": "57"
+      },
+      {
+        "label": "Radius",
+        "value": "5"
+      },
+      {
+        "label": "Targets",
+        "value": "Дружеские войска и строения"
+      }
     ]
   }
 ]

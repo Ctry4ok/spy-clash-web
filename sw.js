@@ -1,4 +1,4 @@
-const CACHE_NAME = "spy-clash-v54";
+const CACHE_NAME = "spy-clash-v55";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -37,7 +37,11 @@ self.addEventListener("fetch", (event) => {
     url.pathname.includes("/assets/mc_drops/") ||
     url.pathname.includes("/assets/mc_sounds/") ||
     url.pathname.includes("/assets/dota2_heroes/") ||
+    url.pathname.includes("/assets/dota2_renders/") ||
+    url.pathname.includes("/assets/dota2_items/") ||
     url.pathname.includes("/assets/dota2_abilities/") ||
+    url.pathname.includes("/assets/dota2_voices_en/") ||
+    url.pathname.includes("/assets/dota2_voices_ru/") ||
     url.pathname.includes("/assets/variants/") ||
     url.pathname.endsWith("/spy.jpg")
   ) {

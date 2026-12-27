@@ -56,6 +56,35 @@
       "assets/mc_sounds/mob_axolotl_attack2_2a6f135942.m4a",
       "assets/mc_sounds/mob_axolotl_attack3_99e5fddc99.m4a",
       "assets/mc_sounds/mob_axolotl_hurt1_f072153e67.m4a"
+    ],
+    "nameEn": "Axolotl",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "14 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "2 ❤️ (водным врагам)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.42 × Шир. 0.75 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Заросшие пещеры"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -127,6 +156,35 @@
       "assets/mc_sounds/mob_polarbear_warning2_a821469868.m4a",
       "assets/mc_sounds/mob_polarbear_warning3_00ecf2871b.m4a",
       "assets/mc_sounds/mob_polarbear_hurt1_8b59f9d1b1.m4a"
+    ],
+    "nameEn": "Polar Bear",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "30 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 4 ❤️\nНормальный: 6 ❤️\nHard: 9 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.4 × Шир. 1.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Заснеженные биомы, айсберги"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -204,6 +262,35 @@
       "assets/mc_sounds/mob_bogged_hurt1_611f5d5ef6.m4a",
       "assets/mc_sounds/mob_bogged_hurt2_a4f6677467.m4a",
       "assets/mc_sounds/mob_bogged_hurt3_df61686508.m4a"
+    ],
+    "nameEn": "Bogged",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "16 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2–3 ❤️ (+ яд)\nНормальный: 2–4 ❤️ (+ яд)\nHard: 3–5 ❤️ (+ яд)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.99 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Болота, мангровые болота, дворцы испытаний"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -265,6 +352,31 @@
       "assets/mc_sounds/mob_armadillo_roll1_15b7d0011e.m4a",
       "assets/mc_sounds/mob_armadillo_roll2_7afeba5a6c.m4a",
       "assets/mc_sounds/mob_armadillo_hurt1_40c63f3010.m4a"
+    ],
+    "nameEn": "Armadillo",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "12 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.65 × Шир. 0.7 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Саванна, пустоши"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -330,6 +442,35 @@
       "assets/mc_sounds/mob_piglin_brute_angry2_3e4f0905e6.m4a",
       "assets/mc_sounds/mob_piglin_brute_angry3_02f28aec3b.m4a",
       "assets/mc_sounds/mob_piglin_brute_hurt1_f12c2bd22b.m4a"
+    ],
+    "nameEn": "Piglin Brute",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "50 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 7 ❤️\nНормальный: 13 ❤️\nHard: 19.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Развалины бастиона (Незер)"
+      },
+      {
+        "label": "Опыт",
+        "value": "20 опыта"
+      }
     ]
   },
   {
@@ -431,6 +572,35 @@
       "assets/mc_sounds/entity_witch_drink1_1e31434dd1.m4a",
       "assets/mc_sounds/entity_witch_drink2_4c455e66aa.m4a",
       "assets/mc_sounds/entity_witch_hurt1_2e0db634f0.m4a"
+    ],
+    "nameEn": "Witch",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "26 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Зелья (яд, урон, слабость)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Хижина ведьмы, рейды, пещеры"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -492,6 +662,31 @@
       "assets/mc_sounds/mob_camel_dash2_b66839b3b2.m4a",
       "assets/mc_sounds/mob_camel_dash3_a5e9dc4ca5.m4a",
       "assets/mc_sounds/mob_camel_hurt1_5dcd8c99e5.m4a"
+    ],
+    "nameEn": "Camel",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "32 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 2.38 × Шир. 1.7 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Пустынные деревни"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -553,6 +748,31 @@
       "assets/mc_sounds/mob_camel_husk_dash2_5fd06e586d.m4a",
       "assets/mc_sounds/mob_camel_husk_dash3_6d6a483ac4.m4a",
       "assets/mc_sounds/mob_camel_husk_hurt1_1dde7c1e93.m4a"
+    ],
+    "nameEn": "Camel Husk",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "32 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 2.38 × Шир. 1.7 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Пустыня"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -618,6 +838,35 @@
       "assets/mc_sounds/mob_breeze_charge2_b9cd17656b.m4a",
       "assets/mc_sounds/mob_breeze_charge3_94ad13dc92.m4a",
       "assets/mc_sounds/mob_breeze_hurt1_52158a82ee.m4a"
+    ],
+    "nameEn": "Breeze",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "30 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "1 ❤️ + сильное отбрасывание"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.77 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Дворец испытаний"
+      },
+      {
+        "label": "Опыт",
+        "value": "10 опыта"
+      }
     ]
   },
   {
@@ -677,6 +926,35 @@
       "assets/mc_sounds/mob_wolf_classic_growl3_8f8661aa02.m4a",
       "assets/mc_sounds/mob_wolf_classic_hurt1_3e947dc91c.m4a",
       "assets/mc_sounds/mob_wolf_classic_hurt2_e6339a2454.m4a"
+    ],
+    "nameEn": "Wolf",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "8 ❤️ (прируч. 40 ❤️)"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 3 ❤️\nНормальный: 4 ❤️\nHard: 6 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.85 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Леса, тайга, рощи"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -748,6 +1026,35 @@
       "assets/mc_sounds/mob_evocation_illager_cast2_5e4c1bef8e.m4a",
       "assets/mc_sounds/mob_evocation_illager_prepare_wololo_b5d050407f.m4a",
       "assets/mc_sounds/mob_evocation_illager_hurt1_e531c01e3f.m4a"
+    ],
+    "nameEn": "Evoker",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "24 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "6 ❤️ (челюсти)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Лесной особняк, рейды"
+      },
+      {
+        "label": "Опыт",
+        "value": "10 опыта"
+      }
     ]
   },
   {
@@ -819,6 +1126,35 @@
       "assets/mc_sounds/mob_ghast_fireball4_ed5e3063c2.m4a",
       "assets/mc_sounds/mob_ghast_charge_0ce5f193b3.m4a",
       "assets/mc_sounds/mob_ghast_scream1_5ea1ea456a.m4a"
+    ],
+    "nameEn": "Ghast",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 9 ❤️ (взрыв)\nНормальный: 17 ❤️ (взрыв)\nHard: 25 ❤️ (взрыв)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 4.0 × Шир. 4.0 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Незер (пустоши, долина песка душ)"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -863,6 +1199,27 @@
       "assets/mc_sounds/entity_fish_flop4_d62b901671.m4a",
       "assets/mc_sounds/mob_tadpole_hurt3_d1ffef0d5e.m4a",
       "assets/mc_sounds/mob_tadpole_hurt4_a049ec769a.m4a"
+    ],
+    "nameEn": "Tadpole",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "6 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.3 × Шир. 0.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Из лягушачьей икры в воде"
+      }
     ]
   },
   {
@@ -928,6 +1285,35 @@
       "assets/mc_sounds/mob_dolphin_attack2_8eb2e7c6cf.m4a",
       "assets/mc_sounds/mob_dolphin_attack3_4f1997bdce.m4a",
       "assets/mc_sounds/mob_dolphin_hurt1_d713707336.m4a"
+    ],
+    "nameEn": "Dolphin",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2.5 ❤️\nНормальный: 3 ❤️\nHard: 4.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.6 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Океаны (кроме замёрзших)"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -972,6 +1358,27 @@
       "assets/mc_sounds/mob_villager_yes3_e49db29a09.m4a",
       "assets/mc_sounds/mob_villager_hit1_bb4fd06bf0.m4a",
       "assets/mc_sounds/mob_villager_hit2_9bf0c50648.m4a"
+    ],
+    "nameEn": "Villager",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Деревни, иглу"
+      }
     ]
   },
   {
@@ -1031,6 +1438,35 @@
       "assets/mc_sounds/mob_vex_charge2_cadab802a4.m4a",
       "assets/mc_sounds/mob_vex_charge3_bf69542cdb.m4a",
       "assets/mc_sounds/mob_vex_hurt1_c422c1470d.m4a"
+    ],
+    "nameEn": "Vex",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "14 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 5.5 ❤️\nНормальный: 9 ❤️\nHard: 13.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.8 × Шир. 0.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Призывается вызывателем"
+      },
+      {
+        "label": "Опыт",
+        "value": "3 опыта"
+      }
     ]
   },
   {
@@ -1096,6 +1532,35 @@
       "assets/mc_sounds/mob_enderdragon_hit1_4b732c6915.m4a",
       "assets/mc_sounds/mob_enderdragon_hit2_e3240a7f44.m4a",
       "assets/mc_sounds/mob_enderdragon_hit3_03ed46f8fb.m4a"
+    ],
+    "nameEn": "Ender Dragon",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Босс"
+      },
+      {
+        "label": "Health",
+        "value": "200 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 6 ❤️\nНормальный: 10 ❤️\nHard: 15 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 8.0 × Шир. 16.0 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Измерение Энд"
+      },
+      {
+        "label": "Опыт",
+        "value": "12 000 опыта (первый)"
+      }
     ]
   },
   {
@@ -1179,6 +1644,35 @@
       "assets/mc_sounds/mob_guardian_flop1_a62930c3aa.m4a",
       "assets/mc_sounds/mob_guardian_flop2_dd1a7d6aa4.m4a",
       "assets/mc_sounds/mob_guardian_elder_hit1_ed6455698c.m4a"
+    ],
+    "nameEn": "Elder Guardian",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "80 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 5 ❤️\nНормальный: 8 ❤️\nHard: 12 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.99 × Шир. 1.99 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Подводная крепость"
+      },
+      {
+        "label": "Опыт",
+        "value": "10 опыта"
+      }
     ]
   },
   {
@@ -1240,6 +1734,31 @@
       "assets/mc_sounds/mob_irongolem_hit4_f137c89a53.m4a",
       "assets/mc_sounds/mob_irongolem_damage1_3b86535120.m4a",
       "assets/mc_sounds/mob_irongolem_damage2_ea10ffcbe5.m4a"
+    ],
+    "nameEn": "Iron Golem",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "100 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "7.5–21.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 2.7 × Шир. 1.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Деревни или создаётся игроком"
+      }
     ]
   },
   {
@@ -1317,6 +1836,35 @@
       "assets/mc_sounds/mob_stray_hurt2_cf67b3d919.m4a",
       "assets/mc_sounds/mob_stray_hurt3_cd841caa1b.m4a",
       "assets/mc_sounds/mob_stray_hurt4_68d8ca5de2.m4a"
+    ],
+    "nameEn": "Stray",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2 ❤️ (+ замедл.)\nНормальный: 2–4 ❤️ (+ замедл.)\nHard: 3–5 ❤️ (+ замедл.)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.99 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Заснеженные биомы, ледяные шипы"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -1382,6 +1930,35 @@
       "assets/mc_sounds/mob_zoglin_angry2_3588ad0dfe.m4a",
       "assets/mc_sounds/mob_zoglin_angry3_1d158cc0ec.m4a",
       "assets/mc_sounds/mob_zoglin_hurt1_0d91f7fc23.m4a"
+    ],
+    "nameEn": "Zoglin",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "40 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2.5–5 ❤️\nНормальный: 3–8 ❤️\nHard: 4.5–12 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.4 × Шир. 1.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Хоглин в Обычном мире или Энде"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -1463,6 +2040,35 @@
       "assets/mc_sounds/mob_zombie_hurt1_a793fce561.m4a",
       "assets/mc_sounds/mob_zombie_hurt2_90f3b1cc6a.m4a",
       "assets/mc_sounds/mob_zombie_death_458fc295ec.m4a"
+    ],
+    "nameEn": "Zombie",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2.5 ❤️\nНормальный: 3 ❤️\nHard: 4.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Обычный мир (ночь, пещеры)"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -1544,6 +2150,35 @@
       "assets/mc_sounds/mob_zombie_villager_hurt1_257b3f7ac9.m4a",
       "assets/mc_sounds/mob_zombie_villager_hurt2_b18337f532.m4a",
       "assets/mc_sounds/mob_zombie_villager_death_bcf0698b1b.m4a"
+    ],
+    "nameEn": "Zombie Villager",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2.5 ❤️\nНормальный: 3 ❤️\nHard: 4.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Обычный мир, заброшенные деревни"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -1627,6 +2262,35 @@
       "assets/mc_sounds/mob_zombified_piglin_zpigangry2_0e8c7321b1.m4a",
       "assets/mc_sounds/mob_zombified_piglin_zpigangry3_df014a4f27.m4a",
       "assets/mc_sounds/mob_zombified_piglin_zpighurt1_1a38fddb7c.m4a"
+    ],
+    "nameEn": "Zombified Piglin",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 5 ❤️\nНормальный: 8 ❤️\nHard: 12 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Незер, порталы Незера"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -1698,6 +2362,35 @@
       "assets/mc_sounds/mob_pufferfish_blow_up2_e9e2230f4a.m4a",
       "assets/mc_sounds/mob_pufferfish_blow_out1_60d399ca16.m4a",
       "assets/mc_sounds/mob_pufferfish_blow_out2_98b0b8a7ec.m4a"
+    ],
+    "nameEn": "Pufferfish",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "3 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2 ❤️ (+ яд)\nНормальный: 2 ❤️ (+ яд)\nHard: 3 ❤️ (+ яд)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.7 × Шир. 0.7 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Тёплые и умеренные океаны"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -1763,6 +2456,35 @@
       "assets/mc_sounds/mob_wither_spawn_2c8860ccd6.m4a",
       "assets/mc_sounds/mob_wither_hurt1_67a5e9830c.m4a",
       "assets/mc_sounds/mob_wither_hurt2_f2c794a4d0.m4a"
+    ],
+    "nameEn": "Wither",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Босс"
+      },
+      {
+        "label": "Health",
+        "value": "300 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 5 ❤️ (+ иссуш.)\nНормальный: 8 ❤️ (+ иссуш.)\nHard: 12 ❤️ (+ иссуш.)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 3.5 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Призывается игроком"
+      },
+      {
+        "label": "Опыт",
+        "value": "50 опыта"
+      }
     ]
   },
   {
@@ -1828,6 +2550,35 @@
       "assets/mc_sounds/mob_blaze_hit1_06a5ed35d6.m4a",
       "assets/mc_sounds/mob_blaze_hit2_7b280bd3df.m4a",
       "assets/mc_sounds/mob_blaze_hit3_2d0e6a0a0c.m4a"
+    ],
+    "nameEn": "Blaze",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 4 ❤️\nНормальный: 6 ❤️\nHard: 9 ❤️\nОгн. шар: 5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.8 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Крепость Незера"
+      },
+      {
+        "label": "Опыт",
+        "value": "10 опыта"
+      }
     ]
   },
   {
@@ -1910,6 +2661,35 @@
       "assets/mc_sounds/mob_husk_hurt2_3b2be0bc64.m4a",
       "assets/mc_sounds/mob_husk_death1_fea55e8b93.m4a",
       "assets/mc_sounds/mob_husk_death2_7fdb2fc07e.m4a"
+    ],
+    "nameEn": "Husk",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2.5 ❤️\nНормальный: 3 ❤️\nHard: 4.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Пустыня"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -1975,6 +2755,35 @@
       "assets/mc_sounds/mob_goat_idle6_3f57cee17e.m4a",
       "assets/mc_sounds/mob_goat_idle7_c449958036.m4a",
       "assets/mc_sounds/mob_goat_hurt1_457033bf87.m4a"
+    ],
+    "nameEn": "Goat",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 1 ❤️\nНормальный: 2 ❤️\nHard: 3 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.3 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Заснеженные склоны, вершины"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2042,6 +2851,31 @@
       "assets/mc_sounds/entity_cow_milk2_96d84c9e3a.m4a",
       "assets/mc_sounds/entity_cow_milk3_28966d6730.m4a",
       "assets/mc_sounds/mob_cow_hurt1_c8642ebf49.m4a"
+    ],
+    "nameEn": "Cow",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.4 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Травянистые биомы"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2103,6 +2937,31 @@
       "assets/mc_sounds/mob_cat_purr2_ee336d3fc3.m4a",
       "assets/mc_sounds/mob_cat_purr3_1bef56f4db.m4a",
       "assets/mc_sounds/mob_cat_hitt1_34180aff6c.m4a"
+    ],
+    "nameEn": "Cat",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.7 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Деревни, хижина ведьмы"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2172,6 +3031,35 @@
       "assets/mc_sounds/mob_creeper_say3_16123fa8bf.m4a",
       "assets/mc_sounds/mob_creeper_say4_7fde74af5e.m4a",
       "assets/mc_sounds/mob_creeper_death_1c6fe58f27.m4a"
+    ],
+    "nameEn": "Creeper",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: до 25 ❤️\nНормальный: до 49 ❤️\nHard: до 73 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.7 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Обычный мир (ночь, пещеры)"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -2245,6 +3133,31 @@
       "assets/mc_sounds/mob_rabbit_attack2_2a5ccb657d.m4a",
       "assets/mc_sounds/mob_rabbit_attack3_3ea5a78f88.m4a",
       "assets/mc_sounds/mob_rabbit_hurt1_e44f74b37c.m4a"
+    ],
+    "nameEn": "Rabbit",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "3 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.5 × Шир. 0.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Равнины, пустыни, тайга, снега"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2315,6 +3228,31 @@
       "assets/mc_sounds/mob_chicken_say3_691dca24b6.m4a",
       "assets/mc_sounds/mob_chicken_hurt1_7b6332514f.m4a",
       "assets/mc_sounds/mob_chicken_hurt2_07091ab2b6.m4a"
+    ],
+    "nameEn": "Chicken",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "4 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.7 × Шир. 0.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Травянистые биомы"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2380,6 +3318,35 @@
       "assets/mc_sounds/mob_llama_spit1_7b97f66306.m4a",
       "assets/mc_sounds/mob_llama_spit2_76f0e558ce.m4a",
       "assets/mc_sounds/mob_llama_hurt1_9fcce20d98.m4a"
+    ],
+    "nameEn": "Llama",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "15–30 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "1 ❤️ (плевок)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.87 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Саванна, ветреные холмы"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2451,6 +3418,35 @@
       "assets/mc_sounds/mob_llama_spit1_7b97f66306.m4a",
       "assets/mc_sounds/mob_llama_spit2_76f0e558ce.m4a",
       "assets/mc_sounds/mob_llama_hurt1_9fcce20d98.m4a"
+    ],
+    "nameEn": "Trader Llama",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "15–30 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "1 ❤️ (плевок)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.87 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Вместе со странствующим торговцем"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2495,6 +3491,27 @@
       "assets/mc_sounds/mob_bat_hurt1_377db54708.m4a",
       "assets/mc_sounds/mob_bat_hurt2_add9a612f6.m4a",
       "assets/mc_sounds/mob_bat_hurt3_e25346930a.m4a"
+    ],
+    "nameEn": "Bat",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "6 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.9 × Шир. 0.5 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Пещеры"
+      }
     ]
   },
   {
@@ -2554,6 +3571,35 @@
       "assets/mc_sounds/mob_endermen_portal2_6cd8ecf060.m4a",
       "assets/mc_sounds/mob_fox_screech1_83dc925592.m4a",
       "assets/mc_sounds/mob_fox_hurt1_69d9af9232.m4a"
+    ],
+    "nameEn": "Fox",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "2 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.7 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Тайга, заснеженная тайга"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2621,6 +3667,31 @@
       "assets/mc_sounds/entity_fish_flop4_d62b901671.m4a",
       "assets/mc_sounds/entity_fish_hurt3_75a3a4be74.m4a",
       "assets/mc_sounds/entity_fish_hurt4_bffb85f467.m4a"
+    ],
+    "nameEn": "Salmon",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "3 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.4 × Шир. 0.7 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Реки, холодные океаны"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2688,6 +3759,31 @@
       "assets/mc_sounds/mob_horse_hit1_e79ac18011.m4a",
       "assets/mc_sounds/mob_horse_hit2_0ed7eb6594.m4a",
       "assets/mc_sounds/mob_horse_hit3_326e5e21b2.m4a"
+    ],
+    "nameEn": "Horse",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "15–30 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.6 × Шир. 1.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Равнины, саванны"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2749,6 +3845,31 @@
       "assets/mc_sounds/mob_horse_zombie_hit2_ffebcc4ef9.m4a",
       "assets/mc_sounds/mob_horse_zombie_hit3_fc5af29ba8.m4a",
       "assets/mc_sounds/mob_horse_zombie_hit4_f866f3b76c.m4a"
+    ],
+    "nameEn": "Zombie Horse",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "15 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.6 × Шир. 1.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Равнины, саванны"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2810,6 +3931,31 @@
       "assets/mc_sounds/mob_horse_skeleton_hit2_2a58509225.m4a",
       "assets/mc_sounds/mob_horse_skeleton_water_idle2_6659c26f2d.m4a",
       "assets/mc_sounds/mob_horse_skeleton_water_idle3_9fd823110d.m4a"
+    ],
+    "nameEn": "Skeleton Horse",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "15 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.6 × Шир. 1.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Гроза (ловушка скелетов)"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2865,6 +4011,31 @@
       "assets/mc_sounds/mob_frog_tongue2_96723f44ff.m4a",
       "assets/mc_sounds/mob_frog_tongue3_652f17c72d.m4a",
       "assets/mc_sounds/mob_frog_hurt1_99c1bb3007.m4a"
+    ],
+    "nameEn": "Frog",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.5 × Шир. 0.5 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Болота, мангровые болота"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -2930,6 +4101,35 @@
       "assets/mc_sounds/mob_magmacube_big4_3a92b465cb.m4a",
       "assets/mc_sounds/mob_magmacube_jump1_ada4bfa784.m4a",
       "assets/mc_sounds/mob_magmacube_jump2_5942ea974b.m4a"
+    ],
+    "nameEn": "Magma Cube",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "16 ❤️ (большой)"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 4 ❤️\nНормальный: 6 ❤️\nHard: 9 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 2.04 × Шир. 2.04 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Незер (базальтовые дельты, крепости)"
+      },
+      {
+        "label": "Опыт",
+        "value": "4 опыта"
+      }
     ]
   },
   {
@@ -2981,6 +4181,27 @@
       "assets/mc_sounds/mob_coppergolem_regular_spin4_1442360e56.m4a",
       "assets/mc_sounds/mob_coppergolem_regular_spin5_f3cc1d5d2f.m4a",
       "assets/mc_sounds/mob_coppergolem_regular_spin6_64e98a598b.m4a"
+    ],
+    "nameEn": "Copper Golem",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "12 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.0 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Создаётся игроком"
+      }
     ]
   },
   {
@@ -3052,6 +4273,35 @@
       "assets/mc_sounds/mob_frostbite_hurt2_8ca088aa6f.m4a",
       "assets/mc_sounds/mob_frostbite_hurt3_a0b1143bc4.m4a",
       "assets/mc_sounds/mob_frostbite_hurt4_22b110e92e.m4a"
+    ],
+    "nameEn": "Parched",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "24 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2.5 ❤️\nНормальный: 3 ❤️\nHard: 4.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Заснеженные биомы"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -3119,6 +4369,31 @@
       "assets/mc_sounds/mob_horse_jump_39d7dc79d3.m4a",
       "assets/mc_sounds/mob_horse_donkey_hit1_3b8aa8034e.m4a",
       "assets/mc_sounds/mob_horse_donkey_hit2_d720e4581a.m4a"
+    ],
+    "nameEn": "Mule",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "15–30 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.6 × Шир. 1.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Скрещивание лошади и осла"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -3192,6 +4467,31 @@
       "assets/mc_sounds/entity_cow_milk2_96d84c9e3a.m4a",
       "assets/mc_sounds/entity_cow_milk3_28966d6730.m4a",
       "assets/mc_sounds/mob_cow_hurt1_c8642ebf49.m4a"
+    ],
+    "nameEn": "Mooshroom",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.4 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Грибные поля"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -3257,6 +4557,35 @@
       "assets/mc_sounds/mob_nautilus_dash2_c211ba3ffa.m4a",
       "assets/mc_sounds/mob_nautilus_dash3_d2cdcc0615.m4a",
       "assets/mc_sounds/mob_nautilus_hurt1_b0d7d857f1.m4a"
+    ],
+    "nameEn": "Nautilus",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "15 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2.5 ❤️\nНормальный: 3 ❤️\nHard: 4.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.8 × Шир. 0.8 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Океаны"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -3322,6 +4651,35 @@
       "assets/mc_sounds/mob_nautilus_dash2_c211ba3ffa.m4a",
       "assets/mc_sounds/mob_nautilus_dash3_d2cdcc0615.m4a",
       "assets/mc_sounds/mob_zombie_nautilus_hurt1_2c27f16ecd.m4a"
+    ],
+    "nameEn": "Zombie Nautilus",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "15 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2.5 ❤️\nНормальный: 3 ❤️\nHard: 4.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.8 × Шир. 0.8 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Океаны"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -3377,6 +4735,31 @@
       "assets/mc_sounds/mob_sniffer_happy2_502588ddce.m4a",
       "assets/mc_sounds/mob_sniffer_happy3_fbfc2bcf96.m4a",
       "assets/mc_sounds/mob_sniffer_hurt1_908844c174.m4a"
+    ],
+    "nameEn": "Sniffer",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "14 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.75 × Шир. 1.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Вылупляется из яйца нюхача"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -3440,6 +4823,31 @@
       "assets/mc_sounds/mob_sheep_say2_51f3f9fe39.m4a",
       "assets/mc_sounds/mob_sheep_say3_f753272a5b.m4a",
       "assets/mc_sounds/mob_sheep_shear_f0f2b6d606.m4a"
+    ],
+    "nameEn": "Sheep",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "8 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.3 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Травянистые биомы"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -3507,6 +4915,31 @@
       "assets/mc_sounds/mob_horse_jump_39d7dc79d3.m4a",
       "assets/mc_sounds/mob_horse_donkey_hit1_3b8aa8034e.m4a",
       "assets/mc_sounds/mob_horse_donkey_hit2_d720e4581a.m4a"
+    ],
+    "nameEn": "Donkey",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "15–30 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.5 × Шир. 1.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Равнины, саванны"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -3562,6 +4995,31 @@
       "assets/mc_sounds/mob_cat_hitt2_3f5955672b.m4a",
       "assets/mc_sounds/mob_cat_hitt3_76b9e93f3c.m4a",
       "assets/mc_sounds/mob_cat_ocelot_death1_5e5f6bcc60.m4a"
+    ],
+    "nameEn": "Ocelot",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.7 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Джунгли"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -3627,6 +5085,35 @@
       "assets/mc_sounds/mob_panda_sneeze2_3eb35d7b1c.m4a",
       "assets/mc_sounds/mob_panda_sneeze3_82fa3f169a.m4a",
       "assets/mc_sounds/mob_panda_hurt1_48b78843d3.m4a"
+    ],
+    "nameEn": "Panda",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 4 ❤️\nНормальный: 6 ❤️\nHard: 9 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.25 × Шир. 1.3 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Бамбуковые джунгли"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -3695,6 +5182,35 @@
       "assets/mc_sounds/mob_spider_say3_162647c785.m4a",
       "assets/mc_sounds/mob_spider_say4_1d711877cc.m4a",
       "assets/mc_sounds/mob_spider_death_2d1ad16691.m4a"
+    ],
+    "nameEn": "Spider",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "16 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2 ❤️\nНормальный: 2 ❤️\nHard: 3 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.9 × Шир. 1.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Обычный мир (ночь, пещеры)"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -3763,6 +5279,35 @@
       "assets/mc_sounds/mob_spider_say3_162647c785.m4a",
       "assets/mc_sounds/mob_spider_say4_1d711877cc.m4a",
       "assets/mc_sounds/mob_spider_death_2d1ad16691.m4a"
+    ],
+    "nameEn": "Cave Spider",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "12 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2 ❤️\nНормальный: 2 ❤️ (+ яд)\nHard: 3 ❤️ (+ яд)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.5 × Шир. 0.7 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Заброшенные шахты (спаунеры)"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -3834,6 +5379,35 @@
       "assets/mc_sounds/mob_piglin_angry2_93be8af218.m4a",
       "assets/mc_sounds/mob_piglin_angry3_2d291595e7.m4a",
       "assets/mc_sounds/mob_piglin_hurt1_ba24a5f3e9.m4a"
+    ],
+    "nameEn": "Piglin",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "16 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 5 ❤️\nНормальный: 8 ❤️\nHard: 12 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Незер (багровый лес, пустоши, бастион)"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -3905,6 +5479,35 @@
       "assets/mc_sounds/mob_vindication_illager_celebrate2_41d7dda0b8.m4a",
       "assets/mc_sounds/mob_vindication_illager_hurt1_a635e2800e.m4a",
       "assets/mc_sounds/mob_vindication_illager_hurt2_acb9ddfa44.m4a"
+    ],
+    "nameEn": "Vindicator",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "24 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 7.5 ❤️\nНормальный: 13 ❤️\nHard: 19.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Лесной особняк, рейды"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -3966,6 +5569,31 @@
       "assets/mc_sounds/mob_parrot_hurt2_bf364cdd86.m4a",
       "assets/mc_sounds/mob_parrot_idle5_adc960c70d.m4a",
       "assets/mc_sounds/mob_parrot_idle6_3a544a8d47.m4a"
+    ],
+    "nameEn": "Parrot",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "6 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.9 × Шир. 0.5 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Джунгли"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -4043,6 +5671,35 @@
       "assets/mc_sounds/mob_parched_hurt2_e966e94ce5.m4a",
       "assets/mc_sounds/mob_parched_hurt3_2dea8379d8.m4a",
       "assets/mc_sounds/mob_parched_hurt4_44314aca73.m4a"
+    ],
+    "nameEn": "Husk",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "16 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2 ❤️ (+ слабость)\nНормальный: 2–4 ❤️ (+ слабость)\nHard: 3–5 ❤️ (+ слабость)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.99 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Пустыня"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -4102,6 +5759,35 @@
       "assets/mc_sounds/mob_bee_loop4_545a5ecae5.m4a",
       "assets/mc_sounds/mob_bee_loop5_4da5740331.m4a",
       "assets/mc_sounds/mob_bee_aggressive1_d4093ce94b.m4a"
+    ],
+    "nameEn": "Bee",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2 ❤️\nНормальный: 2 ❤️ (+ яд)\nHard: 3 ❤️ (+ яд)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.6 × Шир. 0.7 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Цветочные леса, равнины, луга"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -4167,6 +5853,35 @@
       "assets/mc_sounds/mob_pillager_celebrate2_8d7b47d24e.m4a",
       "assets/mc_sounds/mob_pillager_celebrate3_b918b9f051.m4a",
       "assets/mc_sounds/mob_pillager_hurt1_1969606a10.m4a"
+    ],
+    "nameEn": "Pillager",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "24 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 3 ❤️\nНормальный: 4 ❤️\nHard: 5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Аванпост разбойников, патрули, рейды"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -4232,6 +5947,35 @@
       "assets/mc_sounds/mob_ravager_roar2_f36ed46a36.m4a",
       "assets/mc_sounds/mob_ravager_roar3_8a88c6674a.m4a",
       "assets/mc_sounds/mob_ravager_hurt1_6c1b5dfbf2.m4a"
+    ],
+    "nameEn": "Ravager",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "100 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 7 ❤️\nНормальный: 12 ❤️\nHard: 18 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 2.2 × Шир. 1.95 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Рейды (с 3-й волны)"
+      },
+      {
+        "label": "Опыт",
+        "value": "20 опыта"
+      }
     ]
   },
   {
@@ -4293,6 +6037,31 @@
       "assets/mc_sounds/mob_glow_squid_squirt2_68fe03b862.m4a",
       "assets/mc_sounds/mob_glow_squid_squirt3_ef4f983e79.m4a",
       "assets/mc_sounds/mob_glow_squid_hurt1_c43e2114e9.m4a"
+    ],
+    "nameEn": "Glow Squid",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.8 × Шир. 0.8 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Подводные пещеры"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -4356,6 +6125,31 @@
       "assets/mc_sounds/mob_pig_say2_836700abfd.m4a",
       "assets/mc_sounds/mob_pig_say3_0d255d9d4f.m4a",
       "assets/mc_sounds/mob_pig_death_2f47338256.m4a"
+    ],
+    "nameEn": "Pig",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.9 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Травянистые биомы"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -4433,6 +6227,35 @@
       "assets/mc_sounds/mob_skeleton_hurt2_50381f166d.m4a",
       "assets/mc_sounds/mob_skeleton_hurt3_235b7f9a1a.m4a",
       "assets/mc_sounds/mob_skeleton_hurt4_a925a9b990.m4a"
+    ],
+    "nameEn": "Skeleton",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2 ❤️\nНормальный: 2–4 ❤️\nHard: 3–5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.99 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Обычный мир (ночь, пещеры), Незер"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -4510,6 +6333,35 @@
       "assets/mc_sounds/mob_wither_skeleton_hurt3_d52e6882c0.m4a",
       "assets/mc_sounds/mob_wither_skeleton_hurt4_988e1288c0.m4a",
       "assets/mc_sounds/mob_wither_skeleton_death1_2c3cdf0ac9.m4a"
+    ],
+    "nameEn": "Wither Skeleton",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 5 ❤️\nНормальный: 8 ❤️\nHard: 12 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 2.4 × Шир. 0.7 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Крепость Незера"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -4558,6 +6410,31 @@
       "assets/mc_sounds/mob_creaking_creaking_attack2_7f69366ee1.m4a",
       "assets/mc_sounds/mob_creaking_creaking_attack3_900ab34567.m4a",
       "assets/mc_sounds/mob_creaking_creaking_death_f5146c13c8.m4a"
+    ],
+    "nameEn": "Creaking",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "Invulnerable (Creaking Heart)"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2.5 ❤️\nНормальный: 3 ❤️\nHard: 4.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 2.7 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Бледный сад (ночь)"
+      }
     ]
   },
   {
@@ -4621,6 +6498,35 @@
       "assets/mc_sounds/mob_slime_big2_80f65bb99f.m4a",
       "assets/mc_sounds/mob_slime_big3_c1f84f9bf6.m4a",
       "assets/mc_sounds/mob_slime_big4_8d8a01ef9c.m4a"
+    ],
+    "nameEn": "Slime",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "16 ❤️ (большой)"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 3 ❤️\nНормальный: 4 ❤️\nHard: 6 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 2.04 × Шир. 2.04 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Болота, слизневые чанки"
+      },
+      {
+        "label": "Опыт",
+        "value": "4 опыта"
+      }
     ]
   },
   {
@@ -4676,6 +6582,31 @@
       "assets/mc_sounds/entity_snowman_death1_fa72f0b3a1.m4a",
       "assets/mc_sounds/entity_snowman_death2_db95ceceb6.m4a",
       "assets/mc_sounds/entity_snowman_death3_4ae298a026.m4a"
+    ],
+    "nameEn": "Snow Golem",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "4 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "0 ❤️ (3 ❤️ ифритам)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.9 × Шир. 0.7 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Создаётся игроком"
+      }
     ]
   },
   {
@@ -4737,6 +6668,31 @@
       "assets/mc_sounds/mob_squid_squirt2_e7b150b033.m4a",
       "assets/mc_sounds/mob_squid_squirt3_e78067ba3f.m4a",
       "assets/mc_sounds/mob_squid_hurt1_38eecc54b9.m4a"
+    ],
+    "nameEn": "Squid",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "10 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.8 × Шир. 0.8 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Реки, океаны"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -4814,6 +6770,35 @@
       "assets/mc_sounds/mob_guardian_flop1_a62930c3aa.m4a",
       "assets/mc_sounds/mob_guardian_flop2_dd1a7d6aa4.m4a",
       "assets/mc_sounds/mob_guardian_guardian_hit1_c1b5f65282.m4a"
+    ],
+    "nameEn": "Guardian",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "30 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 4 ❤️\nНормальный: 6 ❤️\nHard: 9 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.85 × Шир. 0.85 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Подводная крепость"
+      },
+      {
+        "label": "Опыт",
+        "value": "10 опыта"
+      }
     ]
   },
   {
@@ -4881,6 +6866,31 @@
       "assets/mc_sounds/mob_strider_happy2_8ebd98a1a2.m4a",
       "assets/mc_sounds/mob_strider_happy3_72baf6084b.m4a",
       "assets/mc_sounds/mob_strider_hurt1_87f07f2db2.m4a"
+    ],
+    "nameEn": "Strider",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.7 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Лавовые моря Незера"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -4932,6 +6942,27 @@
       "assets/mc_sounds/mob_wandering_trader_yes2_32a1129042.m4a",
       "assets/mc_sounds/mob_wandering_trader_yes3_dfbb0d5cab.m4a",
       "assets/mc_sounds/mob_wandering_trader_hurt1_7658b6be8f.m4a"
+    ],
+    "nameEn": "Wandering Trader",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Периодически рядом с игроком"
+      }
     ]
   },
   {
@@ -4976,6 +7007,27 @@
       "assets/mc_sounds/mob_happy_ghast_hurt2_2ade366f5d.m4a",
       "assets/mc_sounds/mob_happy_ghast_ambient5_938beed25f.m4a",
       "assets/mc_sounds/mob_happy_ghast_ambient6_ada5f0ddd3.m4a"
+    ],
+    "nameEn": "Happy Ghast",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 4.0 × Шир. 4.0 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Выращивается из высохшего гаста"
+      }
     ]
   },
   {
@@ -5020,6 +7072,27 @@
       "assets/mc_sounds/mob_allay_hurt2_3c7f650469.m4a",
       "assets/mc_sounds/mob_allay_idle_without_item1_a8be882e9b.m4a",
       "assets/mc_sounds/mob_allay_idle_without_item2_deb6c5b7d2.m4a"
+    ],
+    "nameEn": "Allay",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.6 × Шир. 0.35 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Аванпост разбойников, лесной особняк"
+      }
     ]
   },
   {
@@ -5087,6 +7160,31 @@
       "assets/mc_sounds/entity_fish_flop4_d62b901671.m4a",
       "assets/mc_sounds/entity_fish_hurt3_75a3a4be74.m4a",
       "assets/mc_sounds/entity_fish_hurt4_bffb85f467.m4a"
+    ],
+    "nameEn": "Cod",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "3 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.3 × Шир. 0.5 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Океаны, реки"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -5154,6 +7252,31 @@
       "assets/mc_sounds/entity_fish_flop4_d62b901671.m4a",
       "assets/mc_sounds/entity_fish_hurt3_75a3a4be74.m4a",
       "assets/mc_sounds/entity_fish_hurt4_bffb85f467.m4a"
+    ],
+    "nameEn": "Tropical Fish",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "3 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.4 × Шир. 0.5 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Тёплые океаны, заросшие пещеры"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -5237,6 +7360,35 @@
       "assets/mc_sounds/item_trident_throw2_d4b0b63adc.m4a",
       "assets/mc_sounds/mob_drowned_hurt1_b6686881e1.m4a",
       "assets/mc_sounds/mob_drowned_hurt2_342b9b88d2.m4a"
+    ],
+    "nameEn": "Drowned",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2.5 ❤️\nНормальный: 3 ❤️\nHard: 4.5 ❤️\nТрезубец: 8 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.95 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Океаны, реки, болота"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -5302,6 +7454,35 @@
       "assets/mc_sounds/mob_phantom_swoop2_acc1266961.m4a",
       "assets/mc_sounds/mob_phantom_swoop3_858dcf31d5.m4a",
       "assets/mc_sounds/mob_phantom_hurt1_ea8629642b.m4a"
+    ],
+    "nameEn": "Phantom",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "20 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2 ❤️\nНормальный: 2 ❤️\nHard: 3 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.5 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Ночное небо (без сна >3 суток)"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -5373,6 +7554,35 @@
       "assets/mc_sounds/mob_hoglin_angry2_25647a76be.m4a",
       "assets/mc_sounds/mob_hoglin_angry3_6a3540bf06.m4a",
       "assets/mc_sounds/mob_hoglin_hurt1_d0545fbfb2.m4a"
+    ],
+    "nameEn": "Hoglin",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "40 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2.5–5 ❤️\nНормальный: 3–8 ❤️\nHard: 4.5–12 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.4 × Шир. 1.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Багровый лес (Незер)"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -5438,6 +7648,35 @@
       "assets/mc_sounds/mob_warden_roar_2_4c80d7fece.m4a",
       "assets/mc_sounds/mob_warden_roar_3_0f6d92bb40.m4a",
       "assets/mc_sounds/mob_warden_hurt_1_3dbd551181.m4a"
+    ],
+    "nameEn": "Warden",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "500 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 16 ❤️\nНормальный: 30 ❤️\nHard: 45 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 2.9 × Шир. 0.9 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Глубокая темнота (скалковый крикун)"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -5505,6 +7744,31 @@
       "assets/mc_sounds/mob_turtle_hurt3_1102b955fa.m4a",
       "assets/mc_sounds/mob_turtle_hurt4_464b63abbe.m4a",
       "assets/mc_sounds/mob_turtle_hurt5_dca9d60cd0.m4a"
+    ],
+    "nameEn": "Turtle",
+    "typeLabelEn": "Peaceful",
+    "rarityLabelEn": "Peaceful",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Мирный"
+      },
+      {
+        "label": "Health",
+        "value": "30 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.4 × Шир. 1.2 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Пляжи"
+      },
+      {
+        "label": "Опыт",
+        "value": "1–3 опыта"
+      }
     ]
   },
   {
@@ -5564,6 +7828,35 @@
       "assets/mc_sounds/mob_silverfish_hit2_2dc056de16.m4a",
       "assets/mc_sounds/mob_silverfish_hit3_4c2b660187.m4a",
       "assets/mc_sounds/mob_silverfish_kill_8050b93b4e.m4a"
+    ],
+    "nameEn": "Silverfish",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "8 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "1 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.3 × Шир. 0.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Крепости, горы, иглу"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -5629,6 +7922,35 @@
       "assets/mc_sounds/mob_endermen_portal2_6cd8ecf060.m4a",
       "assets/mc_sounds/entity_shulker_shoot1_eef7c5b666.m4a",
       "assets/mc_sounds/entity_shulker_hurt1_de60b87659.m4a"
+    ],
+    "nameEn": "Shulker",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "30 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "4 ❤️ (+ левитация)"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 1.0 × Шир. 1.0 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Города Края"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -5694,6 +8016,35 @@
       "assets/mc_sounds/mob_endermen_scream2_a9286dbbb2.m4a",
       "assets/mc_sounds/mob_endermen_scream3_7137d94e0c.m4a",
       "assets/mc_sounds/mob_endermen_hit1_367f343311.m4a"
+    ],
+    "nameEn": "Enderman",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "40 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 4.5 ❤️\nНормальный: 7 ❤️\nHard: 10.5 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 2.9 × Шир. 0.6 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Энд, Обычный мир, Незер"
+      },
+      {
+        "label": "Опыт",
+        "value": "5 опыта"
+      }
     ]
   },
   {
@@ -5753,6 +8104,35 @@
       "assets/mc_sounds/mob_silverfish_hit2_2dc056de16.m4a",
       "assets/mc_sounds/mob_silverfish_hit3_4c2b660187.m4a",
       "assets/mc_sounds/mob_silverfish_kill_8050b93b4e.m4a"
+    ],
+    "nameEn": "Endermite",
+    "typeLabelEn": "Hostile",
+    "rarityLabelEn": "Hostile",
+    "statsEn": [
+      {
+        "label": "Behavior",
+        "value": "Враждебный"
+      },
+      {
+        "label": "Health",
+        "value": "8 ❤️"
+      },
+      {
+        "label": "Attack Damage",
+        "value": "Easy: 2 ❤️\nНормальный: 2 ❤️\nHard: 3 ❤️"
+      },
+      {
+        "label": "Hitbox Size",
+        "value": "Выс. 0.3 × Шир. 0.4 бл."
+      },
+      {
+        "label": "Spawning",
+        "value": "Бросок жемчуга Края (5%)"
+      },
+      {
+        "label": "Опыт",
+        "value": "3 опыта"
+      }
     ]
   }
 ]
