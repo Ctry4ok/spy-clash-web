@@ -7,7 +7,7 @@ export const MAFIA_ROLES = {
   commissar: { id: "commissar", title: "Комиссар", emoji: "🕵️", color: "#42a5f5", desc: "Ночью проверяет одного игрока: мафия он или нет", arts: ["assets/mafia/commissar_1.jpg", "assets/mafia/commissar_2.jpg", "assets/mafia/commissar_3.jpg"] },
   doctor: { id: "doctor", title: "Доктор", emoji: "🩺", color: "#2ecc71", desc: "Ночью спасает игрока (нельзя себя в 1-ю ночь и 2 раза подряд одного)", arts: ["assets/mafia/doctor_1.jpg", "assets/mafia/doctor_2.jpg", "assets/mafia/doctor_3.jpg"] },
   butterfly: { id: "butterfly", title: "Ночная бабочка", emoji: "🦋", color: "#e066ff", desc: "Забирает игрока: защита и алиби на день (нельзя к себе и 2 раза подряд)", arts: ["assets/mafia/butterfly_1.jpg", "assets/mafia/butterfly_2.jpg", "assets/mafia/butterfly_3.jpg"] },
-  maniac: { id: "maniac", title: "Маньяк", emoji: "🔪", color: "#ff9800", desc: "Играет сам за себя, ночью может убить любого, даже мафию", arts: [] },
+  maniac: { id: "maniac", title: "Маньяк", emoji: "🔪", color: "#ff9800", desc: "Играет сам за себя, ночью может убить любого, даже мафию", arts: ["assets/mafia/maniac_1.jpg", "assets/mafia/maniac_2.jpg", "assets/mafia/maniac_3.jpg"] },
   civilian: { id: "civilian", title: "Мирный", emoji: "🧑", color: "#9a9aaa", desc: "Днём ищет мафию и маньяка и голосует на изгнании", arts: ["assets/mafia/civilian_1.jpg", "assets/mafia/civilian_2.jpg", "assets/mafia/civilian_3.jpg"] },
 };
 
