@@ -2,14 +2,25 @@ const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 export const MAFIA_ROLES = {
-  host_mod: { id: "host_mod", title: "Ведущий", emoji: "🎩", color: "#e8c872", desc: "Видит роли, управляет ночью, днём и голосованием" },
-  mafia: { id: "mafia", title: "Мафия", emoji: "🔫", color: "#e53935", desc: "Ночью выбирает жертву вместе с напарниками" },
-  commissar: { id: "commissar", title: "Комиссар", emoji: "🕵️", color: "#42a5f5", desc: "Ночью проверяет одного игрока: мафия он или нет" },
-  doctor: { id: "doctor", title: "Доктор", emoji: "🩺", color: "#2ecc71", desc: "Ночью спасает игрока (нельзя себя в 1-ю ночь и 2 раза подряд одного)" },
-  butterfly: { id: "butterfly", title: "Ночная бабочка", emoji: "🦋", color: "#e066ff", desc: "Забирает игрока: защита и алиби на день (нельзя к себе и 2 раза подряд)" },
-  maniac: { id: "maniac", title: "Маньяк", emoji: "🔪", color: "#ff9800", desc: "Играет сам за себя, ночью может убить любого, даже мафию" },
-  civilian: { id: "civilian", title: "Мирный", emoji: "🧑", color: "#9a9aaa", desc: "Днём ищет мафию и маньяка и голосует на изгнании" },
+  host_mod: { id: "host_mod", title: "Ведущий", emoji: "🎩", color: "#e8c872", desc: "Видит роли, управляет ночью, днём и голосованием", arts: [] },
+  mafia: { id: "mafia", title: "Мафия", emoji: "🔫", color: "#e53935", desc: "Ночью выбирает жертву вместе с напарниками", arts: ["assets/mafia/mafia_1.jpg", "assets/mafia/mafia_2.jpg", "assets/mafia/mafia_3.jpg"] },
+  commissar: { id: "commissar", title: "Комиссар", emoji: "🕵️", color: "#42a5f5", desc: "Ночью проверяет одного игрока: мафия он или нет", arts: ["assets/mafia/commissar_1.jpg", "assets/mafia/commissar_2.jpg", "assets/mafia/commissar_3.jpg"] },
+  doctor: { id: "doctor", title: "Доктор", emoji: "🩺", color: "#2ecc71", desc: "Ночью спасает игрока (нельзя себя в 1-ю ночь и 2 раза подряд одного)", arts: ["assets/mafia/doctor_1.jpg", "assets/mafia/doctor_2.jpg", "assets/mafia/doctor_3.jpg"] },
+  butterfly: { id: "butterfly", title: "Ночная бабочка", emoji: "🦋", color: "#e066ff", desc: "Забирает игрока: защита и алиби на день (нельзя к себе и 2 раза подряд)", arts: ["assets/mafia/butterfly_1.jpg", "assets/mafia/butterfly_2.jpg", "assets/mafia/butterfly_3.jpg"] },
+  maniac: { id: "maniac", title: "Маньяк", emoji: "🔪", color: "#ff9800", desc: "Играет сам за себя, ночью может убить любого, даже мафию", arts: [] },
+  civilian: { id: "civilian", title: "Мирный", emoji: "🧑", color: "#9a9aaa", desc: "Днём ищет мафию и маньяка и голосует на изгнании", arts: ["assets/mafia/civilian_1.jpg", "assets/mafia/civilian_2.jpg", "assets/mafia/civilian_3.jpg"] },
 };
+
+function pickMafiaRoleArt(roleId, seed = "") {
+  const ro = MAFIA_ROLES[roleId];
+  if (!ro || !Array.isArray(ro.arts) || ro.arts.length === 0) return "";
+  if (!seed || ro.arts.length === 1) return ro.arts[0];
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) {
+    h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
+  }
+  return ro.arts[Math.abs(h) % ro.arts.length];
+}
 
 const NIGHT_ORDER = ["commissar", "mafia", "doctor", "butterfly", "maniac"];
 const ASSIGNABLE_ROLES = ["mafia", "commissar", "doctor", "butterfly", "maniac", "civilian"];
@@ -952,7 +963,14 @@ export function renderMafiaCards(appEl) {
             (ro) => `
           <div class="mafia-role-card" data-mrole="${ro.id}" style="border-color:${ro.color}99;">
             <span class="pill" style="color:${ro.color};border-color:${ro.color}66;font-size:10px;font-weight:800;padding:3px 7px;">${esc(ro.minP)}</span>
-            <div class="mafia-role-card-emoji">${ro.emoji}</div>
+            ${
+              ro.arts && ro.arts.length > 0
+                ? `<div class="mafia-role-card-art-wrap">
+                    <img class="mafia-role-card-art" src="${ro.arts[0]}" alt="${esc(ro.title)}" loading="lazy" decoding="async" />
+                    ${ro.arts.length > 1 ? `<span class="mafia-art-badge">${ro.arts.length} арта</span>` : ""}
+                  </div>`
+                : `<div class="mafia-role-card-emoji">${ro.emoji}</div>`
+            }
             <div style="font-size:17.5px;font-weight:900;color:${ro.color};">${esc(ro.title)}</div>
             <div style="font-size:12px;font-weight:600;color:var(--text);margin-top:4px;line-height:1.35;opacity:0.85;">${esc(ro.team)}</div>
           </div>
@@ -972,21 +990,59 @@ export function renderMafiaCards(appEl) {
     card.onclick = () => {
       const ro = roleList.find((x) => x.id === card.dataset.mrole);
       if (!ro) return;
+      let artIdx = 0;
+      const arts = Array.isArray(ro.arts) ? ro.arts : [];
       const modal = document.createElement("div");
       modal.className = "modal-backdrop";
-      modal.innerHTML = `
-        <div class="glass-card" style="width:min(90vw,380px);margin:0;text-align:center;padding:24px;border:3px solid ${ro.color};">
-          <span class="pill" style="color:${ro.color};border-color:${ro.color}88;">${esc(ro.team.toUpperCase())}</span>
-          <div style="font-size:74px;margin:14px 0 8px;">${ro.emoji}</div>
-          <div style="font-size:26px;font-weight:900;color:${ro.color};">${esc(ro.title)}</div>
-          <div style="font-size:13px;color:var(--gold);margin-top:4px;font-weight:800;">${esc(ro.minP)}</div>
-          <div style="font-size:15px;font-weight:600;color:var(--text);margin:14px 0 20px;line-height:1.5;">${esc(ro.desc)}</div>
-          <button class="btn-gold" id="mrole-close" style="height:46px;">Закрыть</button>
-        </div>
-      `;
+
+      const drawRoleModal = () => {
+        modal.innerHTML = `
+          <div class="glass-card" style="width:min(92vw,390px);margin:0;text-align:center;padding:20px;border:3px solid ${ro.color};max-height:88vh;overflow-y:auto;">
+            <span class="pill" style="color:${ro.color};border-color:${ro.color}88;">${esc(ro.team.toUpperCase())}</span>
+            ${
+              arts.length > 1
+                ? `<div class="mafia-art-tabs">
+                    ${arts
+                      .map(
+                        (_, i) =>
+                          `<button class="mafia-art-tab ${i === artIdx ? "active" : ""}" style="${i === artIdx ? `background:${ro.color};color:#050507;border-color:${ro.color};` : ""}" data-mart="${i}">Арт ${i + 1}</button>`
+                      )
+                      .join("")}
+                  </div>`
+                : ""
+            }
+            ${
+              arts.length > 0
+                ? `<div class="mafia-modal-art-wrap" id="mrole-art-tap" style="border-color:${ro.color}88;">
+                    <img class="mafia-modal-art" src="${arts[artIdx]}" alt="${esc(ro.title)}" />
+                  </div>`
+                : `<div style="font-size:74px;margin:14px 0 8px;">${ro.emoji}</div>`
+            }
+            <div style="font-size:25px;font-weight:900;color:${ro.color};margin-top:10px;">${esc(ro.title)}</div>
+            <div style="font-size:13px;color:var(--gold);margin-top:3px;font-weight:800;">${esc(ro.minP)}</div>
+            <div style="font-size:14.5px;font-weight:600;color:var(--text);margin:12px 0 18px;line-height:1.45;">${esc(ro.desc)}</div>
+            <button class="btn-gold" id="mrole-close" style="height:46px;">Закрыть</button>
+          </div>
+        `;
+        modal.querySelectorAll("[data-mart]").forEach((btn) => {
+          btn.onclick = () => {
+            artIdx = Number(btn.dataset.mart) || 0;
+            drawRoleModal();
+          };
+        });
+        const tapArt = modal.querySelector("#mrole-art-tap");
+        if (tapArt && arts.length > 1) {
+          tapArt.onclick = () => {
+            artIdx = (artIdx + 1) % arts.length;
+            drawRoleModal();
+          };
+        }
+        modal.querySelector("#mrole-close").onclick = () => modal.remove();
+      };
+
+      drawRoleModal();
       modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
       deps.overlayRoot.appendChild(modal);
-      modal.querySelector("#mrole-close").onclick = () => modal.remove();
     };
   });
 }
@@ -1292,11 +1348,18 @@ export function renderMafiaRoom(appEl) {
       `;
     } else if (me) {
       const ro = MAFIA_ROLES[me.role] || MAFIA_ROLES.civilian;
+      const roleArt = pickMafiaRoleArt(me.role, `${r.code}:${me.id}`);
       const allies = me.role === "mafia" ? players.filter((p) => p.role === "mafia" && p.id !== me.id).map((p) => p.name) : [];
       bodyHtml = `
-        <div class="glass-card" style="text-align:center;border-color:${ro.color};padding:24px;">
+        <div class="glass-card" style="text-align:center;border-color:${ro.color};padding:22px;">
           <span class="pill" style="color:${ro.color};border-color:${ro.color}66;">ВАША РОЛЬ</span>
-          <div style="font-size:70px;margin:14px 0 8px;">${ro.emoji}</div>
+          ${
+            roleArt
+              ? `<div class="mafia-modal-art-wrap" style="border-color:${ro.color}88;margin:14px auto 10px;">
+                  <img class="mafia-modal-art" src="${roleArt}" alt="${esc(ro.title)}" />
+                </div>`
+              : `<div style="font-size:70px;margin:14px 0 8px;">${ro.emoji}</div>`
+          }
           <div style="font-size:28px;font-weight:900;color:${ro.color};">${ro.title}</div>
           <div style="color:var(--text-sec);font-size:14px;margin-top:8px;line-height:1.4;">${ro.desc}</div>
           ${allies.length ? `<div style="color:var(--crimson);font-weight:700;margin-top:12px;">Напарники по мафии: ${esc(allies.join(", "))}</div>` : ""}
@@ -1641,7 +1704,14 @@ export function renderMafiaRoom(appEl) {
         <div style="margin-top:10px;">${esc(r.dayBanner || "День завершён.")}</div>
         ${
           ro
-            ? `<div style="font-size:52px;margin-top:12px;">${ro.emoji}</div><div style="font-weight:800;color:${ro.color};margin-top:4px;">${esc(exiled.name)} открыл карту: ${ro.title}</div>`
+            ? (() => {
+                const exArt = pickMafiaRoleArt(ro.id, `${r.code}:${exiled.id}`);
+                return `${
+                  exArt
+                    ? `<div class="mafia-modal-art-wrap" style="border-color:${ro.color}88;max-width:210px;margin:12px auto 6px;"><img class="mafia-modal-art" src="${exArt}" alt="${esc(ro.title)}" /></div>`
+                    : `<div style="font-size:52px;margin-top:12px;">${ro.emoji}</div>`
+                }<div style="font-weight:800;color:${ro.color};margin-top:6px;">${esc(exiled.name)} открыл карту: ${ro.title}</div>`;
+              })()
             : ""
         }
       </div>
