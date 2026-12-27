@@ -995,52 +995,92 @@ export function renderMafiaCards(appEl) {
       const modal = document.createElement("div");
       modal.className = "modal-backdrop";
 
-      const drawRoleModal = () => {
-        modal.innerHTML = `
-          <div class="glass-card" style="width:min(92vw,390px);margin:0;text-align:center;padding:20px;border:3px solid ${ro.color};max-height:88vh;overflow-y:auto;">
-            <span class="pill" style="color:${ro.color};border-color:${ro.color}88;">${esc(ro.team.toUpperCase())}</span>
-            ${
-              arts.length > 1
-                ? `<div class="mafia-art-tabs">
-                    ${arts
-                      .map(
-                        (_, i) =>
-                          `<button class="mafia-art-tab ${i === artIdx ? "active" : ""}" style="${i === artIdx ? `background:${ro.color};color:#050507;border-color:${ro.color};` : ""}" data-mart="${i}">Арт ${i + 1}</button>`
-                      )
-                      .join("")}
-                  </div>`
-                : ""
-            }
-            ${
-              arts.length > 0
-                ? `<div class="mafia-modal-art-wrap" id="mrole-art-tap" style="border-color:${ro.color}88;">
-                    <img class="mafia-modal-art" src="${arts[artIdx]}" alt="${esc(ro.title)}" />
-                  </div>`
-                : `<div style="font-size:74px;margin:14px 0 8px;">${ro.emoji}</div>`
-            }
-            <div style="font-size:25px;font-weight:900;color:${ro.color};margin-top:10px;">${esc(ro.title)}</div>
-            <div style="font-size:13px;color:var(--gold);margin-top:3px;font-weight:800;">${esc(ro.minP)}</div>
-            <div style="font-size:14.5px;font-weight:600;color:var(--text);margin:12px 0 18px;line-height:1.45;">${esc(ro.desc)}</div>
-            <button class="btn-gold" id="mrole-close" style="height:46px;">Закрыть</button>
-          </div>
-        `;
-        modal.querySelectorAll("[data-mart]").forEach((btn) => {
-          btn.onclick = () => {
-            artIdx = Number(btn.dataset.mart) || 0;
-            drawRoleModal();
-          };
-        });
-        const tapArt = modal.querySelector("#mrole-art-tap");
-        if (tapArt && arts.length > 1) {
-          tapArt.onclick = () => {
-            artIdx = (artIdx + 1) % arts.length;
-            drawRoleModal();
-          };
+      modal.innerHTML = `
+        <div class="glass-card" style="width:min(92vw,390px);margin:0;text-align:center;padding:20px;border:3px solid ${ro.color};--rc:${ro.color};max-height:88vh;overflow-y:auto;">
+          <span class="pill" style="color:${ro.color};border-color:${ro.color}88;">${esc(ro.team.toUpperCase())}</span>
+          ${
+            arts.length > 1
+              ? `<div class="mafia-art-nums">
+                  ${arts
+                    .map(
+                      (_, i) =>
+                        `<button class="mafia-art-num ${i === 0 ? "active" : ""}" data-mart="${i}" type="button">${i + 1}</button>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
+          ${
+            arts.length > 0
+              ? `<div class="mafia-modal-art-stage">
+                  ${
+                    arts.length > 1
+                      ? `<button class="mafia-nav-arrow left hidden" id="mrole-prev" type="button" aria-label="Предыдущее фото">‹</button>`
+                      : ""
+                  }
+                  <div class="mafia-modal-art-wrap" style="border-color:${ro.color}88;">
+                    <img class="mafia-modal-art" id="mrole-art-img" src="${arts[0]}" alt="${esc(ro.title)}" />
+                  </div>
+                  ${
+                    arts.length > 1
+                      ? `<button class="mafia-nav-arrow right" id="mrole-next" type="button" aria-label="Следующее фото">›</button>`
+                      : ""
+                  }
+                </div>`
+              : `<div style="font-size:74px;margin:14px 0 8px;">${ro.emoji}</div>`
+          }
+          <div style="font-size:25px;font-weight:900;color:${ro.color};margin-top:10px;">${esc(ro.title)}</div>
+          <div style="font-size:13px;color:var(--gold);margin-top:3px;font-weight:800;">${esc(ro.minP)}</div>
+          <div style="font-size:14.5px;font-weight:600;color:var(--text);margin:12px 0 18px;line-height:1.45;">${esc(ro.desc)}</div>
+          <button class="btn-gold" id="mrole-close" style="height:46px;">Закрыть</button>
+        </div>
+      `;
+
+      const imgEl = modal.querySelector("#mrole-art-img");
+      const prevBtn = modal.querySelector("#mrole-prev");
+      const nextBtn = modal.querySelector("#mrole-next");
+      const numBtns = Array.from(modal.querySelectorAll("[data-mart]"));
+
+      const syncArt = (newIdx) => {
+        if (arts.length <= 1) return;
+        const clamped = Math.max(0, Math.min(arts.length - 1, newIdx));
+        if (clamped === artIdx) return;
+        artIdx = clamped;
+        if (imgEl) {
+          imgEl.classList.add("switching");
+          setTimeout(() => {
+            imgEl.src = arts[artIdx];
+            imgEl.classList.remove("switching");
+          }, 95);
         }
-        modal.querySelector("#mrole-close").onclick = () => modal.remove();
+        numBtns.forEach((b, i) => b.classList.toggle("active", i === artIdx));
+        if (prevBtn) prevBtn.classList.toggle("hidden", artIdx <= 0);
+        if (nextBtn) nextBtn.classList.toggle("hidden", artIdx >= arts.length - 1);
       };
 
-      drawRoleModal();
+      const bindPress = (btn, delta) => {
+        if (!btn) return;
+        const setPressed = (on) => btn.classList.toggle("pressed", on);
+        btn.addEventListener("pointerdown", () => setPressed(true));
+        btn.addEventListener("pointerup", () => setPressed(false));
+        btn.addEventListener("pointerleave", () => setPressed(false));
+        btn.addEventListener("pointercancel", () => setPressed(false));
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          syncArt(artIdx + delta);
+        };
+      };
+
+      bindPress(prevBtn, -1);
+      bindPress(nextBtn, 1);
+      numBtns.forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          syncArt(Number(btn.dataset.mart) || 0);
+        };
+      });
+
+      modal.querySelector("#mrole-close").onclick = () => modal.remove();
       modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
       deps.overlayRoot.appendChild(modal);
     };
