@@ -945,6 +945,13 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   padding: 12px;
   background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06), rgba(5, 5, 7, 0.85));
 }
+.card-preview-modal img.dota-art {
+  width: 100%;
+  max-width: 310px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 14px;
+}
 
 .deck-item img.square-art {
   aspect-ratio: 1 / 1;
@@ -957,6 +964,24 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   padding: 6px;
   border-radius: 10px;
   background: rgba(5, 5, 7, 0.55);
+}
+.deck-item img.dota-art {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.ability-fallback-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 900;
+  flex-shrink: 0;
+  background: rgba(192, 132, 252, 0.14);
+  border: 1.5px solid rgba(192, 132, 252, 0.5);
+  color: #e9d5ff;
 }
 
 /* Bold static rarity borders (zero GPU animation overhead) */
