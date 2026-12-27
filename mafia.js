@@ -988,100 +988,235 @@ export function renderMafiaCards(appEl) {
 
   appEl.querySelectorAll("[data-mrole]").forEach((card) => {
     card.onclick = () => {
-      const ro = roleList.find((x) => x.id === card.dataset.mrole);
-      if (!ro) return;
-      let artIdx = 0;
-      const arts = Array.isArray(ro.arts) ? ro.arts : [];
+      let curRoleIdx = Math.max(0, roleList.findIndex((x) => x.id === card.dataset.mrole));
+      let swipeLock = false;
       const modal = document.createElement("div");
       modal.className = "modal-backdrop";
 
-      modal.innerHTML = `
-        <div class="glass-card" style="width:min(92vw,390px);margin:0;text-align:center;padding:20px;border:3px solid ${ro.color};--rc:${ro.color};max-height:88vh;overflow-y:auto;">
-          <span class="pill" style="color:${ro.color};border-color:${ro.color}88;">${esc(ro.team.toUpperCase())}</span>
-          ${
-            arts.length > 1
-              ? `<div class="mafia-art-nums">
-                  ${arts
-                    .map(
-                      (_, i) =>
-                        `<button class="mafia-art-num ${i === 0 ? "active" : ""}" data-mart="${i}" type="button">${i + 1}</button>`
-                    )
-                    .join("")}
-                </div>`
-              : ""
-          }
-          ${
-            arts.length > 0
-              ? `<div class="mafia-modal-art-stage">
-                  ${
-                    arts.length > 1
-                      ? `<button class="mafia-nav-arrow left hidden" id="mrole-prev" type="button" aria-label="Предыдущее фото">‹</button>`
-                      : ""
-                  }
-                  <div class="mafia-modal-art-wrap" style="border-color:${ro.color}88;">
-                    <img class="mafia-modal-art" id="mrole-art-img" src="${arts[0]}" alt="${esc(ro.title)}" />
-                  </div>
-                  ${
-                    arts.length > 1
-                      ? `<button class="mafia-nav-arrow right" id="mrole-next" type="button" aria-label="Следующее фото">›</button>`
-                      : ""
-                  }
-                </div>`
-              : `<div style="font-size:74px;margin:14px 0 8px;">${ro.emoji}</div>`
-          }
-          <div style="font-size:25px;font-weight:900;color:${ro.color};margin-top:10px;">${esc(ro.title)}</div>
-          <div style="font-size:13px;color:var(--gold);margin-top:3px;font-weight:800;">${esc(ro.minP)}</div>
-          <div style="font-size:14.5px;font-weight:600;color:var(--text);margin:12px 0 18px;line-height:1.45;">${esc(ro.desc)}</div>
-          <button class="btn-gold" id="mrole-close" style="height:46px;">Закрыть</button>
-        </div>
-      `;
+      const closeModal = () => modal.remove();
 
-      const imgEl = modal.querySelector("#mrole-art-img");
-      const prevBtn = modal.querySelector("#mrole-prev");
-      const nextBtn = modal.querySelector("#mrole-next");
-      const numBtns = Array.from(modal.querySelectorAll("[data-mart]"));
+      const drawRoleModal = (enterFromDir = 0) => {
+        const ro = roleList[curRoleIdx] || roleList[0];
+        let artIdx = 0;
+        const arts = Array.isArray(ro.arts) ? ro.arts : [];
+        const swipeHint = `${curRoleIdx > 0 ? "‹ " : ""}${curRoleIdx + 1} / ${roleList.length}${curRoleIdx < roleList.length - 1 ? " ›" : ""} • свайп влево/вправо`;
 
-      const syncArt = (newIdx) => {
-        if (arts.length <= 1) return;
-        const clamped = Math.max(0, Math.min(arts.length - 1, newIdx));
-        if (clamped === artIdx) return;
-        artIdx = clamped;
-        if (imgEl) {
-          imgEl.classList.add("switching");
-          setTimeout(() => {
-            imgEl.src = arts[artIdx];
-            imgEl.classList.remove("switching");
-          }, 95);
+        modal.innerHTML = `
+          <div class="glass-card" id="mrole-swipe-card" style="width:min(92vw,390px);margin:0;text-align:center;padding:20px;border:3px solid ${ro.color};--rc:${ro.color};max-height:88vh;overflow-y:auto;">
+            <span class="pill" style="color:${ro.color};border-color:${ro.color}88;">${esc(ro.team.toUpperCase())}</span>
+            ${
+              arts.length > 1
+                ? `<div class="mafia-art-nums">
+                    ${arts
+                      .map(
+                        (_, i) =>
+                          `<button class="mafia-art-num ${i === 0 ? "active" : ""}" data-mart="${i}" type="button">${i + 1}</button>`
+                      )
+                      .join("")}
+                  </div>`
+                : ""
+            }
+            ${
+              arts.length > 0
+                ? `<div class="mafia-modal-art-stage">
+                    ${
+                      arts.length > 1
+                        ? `<button class="mafia-nav-arrow left hidden" id="mrole-prev" type="button" aria-label="Предыдущее фото">‹</button>`
+                        : ""
+                    }
+                    <div class="mafia-modal-art-wrap" style="border-color:${ro.color}88;">
+                      <img class="mafia-modal-art" id="mrole-art-img" src="${arts[0]}" alt="${esc(ro.title)}" draggable="false" />
+                    </div>
+                    ${
+                      arts.length > 1
+                        ? `<button class="mafia-nav-arrow right" id="mrole-next" type="button" aria-label="Следующее фото">›</button>`
+                        : ""
+                    }
+                  </div>`
+                : `<div style="font-size:74px;margin:14px 0 8px;">${ro.emoji}</div>`
+            }
+            <div style="font-size:25px;font-weight:900;color:${ro.color};margin-top:10px;">${esc(ro.title)}</div>
+            <div style="font-size:13px;color:var(--gold);margin-top:3px;font-weight:800;">${esc(ro.minP)}</div>
+            <div style="font-size:14.5px;font-weight:600;color:var(--text);margin:10px 0 14px;line-height:1.45;">${esc(ro.desc)}</div>
+            <button class="btn-gold" id="mrole-close" style="height:44px;">Закрыть</button>
+            <div class="preview-swipe-hint">${swipeHint}</div>
+          </div>
+        `;
+
+        const cardBox = modal.querySelector("#mrole-swipe-card");
+        const imgEl = modal.querySelector("#mrole-art-img");
+        const prevBtn = modal.querySelector("#mrole-prev");
+        const nextBtn = modal.querySelector("#mrole-next");
+        const numBtns = Array.from(modal.querySelectorAll("[data-mart]"));
+
+        if (cardBox && enterFromDir !== 0) {
+          cardBox.style.transition = "none";
+          cardBox.style.transform = `translateX(${enterFromDir * 58}%) rotate(${enterFromDir * 2.5}deg)`;
+          cardBox.style.opacity = "0.22";
+          void cardBox.offsetWidth;
+          requestAnimationFrame(() => {
+            cardBox.style.transition = "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 210ms ease";
+            cardBox.style.transform = "translateX(0) rotate(0deg)";
+            cardBox.style.opacity = "1";
+          });
         }
-        numBtns.forEach((b, i) => b.classList.toggle("active", i === artIdx));
-        if (prevBtn) prevBtn.classList.toggle("hidden", artIdx <= 0);
-        if (nextBtn) nextBtn.classList.toggle("hidden", artIdx >= arts.length - 1);
-      };
 
-      const bindPress = (btn, delta) => {
-        if (!btn) return;
-        const setPressed = (on) => btn.classList.toggle("pressed", on);
-        btn.addEventListener("pointerdown", () => setPressed(true));
-        btn.addEventListener("pointerup", () => setPressed(false));
-        btn.addEventListener("pointerleave", () => setPressed(false));
-        btn.addEventListener("pointercancel", () => setPressed(false));
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          syncArt(artIdx + delta);
+        const syncArt = (newIdx) => {
+          if (arts.length <= 1) return;
+          const clamped = Math.max(0, Math.min(arts.length - 1, newIdx));
+          if (clamped === artIdx) return;
+          artIdx = clamped;
+          if (imgEl) {
+            imgEl.classList.add("switching");
+            setTimeout(() => {
+              imgEl.src = arts[artIdx];
+              imgEl.classList.remove("switching");
+            }, 95);
+          }
+          numBtns.forEach((b, i) => b.classList.toggle("active", i === artIdx));
+          if (prevBtn) prevBtn.classList.toggle("hidden", artIdx <= 0);
+          if (nextBtn) nextBtn.classList.toggle("hidden", artIdx >= arts.length - 1);
+        };
+
+        const bindPress = (btn, delta) => {
+          if (!btn) return;
+          const setPressed = (on) => btn.classList.toggle("pressed", on);
+          btn.addEventListener("pointerdown", (e) => { e.stopPropagation(); setPressed(true); });
+          btn.addEventListener("pointerup", () => setPressed(false));
+          btn.addEventListener("pointerleave", () => setPressed(false));
+          btn.addEventListener("pointercancel", () => setPressed(false));
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            syncArt(artIdx + delta);
+          };
+        };
+
+        bindPress(prevBtn, -1);
+        bindPress(nextBtn, 1);
+        numBtns.forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            syncArt(Number(btn.dataset.mart) || 0);
+          };
+        });
+
+        // Horizontal swipe between Mafia roles
+        if (cardBox && roleList.length > 1) {
+          let startX = 0, startY = 0, startTime = 0, dx = 0, dragging = false, decided = false, blocked = false;
+          const onStart = (x, y) => {
+            if (swipeLock) return;
+            startX = x; startY = y; startTime = performance.now();
+            dx = 0; dragging = false; decided = false; blocked = false;
+            cardBox.classList.remove("edge-bounce-shake");
+          };
+          const onMove = (x, y, ev) => {
+            if (swipeLock || !startTime) return;
+            const rawDx = x - startX;
+            const rawDy = y - startY;
+            if (!decided) {
+              if (Math.abs(rawDx) < 8 && Math.abs(rawDy) < 8) return;
+              decided = true;
+              if (Math.abs(rawDy) > Math.abs(rawDx) * 1.15) {
+                startTime = 0;
+                return;
+              }
+              dragging = true;
+              cardBox.style.transition = "none";
+            }
+            if (!dragging) return;
+            if (ev && ev.cancelable) ev.preventDefault();
+            dx = rawDx;
+            const tryingPrev = dx > 0 && curRoleIdx === 0;
+            const tryingNext = dx < 0 && curRoleIdx === roleList.length - 1;
+            blocked = tryingPrev || tryingNext;
+            if (blocked) {
+              const damped = Math.sign(dx) * Math.min(34, Math.abs(dx) * 0.22);
+              cardBox.style.transform = `translateX(${damped}px)`;
+              cardBox.style.opacity = "1";
+            } else {
+              const rot = Math.max(-6, Math.min(6, dx / 42));
+              cardBox.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+              cardBox.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 520));
+            }
+          };
+          const onEnd = () => {
+            if (!dragging) { startTime = 0; return; }
+            const elapsed = Math.max(1, performance.now() - startTime);
+            const velocity = Math.abs(dx) / elapsed;
+            startTime = 0; dragging = false;
+            if (blocked) {
+              cardBox.style.transition = "transform 130ms ease-out";
+              cardBox.style.transform = "translateX(0)";
+              if (Math.abs(dx) > 18) {
+                setTimeout(() => {
+                  cardBox.style.transition = "";
+                  cardBox.classList.remove("edge-bounce-shake");
+                  void cardBox.offsetWidth;
+                  cardBox.classList.add("edge-bounce-shake");
+                }, 130);
+              }
+              return;
+            }
+            if (Math.abs(dx) > 64 || (Math.abs(dx) > 28 && velocity > 0.42)) {
+              swipeLock = true;
+              const step = dx < 0 ? 1 : -1;
+              const outDir = dx < 0 ? -1 : 1;
+              cardBox.style.transition = "transform 165ms cubic-bezier(0.4, 0, 1, 1), opacity 155ms ease";
+              cardBox.style.transform = `translateX(${outDir * 108}%) rotate(${outDir * 5}deg)`;
+              cardBox.style.opacity = "0";
+              setTimeout(() => {
+                curRoleIdx += step;
+                swipeLock = false;
+                drawRoleModal(-outDir);
+              }, 160);
+            } else {
+              cardBox.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease";
+              cardBox.style.transform = "translateX(0) rotate(0deg)";
+              cardBox.style.opacity = "1";
+            }
+          };
+
+          cardBox.addEventListener("touchstart", (e) => {
+            if (e.target.closest("button")) return;
+            if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+          }, { passive: true });
+          cardBox.addEventListener("touchmove", (e) => {
+            if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+          }, { passive: false });
+          cardBox.addEventListener("touchend", onEnd);
+          cardBox.addEventListener("touchcancel", onEnd);
+
+          let mouseDown = false;
+          cardBox.addEventListener("mousedown", (e) => {
+            if (e.button !== 0 || e.target.closest("button")) return;
+            mouseDown = true;
+            onStart(e.clientX, e.clientY);
+          });
+          const onWinMove = (e) => { if (mouseDown) onMove(e.clientX, e.clientY, e); };
+          const onWinUp = () => { if (mouseDown) { mouseDown = false; onEnd(); } };
+          window.addEventListener("mousemove", onWinMove);
+          window.addEventListener("mouseup", onWinUp);
+          const cleanup = () => {
+            window.removeEventListener("mousemove", onWinMove);
+            window.removeEventListener("mouseup", onWinUp);
+          };
+          modal._cleanupSwipe?.();
+          modal._cleanupSwipe = cleanup;
+        }
+
+        modal.querySelector("#mrole-close").onclick = () => {
+          modal._cleanupSwipe?.();
+          closeModal();
         };
       };
 
-      bindPress(prevBtn, -1);
-      bindPress(nextBtn, 1);
-      numBtns.forEach((btn) => {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          syncArt(Number(btn.dataset.mart) || 0);
-        };
-      });
-
-      modal.querySelector("#mrole-close").onclick = () => modal.remove();
-      modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+      drawRoleModal(0);
+      modal.onclick = (e) => {
+        if (e.target === modal) {
+          modal._cleanupSwipe?.();
+          closeModal();
+        }
+      };
       deps.overlayRoot.appendChild(modal);
     };
   });
