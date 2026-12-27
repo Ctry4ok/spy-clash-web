@@ -1,4 +1,4 @@
-const CACHE_NAME = "spy-clash-v43";
+const CACHE_NAME = "spy-clash-v44";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -25,6 +25,7 @@ self.addEventListener("fetch", (event) => {
   // Для картинок карт, бойцов, способностей и вариантов — Cache-First (мгновенная загрузка)
   if (
     url.pathname.includes("/assets/cards/") ||
+    url.pathname.includes("/assets/classic_spy/") ||
     url.pathname.includes("/assets/cr_sounds/") ||
     url.pathname.includes("/assets/brawlers/") ||
     url.pathname.includes("/assets/brawl_abilities/") ||

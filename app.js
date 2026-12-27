@@ -1,5 +1,5 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=43";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=43";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=44";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=44";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -21,7 +21,7 @@ const CATEGORIES = {
     hasElixir: false,
     isSquare: true,
     isClassicSpy: true,
-    folder: "",
+    folder: "classic_spy",
     sortModes: [],
   },
   clash_royale: {
@@ -4044,7 +4044,7 @@ function renderPassReveal() {
                 </div>
               `
                 : `
-                ${r.card.emoji ? `<div class="loc-emoji-large">${esc(r.card.emoji)}</div>` : `<img class="card-art-large" src="${cardImgUrl(r.card)}" alt="${esc(r.card.name)}" style="margin:14px 0 12px;${currentCat().isMinecraft ? "object-fit:contain;padding:10px;background:rgba(5,5,7,0.55);" : ""}" />`}
+                ${r.card.emoji ? `<div class="loc-emoji-large">${esc(r.card.emoji)}</div>` : `<img class="card-art-large" src="${cardImgUrl(r.card)}" alt="${esc(r.card.name)}" style="margin:14px 0 12px;${currentCat().isMinecraft ? "aspect-ratio:1/1;object-fit:contain;padding:10px;background:rgba(5,5,7,0.55);" : currentCat().isSquare ? "aspect-ratio:1/1;object-fit:cover;" : ""}" />`}
                 <div style="font-size:24px;font-weight:900;color:var(--gold);">${esc(r.card.name)}</div>
                 <div style="font-size:13.5px;font-weight:600;color:var(--text-sec);margin-top:4px;">${currentCat().isClassicSpy ? `${esc(r.card.typeLabel)} • Вычислите шпиона, не называя локацию` : currentCat().isMinecraft ? `${esc(r.card.typeLabel)} • Вычислите шпиона, не называя моба` : "Вычислите шпиона, не называя карту"}</div>
               `
@@ -4549,7 +4549,7 @@ function renderOnlineRoom() {
                 </div>
               `
                 : `
-                ${card ? (card.emoji ? `<div class="loc-emoji-large">${esc(card.emoji)}</div>` : `<img class="card-art-large" src="${cardImgUrl(card)}" alt="${esc(card.name)}" style="margin:14px 0 12px;${roomCat.isMinecraft ? "object-fit:contain;padding:10px;background:rgba(5,5,7,0.55);" : ""}" />`) : ""}
+                ${card ? (card.emoji ? `<div class="loc-emoji-large">${esc(card.emoji)}</div>` : `<img class="card-art-large" src="${cardImgUrl(card)}" alt="${esc(card.name)}" style="margin:14px 0 12px;${roomCat.isMinecraft ? "aspect-ratio:1/1;object-fit:contain;padding:10px;background:rgba(5,5,7,0.55);" : roomCat.isSquare ? "aspect-ratio:1/1;object-fit:cover;" : ""}" />`) : ""}
                 <div style="font-size:24px;font-weight:800;color:var(--gold);">${esc(r.cardName)}</div>
               `
             }
@@ -5150,7 +5150,7 @@ async function init() {
   }
   try {
     const [locRes, crRes, bsRes, hsRes, bgRes, heroRes, mcRes] = await Promise.all([
-      fetch("assets/classic_spy.json"),
+      fetch("assets/classic_spy.json?v=44"),
       fetch("assets/cards.json?v=43"),
       fetch("assets/brawlers.json?v=42"),
       fetch("assets/hearthstone.json"),
@@ -5165,7 +5165,7 @@ async function init() {
     const bg = await bgRes.json();
     const heroes = await heroRes.json();
     const mc = await mcRes.json();
-    state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "" }));
+    state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
     state.cardsByCat.clash_royale = cr.map((c) => ({ ...c, _folder: "cards" }));
     state.cardsByCat.brawl_stars = bs.map((c) => ({ ...c, _folder: "brawlers" }));
     state.cardsByCat.hearthstone = hs.map((c) => ({ ...c, _folder: "hs_cards" }));
