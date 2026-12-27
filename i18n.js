@@ -1,5 +1,28 @@
 const LANG_KEY = "spy_app_lang";
 const DOTA_VOICE_KEY = "spy_dota_voice_lang";
+const DOTA_HERO_VOICES_KEY = "spy_dota_hero_voices";
+
+let heroVoiceMap = (() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DOTA_HERO_VOICES_KEY) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch {
+    return {};
+  }
+})();
+
+export function getHeroVoiceLang(heroId) {
+  if (!heroId) return "en";
+  return heroVoiceMap[heroId] === "ru" ? "ru" : "en";
+}
+
+export function setHeroVoiceLang(heroId, lang) {
+  if (!heroId) return;
+  heroVoiceMap[heroId] = lang === "ru" ? "ru" : "en";
+  try {
+    localStorage.setItem(DOTA_HERO_VOICES_KEY, JSON.stringify(heroVoiceMap));
+  } catch {}
+}
 
 let currentLang = (() => {
   try {

@@ -1,11 +1,13 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=55";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=55";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=56";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=56";
 import {
   getAppLang,
   isEn,
   setAppLang,
   getDotaVoiceLang,
   setDotaVoiceLang,
+  getHeroVoiceLang,
+  setHeroVoiceLang,
   tr,
   locName,
   locType,
@@ -29,7 +31,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=55";
+} from "./i18n.js?v=56";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -291,6 +293,7 @@ const state = {
   dotaPools: loadDotaPools(),
   dotaPoolTab: "heroes", // heroes | items
   dotaItemCat: "all", // all | basic | upgrade | neutral | consumable
+  dotaItemPrice: { min: "", max: "" },
   dotaAttr: "all", // all | strength | agility | intelligence | universal
   dotaFilterOpen: false,
   dotaFilter: { attacks: new Set(), roles: new Set(), complexities: new Set() },
@@ -512,7 +515,8 @@ function getSortedDeckCards(
   dotaAttr = state.dotaAttr,
   dotaFilter = state.dotaFilter,
   dotaPoolTab = state.dotaPoolTab,
-  dotaItemCat = state.dotaItemCat
+  dotaItemCat = state.dotaItemCat,
+  dotaItemPrice = state.dotaItemPrice
 ) {
   const cat = currentCat();
   const q = (searchText || "").trim().toLowerCase();
@@ -542,6 +546,12 @@ function getSortedDeckCards(
   if (cat.isDota) {
     if (dotaPoolTab === "items") {
       if (dotaItemCat && dotaItemCat !== "all") base = base.filter((c) => c.cardType === dotaItemCat);
+      if (dotaItemPrice) {
+        const pMin = dotaItemPrice.min !== "" && dotaItemPrice.min != null ? Number(dotaItemPrice.min) : null;
+        const pMax = dotaItemPrice.max !== "" && dotaItemPrice.max != null ? Number(dotaItemPrice.max) : null;
+        if (pMin !== null && !Number.isNaN(pMin)) base = base.filter((c) => (c.elixir ?? 0) >= pMin);
+        if (pMax !== null && !Number.isNaN(pMax)) base = base.filter((c) => (c.elixir ?? 0) <= pMax);
+      }
       if (sortMode === "cost_asc") {
         return base.sort((a, b) => (a.elixir ?? 0) - (b.elixir ?? 0) || cmpName(a, b));
       }
@@ -679,6 +689,29 @@ function formatTimerLabel(totalSec) {
   return `${m} мин ${s} сек`;
 }
 
+function renderDotaCornerBadgesHtml(card) {
+  if (!card || card._folder !== "dota2_heroes") return "";
+  const hasRu = Array.isArray(card.voiceRuUrls) && card.voiceRuUrls.length > 0;
+  const active = hasRu && getHeroVoiceLang(card.id) === "ru" ? "ru" : "en";
+  return `
+    <div class="dota-card-vcorner" aria-hidden="true">
+      <span class="dota-cvb ${active === "en" ? "on" : ""}">EN</span>
+      <span class="dota-cvb ${!hasRu ? "off" : active === "ru" ? "on" : ""}">RU</span>
+    </div>
+  `;
+}
+
+function syncDotaGridVoiceBadge(heroId) {
+  const card = (state.cardsByCat.dota2 || []).find((c) => c.id === heroId);
+  if (!card) return;
+  const html = renderDotaCornerBadgesHtml(card);
+  document.querySelectorAll(`.deck-item[data-card-id="${CSS.escape(heroId)}"] .dota-card-vcorner`).forEach((el) => {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html.trim();
+    if (tmp.firstElementChild) el.replaceWith(tmp.firstElementChild);
+  });
+}
+
 function createDeckCardNode(c, idx, isSquare = currentCat().isSquare) {
   const glow = cardGlowClassAndStyle(c, idx);
   const node = document.createElement("div");
@@ -689,17 +722,23 @@ function createDeckCardNode(c, idx, isSquare = currentCat().isSquare) {
   if (c.emoji) {
     node.innerHTML = `<div class="loc-emoji-thumb">${esc(c.emoji)}</div><span>${esc(dispName)}</span>`;
   } else {
-    const imgCls =
-      c._folder === "dota2_items"
-        ? "dota-item-art"
-        : currentCat().isMinecraft
-          ? "mc-art"
-          : currentCat().isDota
-            ? "dota-art"
-            : isSquare
-              ? "square-art"
-              : "";
-    node.innerHTML = `<img class="${imgCls}" src="${cardImgUrl(c)}" alt="${esc(dispName)}" loading="lazy" decoding="async" /><span>${esc(dispName)}</span>`;
+    const isDotaItem = c._folder === "dota2_items";
+    const isDotaHero = c._folder === "dota2_heroes";
+    const imgCls = isDotaItem
+      ? "dota-item-art"
+      : currentCat().isMinecraft
+        ? "mc-art"
+        : isDotaHero || currentCat().isDota
+          ? "dota-art"
+          : isSquare
+            ? "square-art"
+            : "";
+    const priceTag = isDotaItem && c.elixir > 0 ? `<div style="font-size:10px;font-weight:800;color:var(--gold);margin-top:2px;">🪙 ${c.elixir}</div>` : "";
+    if (isDotaHero) {
+      node.innerHTML = `<div class="deck-art-wrap"><img class="${imgCls}" src="${cardImgUrl(c)}" alt="${esc(dispName)}" loading="lazy" decoding="async" />${renderDotaCornerBadgesHtml(c)}</div><span>${esc(dispName)}</span>`;
+    } else {
+      node.innerHTML = `<img class="${imgCls}" src="${cardImgUrl(c)}" alt="${esc(dispName)}" loading="lazy" decoding="async" /><span>${esc(dispName)}</span>${priceTag}`;
+    }
   }
   return node;
 }
@@ -2225,6 +2264,110 @@ function openDotaFilterModal(f, onApplied, initialTab = "attack") {
   draw();
 }
 
+function dotaItemPriceActiveCount(p = state.dotaItemPrice) {
+  return (p?.min ? 1 : 0) + (p?.max ? 1 : 0);
+}
+
+function renderDotaItemPriceBtnHtml(btnId, p = state.dotaItemPrice) {
+  const cnt = dotaItemPriceActiveCount(p);
+  return `
+    <button type="button" class="cr-filter-btn ${cnt > 0 ? "active" : ""}" id="${btnId}">
+      <span>🪙</span><span>${cnt > 0 ? `${tr("Цена", "Price")} (${cnt})` : tr("Цена", "Price")}</span>
+    </button>
+  `;
+}
+
+function openDotaItemPriceModal(priceObj, onApplied) {
+  const items = state.cardsByCat.dota2_items || [];
+  const costs = items.map((i) => Number(i.elixir || 0));
+  const minCost = costs.length ? Math.min(...costs) : 0;
+  const maxCost = costs.length ? Math.max(...costs) : 6800;
+  const presets = [
+    { label: tr("Бесплатно (0)", "Free (0)"), min: "0", max: "0" },
+    { label: tr("до 1000", "≤ 1000"), min: "", max: "1000" },
+    { label: "1000–2500", min: "1000", max: "2500" },
+    { label: "2500–4500", min: "2500", max: "4500" },
+    { label: "4500+", min: "4500", max: "" },
+  ];
+
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  const draw = () => {
+    const activeCnt = dotaItemPriceActiveCount(priceObj);
+    modal.innerHTML = `
+      <div class="glass-card gold" style="width:min(92vw,390px);margin:0;padding:18px;border-color:rgba(216,118,255,0.65);">
+        <div class="row-between" style="margin-bottom:12px;">
+          <div style="font-size:18px;font-weight:800;color:#f3d4ff;">🪙 ${tr("Фильтр по цене", "Price Filter")}</div>
+          ${activeCnt > 0 ? `<button id="dip-clear" style="background:none;border:none;color:var(--crimson);font-weight:800;cursor:pointer;">${tr("Сбросить", "Reset")}</button>` : ""}
+        </div>
+        <div class="dota-price-presets">
+          ${presets
+            .map((pr, idx) => {
+              const isAct = String(priceObj.min || "") === pr.min && String(priceObj.max || "") === pr.max;
+              return `<button type="button" class="dota-price-preset ${isAct ? "active" : ""}" data-dipre="${idx}">${esc(pr.label)}</button>`;
+            })
+            .join("")}
+        </div>
+        <div class="power-group">
+          <div class="power-group-title">🪙 ${tr("Золото", "Gold Cost")}</div>
+          <div class="power-row">
+            <label for="dip-min">${tr("От", "Min")}</label>
+            <input id="dip-min" inputmode="numeric" placeholder="${tr("от", "from")} ${minCost} ${tr("до", "to")} ${maxCost}" value="${esc(priceObj.min || "")}" />
+          </div>
+          <div class="power-row">
+            <label for="dip-max">${tr("До", "Max")}</label>
+            <input id="dip-max" inputmode="numeric" placeholder="${tr("от", "from")} ${minCost} ${tr("до", "to")} ${maxCost}" value="${esc(priceObj.max || "")}" />
+          </div>
+        </div>
+        <button class="btn-gold" id="dip-done" style="height:48px;margin-top:4px;">${tr("Готово", "Done")}</button>
+      </div>
+    `;
+    const clr = modal.querySelector("#dip-clear");
+    if (clr) {
+      clr.onclick = () => {
+        priceObj.min = "";
+        priceObj.max = "";
+        draw();
+        onApplied(true);
+      };
+    }
+    modal.querySelectorAll("[data-dipre]").forEach((btn) => {
+      btn.onclick = () => {
+        const pr = presets[Number(btn.dataset.dipre)];
+        if (String(priceObj.min || "") === pr.min && String(priceObj.max || "") === pr.max) {
+          priceObj.min = "";
+          priceObj.max = "";
+        } else {
+          priceObj.min = pr.min;
+          priceObj.max = pr.max;
+        }
+        draw();
+        onApplied(false);
+      };
+    });
+    const minEl = modal.querySelector("#dip-min");
+    const maxEl = modal.querySelector("#dip-max");
+    if (minEl) {
+      minEl.oninput = () => {
+        minEl.value = minEl.value.replace(/\D/g, "").slice(0, 5);
+        priceObj.min = minEl.value;
+        onApplied(false);
+      };
+    }
+    if (maxEl) {
+      maxEl.oninput = () => {
+        maxEl.value = maxEl.value.replace(/\D/g, "").slice(0, 5);
+        priceObj.max = maxEl.value;
+        onApplied(false);
+      };
+    }
+    modal.querySelector("#dip-done").onclick = () => modal.remove();
+  };
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  overlayRoot.appendChild(modal);
+  draw();
+}
+
 function getCrArenaMap() {
   const cards = state.cardsByCat.clash_royale || [];
   const map = new Map();
@@ -2417,7 +2560,8 @@ function getEffectiveVoiceInfo(card) {
     const ru = Array.isArray(card.voiceRuUrls) ? card.voiceRuUrls : [];
     const en = Array.isArray(card.voiceUrls) ? card.voiceUrls : [];
     const hasRu = ru.length > 0;
-    if (getDotaVoiceLang() === "ru" && hasRu) {
+    const savedLang = getHeroVoiceLang(card.id);
+    if (savedLang === "ru" && hasRu) {
       return { urls: ru, activeLang: "ru", hasRu: true, isDotaHero: true };
     }
     return { urls: en, activeLang: "en", hasRu, isDotaHero: true };
@@ -2478,15 +2622,22 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
     card = list[curIdx] || initialCard;
     const variants = Array.isArray(card.variants) ? card.variants : [];
     const abilities = Array.isArray(card.abilities) ? card.abilities : [];
+    const isBrawlCat = cat.id === "brawl_stars";
+    const brawlKitAbilities = isBrawlCat ? abilities.filter((a) => a.kind === "attack" || a.kind === "super") : [];
+    const tabAbilities = isBrawlCat ? abilities.filter((a) => a.kind !== "attack" && a.kind !== "super") : abilities;
     const skins = Array.isArray(card.skins) ? card.skins : [];
     const voiceInfo = getEffectiveVoiceInfo(card);
     const hasVoices = voiceInfo.urls.length > 0;
     const isDotaHero = card._folder === "dota2_heroes";
     const isDotaItem = card._folder === "dota2_items";
-    if (activeIdx >= 0 && activeIdx !== 999 && activeIdx >= variants.length) activeIdx = -1;
+    if (activeIdx >= 0 && activeIdx >= variants.length) activeIdx = -1;
     if (cat.id === "brawl_stars") {
-      if (brawlerTab === 1 && abilities.length === 0) brawlerTab = 0;
+      if (brawlerTab === 1 && tabAbilities.length === 0) brawlerTab = 0;
       if (brawlerTab === 2 && skins.length === 0) brawlerTab = 0;
+    } else if (cat.isMinecraft && brawlerTab > 2) {
+      brawlerTab = 0;
+    } else if (cat.isHearthstone) {
+      brawlerTab = 0;
     }
 
     const v = activeIdx >= 0 && activeIdx < variants.length ? variants[activeIdx] : null;
@@ -2519,10 +2670,9 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
     if (cat.isMinecraft) {
       topTabsHtml = `
         <div class="variant-tabs">
-          <button class="variant-tab ${brawlerTab === 0 ? "active-base" : ""}" style="${brawlerTab === 0 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="0">Моб</button>
-          <button class="variant-tab ${brawlerTab === 1 ? "active-base" : ""}" style="${brawlerTab === 1 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="1">Яйцо</button>
-          <button class="variant-tab ${brawlerTab === 2 ? "active-base" : ""}" style="${brawlerTab === 2 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="2">Описание</button>
-          <button class="variant-tab ${brawlerTab === 3 ? "active-base" : ""}" style="${brawlerTab === 3 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="3">Дроп</button>
+          <button class="variant-tab ${brawlerTab === 0 ? "active-base" : ""}" style="${brawlerTab === 0 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="0">${tr("Моб", "Mob")}</button>
+          <button class="variant-tab ${brawlerTab === 1 ? "active-base" : ""}" style="${brawlerTab === 1 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="1">${tr("Яйцо", "Egg")}</button>
+          <button class="variant-tab ${brawlerTab === 2 ? "active-base" : ""}" style="${brawlerTab === 2 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="2">${tr("Дроп", "Drops")}</button>
         </div>
       `;
     } else if (isDotaHero) {
@@ -2533,50 +2683,26 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
           <button class="variant-tab ${brawlerTab === 2 ? "active-base" : ""}" style="${brawlerTab === 2 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="2">${tr("Статы", "Stats")}</button>
         </div>
       `;
-    } else if (isDotaItem) {
+    } else if (isDotaItem || cat.isHearthstone) {
       topTabsHtml = "";
-    } else if (cat.hasElixir) {
-      const hasCrInfo = Boolean(card.description || (Array.isArray(card.stats) && card.stats.length > 0));
-      if (variants.length > 0 || hasCrInfo) {
-        topTabsHtml = `
-          <div class="variant-tabs">
-            <button class="variant-tab ${activeIdx === -1 ? "active-base" : ""}" style="${activeIdx === -1 ? `background:${rarityHex};color:#050507;` : ""}" data-vidx="-1">${variants.length > 0 ? "Обычная" : "Карта"}</button>
-            ${variants
-              .map(
-                (item, idx) =>
-                  `<button class="variant-tab ${activeIdx === idx ? (item.kind === "evo" ? "active-evo" : "active-hero") : ""}" data-vidx="${idx}">${esc(item.label)}</button>`
-              )
-              .join("")}
-            ${hasCrInfo ? `<button class="variant-tab ${activeIdx === 999 ? "active-base" : ""}" style="${activeIdx === 999 ? `background:${rarityHex};color:#050507;` : ""}" data-vidx="999">Описание</button>` : ""}
-          </div>
-        `;
-      }
     } else if (variants.length > 0) {
       topTabsHtml = `
         <div class="variant-tabs">
-          <button class="variant-tab ${activeIdx === -1 ? "active-base" : ""}" data-vidx="-1">Обычная</button>
+          <button class="variant-tab ${activeIdx === -1 ? "active-base" : ""}" style="${activeIdx === -1 ? `background:${rarityHex};color:#050507;` : ""}" data-vidx="-1">${tr("Обычная", "Base")}</button>
           ${variants
             .map(
               (item, idx) =>
-                `<button class="variant-tab ${activeIdx === idx ? (item.kind === "evo" ? "active-evo" : "active-hero") : ""}" data-vidx="${idx}">${esc(item.label)}</button>`
+                `<button class="variant-tab ${activeIdx === idx ? (item.kind === "evo" ? "active-evo" : "active-hero") : ""}" data-vidx="${idx}">${esc(locVarLabel(item))}</button>`
             )
             .join("")}
         </div>
       `;
-    } else if (cat.isHearthstone) {
-      const isHero = card._folder === "hs_heroes" || card.cardType === "hero";
+    } else if (tabAbilities.length > 0 || skins.length > 0) {
       topTabsHtml = `
         <div class="variant-tabs">
-          <button class="variant-tab ${brawlerTab === 0 ? "active-base" : ""}" style="${brawlerTab === 0 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="0">${isHero ? "Герой" : "Карта"}</button>
-          <button class="variant-tab ${brawlerTab === 1 ? "active-base" : ""}" style="${brawlerTab === 1 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="1">Описание</button>
-        </div>
-      `;
-    } else if (abilities.length > 0 || skins.length > 0) {
-      topTabsHtml = `
-        <div class="variant-tabs">
-          <button class="variant-tab ${brawlerTab === 0 ? "active-base" : ""}" style="${brawlerTab === 0 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="0">Боец</button>
-          ${abilities.length > 0 ? `<button class="variant-tab ${brawlerTab === 1 ? "active-base" : ""}" style="${brawlerTab === 1 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="1">Способности</button>` : ""}
-          ${skins.length > 0 ? `<button class="variant-tab ${brawlerTab === 2 ? "active-base" : ""}" style="${brawlerTab === 2 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="2">Скины</button>` : ""}
+          <button class="variant-tab ${brawlerTab === 0 ? "active-base" : ""}" style="${brawlerTab === 0 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="0">${tr("Боец", "Brawler")}</button>
+          ${tabAbilities.length > 0 ? `<button class="variant-tab ${brawlerTab === 1 ? "active-base" : ""}" style="${brawlerTab === 1 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="1">${tr("Способности", "Abilities")}</button>` : ""}
+          ${skins.length > 0 ? `<button class="variant-tab ${brawlerTab === 2 ? "active-base" : ""}" style="${brawlerTab === 2 ? `background:${rarityHex};color:#050507;` : ""}" data-btab="2">${tr("Скины", "Skins")}</button>` : ""}
         </div>
       `;
     }
@@ -2584,45 +2710,21 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
     let bodyHtml = "";
     if (cat.isMinecraft && brawlerTab === 1) {
       bodyHtml = `
-        <div style="font-size:21px;font-weight:900;color:${rarityHex};">${esc(card.name)}</div>
-        <div style="font-size:12.5px;font-weight:700;color:var(--text-sec);margin-top:4px;">Яйцо призыва</div>
+        <div style="font-size:21px;font-weight:900;color:${rarityHex};">${esc(locName(card))}</div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--text-sec);margin-top:4px;">${tr("Яйцо призыва", "Spawn Egg")}</div>
         ${
           card.spawnEggFile
-            ? `<div class="mc-egg-box"><img src="assets/mc_eggs/${encodeURIComponent(card.spawnEggFile)}" alt="Яйцо призыва: ${esc(card.name)}" /></div>`
-            : `<div class="hs-desc-box" style="margin:18px 0;text-align:center;color:var(--text-sec);">У этого моба нет яйца призыва в обычном Minecraft</div>`
+            ? `<div class="mc-egg-box"><img src="assets/mc_eggs/${encodeURIComponent(card.spawnEggFile)}" alt="${esc(locName(card))}" /></div>`
+            : `<div class="hs-desc-box" style="margin:18px 0;text-align:center;color:var(--text-sec);">${tr("У этого моба нет яйца призыва в обычном Minecraft", "This mob has no spawn egg in vanilla Minecraft")}</div>`
         }
         <div class="preview-close-trigger" style="font-size:13px;font-weight:700;color:var(--text-sec);margin-top:12px;cursor:pointer;">
-          Закрыть
+          ${tr("Закрыть", "Close")}
         </div>
       `;
     } else if (cat.isMinecraft && brawlerTab === 2) {
-      const statsList = Array.isArray(card.stats) ? card.stats : [];
-      bodyHtml = `
-        <div style="font-size:21px;font-weight:900;color:${rarityHex};">${esc(card.name)}</div>
-        <div style="margin-top:6px;">
-          <span class="pill" style="font-weight:800;color:${rarityHex};border-color:${rarityHex}66;">${esc(card.typeLabel || "Моб")}</span>
-        </div>
-        <div class="abilities-list">
-          ${card.description ? `<div class="hs-desc-box" style="border-color:${rarityHex}55;">${esc(card.description)}</div>` : ""}
-          ${statsList
-            .map(
-              (st) => `
-            <div class="hs-meta-row">
-              <span style="color:#c4c4d2;font-weight:700;">${esc(st.label)}</span>
-              <span style="color:${rarityHex};font-weight:800;text-align:right;max-width:62%;">${esc(st.value)}</span>
-            </div>
-          `
-            )
-            .join("")}
-        </div>
-        <div class="preview-close-trigger" style="font-size:13px;font-weight:700;color:var(--text-sec);margin-top:12px;cursor:pointer;">
-          Закрыть
-        </div>
-      `;
-    } else if (cat.isMinecraft && brawlerTab === 3) {
       const drops = Array.isArray(card.drops) ? card.drops : [];
       bodyHtml = `
-        <div style="font-size:20px;font-weight:900;color:${rarityHex};">${esc(card.name)} • Дроп</div>
+        <div style="font-size:20px;font-weight:900;color:${rarityHex};">${esc(locName(card))} • ${tr("Дроп", "Drops")}</div>
         <div class="abilities-list">
           ${
             drops.length > 0
@@ -2642,97 +2744,80 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
                 `
                   )
                   .join("")
-              : `<div class="hs-desc-box" style="text-align:center;color:var(--text-sec);">С этого моба не выпадает предметов</div>`
+              : `<div class="hs-desc-box" style="text-align:center;color:var(--text-sec);">${tr("С этого моба не выпадает предметов", "This mob drops no items")}</div>`
           }
         </div>
         <div class="preview-close-trigger" style="font-size:13px;font-weight:700;color:var(--text-sec);margin-top:12px;cursor:pointer;">
-          Закрыть
+          ${tr("Закрыть", "Close")}
         </div>
       `;
-    } else if (cat.hasElixir && activeIdx === 999) {
-      const statsList = Array.isArray(card.stats) ? card.stats : [];
-      const arenaText = card.arenaLabel || (typeof card.arenaNum === "number" && card.arena ? `Арена ${card.arenaNum} • ${card.arena}` : card.arena);
-      bodyHtml = `
-        <div style="font-size:21px;font-weight:900;color:${rarityHex};">${esc(card.name)}</div>
-        <div style="margin-top:6px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
-          <span class="pill" style="font-weight:800;">${esc(card.typeLabel || "Воин")} • ${esc(card.rarityLabel || "")} • ${ELIXIR_ICON_HTML} ${esc(card.elixirLabel || "?")}</span>
-          ${arenaText ? `<span class="pill" style="font-weight:800;color:var(--text);border-color:var(--subtle-border);background:rgba(255,255,255,0.06);">🏟 ${esc(arenaText)}</span>` : ""}
-        </div>
-        <div class="abilities-list">
-          ${card.description ? `<div class="hs-desc-box" style="border-color:${rarityHex}55;">${esc(card.description)}</div>` : ""}
-          ${statsList
-            .map(
-              (st) => `
-            <div class="hs-meta-row">
-              <span style="color:#c4c4d2;font-weight:700;">${esc(st.label)}</span>
-              <span style="color:${rarityHex};font-weight:800;text-align:right;">${esc(st.value)}</span>
-            </div>
-          `
-            )
-            .join("")}
-        </div>
-        <div class="preview-close-trigger" style="font-size:13px;font-weight:700;color:var(--text-sec);margin-top:12px;cursor:pointer;">
-          Закрыть
-        </div>
-      `;
-    } else if (cat.isHearthstone && brawlerTab === 1) {
+    } else if (cat.isHearthstone) {
       const isHero = card._folder === "hs_heroes" || card.cardType === "hero";
       const isBg = card._folder === "hs_bg";
       const hpSrc = card.hsHeroPowerUrl || (card.hsHeroPowerFile ? `assets/hs_heropowers/${encodeURIComponent(card.hsHeroPowerFile)}` : "");
       const hpFallback = `onerror="this.style.display='none';"`;
+      const descText = locDesc(card);
       const metaRows = isHero
         ? [
-            ["Тип", card.typeLabel || "Герой"],
-            ["Уровень защиты", typeof card.hsArmor === "number" ? String(card.hsArmor) : ""],
-            ["Сила героя", card.hsHeroPowerName],
-          ].filter(([, v]) => Boolean(v))
+            [tr("Тип", "Type"), locType(card) || tr("Герой", "Hero")],
+            [tr("Уровень защиты", "Armor"), typeof card.hsArmor === "number" ? String(card.hsArmor) : ""],
+            [tr("Сила героя", "Hero Power"), locHeroPowerName(card)],
+          ].filter(([, val]) => Boolean(val))
         : isBg
           ? [
-              ["Тип", card.bgIsTavern ? "Заклинание таверны" : card.typeLabel],
-              ["Тип существа", card.bgRaceLabel],
-              ["Уровень таверны", card.bgTier > 0 ? String(card.bgTier) : ""],
+              [tr("Тип", "Type"), card.bgIsTavern ? tr("Заклинание таверны", "Tavern Spell") : locType(card)],
+              [tr("Тип существа", "Minion Type"), locBgRaceLabel(card)],
+              [tr("Уровень таверны", "Tavern Tier"), card.bgTier > 0 ? String(card.bgTier) : ""],
               [
-                "Сила (Урон / ХП)",
+                tr("Сила (Урон / ХП)", "Stats (Atk / HP)"),
                 card.bgAttack >= 0 && card.bgHealth >= 0 ? `${card.bgAttack} / ${card.bgHealth}` : "",
               ],
-              ["Стоимость (монет)", card.bgCoinCost >= 0 ? String(card.bgCoinCost) : ""],
-            ].filter(([, v]) => Boolean(v))
+              [tr("Стоимость (монет)", "Cost (Gold)"), card.bgCoinCost >= 0 ? String(card.bgCoinCost) : ""],
+            ].filter(([, val]) => Boolean(val))
           : [
-              ["Тип", card.typeLabel],
-              ["Редкость", card.rarityLabel],
-              ["Набор", card.hsSet],
-              ["Класс", card.hsClassLabel],
-              ["Изготовление", card.hsCraftCost],
-              ["Распыление", card.hsDisenchant],
-              ["Статус", card.hsCollectible],
-            ].filter(([, v]) => Boolean(v));
+              [tr("Тип", "Type"), locType(card)],
+              [tr("Редкость", "Rarity"), locRarity(card)],
+              [tr("Набор", "Set"), locHsSet(card)],
+              [tr("Класс", "Class"), locHsClassLabel(card)],
+              [tr("Изготовление", "Craft Cost"), card.hsCraftCost],
+              [tr("Распыление", "Disenchant"), card.hsDisenchant],
+              [tr("Статус", "Status"), card.hsCollectible],
+            ].filter(([, val]) => Boolean(val));
       bodyHtml = `
-        <div style="font-size:20px;font-weight:800;color:${rarityHex};">${esc(card.name)}</div>
-        <div class="abilities-list">
-          ${card.hsDescription ? `<div class="hs-desc-box" style="border-color:${rarityHex}55;">${esc(card.hsDescription)}</div>` : ""}
+        <div class="dota-hero-scroll-body">
+          <img src="${imgSrc}" alt="${esc(title)}" class="preview-close-trigger" style="cursor:pointer;object-fit:contain;aspect-ratio:404/558;max-width:260px;margin:0 auto;" />
+          <div style="font-size:22px;font-weight:900;color:${rarityHex};margin-top:10px;">${esc(title)}</div>
           ${
-            isHero && hpSrc
-              ? `
-                <div class="hs-heropower-wrap">
-                  <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:var(--gold);text-transform:uppercase;">Способность героя</div>
-                  <img src="${hpSrc}" alt="${esc(card.hsHeroPowerName || "Способность")}" ${hpFallback} />
-                </div>
-              `
+            descText || metaRows.length > 0 || (isHero && hpSrc)
+              ? `<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">↓ ${tr("Листайте вниз для описания и данных", "Scroll down for details")}</div>`
               : ""
           }
-          ${metaRows
-            .map(
-              ([k, val]) => `
-            <div class="hs-meta-row">
-              <span style="color:#c4c4d2;font-weight:700;">${k}</span>
-              <span style="color:${rarityHex};font-weight:800;text-align:right;">${esc(val)}</span>
-            </div>
-          `
-            )
-            .join("")}
-        </div>
-        <div class="preview-close-trigger" style="font-size:13px;font-weight:700;color:var(--text-sec);margin-top:12px;cursor:pointer;">
-          Закрыть
+          <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px;">
+            ${descText ? `<div class="hs-desc-box" style="border-color:${rarityHex}55;">${esc(descText)}</div>` : ""}
+            ${
+              isHero && hpSrc
+                ? `
+                  <div class="hs-heropower-wrap">
+                    <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:var(--gold);text-transform:uppercase;">${tr("Способность героя", "Hero Power")}</div>
+                    <img src="${hpSrc}" alt="${esc(locHeroPowerName(card) || "Hero Power")}" ${hpFallback} />
+                  </div>
+                `
+                : ""
+            }
+            ${metaRows
+              .map(
+                ([k, val]) => `
+              <div class="hs-meta-row">
+                <span style="color:#c4c4d2;font-weight:700;">${k}</span>
+                <span style="color:${rarityHex};font-weight:800;text-align:right;max-width:62%;">${esc(val)}</span>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          <div class="preview-close-trigger" style="font-size:13px;font-weight:700;color:var(--text-sec);margin-top:14px;cursor:pointer;">
+            ${tr("Закрыть", "Close")}
+          </div>
         </div>
       `;
     } else if (isDotaHero && brawlerTab === 2) {
@@ -2790,13 +2875,13 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
           </div>
         </div>
       `;
-    } else if (abilities.length > 0 && brawlerTab === 1) {
+    } else if (tabAbilities.length > 0 && brawlerTab === 1) {
       const abFolder = isDotaHero ? "dota2_abilities" : "brawl_abilities";
       bodyHtml = `
           <div style="font-size:20px;font-weight:800;color:${rarityHex};">${esc(locName(card))}</div>
           <div style="font-size:11.5px;color:var(--text-sec);margin-top:3px;">${tr("Нажмите на способность, чтобы открыть описание", "Tap an ability to read details")}</div>
           <div class="abilities-list">
-            ${abilities
+            ${tabAbilities
               .map((ab, idx) => {
                 const col = abilityKindHex(ab.kind);
                 const abDesc = locAbDesc(ab);
@@ -2853,13 +2938,20 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
         `;
     } else if (isDotaHero) {
       const heroDesc = locDesc(card);
-      const voiceSetting = getDotaVoiceLang();
-      const voiceBadgeHtml =
-        voiceSetting === "ru"
-          ? voiceInfo.hasRu
-            ? `<div class="dota-voice-badges"><span class="dota-vbadge active preview-voice-trigger" style="cursor:pointer;">🔊 RU</span><span class="dota-vbadge">EN</span></div>`
-            : `<div class="dota-voice-badges"><span class="dota-vbadge active preview-voice-trigger" style="cursor:pointer;">🔊 EN</span><span class="dota-vbadge unavailable" title="${tr("Нет русской озвучки", "No Russian voice")}">RU</span></div>`
-          : `<div class="dota-voice-badges"><span class="dota-vbadge active preview-voice-trigger" style="cursor:pointer;">🔊 EN</span><span class="dota-vbadge ${voiceInfo.hasRu ? "" : "unavailable"}">RU</span></div>`;
+      const isRuAct = voiceInfo.activeLang === "ru";
+      const voiceBadgeHtml = voiceInfo.hasRu
+        ? `
+          <div class="dota-voice-badges">
+            <button type="button" class="dota-vbadge ${!isRuAct ? "active" : ""}" data-herovoice="en" style="cursor:pointer;">${!isRuAct ? "🔊 EN" : "EN"}</button>
+            <button type="button" class="dota-vbadge ${isRuAct ? "active" : ""}" data-herovoice="ru" style="cursor:pointer;">${isRuAct ? "🔊 RU" : "RU"}</button>
+          </div>
+        `
+        : `
+          <div class="dota-voice-badges">
+            <button type="button" class="dota-vbadge active" data-herovoice="en" style="cursor:pointer;">🔊 EN</button>
+            <span class="dota-vbadge unavailable" title="${tr("Нет русской озвучки", "No Russian voice")}">RU</span>
+          </div>
+        `;
       bodyHtml = `
         <div class="dota-hero-scroll-body">
           <img src="${imgSrc}" alt="${esc(title)}" class="preview-voice-trigger dota-render-art" style="cursor:pointer;" />
@@ -2883,20 +2975,69 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
         ? `<div class="loc-emoji-large preview-close-trigger" style="cursor:pointer;">${esc(card.emoji)}</div>`
         : `<img src="${imgSrc}" alt="${esc(title)}" class="${hasVoices ? "preview-voice-trigger" : "preview-close-trigger"} ${artCls}" style="cursor:pointer;" />`;
       const descText = locDesc(card);
+      const statsList = locStats(card);
+      const arenaText = cat.hasElixir
+        ? (locArenaLabel(card) || (typeof card.arenaNum === "number" && locArena(card) ? `${tr("Арена", "Arena")} ${card.arenaNum} • ${locArena(card)}` : locArena(card)))
+        : "";
+      const hasScrollInfo = Boolean(descText || statsList.length > 0 || brawlKitAbilities.length > 0);
+      const brawlKitHtml = brawlKitAbilities
+        .map((ab) => {
+          const col = abilityKindHex(ab.kind);
+          const abDesc = locAbDesc(ab);
+          const iconHtml = ab.icon
+            ? `<img src="assets/brawl_abilities/${encodeURIComponent(ab.icon)}" alt="${esc(locAbName(ab))}" loading="lazy" />`
+            : ab.imageUrl
+              ? `<img src="${esc(ab.imageUrl)}" alt="${esc(locAbName(ab))}" referrerpolicy="no-referrer" loading="lazy" />`
+              : "";
+          return `
+            <div class="brawl-kit-card" style="border-color:${col}55;">
+              <div class="brawl-kit-head">
+                ${iconHtml}
+                <div style="flex:1;min-width:0;">
+                  <div class="ability-kind" style="color:${col};">${esc(locAbKind(ab))}</div>
+                  <div class="ability-name">${esc(locAbName(ab))}</div>
+                </div>
+              </div>
+              ${abDesc ? `<div class="brawl-kit-desc">${esc(abDesc)}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+      const statsHtml =
+        statsList.length > 0
+          ? `<div style="display:flex;flex-direction:column;gap:7px;margin-top:10px;">
+              ${statsList
+                .map(
+                  (st) => `
+                <div class="hs-meta-row">
+                  <span style="color:#c4c4d2;font-weight:700;">${esc(st.label)}</span>
+                  <span style="color:${rarityHex};font-weight:800;text-align:right;max-width:62%;">${esc(st.value)}</span>
+                </div>
+              `
+                )
+                .join("")}
+            </div>`
+          : "";
       bodyHtml = `
+        <div class="${hasScrollInfo ? "dota-hero-scroll-body" : ""}">
           ${artHtml}
           <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;">
             <span style="font-size:24px;font-weight:900;color:${accent};">${esc(title)}</span>
             ${hasVoices ? `<span class="preview-voice-trigger" style="font-size:20px;cursor:pointer;" title="${cat.isMinecraft ? tr("Звук моба", "Mob sound") : cat.hasElixir ? tr("Звук высадки", "Deploy sound") : tr("Реплика", "Voice line")}">🔊</span>` : ""}
           </div>
-          <div style="margin-top:8px;">
+          <div style="margin-top:8px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
             <span class="pill" style="font-weight:800;">${esc(card.emoji ? locType(card) : metaText)}</span>
+            ${arenaText ? `<span class="pill" style="font-weight:800;color:var(--text);border-color:var(--subtle-border);background:rgba(255,255,255,0.06);">🏟 ${esc(arenaText)}</span>` : ""}
           </div>
-          ${!cat.hasElixir && !cat.isHearthstone && !cat.isMinecraft && descText ? `<div class="hs-desc-box" style="margin-top:10px;border-color:${rarityHex}44;font-size:13px;">${esc(descText)}</div>` : ""}
-          <div class="preview-close-trigger" style="font-size:12.5px;font-weight:600;color:var(--text-sec);margin-top:8px;cursor:pointer;">
+          ${hasScrollInfo ? `<div style="font-size:11px;color:var(--text-muted);margin-top:8px;">↓ ${tr("Листайте вниз для описания и характеристик", "Scroll down for description & stats")}</div>` : ""}
+          ${descText ? `<div class="hs-desc-box" style="margin-top:8px;border-color:${rarityHex}44;font-size:13px;">${esc(descText)}</div>` : ""}
+          ${statsHtml}
+          ${brawlKitHtml}
+          <div class="preview-close-trigger" style="font-size:12.5px;font-weight:600;color:var(--text-sec);margin-top:12px;cursor:pointer;">
             ${hasVoices ? (cat.isMinecraft ? tr("Нажмите на моба для звука • Закрыть", "Tap mob for sound • Close") : cat.hasElixir ? tr("Нажмите на карту для звука • Закрыть", "Tap card for sound • Close") : tr("Нажмите на бойца для фразы • Закрыть", "Tap brawler for voice • Close")) : tr("Нажмите, чтобы закрыть", "Tap to close")}
           </div>
-        `;
+        </div>
+      `;
     }
 
     modal.innerHTML = `
@@ -3054,14 +3195,25 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
         if (performance.now() < suppressClickUntil) return;
         e.stopPropagation();
         const idx = Number(row.dataset.abidx);
-        const ab = abilities[idx];
-        if (!ab || !ab.description) return;
+        const ab = tabAbilities[idx];
+        if (!ab || !locAbDesc(ab)) return;
         const listEl = modal.querySelector(".abilities-list");
         const prevTop = listEl ? listEl.scrollTop : 0;
         expandedAbilityIdx = expandedAbilityIdx === idx ? -1 : idx;
         drawContent();
         const newListEl = modal.querySelector(".abilities-list");
         if (newListEl) newListEl.scrollTop = prevTop;
+      };
+    });
+    modal.querySelectorAll("[data-herovoice]").forEach((btn) => {
+      btn.onclick = (e) => {
+        if (performance.now() < suppressClickUntil) return;
+        e.stopPropagation();
+        const chosen = btn.dataset.herovoice;
+        setHeroVoiceLang(card.id, chosen);
+        syncDotaGridVoiceBadge(card.id);
+        playRandomBrawlerVoice(card);
+        drawContent();
       };
     });
     modal.querySelectorAll(".preview-voice-trigger").forEach((el) => {
@@ -3159,33 +3311,51 @@ function collectActiveFilterTags(
         });
     }
   } else if (cat.isDota) {
-    const df = state.dotaFilter;
-    if (df.attacks.size > 0) {
-      [...df.attacks].forEach((atk) => {
+    if (state.dotaPoolTab === "items") {
+      const dp = state.dotaItemPrice;
+      if (dp.min !== "" && dp.min != null) {
         tags.push({
-          id: `datk_${atk}`,
-          label: atk === "melee" ? "⚔️ Ближний бой" : "🏹 Дальний бой",
-          remove: () => { df.attacks.delete(atk); onMutate("dota"); },
+          id: "dip_min",
+          label: `🪙 ${tr("От", "Min")} ${dp.min}`,
+          remove: () => { dp.min = ""; onMutate("dota_item"); },
         });
-      });
-    }
-    if (df.roles.size > 0) {
-      [...df.roles].sort((a, b) => a.localeCompare(b, "ru")).forEach((role) => {
+      }
+      if (dp.max !== "" && dp.max != null) {
         tags.push({
-          id: `drole_${role}`,
-          label: `🎭 ${role}`,
-          remove: () => { df.roles.delete(role); onMutate("dota"); },
+          id: "dip_max",
+          label: `🪙 ${tr("До", "Max")} ${dp.max}`,
+          remove: () => { dp.max = ""; onMutate("dota_item"); },
         });
-      });
-    }
-    if (df.complexities.size > 0) {
-      [...df.complexities].sort((a, b) => a - b).forEach((c) => {
-        tags.push({
-          id: `dcomp_${c}`,
-          label: `⭐ ${"★".repeat(c)}${"☆".repeat(3 - c)}`,
-          remove: () => { df.complexities.delete(c); onMutate("dota"); },
+      }
+    } else {
+      const df = state.dotaFilter;
+      if (df.attacks.size > 0) {
+        [...df.attacks].forEach((atk) => {
+          tags.push({
+            id: `datk_${atk}`,
+            label: atk === "melee" ? tr("⚔️ Ближний бой", "⚔️ Melee") : tr("🏹 Дальний бой", "🏹 Ranged"),
+            remove: () => { df.attacks.delete(atk); onMutate("dota"); },
+          });
         });
-      });
+      }
+      if (df.roles.size > 0) {
+        [...df.roles].sort((a, b) => a.localeCompare(b, "ru")).forEach((role) => {
+          tags.push({
+            id: `drole_${role}`,
+            label: `🎭 ${role}`,
+            remove: () => { df.roles.delete(role); onMutate("dota"); },
+          });
+        });
+      }
+      if (df.complexities.size > 0) {
+        [...df.complexities].sort((a, b) => a - b).forEach((c) => {
+          tags.push({
+            id: `dcomp_${c}`,
+            label: `⭐ ${"★".repeat(c)}${"☆".repeat(3 - c)}`,
+            remove: () => { df.complexities.delete(c); onMutate("dota"); },
+          });
+        });
+      }
     }
   } else if (cat.isClassicSpy) {
     if (locGroup) {
@@ -3415,7 +3585,7 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
       : cat.isDota
         ? isDotaItems
           ? `${renderDotaItemCatBarHtml("ov-dicat-bar", state.dotaItemCat)}${renderSortButtonsHtml(DOTA_ITEM_SORT_MODES, state.deckSort, "ovsort")}`
-          : `${renderDotaVoiceBarHtml("ov-dvoice-bar")}${renderDotaAttrBarHtml("ov-dattr-bar", state.dotaAttr)}${renderSortButtonsHtml(cat.sortModes, state.deckSort, "ovsort")}`
+          : `${renderDotaAttrBarHtml("ov-dattr-bar", state.dotaAttr)}${renderSortButtonsHtml(cat.sortModes, state.deckSort, "ovsort")}`
         : !cat.isHearthstone
         ? renderSortButtonsHtml(cat.sortModes, state.deckSort, "ovsort")
         : state.hsPoolTab === "bg"
@@ -3451,7 +3621,9 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
                 ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(searchPh)}" value="${esc(state.deckSearch)}" />${renderHsFilterToggleBtnHtml("ov-hs-filter-btn", state.hsPoolTab, state.hsFilterOpen)}</div>`
                 : cat.isDota && !isDotaItems
                   ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(searchPh)}" value="${esc(state.deckSearch)}" />${renderDotaFilterBtnHtml("ov-dota-filter-btn", state.dotaFilter, state.dotaFilterOpen)}</div>`
-                  : `<input class="input" id="deck-overlay-search" placeholder="${esc(searchPh)}" value="${esc(state.deckSearch)}" />`
+                  : cat.isDota && isDotaItems
+                    ? `<div class="search-filter-row"><input class="input" id="deck-overlay-search" placeholder="${esc(searchPh)}" value="${esc(state.deckSearch)}" />${renderDotaItemPriceBtnHtml("ov-dota-price-btn", state.dotaItemPrice)}</div>`
+                    : `<input class="input" id="deck-overlay-search" placeholder="${esc(searchPh)}" value="${esc(state.deckSearch)}" />`
           }
           ${cat.hasElixir && state.crFilterOpen ? renderCrFilterDrawerHtml("ov-crf-bar", state.crElixirFilter, state.crArenaFilter) : ""}
           ${cat.isDota && !isDotaItems && state.dotaFilterOpen ? renderDotaFilterDrawerHtml("ov-df-bar", state.dotaFilter) : ""}
@@ -3561,13 +3733,10 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
         renderDeckOverlay();
       };
     }
-    const ovVoiceBar = document.getElementById("ov-dvoice-bar");
-    if (ovVoiceBar) {
-      ovVoiceBar.onclick = (e) => {
-        const btn = e.target.closest("[data-dvoice]");
-        if (!btn) return;
-        setDotaVoiceLang(btn.dataset.dvoice);
-        renderDeckOverlay();
+    const ovDotaPriceBtn = document.getElementById("ov-dota-price-btn");
+    if (ovDotaPriceBtn) {
+      ovDotaPriceBtn.onclick = () => {
+        openDotaItemPriceModal(state.dotaItemPrice, (reset) => (reset ? rerenderOverlayTop() : renderDeckOverlay()));
       };
     }
     const ovDicatBar = document.getElementById("ov-dicat-bar");
@@ -3734,6 +3903,7 @@ function openSpyGuessModal() {
   let guessMcTab = "all";
   let guessDotaTab = state.dotaPoolTab || "heroes";
   let guessDotaItemCat = "all";
+  const guessDotaItemPrice = { min: "", max: "" };
   let guessDotaAttr = "all";
   let guessDotaFilterOpen = false;
   const guessDotaFilter = { attacks: new Set(), roles: new Set(), complexities: new Set() };
@@ -3746,7 +3916,7 @@ function openSpyGuessModal() {
     const isGuessDotaItems = cat.isDota && guessDotaTab === "items";
     const gSortModes = isGuessDotaItems ? DOTA_ITEM_SORT_MODES : cat.sortModes;
     if (!cat.isHearthstone && !gSortModes.some((m) => m.id === sortMode)) sortMode = "name";
-    const initialList = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup, guessCrElixirs, guessCrArenas, guessMcTab, guessDotaAttr, guessDotaFilter, guessDotaTab, guessDotaItemCat);
+    const initialList = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup, guessCrElixirs, guessCrArenas, guessMcTab, guessDotaAttr, guessDotaFilter, guessDotaTab, guessDotaItemCat, guessDotaItemPrice);
     const guessHsBar =
       guessTab === "bg"
         ? renderBgFilterBarHtml("gbgf-bar")
@@ -3779,7 +3949,9 @@ function openSpyGuessModal() {
                 ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(gSearchPh)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderHsFilterToggleBtnHtml("guess-hs-filter-btn", guessTab, guessHsFilterOpen)}</div>`
                 : cat.isDota && !isGuessDotaItems
                   ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(gSearchPh)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderDotaFilterBtnHtml("guess-dota-filter-btn", guessDotaFilter, guessDotaFilterOpen)}</div>`
-                  : `<input class="input" id="guess-search" placeholder="${esc(gSearchPh)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />`
+                  : cat.isDota && isGuessDotaItems
+                    ? `<div class="search-filter-row"><input class="input" id="guess-search" placeholder="${esc(gSearchPh)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />${renderDotaItemPriceBtnHtml("guess-dota-price-btn", guessDotaItemPrice)}</div>`
+                    : `<input class="input" id="guess-search" placeholder="${esc(gSearchPh)}" value="${esc(query)}" style="height:44px;margin-bottom:0;" />`
           }
           ${cat.hasElixir && guessCrFilterOpen ? renderCrFilterDrawerHtml("gcrf-bar", guessCrElixirs, guessCrArenas) : ""}
           ${cat.isDota && !isGuessDotaItems && guessDotaFilterOpen ? renderDotaFilterDrawerHtml("gdf-bar", guessDotaFilter) : ""}
@@ -3844,27 +4016,44 @@ function openSpyGuessModal() {
       });
     }
     if (cat.isDota) {
-      [...guessDotaFilter.attacks].forEach((atk) => {
-        guessTags.push({
-          id: `gdatk_${atk}`,
-          label: atk === "melee" ? "⚔️ Ближний бой" : "🏹 Дальний бой",
-          remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessDotaFilter.attacks.delete(atk); drawGuessModal(true, y); },
+      if (isGuessDotaItems) {
+        if (guessDotaItemPrice.min !== "") {
+          guessTags.push({
+            id: "gdip_min",
+            label: `🪙 ${tr("От", "Min")} ${guessDotaItemPrice.min}`,
+            remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessDotaItemPrice.min = ""; drawGuessModal(true, y); },
+          });
+        }
+        if (guessDotaItemPrice.max !== "") {
+          guessTags.push({
+            id: "gdip_max",
+            label: `🪙 ${tr("До", "Max")} ${guessDotaItemPrice.max}`,
+            remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessDotaItemPrice.max = ""; drawGuessModal(true, y); },
+          });
+        }
+      } else {
+        [...guessDotaFilter.attacks].forEach((atk) => {
+          guessTags.push({
+            id: `gdatk_${atk}`,
+            label: atk === "melee" ? tr("⚔️ Ближний бой", "⚔️ Melee") : tr("🏹 Дальний бой", "🏹 Ranged"),
+            remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessDotaFilter.attacks.delete(atk); drawGuessModal(true, y); },
+          });
         });
-      });
-      [...guessDotaFilter.roles].sort((a, b) => a.localeCompare(b, "ru")).forEach((role) => {
-        guessTags.push({
-          id: `gdrole_${role}`,
-          label: `🎭 ${role}`,
-          remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessDotaFilter.roles.delete(role); drawGuessModal(true, y); },
+        [...guessDotaFilter.roles].sort((a, b) => a.localeCompare(b, "ru")).forEach((role) => {
+          guessTags.push({
+            id: `gdrole_${role}`,
+            label: `🎭 ${role}`,
+            remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessDotaFilter.roles.delete(role); drawGuessModal(true, y); },
+          });
         });
-      });
-      [...guessDotaFilter.complexities].sort((a, b) => a - b).forEach((c) => {
-        guessTags.push({
-          id: `gdcomp_${c}`,
-          label: `⭐ ${"★".repeat(c)}${"☆".repeat(3 - c)}`,
-          remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessDotaFilter.complexities.delete(c); drawGuessModal(true, y); },
+        [...guessDotaFilter.complexities].sort((a, b) => a - b).forEach((c) => {
+          guessTags.push({
+            id: `gdcomp_${c}`,
+            label: `⭐ ${"★".repeat(c)}${"☆".repeat(3 - c)}`,
+            remove: () => { const y = scrollEl ? scrollEl.scrollTop : 0; guessDotaFilter.complexities.delete(c); drawGuessModal(true, y); },
+          });
         });
-      });
+      }
     }
     mountDeckScrollHelpers({ scrollContainer: scrollEl, hostParent: cardHost, tags: guessTags, requireConfirm: false, insideModal: true });
     if (scrollToTopAfter && scrollEl && prevY > 2) {
@@ -3872,9 +4061,16 @@ function openSpyGuessModal() {
       smoothScrollToTop(scrollEl, 340);
     }
     const applyGuessUpdate = () => {
-      const sorted = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup, guessCrElixirs, guessCrArenas, guessMcTab, guessDotaAttr, guessDotaFilter, guessDotaTab, guessDotaItemCat);
+      const sorted = getSortedDeckCards(query, sortMode, state.hsFilter, guessTab, guessLocGroup, guessCrElixirs, guessCrArenas, guessMcTab, guessDotaAttr, guessDotaFilter, guessDotaTab, guessDotaItemCat, guessDotaItemPrice);
       flipReorderDeckGrid(gridEl, sorted, sortMode, scrollEl);
     };
+    const gDotaPriceBtn = document.getElementById("guess-dota-price-btn");
+    if (gDotaPriceBtn) {
+      gDotaPriceBtn.onclick = () => {
+        const y = scrollEl ? scrollEl.scrollTop : 0;
+        openDotaItemPriceModal(guessDotaItemPrice, (reset) => drawGuessModal(reset, y));
+      };
+    }
     const gdTabBar = document.getElementById("gdtab-bar");
     if (gdTabBar) {
       gdTabBar.onclick = (e) => {
@@ -4566,8 +4762,6 @@ function renderHome() {
       </div>
       <h1 class="hero-title">${tr("ШПИОН", "SPY")}</h1>
       <p class="hero-sub">${tr(`Вычислите шпиона среди игроков, описывая загаданный объект ${cTitle}.`, `Find the spy among players by giving clues about the secret ${cTitle} pick.`)}</p>
-
-      ${cat.isDota ? renderDotaVoiceBarHtml("home-dvoice-bar") : ""}
 
       <p class="eyebrow">${tr("Выберите режим", "Choose Mode")}</p>
 
@@ -5679,7 +5873,7 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
       : cat.isDota
         ? isDotaItems
           ? `${renderDotaItemCatBarHtml("dicat-deck-bar", state.dotaItemCat)}${renderSortButtonsHtml(DOTA_ITEM_SORT_MODES, state.deckSort, "dsort")}`
-          : `${renderDotaVoiceBarHtml("deck-dvoice-bar")}${renderDotaAttrBarHtml("dattr-deck-bar", state.dotaAttr)}${renderSortButtonsHtml(cat.sortModes, state.deckSort, "dsort")}`
+          : `${renderDotaAttrBarHtml("dattr-deck-bar", state.dotaAttr)}${renderSortButtonsHtml(cat.sortModes, state.deckSort, "dsort")}`
         : !cat.isHearthstone
         ? renderSortButtonsHtml(cat.sortModes, state.deckSort, "dsort")
         : state.hsPoolTab === "bg"
@@ -5707,7 +5901,9 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
             ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(searchPh)}" value="${esc(state.deckSearch)}" />${renderHsFilterToggleBtnHtml("deck-hs-filter-btn", state.hsPoolTab, state.hsFilterOpen)}</div>`
             : cat.isDota && !isDotaItems
               ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(searchPh)}" value="${esc(state.deckSearch)}" />${renderDotaFilterBtnHtml("deck-dota-filter-btn", state.dotaFilter, state.dotaFilterOpen)}</div>`
-              : `<input class="input" id="deck-search" placeholder="${esc(searchPh)}" value="${esc(state.deckSearch)}" />`
+              : cat.isDota && isDotaItems
+                ? `<div class="search-filter-row"><input class="input" id="deck-search" placeholder="${esc(searchPh)}" value="${esc(state.deckSearch)}" />${renderDotaItemPriceBtnHtml("deck-dota-price-btn", state.dotaItemPrice)}</div>`
+                : `<input class="input" id="deck-search" placeholder="${esc(searchPh)}" value="${esc(state.deckSearch)}" />`
       }
       ${cat.hasElixir && state.crFilterOpen ? renderCrFilterDrawerHtml("deck-crf-bar", state.crElixirFilter, state.crArenaFilter) : ""}
       ${cat.isDota && !isDotaItems && state.dotaFilterOpen ? renderDotaFilterDrawerHtml("deck-df-bar", state.dotaFilter) : ""}
@@ -5814,13 +6010,10 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
         renderDeck();
       };
     }
-    const deckVoiceBar = document.getElementById("deck-dvoice-bar");
-    if (deckVoiceBar) {
-      deckVoiceBar.onclick = (e) => {
-        const btn = e.target.closest("[data-dvoice]");
-        if (!btn) return;
-        setDotaVoiceLang(btn.dataset.dvoice);
-        renderDeck();
+    const deckDotaPriceBtn = document.getElementById("deck-dota-price-btn");
+    if (deckDotaPriceBtn) {
+      deckDotaPriceBtn.onclick = () => {
+        openDotaItemPriceModal(state.dotaItemPrice, (reset) => (reset ? rerenderDeckTop() : renderDeck()));
       };
     }
     const dicatBar = document.getElementById("dicat-deck-bar");

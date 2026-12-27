@@ -1034,14 +1034,106 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   background: rgba(5, 5, 7, 0.55);
 }
 .deck-item img.dota-art {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
+  object-position: center 20%;
   border-radius: 10px;
 }
 .deck-item img.dota-item-art {
   aspect-ratio: 11 / 8;
   object-fit: cover;
   border-radius: 10px;
+}
+.deck-art-wrap {
+  position: relative;
+  width: 100%;
+}
+.dota-card-vcorner {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+.dota-cvb {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  line-height: 1;
+  padding: 2.5px 4px;
+  border-radius: 5px;
+  background: rgba(5, 5, 7, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  color: rgba(255, 255, 255, 0.72);
+}
+.dota-cvb.on {
+  background: rgba(16, 48, 28, 0.92);
+  border-color: rgba(74, 222, 128, 0.85);
+  color: #86efac;
+}
+.dota-cvb.off {
+  background: rgba(48, 14, 16, 0.86);
+  border-color: rgba(239, 83, 80, 0.50);
+  color: rgba(255, 138, 128, 0.75);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.brawl-kit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(5, 5, 7, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  text-align: left;
+  margin-top: 8px;
+}
+.brawl-kit-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.brawl-kit-head img {
+  width: 34px !important;
+  height: 34px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  border-radius: 8px !important;
+  flex-shrink: 0;
+}
+.brawl-kit-desc {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e6e6f0;
+  line-height: 1.42;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.dota-price-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.dota-price-preset {
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--subtle-border);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dota-price-preset.active {
+  background: rgba(232, 200, 114, 0.18);
+  border-color: var(--gold);
+  color: var(--gold);
 }
 .ability-fallback-badge {
   width: 46px;

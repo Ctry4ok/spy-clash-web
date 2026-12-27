@@ -26,19 +26,19 @@
         "value": "6150 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+35"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+30"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+15"
       },
       {
-        "label": "$attack_range_melee",
+        "label": "Дальность атаки (ближ.)",
         "value": "+25"
       },
       {
@@ -60,19 +60,19 @@
         "value": "6150 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+35"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+30"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+15"
       },
       {
-        "label": "$attack_range_melee",
+        "label": "Melee Attack Range",
         "value": "+25"
       },
       {
@@ -142,11 +142,11 @@
         "value": "3000 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+250"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+300"
       },
       {
@@ -168,11 +168,11 @@
         "value": "3000 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+250"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+300"
       },
       {
@@ -212,15 +212,15 @@
         "value": "2100 🪙"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+300"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+2.5"
       },
       {
-        "label": "$cast_range",
+        "label": "Дальность применения",
         "value": "+200"
       }
     ],
@@ -234,15 +234,15 @@
         "value": "2100 🪙"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+300"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+2.5"
       },
       {
-        "label": "$cast_range",
+        "label": "Cast Range",
         "value": "+200"
       }
     ]
@@ -274,15 +274,15 @@
         "value": "4200 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+10"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+175"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+175"
       }
     ],
@@ -296,15 +296,15 @@
         "value": "4200 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+10"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+175"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+175"
       }
     ]
@@ -374,7 +374,7 @@
         "value": "6800 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+25"
       },
       {
@@ -392,7 +392,7 @@
         "value": "6800 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+25"
       },
       {
@@ -428,15 +428,15 @@
         "value": "1500 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+50"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+0.2"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+150"
       },
       {
@@ -454,15 +454,15 @@
         "value": "1500 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+50"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+0.2"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+150"
       },
       {
@@ -498,19 +498,19 @@
         "value": "2500 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+15"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+25"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+6"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+5"
       }
     ],
@@ -524,19 +524,19 @@
         "value": "2500 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+15"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+25"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+6"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+5"
       }
     ]
@@ -568,11 +568,11 @@
         "value": "5125 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+30"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+10"
       }
     ],
@@ -586,11 +586,11 @@
         "value": "5125 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+30"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+10"
       }
     ]
@@ -660,7 +660,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+6"
       }
     ],
@@ -674,7 +674,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+6"
       }
     ]
@@ -706,15 +706,15 @@
         "value": "3900 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+50"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+7.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+2.8"
       },
       {
@@ -732,15 +732,15 @@
         "value": "3900 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+50"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+7.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+2.8"
       },
       {
@@ -776,7 +776,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+6"
       }
     ],
@@ -790,7 +790,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+6"
       }
     ]
@@ -822,11 +822,11 @@
         "value": "4050 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+10"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+24"
       },
       {
@@ -848,11 +848,11 @@
         "value": "4050 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+10"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+24"
       },
       {
@@ -892,11 +892,11 @@
         "value": "2350 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+15"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+7"
       },
       {
@@ -918,11 +918,11 @@
         "value": "2350 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+15"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+7"
       },
       {
@@ -962,7 +962,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+10"
       }
     ],
@@ -976,7 +976,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+10"
       }
     ]
@@ -1008,7 +1008,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+9"
       }
     ],
@@ -1022,7 +1022,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+9"
       }
     ]
@@ -1100,7 +1100,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+35"
       }
     ],
@@ -1114,7 +1114,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+35"
       }
     ]
@@ -1146,7 +1146,7 @@
         "value": "50 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+50"
       },
       {
@@ -1164,7 +1164,7 @@
         "value": "50 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+50"
       },
       {
@@ -1200,15 +1200,15 @@
         "value": "925 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+100"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1.2"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+8"
       },
       {
@@ -1226,15 +1226,15 @@
         "value": "925 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+100"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1.2"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+8"
       },
       {
@@ -1270,19 +1270,19 @@
         "value": "4700 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+625"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+450"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+15"
       },
       {
-        "label": "$spell_lifesteal",
+        "label": "Вампиризм заклинаниями",
         "value": "+20%"
       },
       {
@@ -1300,19 +1300,19 @@
         "value": "4700 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+625"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+450"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+15"
       },
       {
-        "label": "$spell_lifesteal",
+        "label": "Spell Lifesteal",
         "value": "+20%"
       },
       {
@@ -1348,19 +1348,19 @@
         "value": "6250 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+25"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+70"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+4"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+20"
       },
       {
@@ -1382,19 +1382,19 @@
         "value": "6250 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+25"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+70"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+4"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+20"
       },
       {
@@ -1480,15 +1480,15 @@
         "value": "4225 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+8"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+65"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+18"
       },
       {
@@ -1506,15 +1506,15 @@
         "value": "4225 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+8"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+65"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+18"
       },
       {
@@ -1550,7 +1550,7 @@
         "value": "500 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+45"
       }
     ],
@@ -1564,7 +1564,7 @@
         "value": "500 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+45"
       }
     ]
@@ -1596,7 +1596,7 @@
         "value": "2500 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+90"
       },
       {
@@ -1614,7 +1614,7 @@
         "value": "2500 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+90"
       },
       {
@@ -1696,23 +1696,23 @@
         "value": "505 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+5"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+2"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+2"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+0.8"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+50"
       }
     ],
@@ -1726,23 +1726,23 @@
         "value": "505 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+5"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+2"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+2"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+0.8"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+50"
       }
     ]
@@ -1820,7 +1820,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+15"
       }
     ],
@@ -1834,7 +1834,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+15"
       }
     ]
@@ -1866,7 +1866,7 @@
         "value": "425 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+2"
       }
     ],
@@ -1880,7 +1880,7 @@
         "value": "425 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+2"
       }
     ]
@@ -1912,19 +1912,19 @@
         "value": "5000 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+30"
       },
       {
-        "label": "$evasion",
+        "label": "Уклонение",
         "value": "+30%"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+30"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+30"
       }
     ],
@@ -1938,19 +1938,19 @@
         "value": "5000 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+30"
       },
       {
-        "label": "$evasion",
+        "label": "Evasion",
         "value": "+30%"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+30"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+30"
       }
     ]
@@ -1982,27 +1982,27 @@
         "value": "5400 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+8"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+8"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+20"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+175"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+6"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+3"
       },
       {
@@ -2024,27 +2024,27 @@
         "value": "5400 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+8"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+8"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+20"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+175"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+6"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+3"
       },
       {
@@ -2122,7 +2122,7 @@
         "value": "500 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+4"
       }
     ],
@@ -2136,7 +2136,7 @@
         "value": "500 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+4"
       }
     ]
@@ -2168,7 +2168,7 @@
         "value": "900 🪙"
       },
       {
-        "label": "$aoe_bonus",
+        "label": "Радиус способностей",
         "value": "+40"
       }
     ],
@@ -2182,7 +2182,7 @@
         "value": "900 🪙"
       },
       {
-        "label": "$aoe_bonus",
+        "label": "AoE Radius",
         "value": "+40"
       }
     ]
@@ -2260,7 +2260,7 @@
         "value": "155 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+2"
       }
     ],
@@ -2274,7 +2274,7 @@
         "value": "155 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+2"
       }
     ]
@@ -2344,7 +2344,7 @@
         "value": "1350 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+20"
       }
     ],
@@ -2358,7 +2358,7 @@
         "value": "1350 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+20"
       }
     ]
@@ -2390,7 +2390,7 @@
         "value": "900 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Сопротивление магии",
         "value": "+18%"
       }
     ],
@@ -2404,7 +2404,7 @@
         "value": "900 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Magic Resistance",
         "value": "+18%"
       }
     ]
@@ -2474,15 +2474,15 @@
         "value": "2600 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Сопротивление магии",
         "value": "+12%"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+5"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+250"
       }
     ],
@@ -2496,15 +2496,15 @@
         "value": "2600 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Magic Resistance",
         "value": "+12%"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+5"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+250"
       }
     ]
@@ -2536,15 +2536,15 @@
         "value": "1200 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+2"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+7"
       }
     ],
@@ -2558,15 +2558,15 @@
         "value": "1200 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+2"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+7"
       }
     ]
@@ -2598,15 +2598,15 @@
         "value": "4800 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+6"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+450"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+450"
       },
       {
@@ -2624,15 +2624,15 @@
         "value": "4800 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+6"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+450"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+450"
       },
       {
@@ -2668,15 +2668,15 @@
         "value": "3725 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+250"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+9"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+5"
       },
       {
@@ -2698,15 +2698,15 @@
         "value": "3725 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+250"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+9"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+5"
       },
       {
@@ -2800,7 +2800,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+4"
       }
     ],
@@ -2814,7 +2814,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+4"
       }
     ]
@@ -2846,7 +2846,7 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+32"
       }
     ],
@@ -2860,7 +2860,7 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+32"
       }
     ]
@@ -2892,7 +2892,7 @@
         "value": "5200 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+88"
       }
     ],
@@ -2906,7 +2906,7 @@
         "value": "5200 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+88"
       }
     ]
@@ -2938,19 +2938,19 @@
         "value": "3000 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+6 / 7 / 8 / 9 / 10"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+200 / 210 / 220 / 230 / 240"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+350 / 375 / 400 / 425 / 450"
       },
       {
-        "label": "$cast_range",
+        "label": "Дальность применения",
         "value": "+60 / 90 / 120 / 150 / 180"
       },
       {
@@ -2972,19 +2972,19 @@
         "value": "3000 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+6 / 7 / 8 / 9 / 10"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+200 / 210 / 220 / 230 / 240"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+350 / 375 / 400 / 425 / 450"
       },
       {
-        "label": "$cast_range",
+        "label": "Cast Range",
         "value": "+60 / 90 / 120 / 150 / 180"
       },
       {
@@ -3116,7 +3116,7 @@
         "value": "2200 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+40"
       }
     ],
@@ -3130,7 +3130,7 @@
         "value": "2200 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+40"
       }
     ]
@@ -3162,7 +3162,7 @@
         "value": "3500 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+55"
       }
     ],
@@ -3176,7 +3176,7 @@
         "value": "3500 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+55"
       }
     ]
@@ -3246,7 +3246,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+6"
       }
     ],
@@ -3260,7 +3260,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+6"
       }
     ]
@@ -3292,11 +3292,11 @@
         "value": "2500 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+15"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+10"
       },
       {
@@ -3318,11 +3318,11 @@
         "value": "2500 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+15"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+10"
       },
       {
@@ -3362,11 +3362,11 @@
         "value": "6100 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+40"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+10"
       },
       {
@@ -3388,11 +3388,11 @@
         "value": "6100 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+40"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+10"
       },
       {
@@ -3432,7 +3432,7 @@
         "value": "5600 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+100"
       },
       {
@@ -3450,7 +3450,7 @@
         "value": "5600 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+100"
       },
       {
@@ -3524,19 +3524,19 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+15"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+10"
       },
       {
-        "label": "$attack_range",
+        "label": "Дальность атаки",
         "value": "+130"
       },
       {
-        "label": "$attack_range_melee",
+        "label": "Дальность атаки (ближ.)",
         "value": "+25"
       }
     ],
@@ -3550,19 +3550,19 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+15"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+10"
       },
       {
-        "label": "$attack_range",
+        "label": "Attack Range",
         "value": "+130"
       },
       {
-        "label": "$attack_range_melee",
+        "label": "Melee Attack Range",
         "value": "+25"
       }
     ]
@@ -3594,7 +3594,7 @@
         "value": "1625 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+8"
       },
       {
@@ -3612,7 +3612,7 @@
         "value": "1625 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+8"
       },
       {
@@ -3694,7 +3694,7 @@
         "value": "2800 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+25"
       }
     ],
@@ -3708,7 +3708,7 @@
         "value": "2800 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+25"
       }
     ]
@@ -3740,15 +3740,15 @@
         "value": "2700 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+20"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+15"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1.8"
       },
       {
@@ -3766,15 +3766,15 @@
         "value": "2700 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+20"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+15"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1.8"
       },
       {
@@ -3810,7 +3810,7 @@
         "value": "65 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+0.4"
       }
     ],
@@ -3824,7 +3824,7 @@
         "value": "65 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+0.4"
       }
     ]
@@ -3894,7 +3894,7 @@
         "value": "800 🪙"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+250"
       }
     ],
@@ -3908,7 +3908,7 @@
         "value": "800 🪙"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+250"
       }
     ]
@@ -3940,19 +3940,19 @@
         "value": "1775 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1.5"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+3"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+6"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+150"
       },
       {
@@ -3970,19 +3970,19 @@
         "value": "1775 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1.5"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+3"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+6"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+150"
       },
       {
@@ -4018,15 +4018,15 @@
         "value": "3900 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Сопротивление магии",
         "value": "+20%"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+10"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+250"
       }
     ],
@@ -4040,15 +4040,15 @@
         "value": "3900 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Magic Resistance",
         "value": "+20%"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+10"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+250"
       }
     ]
@@ -4080,7 +4080,7 @@
         "value": "5200 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+25"
       },
       {
@@ -4102,7 +4102,7 @@
         "value": "5200 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+25"
       },
       {
@@ -4142,15 +4142,15 @@
         "value": "2600 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+10"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+2.5"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+20"
       },
       {
@@ -4172,15 +4172,15 @@
         "value": "2600 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+10"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+2.5"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+20"
       },
       {
@@ -4220,7 +4220,7 @@
         "value": "5900 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+32"
       }
     ],
@@ -4234,7 +4234,7 @@
         "value": "5900 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+32"
       }
     ]
@@ -4266,7 +4266,7 @@
         "value": "65 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+2"
       },
       {
@@ -4284,7 +4284,7 @@
         "value": "65 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+2"
       },
       {
@@ -4320,15 +4320,15 @@
         "value": "1125 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+200"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1.8"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+14"
       }
     ],
@@ -4342,15 +4342,15 @@
         "value": "1125 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+200"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1.8"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+14"
       }
     ]
@@ -4382,7 +4382,7 @@
         "value": "250 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+125"
       }
     ],
@@ -4396,7 +4396,7 @@
         "value": "250 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+125"
       }
     ]
@@ -4428,11 +4428,11 @@
         "value": "2200 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+10"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+175"
       },
       {
@@ -4454,11 +4454,11 @@
         "value": "2200 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+10"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+175"
       },
       {
@@ -4498,7 +4498,7 @@
         "value": "140 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+3"
       }
     ],
@@ -4512,7 +4512,7 @@
         "value": "140 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+3"
       }
     ]
@@ -4590,7 +4590,7 @@
         "value": "1500 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+5"
       },
       {
@@ -4608,7 +4608,7 @@
         "value": "1500 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+5"
       },
       {
@@ -4690,19 +4690,19 @@
         "value": "4650 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+450"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+200"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+20"
       },
       {
-        "label": "$aoe_bonus",
+        "label": "Радиус способностей",
         "value": "+60"
       },
       {
@@ -4724,19 +4724,19 @@
         "value": "4650 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+450"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+200"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+20"
       },
       {
-        "label": "$aoe_bonus",
+        "label": "AoE Radius",
         "value": "+60"
       },
       {
@@ -4776,7 +4776,7 @@
         "value": "2150 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Сопротивление магии",
         "value": "+20%"
       },
       {
@@ -4798,7 +4798,7 @@
         "value": "2150 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Magic Resistance",
         "value": "+20%"
       },
       {
@@ -4838,7 +4838,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+20"
       }
     ],
@@ -4852,7 +4852,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+20"
       }
     ]
@@ -4884,19 +4884,19 @@
         "value": "4350 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+55"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+5"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+150"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1"
       },
       {
@@ -4914,19 +4914,19 @@
         "value": "4350 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+55"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+5"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+150"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1"
       },
       {
@@ -5008,7 +5008,7 @@
         "value": "2200 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+40"
       }
     ],
@@ -5022,7 +5022,7 @@
         "value": "2200 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+40"
       }
     ]
@@ -5092,23 +5092,23 @@
         "value": "4700 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+25"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+30"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+15"
       },
       {
-        "label": "$attack_range_melee",
+        "label": "Дальность атаки (ближ.)",
         "value": "+25"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+2.5"
       },
       {
@@ -5130,23 +5130,23 @@
         "value": "4700 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+25"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+30"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+15"
       },
       {
-        "label": "$attack_range_melee",
+        "label": "Melee Attack Range",
         "value": "+25"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+2.5"
       },
       {
@@ -5186,7 +5186,7 @@
         "value": "425 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+0.5"
       }
     ],
@@ -5200,7 +5200,7 @@
         "value": "425 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+0.5"
       }
     ]
@@ -5270,7 +5270,7 @@
         "value": "5300 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+40"
       },
       {
@@ -5288,7 +5288,7 @@
         "value": "5300 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+40"
       },
       {
@@ -5324,15 +5324,15 @@
         "value": "2400 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+12"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+4.5"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+4.5"
       },
       {
@@ -5354,15 +5354,15 @@
         "value": "2400 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+12"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+4.5"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+4.5"
       },
       {
@@ -5402,11 +5402,11 @@
         "value": "975 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+4"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+4"
       }
     ],
@@ -5420,11 +5420,11 @@
         "value": "975 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+4"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+4"
       }
     ]
@@ -5456,15 +5456,15 @@
         "value": "2550 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+6"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+6"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+6"
       },
       {
@@ -5486,15 +5486,15 @@
         "value": "2550 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+6"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+6"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+6"
       },
       {
@@ -5572,15 +5572,15 @@
         "value": "5650 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+21"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+7"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+7"
       },
       {
@@ -5602,15 +5602,15 @@
         "value": "5650 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+21"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+7"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+7"
       },
       {
@@ -5650,7 +5650,7 @@
         "value": "2250 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+7"
       },
       {
@@ -5668,7 +5668,7 @@
         "value": "2250 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+7"
       },
       {
@@ -5704,23 +5704,23 @@
         "value": "4550 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+15"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+200"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+20"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+15"
       },
       {
-        "label": "$attack_range",
+        "label": "Дальность атаки",
         "value": "+130"
       },
       {
@@ -5742,23 +5742,23 @@
         "value": "4550 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+15"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+200"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+20"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+15"
       },
       {
-        "label": "$attack_range",
+        "label": "Attack Range",
         "value": "+130"
       },
       {
@@ -5798,19 +5798,19 @@
         "value": "5900 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+15"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+30"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+25"
       },
       {
-        "label": "$attack_range",
+        "label": "Дальность атаки",
         "value": "+150"
       }
     ],
@@ -5824,19 +5824,19 @@
         "value": "5900 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+15"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+30"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+25"
       },
       {
-        "label": "$attack_range",
+        "label": "Attack Range",
         "value": "+150"
       }
     ]
@@ -5868,7 +5868,7 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+60"
       }
     ],
@@ -5882,7 +5882,7 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+60"
       }
     ]
@@ -5960,7 +5960,7 @@
         "value": "225 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+0.6"
       },
       {
@@ -5978,7 +5978,7 @@
         "value": "225 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+0.6"
       },
       {
@@ -6014,7 +6014,7 @@
         "value": "55 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+1"
       }
     ],
@@ -6028,7 +6028,7 @@
         "value": "55 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+1"
       }
     ]
@@ -6144,7 +6144,7 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+16"
       },
       {
@@ -6166,7 +6166,7 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+16"
       },
       {
@@ -6206,11 +6206,11 @@
         "value": "4000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+16"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+16"
       },
       {
@@ -6226,7 +6226,7 @@
         "value": "+10%"
       },
       {
-        "label": "$restoration_amp",
+        "label": "Усиление лечения",
         "value": "+20%"
       },
       {
@@ -6244,11 +6244,11 @@
         "value": "4000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+16"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+16"
       },
       {
@@ -6264,7 +6264,7 @@
         "value": "+10%"
       },
       {
-        "label": "$restoration_amp",
+        "label": "Heal & Regen Amp",
         "value": "+20%"
       },
       {
@@ -6300,23 +6300,23 @@
         "value": "5600 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+450"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+450"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+8"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+7"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+3"
       },
       {
@@ -6334,23 +6334,23 @@
         "value": "5600 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+450"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+450"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+8"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+7"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+3"
       },
       {
@@ -6386,15 +6386,15 @@
         "value": "4800 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+17"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+6.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+4.2"
       },
       {
@@ -6412,15 +6412,15 @@
         "value": "4800 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+17"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+6.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+4.2"
       },
       {
@@ -6456,19 +6456,19 @@
         "value": "3850 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+10"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+6.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+4"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+250"
       },
       {
@@ -6490,19 +6490,19 @@
         "value": "3850 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+10"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+6.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+4"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+250"
       },
       {
@@ -6542,11 +6542,11 @@
         "value": "2950 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+25"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+25"
       }
     ],
@@ -6560,11 +6560,11 @@
         "value": "2950 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+25"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+25"
       }
     ]
@@ -6596,19 +6596,19 @@
         "value": "3100 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Сопротивление магии",
         "value": "+18%"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+5.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+2.5"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+12"
       }
     ],
@@ -6622,19 +6622,19 @@
         "value": "3100 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Magic Resistance",
         "value": "+18%"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+5.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+2.5"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+12"
       }
     ]
@@ -6712,7 +6712,7 @@
         "value": "460 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+3"
       },
       {
@@ -6730,7 +6730,7 @@
         "value": "460 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+3"
       },
       {
@@ -6812,23 +6812,23 @@
         "value": "4550 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+10"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+26"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+10"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+15"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+6%"
       },
       {
@@ -6850,23 +6850,23 @@
         "value": "4550 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+10"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+26"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+10"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+15"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+6%"
       },
       {
@@ -6906,7 +6906,7 @@
         "value": "140 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+3"
       }
     ],
@@ -6920,7 +6920,7 @@
         "value": "140 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+3"
       }
     ]
@@ -6952,15 +6952,15 @@
         "value": "1800 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+15"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+10"
       },
       {
-        "label": "$lifesteal",
+        "label": "Вампиризм",
         "value": "+22%"
       },
       {
@@ -6982,15 +6982,15 @@
         "value": "1800 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+15"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+10"
       },
       {
-        "label": "$lifesteal",
+        "label": "Lifesteal",
         "value": "+22%"
       },
       {
@@ -7030,7 +7030,7 @@
         "value": "1775 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+5"
       },
       {
@@ -7052,7 +7052,7 @@
         "value": "1775 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+5"
       },
       {
@@ -7138,15 +7138,15 @@
         "value": "2750 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+6"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+6"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+22"
       },
       {
@@ -7176,15 +7176,15 @@
         "value": "2750 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+6"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+6"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+22"
       },
       {
@@ -7232,7 +7232,7 @@
         "value": "1600 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+24"
       }
     ],
@@ -7246,7 +7246,7 @@
         "value": "1600 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+24"
       }
     ]
@@ -7278,11 +7278,11 @@
         "value": "5500 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+25"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+90"
       },
       {
@@ -7304,11 +7304,11 @@
         "value": "5500 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+25"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+90"
       },
       {
@@ -7348,11 +7348,11 @@
         "value": "5000 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+55"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+50"
       }
     ],
@@ -7366,11 +7366,11 @@
         "value": "5000 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+55"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+50"
       }
     ]
@@ -7402,7 +7402,7 @@
         "value": "4000 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+140"
       },
       {
@@ -7420,7 +7420,7 @@
         "value": "4000 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+140"
       },
       {
@@ -7456,7 +7456,7 @@
         "value": "900 🪙"
       },
       {
-        "label": "$lifesteal",
+        "label": "Вампиризм",
         "value": "+18%"
       }
     ],
@@ -7470,7 +7470,7 @@
         "value": "900 🪙"
       },
       {
-        "label": "$lifesteal",
+        "label": "Lifesteal",
         "value": "+18%"
       }
     ]
@@ -7502,7 +7502,7 @@
         "value": "2800 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+25"
       }
     ],
@@ -7516,7 +7516,7 @@
         "value": "2800 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+25"
       }
     ]
@@ -7548,23 +7548,23 @@
         "value": "505 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+5"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+2"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+2"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+60"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1"
       }
     ],
@@ -7578,23 +7578,23 @@
         "value": "505 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+5"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+2"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+2"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+60"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1"
       }
     ]
@@ -7626,11 +7626,11 @@
         "value": "4350 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+75"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+10"
       },
       {
@@ -7656,11 +7656,11 @@
         "value": "4350 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+75"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+10"
       },
       {
@@ -7704,15 +7704,15 @@
         "value": "1625 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+10"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+35"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1.2"
       }
     ],
@@ -7726,15 +7726,15 @@
         "value": "1625 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+10"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+35"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1.2"
       }
     ]
@@ -7766,15 +7766,15 @@
         "value": "50 🪙"
       },
       {
-        "label": "Радиус обзора observer ward",
+        "label": "Радиус обзора Observer Ward",
         "value": "1600"
       },
       {
-        "label": "Длительность observer ward (в мин.)",
+        "label": "Длительность Observer Ward (в мин.)",
         "value": "6"
       },
       {
-        "label": "Длительность sentry ward (в мин.)",
+        "label": "Длительность Sentry Ward (в мин.)",
         "value": "8"
       },
       {
@@ -7874,19 +7874,19 @@
         "value": "5100 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+450"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+450"
       },
       {
-        "label": "$cooldown_reduction",
+        "label": "Снижение перезарядки",
         "value": "+20%"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+6"
       }
     ],
@@ -7900,19 +7900,19 @@
         "value": "5100 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+450"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+450"
       },
       {
-        "label": "$cooldown_reduction",
+        "label": "Cooldown Reduction",
         "value": "+20%"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+6"
       }
     ]
@@ -7944,7 +7944,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+10"
       }
     ],
@@ -7958,7 +7958,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+10"
       }
     ]
@@ -8028,7 +8028,7 @@
         "value": "880 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+7"
       }
     ],
@@ -8042,7 +8042,7 @@
         "value": "880 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+7"
       }
     ]
@@ -8158,19 +8158,19 @@
         "value": "3275 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+35"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+20"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+2.5"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+12"
       },
       {
@@ -8192,19 +8192,19 @@
         "value": "3275 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+35"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+20"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+2.5"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+12"
       },
       {
@@ -8244,7 +8244,7 @@
         "value": "6800 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+25"
       },
       {
@@ -8262,7 +8262,7 @@
         "value": "6800 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+25"
       },
       {
@@ -8298,23 +8298,23 @@
         "value": "5975 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+40"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+40"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+7"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1.5"
       },
       {
-        "label": "$projectile_speed",
+        "label": "Скорость снарядов",
         "value": "+300"
       },
       {
@@ -8332,23 +8332,23 @@
         "value": "5975 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+40"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+40"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+7"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1.5"
       },
       {
-        "label": "$projectile_speed",
+        "label": "Projectile Speed",
         "value": "+300"
       },
       {
@@ -8422,15 +8422,15 @@
         "value": "1250 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+3"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+175"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+175"
       },
       {
@@ -8452,15 +8452,15 @@
         "value": "1250 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+3"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+175"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+175"
       },
       {
@@ -8500,11 +8500,11 @@
         "value": "1400 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+5.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+2.2"
       }
     ],
@@ -8518,11 +8518,11 @@
         "value": "1400 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+5.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+2.2"
       }
     ]
@@ -8562,11 +8562,11 @@
         "value": "+55"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+15"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+4"
       },
       {
@@ -8592,11 +8592,11 @@
         "value": "+55"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+15"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+4"
       },
       {
@@ -8632,15 +8632,15 @@
         "value": "2600 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+6"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+5.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+2.2"
       },
       {
@@ -8658,15 +8658,15 @@
         "value": "2600 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+6"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+5.5"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+2.2"
       },
       {
@@ -8702,11 +8702,11 @@
         "value": "3725 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+14"
       },
       {
-        "label": "$spell_resist",
+        "label": "Сопротивление магии",
         "value": "+20%"
       },
       {
@@ -8728,11 +8728,11 @@
         "value": "3725 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+14"
       },
       {
-        "label": "$spell_resist",
+        "label": "Magic Resistance",
         "value": "+20%"
       },
       {
@@ -8772,7 +8772,7 @@
         "value": "1400 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+10"
       }
     ],
@@ -8786,7 +8786,7 @@
         "value": "1400 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+10"
       }
     ]
@@ -8818,11 +8818,11 @@
         "value": "1200 🪙"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+175"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+175"
       }
     ],
@@ -8836,11 +8836,11 @@
         "value": "1200 🪙"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+175"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+175"
       }
     ]
@@ -8880,11 +8880,11 @@
         "value": "+55"
       },
       {
-        "label": "$selected_attrib",
+        "label": "К выбранному атрибуту",
         "value": "+10"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+25"
       }
     ],
@@ -8906,11 +8906,11 @@
         "value": "+55"
       },
       {
-        "label": "$selected_attrib",
+        "label": "Selected Attribute",
         "value": "+10"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+25"
       }
     ]
@@ -9072,11 +9072,11 @@
         "value": "4700 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+55"
       },
       {
-        "label": "$evasion",
+        "label": "Уклонение",
         "value": "+25%"
       }
     ],
@@ -9090,11 +9090,11 @@
         "value": "4700 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+55"
       },
       {
-        "label": "$evasion",
+        "label": "Evasion",
         "value": "+25%"
       }
     ]
@@ -9164,7 +9164,7 @@
         "value": "2800 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+25"
       }
     ],
@@ -9178,7 +9178,7 @@
         "value": "2800 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+25"
       }
     ]
@@ -9210,11 +9210,11 @@
         "value": "5000 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+14"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+7"
       },
       {
@@ -9236,11 +9236,11 @@
         "value": "5000 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+14"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+7"
       },
       {
@@ -9418,7 +9418,7 @@
         "value": "425 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+0.2"
       }
     ],
@@ -9432,7 +9432,7 @@
         "value": "425 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+0.2"
       }
     ]
@@ -9464,7 +9464,7 @@
         "value": "700 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+4.5"
       }
     ],
@@ -9478,7 +9478,7 @@
         "value": "700 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+4.5"
       }
     ]
@@ -9510,7 +9510,7 @@
         "value": "175 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+2"
       }
     ],
@@ -9524,7 +9524,7 @@
         "value": "175 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+2"
       }
     ]
@@ -9556,7 +9556,7 @@
         "value": "175 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+1.2"
       }
     ],
@@ -9570,7 +9570,7 @@
         "value": "175 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+1.2"
       }
     ]
@@ -9602,7 +9602,7 @@
         "value": "1700 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+12"
       }
     ],
@@ -9616,7 +9616,7 @@
         "value": "1700 🪙"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+12"
       }
     ]
@@ -9648,11 +9648,11 @@
         "value": "3800 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+8"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1"
       }
     ],
@@ -9666,11 +9666,11 @@
         "value": "3800 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+8"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1"
       }
     ]
@@ -9702,7 +9702,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+6"
       }
     ],
@@ -9716,7 +9716,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+6"
       }
     ]
@@ -9748,11 +9748,11 @@
         "value": "2250 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+15"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+275"
       },
       {
@@ -9774,11 +9774,11 @@
         "value": "2250 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+15"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+275"
       },
       {
@@ -9880,19 +9880,19 @@
         "value": "+55"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+40"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+30"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+10"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+5"
       }
     ],
@@ -9914,19 +9914,19 @@
         "value": "+55"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+40"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+30"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+10"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+5"
       }
     ]
@@ -9958,7 +9958,7 @@
         "value": "3400 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+55"
       }
     ],
@@ -9972,7 +9972,7 @@
         "value": "3400 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+55"
       }
     ]
@@ -10042,7 +10042,7 @@
         "value": "175 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+0.7"
       }
     ],
@@ -10056,7 +10056,7 @@
         "value": "175 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+0.7"
       }
     ]
@@ -10088,7 +10088,7 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+16"
       },
       {
@@ -10096,7 +10096,7 @@
         "value": "+25%"
       },
       {
-        "label": "$restoration_amp",
+        "label": "Усиление лечения",
         "value": "+16%"
       }
     ],
@@ -10110,7 +10110,7 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+16"
       },
       {
@@ -10118,7 +10118,7 @@
         "value": "+25%"
       },
       {
-        "label": "$restoration_amp",
+        "label": "Heal & Regen Amp",
         "value": "+16%"
       }
     ]
@@ -10150,11 +10150,11 @@
         "value": "4000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+16"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+16"
       },
       {
@@ -10162,7 +10162,7 @@
         "value": "+16%"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+20"
       },
       {
@@ -10170,7 +10170,7 @@
         "value": "+10%"
       },
       {
-        "label": "$restoration_amp",
+        "label": "Усиление лечения",
         "value": "+20%"
       },
       {
@@ -10188,11 +10188,11 @@
         "value": "4000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+16"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+16"
       },
       {
@@ -10200,7 +10200,7 @@
         "value": "+16%"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+20"
       },
       {
@@ -10208,7 +10208,7 @@
         "value": "+10%"
       },
       {
-        "label": "$restoration_amp",
+        "label": "Heal & Regen Amp",
         "value": "+20%"
       },
       {
@@ -10244,15 +10244,15 @@
         "value": "5050 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+25"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+25"
       },
       {
-        "label": "$lifesteal",
+        "label": "Вампиризм",
         "value": "+25%"
       },
       {
@@ -10270,15 +10270,15 @@
         "value": "5050 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+25"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+25"
       },
       {
-        "label": "$lifesteal",
+        "label": "Lifesteal",
         "value": "+25%"
       },
       {
@@ -10314,11 +10314,11 @@
         "value": "5200 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+30"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+8.5"
       },
       {
@@ -10340,11 +10340,11 @@
         "value": "5200 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+30"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+8.5"
       },
       {
@@ -10530,11 +10530,11 @@
         "value": "3250 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+25"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+35"
       },
       {
@@ -10556,11 +10556,11 @@
         "value": "3250 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+25"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+35"
       },
       {
@@ -10600,7 +10600,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Сопротивление магии",
         "value": "+10%"
       }
     ],
@@ -10614,7 +10614,7 @@
         "value": "450 🪙"
       },
       {
-        "label": "$spell_resist",
+        "label": "Magic Resistance",
         "value": "+10%"
       }
     ]
@@ -10646,11 +10646,11 @@
         "value": "4500 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+17"
       },
       {
-        "label": "$aoe_bonus",
+        "label": "Радиус способностей",
         "value": "+60"
       },
       {
@@ -10672,11 +10672,11 @@
         "value": "4500 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+17"
       },
       {
-        "label": "$aoe_bonus",
+        "label": "AoE Radius",
         "value": "+60"
       },
       {
@@ -10716,11 +10716,11 @@
         "value": "5700 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+70"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+35"
       },
       {
@@ -10742,11 +10742,11 @@
         "value": "5700 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+70"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+35"
       },
       {
@@ -10786,11 +10786,11 @@
         "value": "2875 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+30"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+10"
       },
       {
@@ -10808,11 +10808,11 @@
         "value": "2875 🪙"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+30"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+10"
       },
       {
@@ -10848,15 +10848,15 @@
         "value": "6000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+35"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+5"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+5"
       },
       {
@@ -10864,11 +10864,11 @@
         "value": "+25%"
       },
       {
-        "label": "$restoration_amp",
+        "label": "Усиление лечения",
         "value": "+20%"
       },
       {
-        "label": "$evasion",
+        "label": "Уклонение",
         "value": "+25%"
       },
       {
@@ -10890,15 +10890,15 @@
         "value": "6000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+35"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+5"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+5"
       },
       {
@@ -10906,11 +10906,11 @@
         "value": "+25%"
       },
       {
-        "label": "$restoration_amp",
+        "label": "Heal & Regen Amp",
         "value": "+20%"
       },
       {
-        "label": "$evasion",
+        "label": "Evasion",
         "value": "+25%"
       },
       {
@@ -10950,7 +10950,7 @@
         "value": "140 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+3"
       }
     ],
@@ -10964,7 +10964,7 @@
         "value": "140 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+3"
       }
     ]
@@ -11042,19 +11042,19 @@
         "value": "2575 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+7"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+25"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+200"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+200"
       },
       {
@@ -11076,19 +11076,19 @@
         "value": "2575 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+7"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+25"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+200"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+200"
       },
       {
@@ -11128,11 +11128,11 @@
         "value": "3000 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+425"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+425"
       }
     ],
@@ -11146,11 +11146,11 @@
         "value": "3000 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+425"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+425"
       }
     ]
@@ -11182,11 +11182,11 @@
         "value": "805 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+6"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+2"
       },
       {
@@ -11204,11 +11204,11 @@
         "value": "805 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+6"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+2"
       },
       {
@@ -11244,11 +11244,11 @@
         "value": "2550 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+15"
       },
       {
-        "label": "$damage",
+        "label": "Урон",
         "value": "+20"
       }
     ],
@@ -11262,11 +11262,11 @@
         "value": "2550 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+15"
       },
       {
-        "label": "$damage",
+        "label": "Attack Damage",
         "value": "+20"
       }
     ]
@@ -11336,15 +11336,15 @@
         "value": "2725 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1.8"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+10"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+2"
       },
       {
@@ -11362,15 +11362,15 @@
         "value": "2725 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1.8"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+10"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+2"
       },
       {
@@ -11406,7 +11406,7 @@
         "value": "950 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+7"
       }
     ],
@@ -11420,7 +11420,7 @@
         "value": "950 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+7"
       }
     ]
@@ -11452,7 +11452,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+10"
       }
     ],
@@ -11466,7 +11466,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+10"
       }
     ]
@@ -11498,15 +11498,15 @@
         "value": "6000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+24"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+24"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+40"
       },
       {
@@ -11536,15 +11536,15 @@
         "value": "6000 🪙"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+24"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+24"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+40"
       },
       {
@@ -11638,7 +11638,7 @@
         "value": "6800 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+25"
       },
       {
@@ -11656,7 +11656,7 @@
         "value": "6800 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+25"
       },
       {
@@ -11692,7 +11692,7 @@
         "value": "1300 🪙"
       },
       {
-        "label": "$evasion",
+        "label": "Уклонение",
         "value": "+15%"
       }
     ],
@@ -11706,7 +11706,7 @@
         "value": "1300 🪙"
       },
       {
-        "label": "$evasion",
+        "label": "Evasion",
         "value": "+15%"
       }
     ]
@@ -11814,7 +11814,7 @@
         "value": "1700 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+5"
       }
     ],
@@ -11828,7 +11828,7 @@
         "value": "1700 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+5"
       }
     ]
@@ -11914,11 +11914,11 @@
         "value": "900 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+65"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+14"
       },
       {
@@ -11936,11 +11936,11 @@
         "value": "900 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+65"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+14"
       },
       {
@@ -11976,7 +11976,7 @@
         "value": "2800 🪙"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+15"
       }
     ],
@@ -11990,7 +11990,7 @@
         "value": "2800 🪙"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+15"
       }
     ]
@@ -12022,15 +12022,15 @@
         "value": "875 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1"
       },
       {
-        "label": "$all",
+        "label": "Ко всем атрибутам",
         "value": "+2"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+2"
       },
       {
@@ -12048,15 +12048,15 @@
         "value": "875 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1"
       },
       {
-        "label": "$all",
+        "label": "All Attributes",
         "value": "+2"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+2"
       },
       {
@@ -12092,11 +12092,11 @@
         "value": "1700 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+250"
       },
       {
-        "label": "$hp_regen",
+        "label": "Восст. здоровья",
         "value": "+4.5"
       }
     ],
@@ -12110,11 +12110,11 @@
         "value": "1700 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+250"
       },
       {
-        "label": "$hp_regen",
+        "label": "Health Regen",
         "value": "+4.5"
       }
     ]
@@ -12146,15 +12146,15 @@
         "value": "1700 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+175"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+10"
       },
       {
-        "label": "$spell_lifesteal",
+        "label": "Вампиризм заклинаниями",
         "value": "+18%"
       },
       {
@@ -12176,15 +12176,15 @@
         "value": "1700 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+175"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+10"
       },
       {
-        "label": "$spell_lifesteal",
+        "label": "Spell Lifesteal",
         "value": "+18%"
       },
       {
@@ -12262,7 +12262,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$health",
+        "label": "Здоровье",
         "value": "+250"
       }
     ],
@@ -12276,7 +12276,7 @@
         "value": "1000 🪙"
       },
       {
-        "label": "$health",
+        "label": "Health",
         "value": "+250"
       }
     ]
@@ -12308,11 +12308,11 @@
         "value": "2200 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+2"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+0.8"
       }
     ],
@@ -12326,11 +12326,11 @@
         "value": "2200 🪙"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+2"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+0.8"
       }
     ]
@@ -12362,7 +12362,7 @@
         "value": "700 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1.8"
       }
     ],
@@ -12376,7 +12376,7 @@
         "value": "700 🪙"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1.8"
       }
     ]
@@ -12408,7 +12408,7 @@
         "value": "650 🪙"
       },
       {
-        "label": "$spell_lifesteal",
+        "label": "Вампиризм заклинаниями",
         "value": "+15%"
       }
     ],
@@ -12422,7 +12422,7 @@
         "value": "650 🪙"
       },
       {
-        "label": "$spell_lifesteal",
+        "label": "Spell Lifesteal",
         "value": "+15%"
       }
     ]
@@ -12454,7 +12454,7 @@
         "value": "225 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+15"
       }
     ],
@@ -12468,7 +12468,7 @@
         "value": "225 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+15"
       }
     ]
@@ -12500,15 +12500,15 @@
         "value": "6800 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+25"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+3"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+35"
       },
       {
@@ -12530,15 +12530,15 @@
         "value": "6800 🪙"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+25"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+3"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+35"
       },
       {
@@ -12578,23 +12578,23 @@
         "value": "2775 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+40"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+12"
       },
       {
-        "label": "$mana_regen",
+        "label": "Восст. маны",
         "value": "+1.5"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+5"
       },
       {
-        "label": "$projectile_speed",
+        "label": "Скорость снарядов",
         "value": "+300"
       },
       {
@@ -12612,23 +12612,23 @@
         "value": "2775 🪙"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+40"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+12"
       },
       {
-        "label": "$mana_regen",
+        "label": "Mana Regen",
         "value": "+1.5"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+5"
       },
       {
-        "label": "$projectile_speed",
+        "label": "Projectile Speed",
         "value": "+300"
       },
       {
@@ -12718,7 +12718,7 @@
         "value": "250 🪙"
       },
       {
-        "label": "$mana",
+        "label": "Мана",
         "value": "+125"
       }
     ],
@@ -12732,7 +12732,7 @@
         "value": "250 🪙"
       },
       {
-        "label": "$mana",
+        "label": "Mana",
         "value": "+125"
       }
     ]
@@ -12764,23 +12764,23 @@
         "value": "505 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+5"
       },
       {
-        "label": "$str",
+        "label": "Сила",
         "value": "+2"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+2"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+10"
       },
       {
-        "label": "$armor",
+        "label": "Броня",
         "value": "+1.8"
       }
     ],
@@ -12794,23 +12794,23 @@
         "value": "505 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+5"
       },
       {
-        "label": "$str",
+        "label": "Strength",
         "value": "+2"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+2"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+10"
       },
       {
-        "label": "$armor",
+        "label": "Armor",
         "value": "+1.8"
       }
     ]
@@ -12842,15 +12842,15 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+16"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+15"
       },
       {
-        "label": "$move_speed",
+        "label": "Скорость передвижения",
         "value": "+6%"
       }
     ],
@@ -12864,15 +12864,15 @@
         "value": "2000 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+16"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+15"
       },
       {
-        "label": "$move_speed",
+        "label": "Movement Speed",
         "value": "+6%"
       }
     ]
@@ -12904,15 +12904,15 @@
         "value": "4000 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Ловкость",
         "value": "+16"
       },
       {
-        "label": "$int",
+        "label": "Интеллект",
         "value": "+16"
       },
       {
-        "label": "$attack",
+        "label": "Скорость атаки",
         "value": "+20"
       },
       {
@@ -12942,15 +12942,15 @@
         "value": "4000 🪙"
       },
       {
-        "label": "$agi",
+        "label": "Agility",
         "value": "+16"
       },
       {
-        "label": "$int",
+        "label": "Intelligence",
         "value": "+16"
       },
       {
-        "label": "$attack",
+        "label": "Attack Speed",
         "value": "+20"
       },
       {
