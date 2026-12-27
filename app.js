@@ -1,5 +1,5 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=52";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=52";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=53";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=53";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -86,7 +86,11 @@ const CATEGORIES = {
     isSquare: true,
     isMinecraft: true,
     folder: "mc_mobs",
-    sortModes: [],
+    sortModes: [
+      { id: "name", label: "Название" },
+      { id: "hp_asc", label: "ХП ↑" },
+      { id: "hp_desc", label: "ХП ↓" },
+    ],
   },
 };
 
@@ -353,6 +357,16 @@ function matchesHsFilter(card, f = state.hsFilter) {
   return true;
 }
 
+function getMcMobHp(card) {
+  if (!card || !Array.isArray(card.stats)) return 0;
+  const st = card.stats.find((s) => (s.label || "").toLowerCase().includes("здоров"));
+  const val = st ? String(st.value || "") : "";
+  if (!val) return 0;
+  if (val.toLowerCase().includes("неуязв")) return Number.POSITIVE_INFINITY;
+  const m = val.match(/(\d+(?:[.,]\d+)?)/);
+  return m ? parseFloat(m[1].replace(",", ".")) : 0;
+}
+
 function getSortedDeckCards(
   searchText,
   sortMode,
@@ -374,6 +388,12 @@ function getSortedDeckCards(
   if (cat.isMinecraft) {
     if (mcTab === "peaceful") base = base.filter((c) => c.cardType === "peaceful");
     else if (mcTab === "hostile") base = base.filter((c) => c.cardType === "hostile");
+    if (sortMode === "hp_asc") {
+      return base.sort((a, b) => getMcMobHp(a) - getMcMobHp(b) || a.name.localeCompare(b.name, "ru"));
+    }
+    if (sortMode === "hp_desc") {
+      return base.sort((a, b) => getMcMobHp(b) - getMcMobHp(a) || a.name.localeCompare(b.name, "ru"));
+    }
     return base.sort((a, b) => a.name.localeCompare(b.name, "ru"));
   }
   if (cat.isHearthstone) {
@@ -1702,6 +1722,8 @@ function renderSortButtonsHtml(sortModes, activeMode, dataAttr) {
       case "rarity": return `<span>💎</span>`;
       case "type": return `<span>⚔️</span>`;
       case "arena": return `<span>🏟</span>`;
+      case "hp_asc": return `<span>❤️</span>`;
+      case "hp_desc": return `<span>❤️</span>`;
       default: return "";
     }
   };
@@ -2771,7 +2793,7 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
   const hsFilterBar = cat.isClassicSpy
     ? renderClassicCatBarHtml("ov-locg-bar", state.classicGroup)
     : cat.isMinecraft
-      ? renderMcTabBarHtml("ov-mctab-bar", state.mcTab)
+      ? `${renderMcTabBarHtml("ov-mctab-bar", state.mcTab)}${renderSortButtonsHtml(cat.sortModes, state.deckSort, "ovsort")}`
       : !cat.isHearthstone
         ? renderSortButtonsHtml(cat.sortModes, state.deckSort, "ovsort")
         : state.hsPoolTab === "bg"
@@ -2881,6 +2903,18 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
         state.mcTab = btn.dataset.mctab;
         mcBar.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.mctab === state.mcTab));
         syncSegSlider(mcBar, true);
+        applyOverlayUpdate();
+      };
+    }
+    const ovSortBar = document.getElementById("ovsort-bar");
+    if (ovSortBar) {
+      requestAnimationFrame(() => syncSegSlider(ovSortBar, false));
+      ovSortBar.onclick = (e) => {
+        const btn = e.target.closest("[data-ovsort]");
+        if (!btn) return;
+        state.deckSort = btn.dataset.ovsort;
+        ovSortBar.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.ovsort === state.deckSort));
+        syncSegSlider(ovSortBar, true);
         applyOverlayUpdate();
       };
     }
@@ -3028,7 +3062,7 @@ function openSpyGuessModal() {
             cat.isClassicSpy
               ? renderClassicCatBarHtml("glocg-bar", guessLocGroup)
               : cat.isMinecraft
-                ? renderMcTabBarHtml("gmctab-bar", guessMcTab)
+                ? `${renderMcTabBarHtml("gmctab-bar", guessMcTab)}${renderSortButtonsHtml(cat.sortModes, sortMode, "gsort")}`
                 : cat.isHearthstone
                   ? guessHsFilterOpen
                     ? `<div class="hs-filter-drawer">${guessHsBar}</div>`
@@ -3591,6 +3625,7 @@ function renderCategories() {
   document.getElementById("cat-mc").onclick = () => {
     state.category = "minecraft";
     state.mcTab = "all";
+    state.deckSort = "name";
     state.route = "home";
     render();
   };
@@ -4762,7 +4797,7 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
   const filterOrSortHtml = cat.isClassicSpy
     ? renderClassicCatBarHtml("locg-deck-bar", state.classicGroup)
     : cat.isMinecraft
-      ? renderMcTabBarHtml("mctab-deck-bar", state.mcTab)
+      ? `${renderMcTabBarHtml("mctab-deck-bar", state.mcTab)}${renderSortButtonsHtml(cat.sortModes, state.deckSort, "dsort")}`
       : !cat.isHearthstone
         ? renderSortButtonsHtml(cat.sortModes, state.deckSort, "dsort")
         : state.hsPoolTab === "bg"
@@ -4866,6 +4901,18 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
         state.mcTab = btn.dataset.mctab;
         mcBar.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.mctab === state.mcTab));
         syncSegSlider(mcBar, true);
+        applyDeckUpdate();
+      };
+    }
+    const dSortBar = document.getElementById("dsort-bar");
+    if (dSortBar) {
+      requestAnimationFrame(() => syncSegSlider(dSortBar, false));
+      dSortBar.onclick = (e) => {
+        const btn = e.target.closest("[data-dsort]");
+        if (!btn) return;
+        state.deckSort = btn.dataset.dsort;
+        dSortBar.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.dsort === state.deckSort));
+        syncSegSlider(dSortBar, true);
         applyDeckUpdate();
       };
     }
