@@ -1675,7 +1675,8 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 }
 .mafia-modal-art-wrap {
   width: 100%;
-  max-width: 280px;
+  max-width: 264px;
+  aspect-ratio: 3 / 4;
   margin: 0 auto;
   border-radius: 16px;
   overflow: hidden;
@@ -1684,8 +1685,9 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 }
 .mafia-modal-art {
   width: 100%;
-  max-height: 360px;
-  object-fit: contain;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
   display: block;
   opacity: 1;
   transition: opacity 120ms ease;
