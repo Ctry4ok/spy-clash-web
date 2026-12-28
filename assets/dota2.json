@@ -45,7 +45,7 @@
       },
       {
         "label": "Урон",
-        "value": "22–32"
+        "value": "22-32"
       },
       {
         "label": "Броня",
@@ -185,7 +185,7 @@
       },
       {
         "label": "Damage",
-        "value": "22–32"
+        "value": "22-32"
       },
       {
         "label": "Armor",
@@ -262,7 +262,7 @@
       },
       {
         "label": "Урон",
-        "value": "50–56"
+        "value": "50-56"
       },
       {
         "label": "Броня",
@@ -415,7 +415,7 @@
       },
       {
         "label": "Damage",
-        "value": "50–56"
+        "value": "50-56"
       },
       {
         "label": "Armor",
@@ -489,7 +489,7 @@
       },
       {
         "label": "Урон",
-        "value": "44–54"
+        "value": "44-54"
       },
       {
         "label": "Броня",
@@ -619,7 +619,7 @@
       },
       {
         "label": "Damage",
-        "value": "44–54"
+        "value": "44-54"
       },
       {
         "label": "Armor",
@@ -693,7 +693,7 @@
       },
       {
         "label": "Урон",
-        "value": "54–58"
+        "value": "54-58"
       },
       {
         "label": "Броня",
@@ -833,7 +833,7 @@
       },
       {
         "label": "Damage",
-        "value": "54–58"
+        "value": "54-58"
       },
       {
         "label": "Armor",
@@ -879,7 +879,7 @@
       "Быстрый урон",
       "Побег"
     ],
-    "description": "Копирует себя, чтобы вести войну на два фронта\n\nЗет, Arc Warden — разбитый осколок той древней мощи, что породила самих Древних, и он намерен прекратить схватку Света и Тьмы. Сковывайте одиноких врагов потоками энергии или искажайте пространство, создавая защитное поле для союзников. Призывайте призрачные искры, нападающие на приблизившихся противников, или же полную копию самого себя со всеми предметами и способностями, способную сокрушить неприятеля.",
+    "description": "Копирует себя, чтобы вести войну на два фронта\n\nЗет, Arc Warden - разбитый осколок той древней мощи, что породила самих Древних, и он намерен прекратить схватку Света и Тьмы. Сковывайте одиноких врагов потоками энергии или искажайте пространство, создавая защитное поле для союзников. Призывайте призрачные искры, нападающие на приблизившихся противников, или же полную копию самого себя со всеми предметами и способностями, способную сокрушить неприятеля.",
     "stats": [
       {
         "label": "Атрибут",
@@ -907,7 +907,7 @@
       },
       {
         "label": "Урон",
-        "value": "23–29"
+        "value": "23-29"
       },
       {
         "label": "Броня",
@@ -1047,7 +1047,7 @@
       },
       {
         "label": "Damage",
-        "value": "23–29"
+        "value": "23-29"
       },
       {
         "label": "Armor",
@@ -1122,7 +1122,7 @@
       },
       {
         "label": "Урон",
-        "value": "56–60"
+        "value": "56-60"
       },
       {
         "label": "Броня",
@@ -1253,7 +1253,7 @@
       },
       {
         "label": "Damage",
-        "value": "56–60"
+        "value": "56-60"
       },
       {
         "label": "Armor",
@@ -1328,7 +1328,7 @@
       },
       {
         "label": "Урон",
-        "value": "24–30"
+        "value": "24-30"
       },
       {
         "label": "Броня",
@@ -1391,7 +1391,7 @@
         "kindLabel": "Ультимейт",
         "name": "Fiend's Grip",
         "icon": "bane_fiends_grip.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — захватывает врага, оглушая его и нанося большой периодический урон. Также жертва каждые 0.5 сек. теряет долю от максимального запаса маны, передавая её владельцу способности.\n\n⏱ КД: 125 / 110 / 95 сек • 💧 Мана: 200 / 300 / 400\n\n🔷 Aghanim's Scepter: Уменьшает перезарядку на 125 / 110 / 95 сек. Способность создаёт 2 неконтролируемые иллюзии, которые применяют Fiend's Grip на того же врага. Иллюзии получают 200% урона и мгновенно умирают, если перестают применять способность. Урон от нескольких способностей Fiend's Grip не складывается.",
+        "description": "ПРЕРЫВАЕМАЯ - захватывает врага, оглушая его и нанося большой периодический урон. Также жертва каждые 0.5 сек. теряет долю от максимального запаса маны, передавая её владельцу способности.\n\n⏱ КД: 125 / 110 / 95 сек • 💧 Мана: 200 / 300 / 400\n\n🔷 Aghanim's Scepter: Уменьшает перезарядку на 125 / 110 / 95 сек. Способность создаёт 2 неконтролируемые иллюзии, которые применяют Fiend's Grip на того же врага. Иллюзии получают 200% урона и мгновенно умирают, если перестают применять способность. Урон от нескольких способностей Fiend's Grip не складывается.",
         "kindLabelEn": "Ultimate",
         "nameEn": "Fiend's Grip",
         "descriptionEn": "CHANNELED - Grips an enemy unit, disabling it and causing heavy damage over time, while stealing mana every 0.5 seconds based on the unit's maximum mana.\n\n⏱ CD: 125 / 110 / 95 s • 💧 Mana: 200 / 300 / 400\n\n🔷 Aghanim's Scepter: Reduces Fiend's Grip cooldown by 125 / 110 / 95s. Fiend's Grip now creates two uncontrollable illusions that are also channeling Fiend's Grip on the target. Illusions take 200% incoming damage and immediately die if they are interrupted. Damage does not stack."
@@ -1459,7 +1459,7 @@
       },
       {
         "label": "Damage",
-        "value": "24–30"
+        "value": "24-30"
       },
       {
         "label": "Armor",
@@ -1533,7 +1533,7 @@
       },
       {
         "label": "Урон",
-        "value": "12–16"
+        "value": "12-16"
       },
       {
         "label": "Броня",
@@ -1673,7 +1673,7 @@
       },
       {
         "label": "Damage",
-        "value": "12–16"
+        "value": "12-16"
       },
       {
         "label": "Armor",
@@ -1748,7 +1748,7 @@
       },
       {
         "label": "Урон",
-        "value": "23–27"
+        "value": "23-27"
       },
       {
         "label": "Броня",
@@ -1889,7 +1889,7 @@
       },
       {
         "label": "Damage",
-        "value": "23–27"
+        "value": "23-27"
       },
       {
         "label": "Armor",
@@ -1965,7 +1965,7 @@
       },
       {
         "label": "Урон",
-        "value": "47–51"
+        "value": "47-51"
       },
       {
         "label": "Броня",
@@ -1998,7 +1998,7 @@
         "kindLabel": "Способность",
         "name": "Cosmic Horrors",
         "icon": "bex_cosmic_horrors.jpg",
-        "description": "Герой исторгает из себя комок, который наносит урон врагам в выбранной области, накладывает на них оцепенение и повышает их безумие, а также создаёт по одному Вселенскому ужасу за жертву.\n\nВселенский ужас — неконтролируемый союзник, чьи атаки наносят магический урон и повышают безумие жертв. Он имеет 50% от брони и сопротивления магии владельца.\n\n⏱ КД: 16 сек • 💧 Мана: 90 / 110 / 130 / 150\n\n💎 Aghanim's Shard: Увеличивает время жизни Вселенского ужаса. При смерти он разбивается на два ужаса поменьше, чей урон снижен до 50, здоровье — до 50%, а атаки накладывают по 2 эффекта безумия.",
+        "description": "Герой исторгает из себя комок, который наносит урон врагам в выбранной области, накладывает на них оцепенение и повышает их безумие, а также создаёт по одному Вселенскому ужасу за жертву.\n\nВселенский ужас - неконтролируемый союзник, чьи атаки наносят магический урон и повышают безумие жертв. Он имеет 50% от брони и сопротивления магии владельца.\n\n⏱ КД: 16 сек • 💧 Мана: 90 / 110 / 130 / 150\n\n💎 Aghanim's Shard: Увеличивает время жизни Вселенского ужаса. При смерти он разбивается на два ужаса поменьше, чей урон снижен до 50, здоровье - до 50%, а атаки накладывают по 2 эффекта безумия.",
         "kindLabelEn": "Ability",
         "nameEn": "Cosmic Horrors",
         "descriptionEn": "Bogg Shuggoth expels a glob at the targeted area. The glob roots, deals damage, applies Madness, and spawns an uncontrollable Cosmic Horror for each affected enemy.\n\nCosmic Horror attacks deal magic damage and apply Madness. They have 50% of Bex's armor and magic resistance.\n\n⏱ CD: 16 s • 💧 Mana: 90 / 110 / 130 / 150\n\n💎 Aghanim's Shard: Increases Cosmic Horror lifetime. Cosmic Horrors now split into two Lesser Cosmic Horrors on death. Lesser Cosmic Horrors have 50% health, deal 50% damage, and deal 2 Madness on hit."
@@ -2018,7 +2018,7 @@
         "kindLabel": "Способность",
         "name": "Shriek of Shuggoth",
         "icon": "bex_shriek.jpg",
-        "description": "ПРЕРЫВАЕМОЕ — герой испускает в указанном направлении пронзительный вопль, постепенно нанося урон врагам в конической области и повышая их безумие. Во время вопля герой может медленно поворачиваться, отдавая команды передвижения.\n\nПод действием The Howling Mass способность становится ненаправленной и действует вокруг владельца.\n\n⏱ КД: 21 / 18 / 15 / 12 сек • 💧 Мана: 100 / 110 / 120 / 130",
+        "description": "ПРЕРЫВАЕМОЕ - герой испускает в указанном направлении пронзительный вопль, постепенно нанося урон врагам в конической области и повышая их безумие. Во время вопля герой может медленно поворачиваться, отдавая команды передвижения.\n\nПод действием The Howling Mass способность становится ненаправленной и действует вокруг владельца.\n\n⏱ КД: 21 / 18 / 15 / 12 сек • 💧 Мана: 100 / 110 / 120 / 130",
         "kindLabelEn": "Ability",
         "nameEn": "Shriek of Shuggoth",
         "descriptionEn": "CHANNELED - Bogg Shuggoth screams in a cone, dealing damage and applying Madness. While channeling, Bex is disarmed but can turn slowly.\n\nDuring The Howling Mass this ability becomes No Target and Bex & Bogg shriek in an area around them.\n\n⏱ CD: 21 / 18 / 15 / 12 s • 💧 Mana: 100 / 110 / 120 / 130"
@@ -2117,7 +2117,7 @@
       },
       {
         "label": "Damage",
-        "value": "47–51"
+        "value": "47-51"
       },
       {
         "label": "Armor",
@@ -2192,7 +2192,7 @@
       },
       {
         "label": "Урон",
-        "value": "59–65"
+        "value": "59-65"
       },
       {
         "label": "Броня",
@@ -2333,7 +2333,7 @@
       },
       {
         "label": "Damage",
-        "value": "59–65"
+        "value": "59-65"
       },
       {
         "label": "Armor",
@@ -2406,7 +2406,7 @@
       },
       {
         "label": "Урон",
-        "value": "54–62"
+        "value": "54-62"
       },
       {
         "label": "Броня",
@@ -2489,7 +2489,7 @@
         "kindLabel": "Врождённая",
         "name": "Big Game Hunter",
         "icon": "",
-        "description": "Герой получает на 20% больше золота за участие в убийствах крупной добычи — ей считаются вражеские герои, занимающие первые три позиции по общей ценности в своей команде.",
+        "description": "Герой получает на 20% больше золота за участие в убийствах крупной добычи - ей считаются вражеские герои, занимающие первые три позиции по общей ценности в своей команде.",
         "kindLabelEn": "Innate",
         "nameEn": "Big Game Hunter",
         "descriptionEn": "Bounty Hunter receives 20% more kill and assist gold if the dying enemy hero is Big Game. An enemy hero is considered Big Game if they are one of the top 3 net worth heroes on the enemy team."
@@ -2555,7 +2555,7 @@
       },
       {
         "label": "Damage",
-        "value": "54–62"
+        "value": "54-62"
       },
       {
         "label": "Armor",
@@ -2631,7 +2631,7 @@
       },
       {
         "label": "Урон",
-        "value": "26–33"
+        "value": "26-33"
       },
       {
         "label": "Броня",
@@ -2763,7 +2763,7 @@
       },
       {
         "label": "Damage",
-        "value": "26–33"
+        "value": "26-33"
       },
       {
         "label": "Armor",
@@ -2838,7 +2838,7 @@
       },
       {
         "label": "Урон",
-        "value": "56–62"
+        "value": "56-62"
       },
       {
         "label": "Броня",
@@ -2989,7 +2989,7 @@
       },
       {
         "label": "Damage",
-        "value": "56–62"
+        "value": "56-62"
       },
       {
         "label": "Armor",
@@ -3064,7 +3064,7 @@
       },
       {
         "label": "Урон",
-        "value": "47–53"
+        "value": "47-53"
       },
       {
         "label": "Броня",
@@ -3215,7 +3215,7 @@
       },
       {
         "label": "Damage",
-        "value": "47–53"
+        "value": "47-53"
       },
       {
         "label": "Armor",
@@ -3291,7 +3291,7 @@
       },
       {
         "label": "Урон",
-        "value": "62–64"
+        "value": "62-64"
       },
       {
         "label": "Броня",
@@ -3443,7 +3443,7 @@
       },
       {
         "label": "Damage",
-        "value": "62–64"
+        "value": "62-64"
       },
       {
         "label": "Armor",
@@ -3491,7 +3491,7 @@
       "Осада",
       "Инициация"
     ],
-    "description": "Наносит высокий, но случайный урон\n\nChaos Knight — сам по себе армия. Он способен призывать кавалерию своих двойников и разрушать постройки врага, а когда покажутся защитники, он расколет реальность и перенесёт себя и свои копии на расстояние, достаточное для рокового взмаха булавы.",
+    "description": "Наносит высокий, но случайный урон\n\nChaos Knight - сам по себе армия. Он способен призывать кавалерию своих двойников и разрушать постройки врага, а когда покажутся защитники, он расколет реальность и перенесёт себя и свои копии на расстояние, достаточное для рокового взмаха булавы.",
     "stats": [
       {
         "label": "Атрибут",
@@ -3519,7 +3519,7 @@
       },
       {
         "label": "Урон",
-        "value": "61–71"
+        "value": "61-71"
       },
       {
         "label": "Броня",
@@ -3661,7 +3661,7 @@
       },
       {
         "label": "Damage",
-        "value": "61–71"
+        "value": "61-71"
       },
       {
         "label": "Armor",
@@ -3734,7 +3734,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–58"
+        "value": "48-58"
       },
       {
         "label": "Броня",
@@ -3807,7 +3807,7 @@
         "kindLabel": "Врождённая",
         "name": "Zealot",
         "icon": "chen_zealot.jpg",
-        "description": "Даёт существам под контролем этого героя пассивные бонусы к здоровью и скорости передвижения, а также усиливает урон их способностей и базовый урон от атак.\n\nУ каждого подконтрольного существа есть способность Anoint Zealot, которая позволяет назначить его фанатиком с увеличенным базовым уроном и способностью Martyrdom. Фанатика нельзя убить способностями, мгновенно убивающими крипов, и можно возродить рядом с собой применением этой способности. В начале игры вместе с героем появляется его первый фанатик — крип-мечник с линии.\n\n⏱ КД: 60 сек",
+        "description": "Даёт существам под контролем этого героя пассивные бонусы к здоровью и скорости передвижения, а также усиливает урон их способностей и базовый урон от атак.\n\nУ каждого подконтрольного существа есть способность Anoint Zealot, которая позволяет назначить его фанатиком с увеличенным базовым уроном и способностью Martyrdom. Фанатика нельзя убить способностями, мгновенно убивающими крипов, и можно возродить рядом с собой применением этой способности. В начале игры вместе с героем появляется его первый фанатик - крип-мечник с линии.\n\n⏱ КД: 60 сек",
         "kindLabelEn": "Innate",
         "nameEn": "Zealot",
         "descriptionEn": "Passively provides bonus health, damage and move speed to non-hero units under Chen's control.\n\nChen may Anoint a unit under his control converting it into an Anointed Zealot, giving it bonus base damage and the Martyrdom ability. Anointed Zealots can no longer be killed by abilities that instantly kill creeps otherwise. Activating this ability will respawn his current Anointed Zealot. He begins the game with a melee lane creep as an Anointed Zealot.\n\n⏱ CD: 60 s"
@@ -3863,7 +3863,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–58"
+        "value": "48-58"
       },
       {
         "label": "Armor",
@@ -3937,7 +3937,7 @@
       },
       {
         "label": "Урон",
-        "value": "44–50"
+        "value": "44-50"
       },
       {
         "label": "Броня",
@@ -4000,7 +4000,7 @@
         "kindLabel": "Способность",
         "name": "Burning Barrage",
         "icon": "clinkz_burning_barrage.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой выпускает залп стрел в выбранном направлении. Они пролетают сквозь всех врагов на пути, нанося им долю от обычного урона и накладывая эффекты атаки.\n\n⏱ КД: 17 сек • 💧 Мана: 75",
+        "description": "ПРЕРЫВАЕМАЯ - герой выпускает залп стрел в выбранном направлении. Они пролетают сквозь всех врагов на пути, нанося им долю от обычного урона и накладывая эффекты атаки.\n\n⏱ КД: 17 сек • 💧 Мана: 75",
         "kindLabelEn": "Ability",
         "nameEn": "Burning Barrage",
         "descriptionEn": "CHANNELED - Clinkz channels and shoots multiple piercing arrows in the target direction that hit all enemy units dealing a percentage of Clinkz' attack damage and applying attack modifiers.\n\n⏱ CD: 17 s • 💧 Mana: 75"
@@ -4030,7 +4030,7 @@
         "kindLabel": "Врождённая",
         "name": "Infernal Shred",
         "icon": "clinkz_infernal_shred.jpg",
-        "description": "Своими атаками герой и его скелеты накладывают на жертву складывающийся отрицательный эффект, который позволяет им пронзать до 20% от суммарной физической брони (но не снижает её). Каждая атака владельца способности увеличивает текущий эффект на 3%, а каждая атака скелетов — на 1%.\n\nДлительность: 5 сек.",
+        "description": "Своими атаками герой и его скелеты накладывают на жертву складывающийся отрицательный эффект, который позволяет им пронзать до 20% от суммарной физической брони (но не снижает её). Каждая атака владельца способности увеличивает текущий эффект на 3%, а каждая атака скелетов - на 1%.\n\nДлительность: 5 сек.",
         "kindLabelEn": "Innate",
         "nameEn": "Infernal Shred",
         "descriptionEn": "Clinkz and his skeletons apply a stacking debuff that causes their attacks to pierce up to 20% of the target's total physical armor (does not reduce their armor). Clinkz applies 3% per attack, and skeletons apply 1%. \n\nLasts 5 seconds."
@@ -4097,7 +4097,7 @@
       },
       {
         "label": "Damage",
-        "value": "44–50"
+        "value": "44-50"
       },
       {
         "label": "Armor",
@@ -4172,7 +4172,7 @@
       },
       {
         "label": "Урон",
-        "value": "50–52"
+        "value": "50-52"
       },
       {
         "label": "Броня",
@@ -4235,7 +4235,7 @@
         "kindLabel": "Способность",
         "name": "Overclocking",
         "icon": "rattletrap_overclocking.jpg",
-        "description": "Перегружает способности героя:\n— Battery Assault действует в увеличенном радиусе и срабатывает на всех врагов в нём;\n— Power Cogs создаёт шестерни в большем радиусе и даёт владельцу броню, когда он рядом с ними;\n— Rocket Flare наносит больше урона, даёт больше обзора, замедляет дольше и выпускает по ракете по бокам от цели;\n— Hookshot оглушает дольше и в большем радиусе;\n— Jetpack ускоряет сильнее.\n\nПо окончании действия передвижение и атака владельца сильно замедляются.\n\n⏱ КД: 45 сек",
+        "description": "Перегружает способности героя:\n- Battery Assault действует в увеличенном радиусе и срабатывает на всех врагов в нём;\n- Power Cogs создаёт шестерни в большем радиусе и даёт владельцу броню, когда он рядом с ними;\n- Rocket Flare наносит больше урона, даёт больше обзора, замедляет дольше и выпускает по ракете по бокам от цели;\n- Hookshot оглушает дольше и в большем радиусе;\n- Jetpack ускоряет сильнее.\n\nПо окончании действия передвижение и атака владельца сильно замедляются.\n\n⏱ КД: 45 сек",
         "kindLabelEn": "Ability",
         "nameEn": "Overclocking",
         "descriptionEn": "Supercharges Clockwerk's abilities:\n\nBattery Assault: Increased radius and affects all enemies in its range.\nPower Cogs: Radius increased, and Clockwerk's armor while near Power Cogs is increased.\nRocket Flares: Increased damage, vision and slow duration, and fire additional rockets to either side of the target.\nHookshot: Stun radius and duration increased.\nJetpack: Moves faster.\n\nClockwerk's movement and attack speed become slowed to a crawl after the duration runs out.\n\n⏱ CD: 45 s"
@@ -4333,7 +4333,7 @@
       },
       {
         "label": "Damage",
-        "value": "50–52"
+        "value": "50-52"
       },
       {
         "label": "Armor",
@@ -4407,7 +4407,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–54"
+        "value": "48-54"
       },
       {
         "label": "Броня",
@@ -4480,7 +4480,7 @@
         "kindLabel": "Ультимейт",
         "name": "Freezing Field",
         "icon": "crystal_maiden_freezing_field.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — вокруг героя в течение 10 сек. происходят 100 случайных ледяных взрывов, замедляющих врагов и наносящих большой урон.\n\n⏱ КД: 110 / 100 / 90 сек • 💧 Мана: 250 / 425 / 600\n\n🔷 Aghanim's Scepter: Позволяет передвигаться с уменьшенной на 75% скоростью, атаковать и применять заклинания во время действия способности. Враги всё ещё могут её прервать. Увеличивает число взрывов на 20%. На существ, находящихся под действием ульта больше -1 сек., применяется способность Frostbite.",
+        "description": "ПРЕРЫВАЕМАЯ - вокруг героя в течение 10 сек. происходят 100 случайных ледяных взрывов, замедляющих врагов и наносящих большой урон.\n\n⏱ КД: 110 / 100 / 90 сек • 💧 Мана: 250 / 425 / 600\n\n🔷 Aghanim's Scepter: Позволяет передвигаться с уменьшенной на 75% скоростью, атаковать и применять заклинания во время действия способности. Враги всё ещё могут её прервать. Увеличивает число взрывов на 20%. На существ, находящихся под действием ульта больше -1 сек., применяется способность Frostbite.",
         "kindLabelEn": "Ultimate",
         "nameEn": "Freezing Field",
         "descriptionEn": "CHANNELED - Surrounds Crystal Maiden with 100 random icy explosions that slow enemies and deal massive damage. Lasts 10 seconds.\n\n⏱ CD: 110 / 100 / 90 s • 💧 Mana: 250 / 425 / 600\n\n🔷 Aghanim's Scepter: Allows you to move, cast and attack during Freezing Field. Can still be interrupted by enemies. You move 75% slower during this. Increases total number of explosions by 20%. Applies Frostbite to any unit that has been standing in the Freezing Field for over -1s."
@@ -4557,7 +4557,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–54"
+        "value": "48-54"
       },
       {
         "label": "Armor",
@@ -4631,7 +4631,7 @@
       },
       {
         "label": "Урон",
-        "value": "54–60"
+        "value": "54-60"
       },
       {
         "label": "Броня",
@@ -4771,7 +4771,7 @@
       },
       {
         "label": "Damage",
-        "value": "54–60"
+        "value": "54-60"
       },
       {
         "label": "Armor",
@@ -4818,7 +4818,7 @@
       "Контроль",
       "Побег"
     ],
-    "description": "Всячески выводит врагов из строя\n\nНеуловимый трепет в тенях — вот всё, что увидит враг Мирески, ведь эта фея избегает врагов и сковывает их движения коварными уловками. Взывая к силам куда более древним, чем знания учёных магов, она держит противников на месте, а затем обрушивает на них весь гнев и ужас мира фей.",
+    "description": "Всячески выводит врагов из строя\n\nНеуловимый трепет в тенях - вот всё, что увидит враг Мирески, ведь эта фея избегает врагов и сковывает их движения коварными уловками. Взывая к силам куда более древним, чем знания учёных магов, она держит противников на месте, а затем обрушивает на них весь гнев и ужас мира фей.",
     "stats": [
       {
         "label": "Атрибут",
@@ -4846,7 +4846,7 @@
       },
       {
         "label": "Урон",
-        "value": "49–57"
+        "value": "49-57"
       },
       {
         "label": "Броня",
@@ -4987,7 +4987,7 @@
       },
       {
         "label": "Damage",
-        "value": "49–57"
+        "value": "49-57"
       },
       {
         "label": "Armor",
@@ -5060,7 +5060,7 @@
       },
       {
         "label": "Урон",
-        "value": "55–59"
+        "value": "55-59"
       },
       {
         "label": "Броня",
@@ -5123,7 +5123,7 @@
         "kindLabel": "Ультимейт",
         "name": "Solar Guardian",
         "icon": "dawnbreaker_solar_guardian.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой создаёт пульсирующий эффект в радиусе 350 от любого союзного героя и в течение 6 сек. излучает дневной свет. Каждая пульсация наносит урон врагам и излечивает союзников.\n\nПосле небольшой подготовки герой летит в указанную область, при приземлении нанося врагам дополнительный урон и оглушая их.\n\nНачав применение этой способности, её нельзя прервать.\n\n⏱ КД: 110 / 100 / 90 сек • 💧 Мана: 150 / 200 / 250\n\n🔷 Aghanim's Scepter: Аура способности действует ещё 2 сек. после приземления и следует за владельцем.",
+        "description": "ПРЕРЫВАЕМАЯ - герой создаёт пульсирующий эффект в радиусе 350 от любого союзного героя и в течение 6 сек. излучает дневной свет. Каждая пульсация наносит урон врагам и излечивает союзников.\n\nПосле небольшой подготовки герой летит в указанную область, при приземлении нанося врагам дополнительный урон и оглушая их.\n\nНачав применение этой способности, её нельзя прервать.\n\n⏱ КД: 110 / 100 / 90 сек • 💧 Мана: 150 / 200 / 250\n\n🔷 Aghanim's Scepter: Аура способности действует ещё 2 сек. после приземления и следует за владельцем.",
         "kindLabelEn": "Ultimate",
         "nameEn": "Solar Guardian",
         "descriptionEn": "CHANNELED - Dawnbreaker creates a pulsing effect at a location within 350 units of an allied hero anywhere on the map and creates daylight for 6s. Each pulse damages enemies and heals allies.\n\nAfter a short duration, she flies to the target location and deals additional damage and stuns enemies upon landing.\n\nOnce channeled, Dawnbreaker cannot stop the ability.\n\n⏱ CD: 110 / 100 / 90 s • 💧 Mana: 150 / 200 / 250\n\n🔷 Aghanim's Scepter: Solar Guardian's aura follows Dawnbreaker for 2s after landing."
@@ -5157,7 +5157,7 @@
     "voiceRuFiles": [],
     "rarityLabelEn": "Strength",
     "typeLabelEn": "Melee",
-    "descriptionEn": "Leaps to aid her allies, wherever they are on the map\n\nDawnbreaker shines in the heart of battle, happily crushing enemies with her celestial hammer and healing nearby allies. She revels in hurling her hammer through multiple foes and then converging with it in a blazing wake, always waiting to tap her true cosmic power to fly to the aid of her teammates — eager to rout her enemies on the battlefield no matter where they are.",
+    "descriptionEn": "Leaps to aid her allies, wherever they are on the map\n\nDawnbreaker shines in the heart of battle, happily crushing enemies with her celestial hammer and healing nearby allies. She revels in hurling her hammer through multiple foes and then converging with it in a blazing wake, always waiting to tap her true cosmic power to fly to the aid of her teammates - eager to rout her enemies on the battlefield no matter where they are.",
     "rolesEn": [
       "Carry",
       "Durable"
@@ -5189,7 +5189,7 @@
       },
       {
         "label": "Damage",
-        "value": "55–59"
+        "value": "55-59"
       },
       {
         "label": "Armor",
@@ -5263,7 +5263,7 @@
       },
       {
         "label": "Урон",
-        "value": "19–25"
+        "value": "19-25"
       },
       {
         "label": "Броня",
@@ -5336,7 +5336,7 @@
         "kindLabel": "Ультимейт",
         "name": "Nothl Projection",
         "icon": "dazzle_nothl_projection.jpg",
-        "description": "Герой отделяет свою душу от тела и ведёт её через мир Нотл. Душа неуязвима и может как совершать атаки, так и применять способности и предметы, а между ней и телом возникает видимая связь. Во время действия все базовые способности героя усилены: Poison Touch накладывает проклятие, превращающее врагов в зверушек, Shallow Grave лечит цель по окончании её бессмертия, а Shadow Wave перезаряжается быстрее.\n\nГерой вернётся в своё тело, если прервёт способность сам или если её действие закончится.\n\n⏱ КД: 70 / 60 / 50 сек • 💧 Мана: 100 / 150 / 200\n\n💎 Aghanim's Shard: Увеличивает дальность применения на 200, а максимальную дальность связи — на 450.",
+        "description": "Герой отделяет свою душу от тела и ведёт её через мир Нотл. Душа неуязвима и может как совершать атаки, так и применять способности и предметы, а между ней и телом возникает видимая связь. Во время действия все базовые способности героя усилены: Poison Touch накладывает проклятие, превращающее врагов в зверушек, Shallow Grave лечит цель по окончании её бессмертия, а Shadow Wave перезаряжается быстрее.\n\nГерой вернётся в своё тело, если прервёт способность сам или если её действие закончится.\n\n⏱ КД: 70 / 60 / 50 сек • 💧 Мана: 100 / 150 / 200\n\n💎 Aghanim's Shard: Увеличивает дальность применения на 200, а максимальную дальность связи - на 450.",
         "kindLabelEn": "Ultimate",
         "nameEn": "Nothl Projection",
         "descriptionEn": "Dazzle departs his body, traveling through the Nothl Realm as an invulnerable spirit that can cast spells, attack, and use items, leaving his body behind in the world with a visible tether. While active, Dazzle's basic abilities are empowered: Poison Touch hexes enemies, Shallow Grave heals upon expiration, and Shadow Wave has reduced cooldown.\n\nThe effect can be ended early, and Dazzle returns to the body at the end.\n\n⏱ CD: 70 / 60 / 50 s • 💧 Mana: 100 / 150 / 200\n\n💎 Aghanim's Shard: Increases Nothl Projection's cast range by 200 and leash range by 450."
@@ -5413,7 +5413,7 @@
       },
       {
         "label": "Damage",
-        "value": "19–25"
+        "value": "19-25"
       },
       {
         "label": "Armor",
@@ -5488,7 +5488,7 @@
       },
       {
         "label": "Урон",
-        "value": "18–28"
+        "value": "18-28"
       },
       {
         "label": "Броня",
@@ -5619,7 +5619,7 @@
       },
       {
         "label": "Damage",
-        "value": "18–28"
+        "value": "18-28"
       },
       {
         "label": "Armor",
@@ -5694,7 +5694,7 @@
       },
       {
         "label": "Урон",
-        "value": "47–57"
+        "value": "47-57"
       },
       {
         "label": "Броня",
@@ -5845,7 +5845,7 @@
       },
       {
         "label": "Damage",
-        "value": "47–57"
+        "value": "47-57"
       },
       {
         "label": "Armor",
@@ -5921,7 +5921,7 @@
       },
       {
         "label": "Урон",
-        "value": "56–66"
+        "value": "56-66"
       },
       {
         "label": "Броня",
@@ -5954,7 +5954,7 @@
         "kindLabel": "Способность",
         "name": "Devour",
         "icon": "doom_bringer_devour.jpg",
-        "description": "Пожирает вражеского или нейтрального крипа, перенимая его способности. Если включено альтернативное применение, способности не перенимаются. Длительность действия равна времени перезарядки способности, а по её окончании герой получит дополнительное золото.\n\n⏱ КД: 66 сек • 💧 Мана: 66\n\n💎 Aghanim's Shard: Заменяет перезарядку 2 зарядами и позволяет пожирать древних крипов. Увеличивает радиусы перенятых способностей на 15%, а их урон — на 40%.",
+        "description": "Пожирает вражеского или нейтрального крипа, перенимая его способности. Если включено альтернативное применение, способности не перенимаются. Длительность действия равна времени перезарядки способности, а по её окончании герой получит дополнительное золото.\n\n⏱ КД: 66 сек • 💧 Мана: 66\n\n💎 Aghanim's Shard: Заменяет перезарядку 2 зарядами и позволяет пожирать древних крипов. Увеличивает радиусы перенятых способностей на 15%, а их урон - на 40%.",
         "kindLabelEn": "Ability",
         "nameEn": "Devour",
         "descriptionEn": "Consumes an enemy or neutral creep, acquiring any special abilities that it possessed. If alt-cast is activated, Doom will not acquire the creep's abilities. Duration is equal to the cooldown.\n\n⏱ CD: 66 s • 💧 Mana: 66\n\n💎 Aghanim's Shard: Devour has 2 charges and can target Ancients. Stolen creep abilities have 15% increased AoE and 40% increased spell amplification."
@@ -6063,7 +6063,7 @@
       },
       {
         "label": "Damage",
-        "value": "56–66"
+        "value": "56-66"
       },
       {
         "label": "Armor",
@@ -6140,7 +6140,7 @@
       },
       {
         "label": "Урон",
-        "value": "55–61"
+        "value": "55-61"
       },
       {
         "label": "Броня",
@@ -6293,7 +6293,7 @@
       },
       {
         "label": "Damage",
-        "value": "55–61"
+        "value": "55-61"
       },
       {
         "label": "Armor",
@@ -6367,7 +6367,7 @@
       },
       {
         "label": "Урон",
-        "value": "51–58"
+        "value": "51-58"
       },
       {
         "label": "Броня",
@@ -6420,7 +6420,7 @@
         "kindLabel": "Способность",
         "name": "Multishot",
         "icon": "drow_ranger_multishot.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой выпускает несколько залпов стрел, которые наносят врагам долю от базового урона и применяют на них способность Frost Arrows. Дальность залпов равна текущей дальности атаки + 475. Действует до 1.8 сек.\n\nВо время действия этой способности можно применять предметы и медленно передвигаться.\n\n⏱ КД: 24 / 21 / 18 / 15 сек • 💧 Мана: 70 / 85 / 100 / 115",
+        "description": "ПРЕРЫВАЕМАЯ - герой выпускает несколько залпов стрел, которые наносят врагам долю от базового урона и применяют на них способность Frost Arrows. Дальность залпов равна текущей дальности атаки + 475. Действует до 1.8 сек.\n\nВо время действия этой способности можно применять предметы и медленно передвигаться.\n\n⏱ КД: 24 / 21 / 18 / 15 сек • 💧 Мана: 70 / 85 / 100 / 115",
         "kindLabelEn": "Ability",
         "nameEn": "Multishot",
         "descriptionEn": "CHANNELED - Drow releases a flurry of arrows in continuous salvos, hitting enemies for extra damage and applying Frost Arrows with a range of Drow's Attack Range + 475. Lasts up to 1.8 seconds.\n\nDrow can move slowly and use items while casting Multishot.\n\n⏱ CD: 24 / 21 / 18 / 15 s • 💧 Mana: 70 / 85 / 100 / 115"
@@ -6430,7 +6430,7 @@
         "kindLabel": "Способность",
         "name": "Glacier",
         "icon": "drow_ranger_glacier.jpg",
-        "description": "Герой создаёт под собой ледяной холм, отталкивая врагов неподалёку. На холме все существа получают беспрепятственный обзор, а владелец способности и его союзники дальнего боя — дополнительную дальность атаки. Атакуя с холма находящихся ниже врагов, владелец способности наносит больше урона.\n\nПередняя сторона холма закрывает обзор, и пройти сквозь неё может только владелец способности. Создание холма не прерывает применение способности Multishot.\n\n⏱ КД: 25 сек • 💧 Мана: 50",
+        "description": "Герой создаёт под собой ледяной холм, отталкивая врагов неподалёку. На холме все существа получают беспрепятственный обзор, а владелец способности и его союзники дальнего боя - дополнительную дальность атаки. Атакуя с холма находящихся ниже врагов, владелец способности наносит больше урона.\n\nПередняя сторона холма закрывает обзор, и пройти сквозь неё может только владелец способности. Создание холма не прерывает применение способности Multishot.\n\n⏱ КД: 25 сек • 💧 Мана: 50",
         "kindLabelEn": "Ability",
         "nameEn": "Glacier",
         "descriptionEn": "Drow creates a hill of ice beneath her, knocking away nearby enemies. Units on the hill gain flying vision and Drow and her ranged allies gain bonus attack range. Drow gains additional damage while on the Glacier and attacking targets below her.\n\nThe front of the hill obscures vision and cannot be moved through except by Drow. Does not interrupt Multishot when cast.\n\n⏱ CD: 25 s • 💧 Mana: 50"
@@ -6517,7 +6517,7 @@
       },
       {
         "label": "Damage",
-        "value": "51–58"
+        "value": "51-58"
       },
       {
         "label": "Armor",
@@ -6593,7 +6593,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–52"
+        "value": "48-52"
       },
       {
         "label": "Броня",
@@ -6626,7 +6626,7 @@
         "kindLabel": "Способность",
         "name": "Boulder Smash",
         "icon": "earth_spirit_boulder_smash.jpg",
-        "description": "Герой бьёт по указанному врагу или союзнику, отталкивая его в сторону своего взгляда. Если применить эту способность на область, герой ударит ближайшую цель в радиусе 200 (наивысший приоритет — у каменных копий). Оттолкнутый объект наносит урон всем врагам, по которым попадает. Каменные копии летят дальше и замедляют всех жертв на своём пути.\n\n⏱ КД: 20 / 17 / 14 / 11 сек • 💧 Мана: 100",
+        "description": "Герой бьёт по указанному врагу или союзнику, отталкивая его в сторону своего взгляда. Если применить эту способность на область, герой ударит ближайшую цель в радиусе 200 (наивысший приоритет - у каменных копий). Оттолкнутый объект наносит урон всем врагам, по которым попадает. Каменные копии летят дальше и замедляют всех жертв на своём пути.\n\n⏱ КД: 20 / 17 / 14 / 11 сек • 💧 Мана: 100",
         "kindLabelEn": "Ability",
         "nameEn": "Boulder Smash",
         "descriptionEn": "Earth Spirit smashes the target enemy or ally, sending them in the direction he is facing. If Earth Spirit targets an area, he will smash the nearest unit in a 200 radius, prioritizing Stone Remnants. The travelling unit or Remnant damages all enemy units it hits. If an enemy is hit by a Stone Remnant, they are also slowed. Stone Remnants travel further than other units.\n\n⏱ CD: 20 / 17 / 14 / 11 s • 💧 Mana: 100"
@@ -6745,7 +6745,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–52"
+        "value": "48-52"
       },
       {
         "label": "Armor",
@@ -6820,7 +6820,7 @@
       },
       {
         "label": "Урон",
-        "value": "51–61"
+        "value": "51-61"
       },
       {
         "label": "Броня",
@@ -6961,7 +6961,7 @@
       },
       {
         "label": "Damage",
-        "value": "51–61"
+        "value": "51-61"
       },
       {
         "label": "Armor",
@@ -7036,7 +7036,7 @@
       },
       {
         "label": "Урон",
-        "value": "49–59"
+        "value": "49-59"
       },
       {
         "label": "Броня",
@@ -7069,7 +7069,7 @@
         "kindLabel": "Способность",
         "name": "Echo Stomp",
         "icon": "elder_titan_echo_stomp.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой и его дух сотрясают землю, нанося окружающим противникам урон и усыпляя их. Герой наносит этой способностью физический урон, а его дух — магический.\n\n⏱ КД: 14 / 13 / 12 / 11 сек • 💧 Мана: 100\n\n💎 Aghanim's Shard: Уменьшает перезарядку и добавляет альтернативное применение. Если оно включено, после применения этой способности герой перенесётся на место духа от Astral Spirit.",
+        "description": "ПРЕРЫВАЕМАЯ - герой и его дух сотрясают землю, нанося окружающим противникам урон и усыпляя их. Герой наносит этой способностью физический урон, а его дух - магический.\n\n⏱ КД: 14 / 13 / 12 / 11 сек • 💧 Мана: 100\n\n💎 Aghanim's Shard: Уменьшает перезарядку и добавляет альтернативное применение. Если оно включено, после применения этой способности герой перенесётся на место духа от Astral Spirit.",
         "kindLabelEn": "Ability",
         "nameEn": "Echo Stomp",
         "descriptionEn": "CHANNELED - Elder Titan and his Astral Spirit both stomp the ground, damaging and knocking nearby enemy units unconscious around their locations. The Elder Titan stomp deals physical damage, while the Spirit stomp deals magical damage.\n\n⏱ CD: 14 / 13 / 12 / 11 s • 💧 Mana: 100\n\n💎 Aghanim's Shard: Lowers Cooldown. Echo Stomp may be placed on alt-cast to allow Elder Titan to take the place of the Astral Spirit as it completes its stomp."
@@ -7089,7 +7089,7 @@
         "kindLabel": "Способность",
         "name": "Natural Order",
         "icon": "elder_titan_natural_order.jpg",
-        "description": "Приводит сущность врагов к начальному небытию, снижая их базовый показатель брони и сопротивление магическому урону. Броню уменьшает сам герой, а сопротивление магии — дух от способности Astral Spirit.",
+        "description": "Приводит сущность врагов к начальному небытию, снижая их базовый показатель брони и сопротивление магическому урону. Броню уменьшает сам герой, а сопротивление магии - дух от способности Astral Spirit.",
         "kindLabelEn": "Ability",
         "nameEn": "Natural Order",
         "descriptionEn": "Reduces all elements to their basic levels, removing base armor and magic damage resistance from nearby enemy units. The armor reduction is centered around the hero, while the magic armor reduction is centered around Astral Spirit."
@@ -7099,7 +7099,7 @@
         "kindLabel": "Ультимейт",
         "name": "Earth Splitter",
         "icon": "elder_titan_earth_splitter.jpg",
-        "description": "Герой раскалывает землю, посылая трещину в выбранном направлении. Через 3 секунды разлом схлопывается, замедляя всех попавшихся врагов и нанося урон, зависящий от их максимального показателя здоровья. Половина урона будет физической, половина — магической.\n\n⏱ КД: 100 / 95 / 90 сек • 💧 Мана: 125 / 175 / 225",
+        "description": "Герой раскалывает землю, посылая трещину в выбранном направлении. Через 3 секунды разлом схлопывается, замедляя всех попавшихся врагов и нанося урон, зависящий от их максимального показателя здоровья. Половина урона будет физической, половина - магической.\n\n⏱ КД: 100 / 95 / 90 сек • 💧 Мана: 125 / 175 / 225",
         "kindLabelEn": "Ultimate",
         "nameEn": "Earth Splitter",
         "descriptionEn": "Sends forth a jagged crack in front of Elder Titan. After 3 seconds, the crack implodes, slowing movement while dealing damage to each enemy based on their maximum life. Half of the damage dealt is Magical damage, while the other half is Physical damage.\n\n⏱ CD: 100 / 95 / 90 s • 💧 Mana: 125 / 175 / 225"
@@ -7167,7 +7167,7 @@
       },
       {
         "label": "Damage",
-        "value": "49–59"
+        "value": "49-59"
       },
       {
         "label": "Armor",
@@ -7243,7 +7243,7 @@
       },
       {
         "label": "Урон",
-        "value": "51–55"
+        "value": "51-55"
       },
       {
         "label": "Броня",
@@ -7395,7 +7395,7 @@
       },
       {
         "label": "Damage",
-        "value": "51–55"
+        "value": "51-55"
       },
       {
         "label": "Armor",
@@ -7470,7 +7470,7 @@
       },
       {
         "label": "Урон",
-        "value": "43–53"
+        "value": "43-53"
       },
       {
         "label": "Броня",
@@ -7621,7 +7621,7 @@
       },
       {
         "label": "Damage",
-        "value": "43–53"
+        "value": "43-53"
       },
       {
         "label": "Armor",
@@ -7695,7 +7695,7 @@
       },
       {
         "label": "Урон",
-        "value": "19–25"
+        "value": "19-25"
       },
       {
         "label": "Броня",
@@ -7738,7 +7738,7 @@
         "kindLabel": "Способность",
         "name": "Demonic Summoning",
         "icon": "enigma_demonic_conversion.jpg",
-        "description": "Герой ценой своего здоровья призывает три подконтрольных фрагмента самого себя — эйдолонов. Их здоровье увеличивается на 3% от текущего здоровья владельца. Они раздваиваются после нескольких атак, при этом полностью восстанавливая здоровье.\n\n⏱ КД: 45 / 40 / 35 / 30 сек • 💧 Мана: 70 / 80 / 90 / 100",
+        "description": "Герой ценой своего здоровья призывает три подконтрольных фрагмента самого себя - эйдолонов. Их здоровье увеличивается на 3% от текущего здоровья владельца. Они раздваиваются после нескольких атак, при этом полностью восстанавливая здоровье.\n\n⏱ КД: 45 / 40 / 35 / 30 сек • 💧 Мана: 70 / 80 / 90 / 100",
         "kindLabelEn": "Ability",
         "nameEn": "Demonic Summoning",
         "descriptionEn": "Summons three fragments of Enigma himself at the cost of health. The eidolons health is increased by 3% of Enigma's current health. These eidolons are all under Enigma's control, and repeated successful attacks cause them to multiply. When this happens, the eidolons have their health restored.\n\n⏱ CD: 45 / 40 / 35 / 30 s • 💧 Mana: 70 / 80 / 90 / 100"
@@ -7758,7 +7758,7 @@
         "kindLabel": "Ультимейт",
         "name": "Black Hole",
         "icon": "enigma_black_hole.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — образует воронку, всасывающую всех врагов в зоне действия. При этом они не могут двигаться, атаковать и применять способности.\n\n⏱ КД: 180 / 170 / 160 сек • 💧 Мана: 300 / 400 / 500\n\n🔷 Aghanim's Scepter: Способность каждую секунду наносит дополнительный урон, равный 4% от максимального здоровья жертв. Притягивает к центру чёрной дыры врагов в радиусе 1000, не прерывая их действия.",
+        "description": "ПРЕРЫВАЕМАЯ - образует воронку, всасывающую всех врагов в зоне действия. При этом они не могут двигаться, атаковать и применять способности.\n\n⏱ КД: 180 / 170 / 160 сек • 💧 Мана: 300 / 400 / 500\n\n🔷 Aghanim's Scepter: Способность каждую секунду наносит дополнительный урон, равный 4% от максимального здоровья жертв. Притягивает к центру чёрной дыры врагов в радиусе 1000, не прерывая их действия.",
         "kindLabelEn": "Ultimate",
         "nameEn": "Black Hole",
         "descriptionEn": "CHANNELED - Summons a vortex that sucks in nearby enemy units. Enemies affected by Black Hole cannot move, attack, or cast spells.\n\n⏱ CD: 180 / 170 / 160 s • 💧 Mana: 300 / 400 / 500\n\n🔷 Aghanim's Scepter: Black Hole deals additional damage equivalent to 4% of the unit's Max Health per second and does a non-interrupting pull towards it in a 1000 AoE. Pulls at a rate of 150."
@@ -7835,7 +7835,7 @@
       },
       {
         "label": "Damage",
-        "value": "19–25"
+        "value": "19-25"
       },
       {
         "label": "Armor",
@@ -7911,7 +7911,7 @@
       },
       {
         "label": "Урон",
-        "value": "58–64"
+        "value": "58-64"
       },
       {
         "label": "Броня",
@@ -8053,7 +8053,7 @@
       },
       {
         "label": "Damage",
-        "value": "58–64"
+        "value": "58-64"
       },
       {
         "label": "Armor",
@@ -8128,7 +8128,7 @@
       },
       {
         "label": "Урон",
-        "value": "49–53"
+        "value": "49-53"
       },
       {
         "label": "Броня",
@@ -8269,7 +8269,7 @@
       },
       {
         "label": "Damage",
-        "value": "49–53"
+        "value": "49-53"
       },
       {
         "label": "Armor",
@@ -8343,7 +8343,7 @@
       },
       {
         "label": "Урон",
-        "value": "43–49"
+        "value": "43-49"
       },
       {
         "label": "Броня",
@@ -8493,7 +8493,7 @@
       },
       {
         "label": "Damage",
-        "value": "43–49"
+        "value": "43-49"
       },
       {
         "label": "Armor",
@@ -8540,7 +8540,7 @@
       "Контроль",
       "Побег"
     ],
-    "description": "Привязывает врагов к деревьям\n\nHoodwink всегда спешит туда, где ждёт беда, и готова противостоять любой угрозе из призрачного леса, ставшего ей домом. Даже с тяжёлым арбалетом она мимолётно прошмыгивает меж веток и листьев, и выследить её в бою почти невозможно. На мгновение потеряете её из виду, и она уже у вас за спиной — а ваша остолбенелая туша висит в её сетях.",
+    "description": "Привязывает врагов к деревьям\n\nHoodwink всегда спешит туда, где ждёт беда, и готова противостоять любой угрозе из призрачного леса, ставшего ей домом. Даже с тяжёлым арбалетом она мимолётно прошмыгивает меж веток и листьев, и выследить её в бою почти невозможно. На мгновение потеряете её из виду, и она уже у вас за спиной - а ваша остолбенелая туша висит в её сетях.",
     "stats": [
       {
         "label": "Атрибут",
@@ -8568,7 +8568,7 @@
       },
       {
         "label": "Урон",
-        "value": "47–54"
+        "value": "47-54"
       },
       {
         "label": "Броня",
@@ -8719,7 +8719,7 @@
       },
       {
         "label": "Damage",
-        "value": "47–54"
+        "value": "47-54"
       },
       {
         "label": "Armor",
@@ -8793,7 +8793,7 @@
       },
       {
         "label": "Урон",
-        "value": "43–48"
+        "value": "43-48"
       },
       {
         "label": "Броня",
@@ -8933,7 +8933,7 @@
       },
       {
         "label": "Damage",
-        "value": "43–48"
+        "value": "43-48"
       },
       {
         "label": "Armor",
@@ -9009,7 +9009,7 @@
       },
       {
         "label": "Урон",
-        "value": "41–47"
+        "value": "41-47"
       },
       {
         "label": "Броня",
@@ -9132,7 +9132,7 @@
         "kindLabel": "Способность",
         "name": "Sun Strike",
         "icon": "invoker_sun_strike.jpg",
-        "description": "Посылает катастрофический луч ожесточённой энергии солнца в заданную точку, который сжигает всех стоящих под ним врагов, как только достигнет земли. Урон зависит от уровня Exort и равномерно распределяется по всем задетым противникам.\n\n⏱ КД: 23 сек • 💧 Мана: 175\n\n🔷 Aghanim's Scepter: Дарует «Катаклизм»: двойное нажатие на Sun Strike создаёт в радиусе 90–180 от каждого вражеского героя 2 видимых для них луча, наносящих 75% урона. Перезарядка: 90 сек.\n\n💎 Aghanim's Shard: При попадании по вражескому герою рядом с ним создаётся дух от Forge Spirit текущего уровня.",
+        "description": "Посылает катастрофический луч ожесточённой энергии солнца в заданную точку, который сжигает всех стоящих под ним врагов, как только достигнет земли. Урон зависит от уровня Exort и равномерно распределяется по всем задетым противникам.\n\n⏱ КД: 23 сек • 💧 Мана: 175\n\n🔷 Aghanim's Scepter: Дарует «Катаклизм»: двойное нажатие на Sun Strike создаёт в радиусе 90-180 от каждого вражеского героя 2 видимых для них луча, наносящих 75% урона. Перезарядка: 90 сек.\n\n💎 Aghanim's Shard: При попадании по вражескому герою рядом с ним создаётся дух от Forge Spirit текущего уровня.",
         "kindLabelEn": "Ability",
         "nameEn": "Sun Strike",
         "descriptionEn": "Sends a catastrophic ray of fierce energy from the sun at any targeted location, incinerating all enemies standing beneath it once it reaches the earth. Deals damage based on the level of Exort, however this damage is spread evenly over all enemies hit.\n\n⏱ CD: 23 s • 💧 Mana: 175\n\n🔷 Aghanim's Scepter: Creates a Cataclysm when Sun Strike is double tapped. Puts it on a 90 second cooldown. Creates 2 visible 75% damage Sun Strikes within 90-180 range of each enemy hero.\n\n💎 Aghanim's Shard: If Sun Strike damages an enemy Hero, a Forge Spirit of current level is created at the location."
@@ -9241,7 +9241,7 @@
       },
       {
         "label": "Damage",
-        "value": "41–47"
+        "value": "41-47"
       },
       {
         "label": "Armor",
@@ -9315,7 +9315,7 @@
       },
       {
         "label": "Урон",
-        "value": "21–27"
+        "value": "21-27"
       },
       {
         "label": "Броня",
@@ -9465,7 +9465,7 @@
       },
       {
         "label": "Damage",
-        "value": "21–27"
+        "value": "21-27"
       },
       {
         "label": "Armor",
@@ -9540,7 +9540,7 @@
       },
       {
         "label": "Урон",
-        "value": "53–61"
+        "value": "53-61"
       },
       {
         "label": "Броня",
@@ -9681,7 +9681,7 @@
       },
       {
         "label": "Damage",
-        "value": "53–61"
+        "value": "53-61"
       },
       {
         "label": "Armor",
@@ -9755,7 +9755,7 @@
       },
       {
         "label": "Урон",
-        "value": "54–56"
+        "value": "54-56"
       },
       {
         "label": "Броня",
@@ -9895,7 +9895,7 @@
       },
       {
         "label": "Damage",
-        "value": "54–56"
+        "value": "54-56"
       },
       {
         "label": "Armor",
@@ -9969,7 +9969,7 @@
       },
       {
         "label": "Урон",
-        "value": "44–51"
+        "value": "44-51"
       },
       {
         "label": "Броня",
@@ -10002,7 +10002,7 @@
         "kindLabel": "Способность",
         "name": "Illuminate",
         "icon": "keeper_of_the_light_illuminate.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — создаёт перед собой волну светлой энергии, постепенно набирающую силу. Выпущенная волна наносит урон и временно раскрывает туман войны. Чем дольше волна создавалась, тем больше урона она нанесёт.\n\n⏱ КД: 13 сек • 💧 Мана: 100 / 125 / 150 / 175",
+        "description": "ПРЕРЫВАЕМАЯ - создаёт перед собой волну светлой энергии, постепенно набирающую силу. Выпущенная волна наносит урон и временно раскрывает туман войны. Чем дольше волна создавалась, тем больше урона она нанесёт.\n\n⏱ КД: 13 сек • 💧 Мана: 100 / 125 / 150 / 175",
         "kindLabelEn": "Ability",
         "nameEn": "Illuminate",
         "descriptionEn": "CHANNELED - Channels light energy, building power the longer it's channeled. Once released, a wave is sent forth that deals damage and gives vision in its path. The longer it is channeled, the more damage is dealt.\n\n⏱ CD: 13 s • 💧 Mana: 100 / 125 / 150 / 175"
@@ -10012,7 +10012,7 @@
         "kindLabel": "Способность",
         "name": "Blinding Light",
         "icon": "keeper_of_the_light_blinding_light.jpg",
-        "description": "Создаёт вспышку ослепительного света в указанной области, отталкивая к её краям всех врагов и ослепляя их, отчего они промахиваются при атаках. Минимальное отталкивание — 175 единиц за 0.6 сек.\n\n⏱ КД: 24 / 21 / 18 / 15 сек • 💧 Мана: 120 / 130 / 140 / 150",
+        "description": "Создаёт вспышку ослепительного света в указанной области, отталкивая к её краям всех врагов и ослепляя их, отчего они промахиваются при атаках. Минимальное отталкивание - 175 единиц за 0.6 сек.\n\n⏱ КД: 24 / 21 / 18 / 15 сек • 💧 Мана: 120 / 130 / 140 / 150",
         "kindLabelEn": "Ability",
         "nameEn": "Blinding Light",
         "descriptionEn": "A blinding light flashes over the targeted area, knocking back units to the edge of the area and blinding them, causing them to miss some attacks. Minimum knockback distance is 175 range over 0.6 seconds.\n\n⏱ CD: 24 / 21 / 18 / 15 s • 💧 Mana: 120 / 130 / 140 / 150"
@@ -10129,7 +10129,7 @@
       },
       {
         "label": "Damage",
-        "value": "44–51"
+        "value": "44-51"
       },
       {
         "label": "Armor",
@@ -10203,7 +10203,7 @@
       },
       {
         "label": "Урон",
-        "value": "49–55"
+        "value": "49-55"
       },
       {
         "label": "Броня",
@@ -10316,7 +10316,7 @@
         "kindLabel": "Врождённая",
         "name": "Switch Discipline",
         "icon": "kez_switch_weapons.jpg",
-        "description": "Герой меняет боевой стиль, переключаясь между катаной казураев и саями Шодо.\n\nУ каждого стиля свои способности и характеристики атаки. Способности, занимающие одну и ту же ячейку, имеют общие уровни и перезарядки для обоих стилей.\n\nПереключившись на катану, герой нанесёт больше урона следующей атакой или способностью, а взявшись за саи — ненадолго повысит свою скорость.\n\n⏱ КД: 8 сек\n\n🔷 Aghanim's Scepter: Первая способность, применённая в течение 3 сек. после переключения стиля боя, не начнёт и не перезапустит перезарядку её альтернативной версии.\n\nЭта способность мгновенно перезаряжается при применении других у выбранного стиля боя.",
+        "description": "Герой меняет боевой стиль, переключаясь между катаной казураев и саями Шодо.\n\nУ каждого стиля свои способности и характеристики атаки. Способности, занимающие одну и ту же ячейку, имеют общие уровни и перезарядки для обоих стилей.\n\nПереключившись на катану, герой нанесёт больше урона следующей атакой или способностью, а взявшись за саи - ненадолго повысит свою скорость.\n\n⏱ КД: 8 сек\n\n🔷 Aghanim's Scepter: Первая способность, применённая в течение 3 сек. после переключения стиля боя, не начнёт и не перезапустит перезарядку её альтернативной версии.\n\nЭта способность мгновенно перезаряжается при применении других у выбранного стиля боя.",
         "kindLabelEn": "Innate",
         "nameEn": "Switch Discipline",
         "descriptionEn": "Kez switches between his Kazurai Katana and Shodo Sai.\n\nHe gains different attack capabilities and abilities based on the weapon equipped. The abilities level up together, and when an ability is used, the associated alternate weapon ability also goes on cooldown.\n\nKez deals extra damage on the first Katana hit or ability after switching to Katana, and gains bonus speed after switching to Sai.\n\n⏱ CD: 8 s\n\n🔷 Aghanim's Scepter: Casting a weapon ability that would set its alternate weapon ability on cooldown does not do so if it's the first one used within 3 seconds after casting Switch Discipline or if it was already on cooldown.\n\nCasting any weapon ability refreshes the cooldown of Switch Discipline."
@@ -10340,7 +10340,7 @@
     "voiceRuFiles": [],
     "rarityLabelEn": "Agility",
     "typeLabelEn": "Melee",
-    "descriptionEn": "Flexible melee master with two sets of weapons and abilities\n\nWhen it comes to strategy, Kez tends to wing it — he's able to swap on the fly between his katana and sai to slash, dash, swoop, and parry as the needs of the battlefield demand. But when he puts his mind to it, he can account for any eventuality, choosing the right tool to attack, escape or simply outwit his enemies with a little advance planning.",
+    "descriptionEn": "Flexible melee master with two sets of weapons and abilities\n\nWhen it comes to strategy, Kez tends to wing it - he's able to swap on the fly between his katana and sai to slash, dash, swoop, and parry as the needs of the battlefield demand. But when he puts his mind to it, he can account for any eventuality, choosing the right tool to attack, escape or simply outwit his enemies with a little advance planning.",
     "rolesEn": [
       "Carry",
       "Disabler",
@@ -10373,7 +10373,7 @@
       },
       {
         "label": "Damage",
-        "value": "49–55"
+        "value": "49-55"
       },
       {
         "label": "Armor",
@@ -10450,7 +10450,7 @@
       },
       {
         "label": "Урон",
-        "value": "54–60"
+        "value": "54-60"
       },
       {
         "label": "Броня",
@@ -10603,7 +10603,7 @@
       },
       {
         "label": "Damage",
-        "value": "54–60"
+        "value": "54-60"
       },
       {
         "label": "Armor",
@@ -10677,7 +10677,7 @@
       },
       {
         "label": "Урон",
-        "value": "61–67"
+        "value": "61-67"
       },
       {
         "label": "Броня",
@@ -10760,7 +10760,7 @@
         "kindLabel": "Ультимейт",
         "name": "Amphibian Rhapsody",
         "icon": "largo_amphibian_rhapsody.jpg",
-        "description": "Герой начинает выступление: он теряет возможность атаковать, а остальные его способности меняются на три песни, действующие только при попадании в ритм.\n\nПопадание в ритм даёт герою один складывающийся эффект грува, а промах — отнимает. Каждый такой эффект увеличивает броню владельца и снижает расход маны на песни. Если завершить выступление, весь грув пропадёт после небольшой задержки.\n\n⏱ КД: 1.5 сек\n\n🔷 Aghanim's Scepter: Позволяет нажать клавиши двух песен одновременно, чтобы применить их вместе.",
+        "description": "Герой начинает выступление: он теряет возможность атаковать, а остальные его способности меняются на три песни, действующие только при попадании в ритм.\n\nПопадание в ритм даёт герою один складывающийся эффект грува, а промах - отнимает. Каждый такой эффект увеличивает броню владельца и снижает расход маны на песни. Если завершить выступление, весь грув пропадёт после небольшой задержки.\n\n⏱ КД: 1.5 сек\n\n🔷 Aghanim's Scepter: Позволяет нажать клавиши двух песен одновременно, чтобы применить их вместе.",
         "kindLabelEn": "Ultimate",
         "nameEn": "Amphibian Rhapsody",
         "descriptionEn": "Largo gets ready to groove. He is disarmed and his ability bar switches to 3 song abilities, each with different effects. Songs are only effective if strummed on the beat.\n\nEvery time he strums successfully, he gains a stack of Groovin'. Each stack gives him bonus armor and reduces the mana cost of every song, but he loses a stack if he misses a beat. Stacks linger for a short duration when Largo's song ends.\n\n⏱ CD: 1.5 s\n\n🔷 Aghanim's Scepter: Largo can play two songs per beat by strumming both at the same time."
@@ -10837,7 +10837,7 @@
       },
       {
         "label": "Damage",
-        "value": "61–67"
+        "value": "61-67"
       },
       {
         "label": "Armor",
@@ -10913,7 +10913,7 @@
       },
       {
         "label": "Урон",
-        "value": "58–62"
+        "value": "58-62"
       },
       {
         "label": "Броня",
@@ -10986,7 +10986,7 @@
         "kindLabel": "Врождённая",
         "name": "Outfight Them!",
         "icon": "legion_commander_outfight_them.jpg",
-        "description": "Увеличивает броню существа на 6 сек. с каждой применённой им способностью. Действует на владельца полноценно, а на его союзников в радиусе 1200 — в 50% силы. Бонусы к броне складываются, но имеют отдельную друг от друга длительность.",
+        "description": "Увеличивает броню существа на 6 сек. с каждой применённой им способностью. Действует на владельца полноценно, а на его союзников в радиусе 1200 - в 50% силы. Бонусы к броне складываются, но имеют отдельную друг от друга длительность.",
         "kindLabelEn": "Innate",
         "nameEn": "Outfight Them!",
         "descriptionEn": "When Legion Commander or an allied Hero within 1200 range casts an ability, they gain bonus armor for 6s; allies gain 50% of the value. This bonus stacks independently."
@@ -11055,7 +11055,7 @@
       },
       {
         "label": "Damage",
-        "value": "58–62"
+        "value": "58-62"
       },
       {
         "label": "Armor",
@@ -11131,7 +11131,7 @@
       },
       {
         "label": "Урон",
-        "value": "49–55"
+        "value": "49-55"
       },
       {
         "label": "Броня",
@@ -11273,7 +11273,7 @@
       },
       {
         "label": "Damage",
-        "value": "49–55"
+        "value": "49-55"
       },
       {
         "label": "Armor",
@@ -11346,7 +11346,7 @@
       },
       {
         "label": "Урон",
-        "value": "52–61"
+        "value": "52-61"
       },
       {
         "label": "Броня",
@@ -11399,7 +11399,7 @@
         "kindLabel": "Способность",
         "name": "Sinister Gaze",
         "icon": "lich_sinister_gaze.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — гипнотизирует вражеское существо, отчего оно идёт к определённой точке в направлении владельца способности и отдаёт ему долю от текущей маны.\n\n⏱ КД: 24 / 22 / 20 / 18 сек • 💧 Мана: 25\n\n🔷 Aghanim's Scepter: Способность действует на всех врагов в выбранной области радиусом 400. Во время её применения можно использовать другие способности.",
+        "description": "ПРЕРЫВАЕМАЯ - гипнотизирует вражеское существо, отчего оно идёт к определённой точке в направлении владельца способности и отдаёт ему долю от текущей маны.\n\n⏱ КД: 24 / 22 / 20 / 18 сек • 💧 Мана: 25\n\n🔷 Aghanim's Scepter: Способность действует на всех врагов в выбранной области радиусом 400. Во время её применения можно использовать другие способности.",
         "kindLabelEn": "Ability",
         "nameEn": "Sinister Gaze",
         "descriptionEn": "CHANNELED - Hypnotizes an enemy unit, causing it to move towards a point between the two of you and drains a percentage of its current mana.\n\n⏱ CD: 24 / 22 / 20 / 18 s • 💧 Mana: 25\n\n🔷 Aghanim's Scepter: Sinister Gaze becomes an Area of Effect ability, affecting units within a radius of 400 in the target area. Sinister Gaze allows Lich to cast other abilities while channeling it."
@@ -11495,7 +11495,7 @@
       },
       {
         "label": "Damage",
-        "value": "52–61"
+        "value": "52-61"
       },
       {
         "label": "Armor",
@@ -11570,7 +11570,7 @@
       },
       {
         "label": "Урон",
-        "value": "46–52"
+        "value": "46-52"
       },
       {
         "label": "Броня",
@@ -11701,7 +11701,7 @@
       },
       {
         "label": "Damage",
-        "value": "46–52"
+        "value": "46-52"
       },
       {
         "label": "Armor",
@@ -11776,7 +11776,7 @@
       },
       {
         "label": "Урон",
-        "value": "49–57"
+        "value": "49-57"
       },
       {
         "label": "Броня",
@@ -11927,7 +11927,7 @@
       },
       {
         "label": "Damage",
-        "value": "49–57"
+        "value": "49-57"
       },
       {
         "label": "Armor",
@@ -12002,7 +12002,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–54"
+        "value": "48-54"
       },
       {
         "label": "Броня",
@@ -12055,7 +12055,7 @@
         "kindLabel": "Способность",
         "name": "Mana Drain",
         "icon": "lion_mana_drain.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — создаёт магическую связь с противником, забирая себе его ману и замедляя его передвижение. Если у жертвы не осталось маны, замедление увеличивается на 15%. \n\n Можно применить на союзника, чтобы передавать ему свою ману и ускорить его передвижение на 50%.\n\n⏱ КД: 15 / 12 / 9 / 6 сек\n\n💎 Aghanim's Shard: Повышает число целей способности на 2 и увеличивает расстояние разрыва. На время применения делает владельца невосприимчивым к эффектам и даёт ему +60% к сопротивлению магии.",
+        "description": "ПРЕРЫВАЕМАЯ - создаёт магическую связь с противником, забирая себе его ману и замедляя его передвижение. Если у жертвы не осталось маны, замедление увеличивается на 15%. \n\n Можно применить на союзника, чтобы передавать ему свою ману и ускорить его передвижение на 50%.\n\n⏱ КД: 15 / 12 / 9 / 6 сек\n\n💎 Aghanim's Shard: Повышает число целей способности на 2 и увеличивает расстояние разрыва. На время применения делает владельца невосприимчивым к эффектам и даёт ему +60% к сопротивлению магии.",
         "kindLabelEn": "Ability",
         "nameEn": "Mana Drain",
         "descriptionEn": "CHANNELED - Channels magical energy, taking mana and slowing enemies over time. If the enemy has no mana remaining, the slow is increased by 15%. \n\n Can target allies to give them mana and movement speed at a 50% rate.\n\n⏱ CD: 15 / 12 / 9 / 6 s\n\n💎 Aghanim's Shard: Causes Mana Drain to affect up to 2 additional enemies and increases break distance. Lion becomes Debuff Immune with 60% magic resistance while channeling."
@@ -12133,7 +12133,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–54"
+        "value": "48-54"
       },
       {
         "label": "Armor",
@@ -12207,7 +12207,7 @@
       },
       {
         "label": "Урон",
-        "value": "44–48"
+        "value": "44-48"
       },
       {
         "label": "Броня",
@@ -12337,7 +12337,7 @@
       },
       {
         "label": "Damage",
-        "value": "44–48"
+        "value": "44-48"
       },
       {
         "label": "Armor",
@@ -12411,7 +12411,7 @@
       },
       {
         "label": "Урон",
-        "value": "50–56"
+        "value": "50-56"
       },
       {
         "label": "Броня",
@@ -12551,7 +12551,7 @@
       },
       {
         "label": "Damage",
-        "value": "50–56"
+        "value": "50-56"
       },
       {
         "label": "Armor",
@@ -12626,7 +12626,7 @@
       },
       {
         "label": "Урон",
-        "value": "52–57"
+        "value": "52-57"
       },
       {
         "label": "Броня",
@@ -12659,7 +12659,7 @@
         "kindLabel": "Способность",
         "name": "Summon Wolves",
         "icon": "lycan_summon_wolves.jpg",
-        "description": "Призывает 2 волков, которые будут помогать герою в бою. С третьего уровня волки обладают постоянной невидимостью, а с четвёртого — имеют шанс в 20% покалечить противника атакой, отчего он получает 8 урона в секунду и теряет 60 скорости атаки на 4 секунды.\n\n⏱ КД: 30 сек • 💧 Мана: 115 / 120 / 125 / 130\n\n💎 Aghanim's Shard: Увеличивает число волков. Они получают активную способность Hightail, которая даёт уклонение и возможность проходить сквозь других существ, а также ускоряет передвижение и атаку.",
+        "description": "Призывает 2 волков, которые будут помогать герою в бою. С третьего уровня волки обладают постоянной невидимостью, а с четвёртого - имеют шанс в 20% покалечить противника атакой, отчего он получает 8 урона в секунду и теряет 60 скорости атаки на 4 секунды.\n\n⏱ КД: 30 сек • 💧 Мана: 115 / 120 / 125 / 130\n\n💎 Aghanim's Shard: Увеличивает число волков. Они получают активную способность Hightail, которая даёт уклонение и возможность проходить сквозь других существ, а также ускоряет передвижение и атаку.",
         "kindLabelEn": "Ability",
         "nameEn": "Summon Wolves",
         "descriptionEn": "Summons 2 wolves to aid Lycan in battle. At level 3, wolves gain Permanent Invisibility, and at level 4 wolves gain Cripple that gives 20% chance to cripple the target, causing 8 damage per second and lose 60 attack speed for 4 seconds.\n\n⏱ CD: 30 s • 💧 Mana: 115 / 120 / 125 / 130\n\n💎 Aghanim's Shard: Increases the number of wolves summoned. Grants all summoned wolves the ability Hightail, an active ability that gives them phased movement, evasion, movespeed, and attack speed."
@@ -12777,7 +12777,7 @@
       },
       {
         "label": "Damage",
-        "value": "52–57"
+        "value": "52-57"
       },
       {
         "label": "Armor",
@@ -12852,7 +12852,7 @@
       },
       {
         "label": "Урон",
-        "value": "31–39"
+        "value": "31-39"
       },
       {
         "label": "Броня",
@@ -12993,7 +12993,7 @@
       },
       {
         "label": "Damage",
-        "value": "31–39"
+        "value": "31-39"
       },
       {
         "label": "Armor",
@@ -13069,7 +13069,7 @@
       },
       {
         "label": "Урон",
-        "value": "29–33"
+        "value": "29-33"
       },
       {
         "label": "Броня",
@@ -13142,7 +13142,7 @@
         "kindLabel": "Врождённая",
         "name": "Special Delivery",
         "icon": "marci_special_delivery.jpg",
-        "description": "Герой свистит своему курьеру, и тот мгновенно телепортируется к нему. Если курьер был у фонтана, он возьмёт с собой предметы из тайника. После телепортации курьер передаст предметы и отправится обратно к фонтану.\n\nПассивно увеличивает уровень всех курьеров в команде на 3, а их здоровье — на 1 сегмент.\n\n⏱ КД: 200 сек",
+        "description": "Герой свистит своему курьеру, и тот мгновенно телепортируется к нему. Если курьер был у фонтана, он возьмёт с собой предметы из тайника. После телепортации курьер передаст предметы и отправится обратно к фонтану.\n\nПассивно увеличивает уровень всех курьеров в команде на 3, а их здоровье - на 1 сегмент.\n\n⏱ КД: 200 сек",
         "kindLabelEn": "Innate",
         "nameEn": "Special Delivery",
         "descriptionEn": "Marci whistles to instantly summon her courier to her. If the courier started in the fountain, it will take items from Marci's stash. After teleporting it will transfer these items to Marci and head back to the fountain.\n\nPassively grants all allied couriers 3 bonus levels and 1 extra pip.\n\n⏱ CD: 200 s"
@@ -13201,7 +13201,7 @@
       },
       {
         "label": "Damage",
-        "value": "29–33"
+        "value": "29-33"
       },
       {
         "label": "Armor",
@@ -13248,7 +13248,7 @@
       "Стойкость",
       "Инициация"
     ],
-    "description": "Запирает врагов в своей арене\n\nMars рождён для сражений: он пронзает врагов своим легендарным копьём, а от нападений его защищает смертоносный щит. Окружив противника солдатами своего верного легиона, покровитель воинов не позволяет ему сбежать, и даже самая безнадёжная схватка окажется во власти бога войны — ведь численное преимущество всегда на его стороне.",
+    "description": "Запирает врагов в своей арене\n\nMars рождён для сражений: он пронзает врагов своим легендарным копьём, а от нападений его защищает смертоносный щит. Окружив противника солдатами своего верного легиона, покровитель воинов не позволяет ему сбежать, и даже самая безнадёжная схватка окажется во власти бога войны - ведь численное преимущество всегда на его стороне.",
     "stats": [
       {
         "label": "Атрибут",
@@ -13276,7 +13276,7 @@
       },
       {
         "label": "Урон",
-        "value": "49–57"
+        "value": "49-57"
       },
       {
         "label": "Броня",
@@ -13373,7 +13373,7 @@
     "voiceRuFiles": [],
     "rarityLabelEn": "Strength",
     "typeLabelEn": "Melee",
-    "descriptionEn": "Traps his foes in an inescapable arena\n\nThe warrior deity Mars thrives in the heart of strife, guarded by the bulk of a deadly shield as he skewers enemies with his legendary spear. He revels in facing opponents in an arena ringed with loyal spearmen—who guarantee that no one escapes and that whatever odds he's facing, the god of war can dictate the terms of battle knowing the crowd is forever on his side.",
+    "descriptionEn": "Traps his foes in an inescapable arena\n\nThe warrior deity Mars thrives in the heart of strife, guarded by the bulk of a deadly shield as he skewers enemies with his legendary spear. He revels in facing opponents in an arena ringed with loyal spearmen-who guarantee that no one escapes and that whatever odds he's facing, the god of war can dictate the terms of battle knowing the crowd is forever on his side.",
     "rolesEn": [
       "Carry",
       "Disabler",
@@ -13407,7 +13407,7 @@
       },
       {
         "label": "Damage",
-        "value": "49–57"
+        "value": "49-57"
       },
       {
         "label": "Armor",
@@ -13481,7 +13481,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–54"
+        "value": "48-54"
       },
       {
         "label": "Броня",
@@ -13621,7 +13621,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–54"
+        "value": "48-54"
       },
       {
         "label": "Armor",
@@ -13698,7 +13698,7 @@
       },
       {
         "label": "Урон",
-        "value": "20–26"
+        "value": "20-26"
       },
       {
         "label": "Броня",
@@ -13861,7 +13861,7 @@
       },
       {
         "label": "Damage",
-        "value": "20–26"
+        "value": "20-26"
       },
       {
         "label": "Armor",
@@ -13937,7 +13937,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–54"
+        "value": "48-54"
       },
       {
         "label": "Броня",
@@ -14079,7 +14079,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–54"
+        "value": "48-54"
       },
       {
         "label": "Armor",
@@ -14154,7 +14154,7 @@
       },
       {
         "label": "Урон",
-        "value": "52–56"
+        "value": "52-56"
       },
       {
         "label": "Броня",
@@ -14197,7 +14197,7 @@
         "kindLabel": "Способность",
         "name": "Tree Dance",
         "icon": "monkey_king_tree_dance.jpg",
-        "description": "Герой запрыгивает на верхушку выбранного дерева. Там он получает прерываемую способность Primal Spring — направленный наскок. Если уничтожить дерево, герой упадёт и будет оглушён на 3 сек. Если получить урон на земле, способность уйдёт на перезарядку.\n\n⏱ КД: 0.9 / 0.6 / 0.3 / 0 сек",
+        "description": "Герой запрыгивает на верхушку выбранного дерева. Там он получает прерываемую способность Primal Spring - направленный наскок. Если уничтожить дерево, герой упадёт и будет оглушён на 3 сек. Если получить урон на земле, способность уйдёт на перезарядку.\n\n⏱ КД: 0.9 / 0.6 / 0.3 / 0 сек",
         "kindLabelEn": "Ability",
         "nameEn": "Tree Dance",
         "descriptionEn": "Monkey King jumps to a tree and perches atop it. While perched, he gains the Primal Spring ability-a channeled leap attack. If Monkey King's tree is destroyed, he falls and is stunned for 3s. Taking damage while on the ground puts Tree Dance on cooldown.\n\n⏱ CD: 0.9 / 0.6 / 0.3 / 0 s"
@@ -14305,7 +14305,7 @@
       },
       {
         "label": "Damage",
-        "value": "52–56"
+        "value": "52-56"
       },
       {
         "label": "Armor",
@@ -14381,7 +14381,7 @@
       },
       {
         "label": "Урон",
-        "value": "45–54"
+        "value": "45-54"
       },
       {
         "label": "Броня",
@@ -14523,7 +14523,7 @@
       },
       {
         "label": "Damage",
-        "value": "45–54"
+        "value": "45-54"
       },
       {
         "label": "Armor",
@@ -14597,7 +14597,7 @@
       },
       {
         "label": "Урон",
-        "value": "51–54"
+        "value": "51-54"
       },
       {
         "label": "Броня",
@@ -14737,7 +14737,7 @@
       },
       {
         "label": "Damage",
-        "value": "51–54"
+        "value": "51-54"
       },
       {
         "label": "Armor",
@@ -14814,7 +14814,7 @@
       },
       {
         "label": "Урон",
-        "value": "45–47"
+        "value": "45-47"
       },
       {
         "label": "Броня",
@@ -14947,7 +14947,7 @@
       },
       {
         "label": "Damage",
-        "value": "45–47"
+        "value": "45-47"
       },
       {
         "label": "Armor",
@@ -15022,7 +15022,7 @@
       },
       {
         "label": "Урон",
-        "value": "20–26"
+        "value": "20-26"
       },
       {
         "label": "Броня",
@@ -15163,7 +15163,7 @@
       },
       {
         "label": "Damage",
-        "value": "20–26"
+        "value": "20-26"
       },
       {
         "label": "Armor",
@@ -15210,7 +15210,7 @@
       "Контроль",
       "Стойкость"
     ],
-    "description": "Одновременно лечит союзников и наносит урон врагам\n\nNecrophos всюду несёт благополучие друзьям и смерть — врагам. Излечивая союзников и нанося противникам урон каждым пульсом смерти, он изничтожает врагов одним лишь своим присутствием. Также Necrophos может воззвать к помощи самого жнеца, который надолго задержит жертву в мире ином.",
+    "description": "Одновременно лечит союзников и наносит урон врагам\n\nNecrophos всюду несёт благополучие друзьям и смерть - врагам. Излечивая союзников и нанося противникам урон каждым пульсом смерти, он изничтожает врагов одним лишь своим присутствием. Также Necrophos может воззвать к помощи самого жнеца, который надолго задержит жертву в мире ином.",
     "stats": [
       {
         "label": "Атрибут",
@@ -15238,7 +15238,7 @@
       },
       {
         "label": "Урон",
-        "value": "49–53"
+        "value": "49-53"
       },
       {
         "label": "Броня",
@@ -15389,7 +15389,7 @@
       },
       {
         "label": "Damage",
-        "value": "49–53"
+        "value": "49-53"
       },
       {
         "label": "Armor",
@@ -15465,7 +15465,7 @@
       },
       {
         "label": "Урон",
-        "value": "63–67"
+        "value": "63-67"
       },
       {
         "label": "Броня",
@@ -15538,7 +15538,7 @@
         "kindLabel": "Врождённая",
         "name": "Hunter in the Night",
         "icon": "night_stalker_hunter_in_the_night.jpg",
-        "description": "Ночью герой оказывается в своей стихии: он атакует и передвигается увеличенной скоростью.\n\n🔷 Aghanim's Scepter: Увеличивает доп. скорость передвижения на %, а доп. скорость атаки — на. Сбрасывает перезарядки всех базовых способностей владельца, когда тот убивает вражеского героя.",
+        "description": "Ночью герой оказывается в своей стихии: он атакует и передвигается увеличенной скоростью.\n\n🔷 Aghanim's Scepter: Увеличивает доп. скорость передвижения на %, а доп. скорость атаки - на. Сбрасывает перезарядки всех базовых способностей владельца, когда тот убивает вражеского героя.",
         "kindLabelEn": "Innate",
         "nameEn": "Hunter in the Night",
         "descriptionEn": "Night Stalker is in his element at night, attacking and moving with great swiftness.\n\n🔷 Aghanim's Scepter: Increases bonus movement speed by % and attack speed by. Killing an enemy hero resets all basic ability cooldowns."
@@ -15597,7 +15597,7 @@
       },
       {
         "label": "Damage",
-        "value": "63–67"
+        "value": "63-67"
       },
       {
         "label": "Armor",
@@ -15672,7 +15672,7 @@
       },
       {
         "label": "Урон",
-        "value": "26–30"
+        "value": "26-30"
       },
       {
         "label": "Броня",
@@ -15823,7 +15823,7 @@
       },
       {
         "label": "Damage",
-        "value": "26–30"
+        "value": "26-30"
       },
       {
         "label": "Armor",
@@ -15871,7 +15871,7 @@
       "Стойкость",
       "Инициация"
     ],
-    "description": "Усиливает свои заклинания щепоткой удачи\n\nБлагодаря возможности многократно приумножить эффект каждого своего заклинания и толике удачи Ogre Magi способен обратить врагов в пепел или усилить союзников. Но, разумеется, полагаться лишь на удачу — дело неблагодарное...",
+    "description": "Усиливает свои заклинания щепоткой удачи\n\nБлагодаря возможности многократно приумножить эффект каждого своего заклинания и толике удачи Ogre Magi способен обратить врагов в пепел или усилить союзников. Но, разумеется, полагаться лишь на удачу - дело неблагодарное...",
     "stats": [
       {
         "label": "Атрибут",
@@ -15899,7 +15899,7 @@
       },
       {
         "label": "Урон",
-        "value": "71–77"
+        "value": "71-77"
       },
       {
         "label": "Броня",
@@ -16061,7 +16061,7 @@
       },
       {
         "label": "Damage",
-        "value": "71–77"
+        "value": "71-77"
       },
       {
         "label": "Armor",
@@ -16135,7 +16135,7 @@
       },
       {
         "label": "Урон",
-        "value": "53–63"
+        "value": "53-63"
       },
       {
         "label": "Броня",
@@ -16275,7 +16275,7 @@
       },
       {
         "label": "Damage",
-        "value": "53–63"
+        "value": "53-63"
       },
       {
         "label": "Armor",
@@ -16350,7 +16350,7 @@
       },
       {
         "label": "Урон",
-        "value": "39–45"
+        "value": "39-45"
       },
       {
         "label": "Броня",
@@ -16383,7 +16383,7 @@
         "kindLabel": "Способность",
         "name": "Fortune's End",
         "icon": "oracle_fortunes_end.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — собирает мощь героя в заряд выжигающей энергии, который накладывает оцепенение на цель и врагов вокруг неё, наносит им урон и развеивает с них положительные эффекты. Если целью является союзник, то способность только развеет отрицательные эффекты. Длительность оцепенения врагов увеличивается со временем применения способности.\n\nТИП РАЗВЕИВАНИЯ: нормальное\n\n⏱ КД: 18 / 14 / 10 / 6 сек • 💧 Мана: 80",
+        "description": "ПРЕРЫВАЕМАЯ - собирает мощь героя в заряд выжигающей энергии, который накладывает оцепенение на цель и врагов вокруг неё, наносит им урон и развеивает с них положительные эффекты. Если целью является союзник, то способность только развеет отрицательные эффекты. Длительность оцепенения врагов увеличивается со временем применения способности.\n\nТИП РАЗВЕИВАНИЯ: нормальное\n\n⏱ КД: 18 / 14 / 10 / 6 сек • 💧 Мана: 80",
         "kindLabelEn": "Ability",
         "nameEn": "Fortune's End",
         "descriptionEn": "CHANNELED - Gathers Oracle's power into a bolt of scouring energy that, when released, damages, roots, and dispels enemies of buffs in an area around the target. If target is an ally it will only dispel debuffs. The root duration increases with channeling time.\n\nDISPEL TYPE: Basic Dispel\n\n⏱ CD: 18 / 14 / 10 / 6 s • 💧 Mana: 80"
@@ -16491,7 +16491,7 @@
       },
       {
         "label": "Damage",
-        "value": "39–45"
+        "value": "39-45"
       },
       {
         "label": "Armor",
@@ -16565,7 +16565,7 @@
       },
       {
         "label": "Урон",
-        "value": "53–62"
+        "value": "53-62"
       },
       {
         "label": "Броня",
@@ -16705,7 +16705,7 @@
       },
       {
         "label": "Damage",
-        "value": "53–62"
+        "value": "53-62"
       },
       {
         "label": "Armor",
@@ -16782,7 +16782,7 @@
       },
       {
         "label": "Урон",
-        "value": "26–32"
+        "value": "26-32"
       },
       {
         "label": "Броня",
@@ -16855,7 +16855,7 @@
         "kindLabel": "Ультимейт",
         "name": "Rolling Thunder",
         "icon": "pangolier_gyroshell.jpg",
-        "description": "Герой сворачивается в невосприимчивый к эффектам шар, имеющий 80% сопротивления магии и катится с увеличенной скоростью, проламываясь сквозь деревья, но поворачиваясь медленнее обычного. Шар отталкивает задетых врагов, а когда они приземляются — наносит им урон, пропорциональный атаке владельца, и оглушает их.\n\nСтолкнувшись со стеной или уступом, шар после небольшой задержки покатится в обратную сторону.\n\nТИП РАЗВЕИВАНИЯ: нормальное\n\n⏱ КД: 100 / 90 / 80 сек • 💧 Мана: 100 / 125 / 150",
+        "description": "Герой сворачивается в невосприимчивый к эффектам шар, имеющий 80% сопротивления магии и катится с увеличенной скоростью, проламываясь сквозь деревья, но поворачиваясь медленнее обычного. Шар отталкивает задетых врагов, а когда они приземляются - наносит им урон, пропорциональный атаке владельца, и оглушает их.\n\nСтолкнувшись со стеной или уступом, шар после небольшой задержки покатится в обратную сторону.\n\nТИП РАЗВЕИВАНИЯ: нормальное\n\n⏱ КД: 100 / 90 / 80 сек • 💧 Мана: 100 / 125 / 150",
         "kindLabelEn": "Ultimate",
         "nameEn": "Rolling Thunder",
         "descriptionEn": "Pangolier curls into a debuff immune ball with 80% magic resistance and rolls out. When rolling, he moves at an increased speed and can move through trees, but has a decreased ability to turn. Striking enemies knocks them back, inflicting damage proportional to his attack damage and stunning them when they land. \n\nColliding with walls or cliffs will cause a temporary pause while Pangolier reverses in direction.\n\nDISPEL TYPE: Basic Dispel\n\n⏱ CD: 100 / 90 / 80 s • 💧 Mana: 100 / 125 / 150"
@@ -16925,7 +16925,7 @@
       },
       {
         "label": "Damage",
-        "value": "26–32"
+        "value": "26-32"
       },
       {
         "label": "Armor",
@@ -16998,7 +16998,7 @@
       },
       {
         "label": "Урон",
-        "value": "57–59"
+        "value": "57-59"
       },
       {
         "label": "Броня",
@@ -17147,7 +17147,7 @@
       },
       {
         "label": "Damage",
-        "value": "57–59"
+        "value": "57-59"
       },
       {
         "label": "Armor",
@@ -17222,7 +17222,7 @@
       },
       {
         "label": "Урон",
-        "value": "52–62"
+        "value": "52-62"
       },
       {
         "label": "Броня",
@@ -17265,7 +17265,7 @@
         "kindLabel": "Способность",
         "name": "Doppelganger",
         "icon": "phantom_lancer_doppelwalk.jpg",
-        "description": "Герой и все иллюзии неподалёку ненадолго исчезают с поля боя. Через 1 сек. в случайных точках указанной области появляются сам герой, его копии, а также две новые иллюзии с разными характеристиками. Продлевает время жизни всех иллюзий. Одна из них получает обычный урон, но не наносит его, а другая — получает 500% и наносит -80% урона.\n\nТИП РАЗВЕИВАНИЯ: нормальное\n\n⏱ КД: 22 / 18 / 14 / 10 сек • 💧 Мана: 70",
+        "description": "Герой и все иллюзии неподалёку ненадолго исчезают с поля боя. Через 1 сек. в случайных точках указанной области появляются сам герой, его копии, а также две новые иллюзии с разными характеристиками. Продлевает время жизни всех иллюзий. Одна из них получает обычный урон, но не наносит его, а другая - получает 500% и наносит -80% урона.\n\nТИП РАЗВЕИВАНИЯ: нормальное\n\n⏱ КД: 22 / 18 / 14 / 10 сек • 💧 Мана: 70",
         "kindLabelEn": "Ability",
         "nameEn": "Doppelganger",
         "descriptionEn": "Phantom Lancer briefly vanishes from the battlefield. After 1 second, Phantom Lancer and any of his nearby illusions reappear at a random position within the targeted location, along with two additional doppelgangers. Extends duration of all illusions. The two added doppelgangers have different properties: one takes normal damage and deals none, while the other takes 500% bonus damage and deals -80% less damage.\n\nDISPEL TYPE: Basic Dispel\n\n⏱ CD: 22 / 18 / 14 / 10 s • 💧 Mana: 70"
@@ -17285,7 +17285,7 @@
         "kindLabel": "Ультимейт",
         "name": "Juxtapose",
         "icon": "phantom_lancer_juxtapose.jpg",
-        "description": "При каждой атаке герой может раздробить свою сущность, создав иллюзорную копию себя. Все иллюзии героя также могут раздробиться. Копии, созданные самим героем, живут 7 сек., а копии, созданные другими иллюзиями — 4 сек.\n\n💎 Aghanim's Shard: Делает способность активной. Применив её, герой становится невидимым на 8 сек. и оставляет на своём месте обманную иллюзию. Невидимость ускоряет передвижение на 15%.",
+        "description": "При каждой атаке герой может раздробить свою сущность, создав иллюзорную копию себя. Все иллюзии героя также могут раздробиться. Копии, созданные самим героем, живут 7 сек., а копии, созданные другими иллюзиями - 4 сек.\n\n💎 Aghanim's Shard: Делает способность активной. Применив её, герой становится невидимым на 8 сек. и оставляет на своём месте обманную иллюзию. Невидимость ускоряет передвижение на 15%.",
         "kindLabelEn": "Ultimate",
         "nameEn": "Juxtapose",
         "descriptionEn": "Phantom Lancer has a chance to fracture his presence on an attack, creating an illusion of himself. Illusions also have a chance to fracture further. Illusions created from Phantom Lancer last for 7 seconds, while illusions created from other illusions last 4 seconds.\n\n💎 Aghanim's Shard: Adds an active ability to Juxtapose. Renders Phantom Lancer invisible for up to 8 seconds while generating a duplicate image to confuse enemies. His movement speed is increased by 15% during this invisibility."
@@ -17363,7 +17363,7 @@
       },
       {
         "label": "Damage",
-        "value": "52–62"
+        "value": "52-62"
       },
       {
         "label": "Armor",
@@ -17439,7 +17439,7 @@
       },
       {
         "label": "Урон",
-        "value": "44–54"
+        "value": "44-54"
       },
       {
         "label": "Броня",
@@ -17571,7 +17571,7 @@
       },
       {
         "label": "Damage",
-        "value": "44–54"
+        "value": "44-54"
       },
       {
         "label": "Armor",
@@ -17645,7 +17645,7 @@
       },
       {
         "label": "Урон",
-        "value": "62–74"
+        "value": "62-74"
       },
       {
         "label": "Броня",
@@ -17718,7 +17718,7 @@
         "kindLabel": "Ультимейт",
         "name": "Pulverize",
         "icon": "primal_beast_pulverize.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой хватает выбранного противника и несколько раз ударяет его об землю, нанося урон всем врагам в области действия и ненадолго оглушая их. C каждым ударом об землю урон увеличивается до окончания действия способности. Длительность: 2.3 сек.\n\n⏱ КД: 45 / 40 / 35 сек • 💧 Мана: 100",
+        "description": "ПРЕРЫВАЕМАЯ - герой хватает выбранного противника и несколько раз ударяет его об землю, нанося урон всем врагам в области действия и ненадолго оглушая их. C каждым ударом об землю урон увеличивается до окончания действия способности. Длительность: 2.3 сек.\n\n⏱ КД: 45 / 40 / 35 сек • 💧 Мана: 100",
         "kindLabelEn": "Ultimate",
         "nameEn": "Pulverize",
         "descriptionEn": "CHANNELED - Primal Beast channels his rage, grabbing the target enemy and slamming them into the ground repeatedly, damaging and mini-stunning any enemies caught in the AoE. Each consecutive hit deals bonus damage. Lasts 2.3 seconds.\n\n⏱ CD: 45 / 40 / 35 s • 💧 Mana: 100"
@@ -17785,7 +17785,7 @@
       },
       {
         "label": "Damage",
-        "value": "62–74"
+        "value": "62-74"
       },
       {
         "label": "Armor",
@@ -17860,7 +17860,7 @@
       },
       {
         "label": "Урон",
-        "value": "45–53"
+        "value": "45-53"
       },
       {
         "label": "Броня",
@@ -17913,7 +17913,7 @@
         "kindLabel": "Способность",
         "name": "Phase Shift",
         "icon": "puck_phase_shift.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой ненадолго смещается в другое измерение, защищаясь от любого вреда.\n\n⏱ КД: 8 / 7.5 / 7 / 6.5 сек\n\n💎 Aghanim's Shard: Атаки героя наносят дополнительный магический урон. При применении этой способности герой атакует всех врагов в радиусе атаки.",
+        "description": "ПРЕРЫВАЕМАЯ - герой ненадолго смещается в другое измерение, защищаясь от любого вреда.\n\n⏱ КД: 8 / 7.5 / 7 / 6.5 сек\n\n💎 Aghanim's Shard: Атаки героя наносят дополнительный магический урон. При применении этой способности герой атакует всех врагов в радиусе атаки.",
         "kindLabelEn": "Ability",
         "nameEn": "Phase Shift",
         "descriptionEn": "CHANNELED - Puck briefly shifts into another dimension where it is immune from harm.\n\n⏱ CD: 8 / 7.5 / 7 / 6.5 s\n\n💎 Aghanim's Shard: Puck's attacks deal bonus magic damage. Puck attacks all enemies within its attack range every time it phase shifts."
@@ -17991,7 +17991,7 @@
       },
       {
         "label": "Damage",
-        "value": "45–53"
+        "value": "45-53"
       },
       {
         "label": "Armor",
@@ -18066,7 +18066,7 @@
       },
       {
         "label": "Урон",
-        "value": "70–76"
+        "value": "70-76"
       },
       {
         "label": "Броня",
@@ -18109,7 +18109,7 @@
         "kindLabel": "Способность",
         "name": "Rot",
         "icon": "pudge_rot.jpg",
-        "description": "Ядовитое облако, которое замедляет врагов и наносит значительный урон как им, так и владельцу способности.\n\n🔷 Aghanim's Scepter: Увеличивает радиус способности на 250, а её урон — на 30 / 60 / 90 / 120. Уменьшает пополнение здоровья у жертв на 20%.",
+        "description": "Ядовитое облако, которое замедляет врагов и наносит значительный урон как им, так и владельцу способности.\n\n🔷 Aghanim's Scepter: Увеличивает радиус способности на 250, а её урон - на 30 / 60 / 90 / 120. Уменьшает пополнение здоровья у жертв на 20%.",
         "kindLabelEn": "Ability",
         "nameEn": "Rot",
         "descriptionEn": "A toxic cloud that deals intense damage and slows movement--harming not only enemy units but Pudge himself.\n\n🔷 Aghanim's Scepter: Increases Rot radius by 250, damage by 30 / 60 / 90 / 120, and causes it to reduce enemy Health Restoration by 20%."
@@ -18129,7 +18129,7 @@
         "kindLabel": "Ультимейт",
         "name": "Dismember",
         "icon": "pudge_dismember.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой заживо пожирает врага, оглушая его и нанося периодический урон, который зависит от силы владельца способности и излечивает его на столько же, сколько наносит урона. Жертва притягивается со скоростью 75 единиц в секунду, пока расстояние не сократится до 125 единиц.\n\n⏱ КД: 30 / 25 / 20 сек • 💧 Мана: 100 / 130 / 170",
+        "description": "ПРЕРЫВАЕМАЯ - герой заживо пожирает врага, оглушая его и нанося периодический урон, который зависит от силы владельца способности и излечивает его на столько же, сколько наносит урона. Жертва притягивается со скоростью 75 единиц в секунду, пока расстояние не сократится до 125 единиц.\n\n⏱ КД: 30 / 25 / 20 сек • 💧 Мана: 100 / 130 / 170",
         "kindLabelEn": "Ultimate",
         "nameEn": "Dismember",
         "descriptionEn": "CHANNELED - Pudge chows down on an enemy unit, disabling it and dealing damage over time. Damage is increased by Pudge's Strength and heals him for the total amount. Pudge pulls the unit at a rate of 75 units, up to a minimum of 125 range.\n\n⏱ CD: 30 / 25 / 20 s • 💧 Mana: 100 / 130 / 170"
@@ -18207,7 +18207,7 @@
       },
       {
         "label": "Damage",
-        "value": "70–76"
+        "value": "70-76"
       },
       {
         "label": "Armor",
@@ -18280,7 +18280,7 @@
       },
       {
         "label": "Урон",
-        "value": "50–57"
+        "value": "50-57"
       },
       {
         "label": "Броня",
@@ -18343,7 +18343,7 @@
         "kindLabel": "Ультимейт",
         "name": "Life Drain",
         "icon": "pugna_life_drain.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой высасывает жизненные силы указанного врага, передавая себе здоровье в количестве нанесённого урона и получая обзор по цели.\n\nПрименение на союзника излечивает его и наносит владельцу способности столько же магического урона, который, однако, не может стать смертельным.\n\n⏱ КД: 7 сек • 💧 Мана: 100 / 150 / 200\n\n💎 Aghanim's Shard: Позволяет применять эту способность на тотем бездны от Nether Ward, чтобы красть жизнь у вражеских героев в радиусе 700 вокруг тотема. Способность, применённая на тотем, действует в 75% от своей обычной силы и прервётся, если уничтожить тотем.",
+        "description": "ПРЕРЫВАЕМАЯ - герой высасывает жизненные силы указанного врага, передавая себе здоровье в количестве нанесённого урона и получая обзор по цели.\n\nПрименение на союзника излечивает его и наносит владельцу способности столько же магического урона, который, однако, не может стать смертельным.\n\n⏱ КД: 7 сек • 💧 Мана: 100 / 150 / 200\n\n💎 Aghanim's Shard: Позволяет применять эту способность на тотем бездны от Nether Ward, чтобы красть жизнь у вражеских героев в радиусе 700 вокруг тотема. Способность, применённая на тотем, действует в 75% от своей обычной силы и прервётся, если уничтожить тотем.",
         "kindLabelEn": "Ultimate",
         "nameEn": "Life Drain",
         "descriptionEn": "CHANNELED - When cast on an enemy, Pugna drains health from the target enemy unit, healing himself for the damage dealt and granting vision over the target.\n\nWhen cast on an ally, Pugna heals his ally and takes magical damage equal to the amount healed. This damage cannot kill Pugna.\n\n⏱ CD: 7 s • 💧 Mana: 100 / 150 / 200\n\n💎 Aghanim's Shard: Life Drain can target your Nether Ward, causing life drain to refract to all enemy heroes within 700 units of the ward for 75% of its normal value. The effect is interrupted if the ward is destroyed."
@@ -18409,7 +18409,7 @@
       },
       {
         "label": "Damage",
-        "value": "50–57"
+        "value": "50-57"
       },
       {
         "label": "Armor",
@@ -18483,7 +18483,7 @@
       },
       {
         "label": "Урон",
-        "value": "51–57"
+        "value": "51-57"
       },
       {
         "label": "Броня",
@@ -18556,7 +18556,7 @@
         "kindLabel": "Врождённая",
         "name": "Succubus",
         "icon": "",
-        "description": "Все источники вампиризма заклинаниями срабатывают и от чистого урона. Даёт вампиризм заклинаниями, который тем больше, чем владелец способности ближе к жертве: минимум — на расстоянии 800 или дальше, максимум — на расстоянии 150 или ближе.",
+        "description": "Все источники вампиризма заклинаниями срабатывают и от чистого урона. Даёт вампиризм заклинаниями, который тем больше, чем владелец способности ближе к жертве: минимум - на расстоянии 800 или дальше, максимум - на расстоянии 150 или ближе.",
         "kindLabelEn": "Innate",
         "nameEn": "Succubus",
         "descriptionEn": "All sources of Spell Lifesteal also apply to Pure Damage. Queen of Pain gains Spell Lifesteal that increases with proximity to her enemies. Lifesteal is at its maximum when the enemy is 150 units or closer to her and at its minimum when the enemy is 800 units or further from her."
@@ -18623,7 +18623,7 @@
       },
       {
         "label": "Damage",
-        "value": "51–57"
+        "value": "51-57"
       },
       {
         "label": "Armor",
@@ -18698,7 +18698,7 @@
       },
       {
         "label": "Урон",
-        "value": "44–56"
+        "value": "44-56"
       },
       {
         "label": "Броня",
@@ -18839,7 +18839,7 @@
       },
       {
         "label": "Damage",
-        "value": "44–56"
+        "value": "44-56"
       },
       {
         "label": "Armor",
@@ -18913,7 +18913,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–52"
+        "value": "48-52"
       },
       {
         "label": "Броня",
@@ -18966,7 +18966,7 @@
         "kindLabel": "Способность",
         "name": "Tricks of the Trade",
         "icon": "riki_tricks_of_the_trade.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой пропадает из реальности и периодически атакует в спину 2 случайных врагов в области действия. На это время урон от атак героя становится фиксированным.\n\n⏱ КД: 21 / 18 / 15 / 12 сек • 💧 Мана: 65\n\n🔷 Aghanim's Scepter: Увеличивает дальность применения до 400. Позволяет выбрать целью союзника, чтобы на время действия спрятаться в него и увеличить скорость его передвижения на 15%. При таком применении способность действует на 1 сек. дольше, а число атак увеличивается на 2.",
+        "description": "ПРЕРЫВАЕМАЯ - герой пропадает из реальности и периодически атакует в спину 2 случайных врагов в области действия. На это время урон от атак героя становится фиксированным.\n\n⏱ КД: 21 / 18 / 15 / 12 сек • 💧 Мана: 65\n\n🔷 Aghanim's Scepter: Увеличивает дальность применения до 400. Позволяет выбрать целью союзника, чтобы на время действия спрятаться в него и увеличить скорость его передвижения на 15%. При таком применении способность действует на 1 сек. дольше, а число атак увеличивается на 2.",
         "kindLabelEn": "Ability",
         "nameEn": "Tricks of the Trade",
         "descriptionEn": "CHANNELED - Riki phases out of the world and periodically strikes 2 random enemy units from behind in an area around him. He has fixed attack damage while phased out.\n\n⏱ CD: 21 / 18 / 15 / 12 s • 💧 Mana: 65\n\n🔷 Aghanim's Scepter: Increases Cast Range to 400. Allows you to target an allied unit, hiding inside them for the duration. While hiding in an allied unit, they have 15% bonus movement speed, and Tricks of the Trade lasts 1s longer and does an additional 2 attacks."
@@ -19053,7 +19053,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–52"
+        "value": "48-52"
       },
       {
         "label": "Armor",
@@ -19100,7 +19100,7 @@
       "Контроль",
       "Побег"
     ],
-    "description": "Управляет ходом битвы, устрашая и завораживая соперников\n\nПоле боя — театр, а Колиостро на нём тот ещё режиссёр-затейник. Управляя боями с присущим артисту шиком, он укрощает врагов грозным кнутом и бесконечным запасом ножей, укрывает союзников от опасности в своём хитроумном ящике и всегда собирает толпу невольных зрителей, устремивших взор на его завораживающее колесо.",
+    "description": "Управляет ходом битвы, устрашая и завораживая соперников\n\nПоле боя - театр, а Колиостро на нём тот ещё режиссёр-затейник. Управляя боями с присущим артисту шиком, он укрощает врагов грозным кнутом и бесконечным запасом ножей, укрывает союзников от опасности в своём хитроумном ящике и всегда собирает толпу невольных зрителей, устремивших взор на его завораживающее колесо.",
     "stats": [
       {
         "label": "Атрибут",
@@ -19128,7 +19128,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–58"
+        "value": "48-58"
       },
       {
         "label": "Броня",
@@ -19161,7 +19161,7 @@
         "kindLabel": "Способность",
         "name": "Tame the Beasts",
         "icon": "ringmaster_tame_the_beasts.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой замахивается кнутом, чтобы затем ударить им по выбранной области. Оказавшиеся в ней враги получают урон и в страхе убегают от владельца способности. Чем дольше замах, тем больше урон и длительность страха, но меньше радиус удара. Максимальная длительность замаха: 1 сек.\n\n⏱ КД: 16 / 14 / 12 / 10 сек • 💧 Мана: 90 / 105 / 120 / 135",
+        "description": "ПРЕРЫВАЕМАЯ - герой замахивается кнутом, чтобы затем ударить им по выбранной области. Оказавшиеся в ней враги получают урон и в страхе убегают от владельца способности. Чем дольше замах, тем больше урон и длительность страха, но меньше радиус удара. Максимальная длительность замаха: 1 сек.\n\n⏱ КД: 16 / 14 / 12 / 10 сек • 💧 Мана: 90 / 105 / 120 / 135",
         "kindLabelEn": "Ability",
         "nameEn": "Tame the Beasts",
         "descriptionEn": "CHANNELED - Ringmaster twirls his whip for up to 1 second then cracks it. Whipped enemies are damaged and flee in fear from Ringmaster. Channel time exponentially increases damage and extends the fear duration, but reduces the radius.\n\n⏱ CD: 16 / 14 / 12 / 10 s • 💧 Mana: 90 / 105 / 120 / 135"
@@ -19309,7 +19309,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–58"
+        "value": "48-58"
       },
       {
         "label": "Armor",
@@ -19383,7 +19383,7 @@
       },
       {
         "label": "Урон",
-        "value": "49–55"
+        "value": "49-55"
       },
       {
         "label": "Броня",
@@ -19416,7 +19416,7 @@
         "kindLabel": "Способность",
         "name": "Telekinesis",
         "icon": "rubick_telekinesis.jpg",
-        "description": "Используя телекинез, герой ненадолго поднимает противника в воздух, а затем швыряет его обратно на землю — с такой силой, что оглушает всех врагов рядом с ним.\n\n⏱ КД: 22 / 19 / 16 / 13 сек • 💧 Мана: 110\n\n💎 Aghanim's Shard: Позволяет применить эту способность на себя или союзника. При этом дальность броска увеличится до 375, а задержка перед броском составит 0.5 сек.",
+        "description": "Используя телекинез, герой ненадолго поднимает противника в воздух, а затем швыряет его обратно на землю - с такой силой, что оглушает всех врагов рядом с ним.\n\n⏱ КД: 22 / 19 / 16 / 13 сек • 💧 Мана: 110\n\n💎 Aghanim's Shard: Позволяет применить эту способность на себя или союзника. При этом дальность броска увеличится до 375, а задержка перед броском составит 0.5 сек.",
         "kindLabelEn": "Ability",
         "nameEn": "Telekinesis",
         "descriptionEn": "Rubick uses his telekinetic powers to lift the enemy into the air briefly and then hurls them back at the ground. The unit lands on the ground with such force that it stuns nearby enemies.\n\n⏱ CD: 22 / 19 / 16 / 13 s • 💧 Mana: 110\n\n💎 Aghanim's Shard: Allows you to target yourself or allies with Telekinesis. Throw distance is increased to 375 and throw delay is reduced to 0.5 seconds."
@@ -19523,7 +19523,7 @@
       },
       {
         "label": "Damage",
-        "value": "49–55"
+        "value": "49-55"
       },
       {
         "label": "Armor",
@@ -19599,7 +19599,7 @@
       },
       {
         "label": "Урон",
-        "value": "19–29"
+        "value": "19-29"
       },
       {
         "label": "Броня",
@@ -19741,7 +19741,7 @@
       },
       {
         "label": "Damage",
-        "value": "19–29"
+        "value": "19-29"
       },
       {
         "label": "Armor",
@@ -19816,7 +19816,7 @@
       },
       {
         "label": "Урон",
-        "value": "51–55"
+        "value": "51-55"
       },
       {
         "label": "Броня",
@@ -19957,7 +19957,7 @@
       },
       {
         "label": "Damage",
-        "value": "51–55"
+        "value": "51-55"
       },
       {
         "label": "Armor",
@@ -20030,7 +20030,7 @@
       },
       {
         "label": "Урон",
-        "value": "41–47"
+        "value": "41-47"
       },
       {
         "label": "Броня",
@@ -20103,7 +20103,7 @@
         "kindLabel": "Врождённая",
         "name": "Necromastery",
         "icon": "nevermore_necromastery.jpg",
-        "description": "Герой крадёт души убитых им существ, и каждая из них увеличивает урон от его атак на 1. За обычное существо даётся одна душа, а за героя — 4. При смерти герой выпускает 30% из украденных душ.",
+        "description": "Герой крадёт души убитых им существ, и каждая из них увеличивает урон от его атак на 1. За обычное существо даётся одна душа, а за героя - 4. При смерти герой выпускает 30% из украденных душ.",
         "kindLabelEn": "Innate",
         "nameEn": "Necromastery",
         "descriptionEn": "Shadow Fiend steals the soul from units he kills, gaining 1 bonus damage per soul. Hero kills grant 4 souls. On death, he releases 30% of them from bondage."
@@ -20169,7 +20169,7 @@
       },
       {
         "label": "Damage",
-        "value": "41–47"
+        "value": "41-47"
       },
       {
         "label": "Armor",
@@ -20245,7 +20245,7 @@
       },
       {
         "label": "Урон",
-        "value": "63–70"
+        "value": "63-70"
       },
       {
         "label": "Броня",
@@ -20298,7 +20298,7 @@
         "kindLabel": "Способность",
         "name": "Shackles",
         "icon": "shadow_shaman_shackles.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — связывает врага магическими путами, которые постепенно поглощают жизненную энергию жертвы и не позволяют ей передвигаться или атаковать.\n\n⏱ КД: 15 / 14 / 13 / 12 сек • 💧 Мана: 125 / 140 / 155 / 170\n\n🔷 Aghanim's Scepter: Увеличивает дальность применения. Каждые 0.9 сек. всех врагов в радиусе 600 от связанной цели поражают молнии способности Ether Shock, наносящие 100% обычного урона. Также позволяет применять эту способность на змеиные тотемы и союзников. Связь не обездвиживает последних, но разорвётся, если расстояние до цели превысит 2000 единиц.",
+        "description": "ПРЕРЫВАЕМАЯ - связывает врага магическими путами, которые постепенно поглощают жизненную энергию жертвы и не позволяют ей передвигаться или атаковать.\n\n⏱ КД: 15 / 14 / 13 / 12 сек • 💧 Мана: 125 / 140 / 155 / 170\n\n🔷 Aghanim's Scepter: Увеличивает дальность применения. Каждые 0.9 сек. всех врагов в радиусе 600 от связанной цели поражают молнии способности Ether Shock, наносящие 100% обычного урона. Также позволяет применять эту способность на змеиные тотемы и союзников. Связь не обездвиживает последних, но разорвётся, если расстояние до цели превысит 2000 единиц.",
         "kindLabelEn": "Ability",
         "nameEn": "Shackles",
         "descriptionEn": "CHANNELED - Magically binds an enemy unit so that it cannot move or attack, absorbing their life energy over time.\n\n⏱ CD: 15 / 14 / 13 / 12 s • 💧 Mana: 125 / 140 / 155 / 170\n\n🔷 Aghanim's Scepter: Increase cast range. Every 0.9 seconds, shackled units emit a radial Ether Shock hitting all other units within 600 of the target for 100% of Ether Shock's normal damage. Shackles can now also be cast on allies and Mass Serpent Wards that stay within 2000 units of Shadow Shaman. Allied units are not disabled by Shackle."
@@ -20397,7 +20397,7 @@
       },
       {
         "label": "Damage",
-        "value": "63–70"
+        "value": "63-70"
       },
       {
         "label": "Armor",
@@ -20473,7 +20473,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–55"
+        "value": "48-55"
       },
       {
         "label": "Броня",
@@ -20615,7 +20615,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–55"
+        "value": "48-55"
       },
       {
         "label": "Armor",
@@ -20689,7 +20689,7 @@
       },
       {
         "label": "Урон",
-        "value": "41–51"
+        "value": "41-51"
       },
       {
         "label": "Броня",
@@ -20722,7 +20722,7 @@
         "kindLabel": "Способность",
         "name": "Arcane Bolt",
         "icon": "skywrath_mage_arcane_bolt.jpg",
-        "description": "Герой выпускает во врага медленный заряд магической энергии, который наносит урон, зависящий от интеллекта владельца способности.\n\n⏱ КД: 5 / 4 / 3 / 2 сек • 💧 Мана: 70\n\n💎 Aghanim's Shard: Каждое применение создаёт 1 снаряда, один из которых летит в изначальную цель, а другие — в случайных врагов в радиусе 500 от неё (в первую очередь в героев).",
+        "description": "Герой выпускает во врага медленный заряд магической энергии, который наносит урон, зависящий от интеллекта владельца способности.\n\n⏱ КД: 5 / 4 / 3 / 2 сек • 💧 Мана: 70\n\n💎 Aghanim's Shard: Каждое применение создаёт 1 снаряда, один из которых летит в изначальную цель, а другие - в случайных врагов в радиусе 500 от неё (в первую очередь в героев).",
         "kindLabelEn": "Ability",
         "nameEn": "Arcane Bolt",
         "descriptionEn": "Skywrath Mage launches a slow-moving bolt of arcane magic, dealing damage to an enemy unit based on Skywrath Mage's intelligence.\n\n⏱ CD: 5 / 4 / 3 / 2 s • 💧 Mana: 70\n\n💎 Aghanim's Shard: When Skywrath Mage casts Arcane Bolt, 1 bolts are created, one aimed at the original target, and two others aimed at random enemies within 500 range of the original target. Heroes will take priority."
@@ -20829,7 +20829,7 @@
       },
       {
         "label": "Damage",
-        "value": "41–51"
+        "value": "41-51"
       },
       {
         "label": "Armor",
@@ -20905,7 +20905,7 @@
       },
       {
         "label": "Урон",
-        "value": "51–59"
+        "value": "51-59"
       },
       {
         "label": "Броня",
@@ -20978,7 +20978,7 @@
         "kindLabel": "Врождённая",
         "name": "Seaborn Sentinel",
         "icon": "",
-        "description": "Скорость передвижения, восстановление здоровья, броня и урон от атак героя увеличиваются, когда он находится в реке, в пруду или на водном следе.\n\n🔷 Aghanim's Scepter: Увеличивает восстановление здоровья, броню и сопротивление эффектам в реке, в пруду или на водном следе. Также увеличивает радиус пруда и водного следа на 75%, а их длительность — на 5 сек.",
+        "description": "Скорость передвижения, восстановление здоровья, броня и урон от атак героя увеличиваются, когда он находится в реке, в пруду или на водном следе.\n\n🔷 Aghanim's Scepter: Увеличивает восстановление здоровья, броню и сопротивление эффектам в реке, в пруду или на водном следе. Также увеличивает радиус пруда и водного следа на 75%, а их длительность - на 5 сек.",
         "kindLabelEn": "Innate",
         "nameEn": "Seaborn Sentinel",
         "descriptionEn": "Slardar gains bonus movement speed, health regeneration, attack damage, and armor while in a puddle, trail, or river.\n\n🔷 Aghanim's Scepter: Provides additional HP Regen, Armor and Status Resistance while in a puddle, trail, or river. Increases puddle/trail radius by 75% and puddle/trail duration by 5s."
@@ -21047,7 +21047,7 @@
       },
       {
         "label": "Damage",
-        "value": "51–59"
+        "value": "51-59"
       },
       {
         "label": "Armor",
@@ -21122,7 +21122,7 @@
       },
       {
         "label": "Урон",
-        "value": "56–62"
+        "value": "56-62"
       },
       {
         "label": "Броня",
@@ -21273,7 +21273,7 @@
       },
       {
         "label": "Damage",
-        "value": "56–62"
+        "value": "56-62"
       },
       {
         "label": "Armor",
@@ -21348,7 +21348,7 @@
       },
       {
         "label": "Урон",
-        "value": "27–33"
+        "value": "27-33"
       },
       {
         "label": "Броня",
@@ -21381,7 +21381,7 @@
         "kindLabel": "Способность",
         "name": "Scatterblast",
         "icon": "snapfire_scatterblast.jpg",
-        "description": "Герой стреляет из дробовика по конической области действия, нанося врагам урон и замедляя их. Выстрел в упор увеличивает урон на 25%, а замедление и его длительность — на 50%.\n\n⏱ КД: 17 / 14 / 11 / 8 сек • 💧 Мана: 85 / 90 / 95 / 100",
+        "description": "Герой стреляет из дробовика по конической области действия, нанося врагам урон и замедляя их. Выстрел в упор увеличивает урон на 25%, а замедление и его длительность - на 50%.\n\n⏱ КД: 17 / 14 / 11 / 8 сек • 💧 Мана: 85 / 90 / 95 / 100",
         "kindLabelEn": "Ability",
         "nameEn": "Scatterblast",
         "descriptionEn": "Snapfire unloads with a wide blast that damages and slows enemies in a cone. Damage is increased by 25% and Movement Slow, Attack Slow and Slow Duration are increased by 50% for enemies caught at point-blank range.\n\n⏱ CD: 17 / 14 / 11 / 8 s • 💧 Mana: 85 / 90 / 95 / 100"
@@ -21499,7 +21499,7 @@
       },
       {
         "label": "Damage",
-        "value": "27–33"
+        "value": "27-33"
       },
       {
         "label": "Armor",
@@ -21544,7 +21544,7 @@
       "Керри",
       "Быстрый урон"
     ],
-    "description": "Обстреливает врагов издалека\n\nСеять смерть на расстоянии — вот что Sniper умеет лучше всего. Он сдерживает своих врагов нескончаемым градом пуль, а в подходящий момент добивает их смертельным выстрелом.",
+    "description": "Обстреливает врагов издалека\n\nСеять смерть на расстоянии - вот что Sniper умеет лучше всего. Он сдерживает своих врагов нескончаемым градом пуль, а в подходящий момент добивает их смертельным выстрелом.",
     "stats": [
       {
         "label": "Атрибут",
@@ -21572,7 +21572,7 @@
       },
       {
         "label": "Урон",
-        "value": "40–46"
+        "value": "40-46"
       },
       {
         "label": "Броня",
@@ -21721,7 +21721,7 @@
       },
       {
         "label": "Damage",
-        "value": "40–46"
+        "value": "40-46"
       },
       {
         "label": "Armor",
@@ -21795,7 +21795,7 @@
       },
       {
         "label": "Урон",
-        "value": "52–56"
+        "value": "52-56"
       },
       {
         "label": "Броня",
@@ -21925,7 +21925,7 @@
       },
       {
         "label": "Damage",
-        "value": "52–56"
+        "value": "52-56"
       },
       {
         "label": "Armor",
@@ -22001,7 +22001,7 @@
       },
       {
         "label": "Урон",
-        "value": "62–72"
+        "value": "62-72"
       },
       {
         "label": "Броня",
@@ -22153,7 +22153,7 @@
       },
       {
         "label": "Damage",
-        "value": "62–72"
+        "value": "62-72"
       },
       {
         "label": "Armor",
@@ -22229,7 +22229,7 @@
       },
       {
         "label": "Урон",
-        "value": "47–60"
+        "value": "47-60"
       },
       {
         "label": "Броня",
@@ -22371,7 +22371,7 @@
       },
       {
         "label": "Damage",
-        "value": "47–60"
+        "value": "47-60"
       },
       {
         "label": "Armor",
@@ -22447,7 +22447,7 @@
       },
       {
         "label": "Урон",
-        "value": "61–63"
+        "value": "61-63"
       },
       {
         "label": "Броня",
@@ -22589,7 +22589,7 @@
       },
       {
         "label": "Damage",
-        "value": "61–63"
+        "value": "61-63"
       },
       {
         "label": "Armor",
@@ -22662,7 +22662,7 @@
       },
       {
         "label": "Урон",
-        "value": "20–22"
+        "value": "20-22"
       },
       {
         "label": "Броня",
@@ -22801,7 +22801,7 @@
       },
       {
         "label": "Damage",
-        "value": "20–22"
+        "value": "20-22"
       },
       {
         "label": "Armor",
@@ -22874,7 +22874,7 @@
       },
       {
         "label": "Урон",
-        "value": "51–56"
+        "value": "51-56"
       },
       {
         "label": "Броня",
@@ -22937,7 +22937,7 @@
         "kindLabel": "Способность",
         "name": "Psionic Projection",
         "icon": "templar_assassin_trap_teleport.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — после подготовки в 2 сек. телепортирует героя к любой ловушке от Psionic Trap, приводя её в действие по прибытии. Сработавшая ловушка имеет максимальную мощь, а урон от неё увеличивается на 400. Не раскрывает невидимость от способности Meld.\n\n⏱ КД: 10 сек • 💧 Мана: 50",
+        "description": "ПРЕРЫВАЕМАЯ - после подготовки в 2 сек. телепортирует героя к любой ловушке от Psionic Trap, приводя её в действие по прибытии. Сработавшая ловушка имеет максимальную мощь, а урон от неё увеличивается на 400. Не раскрывает невидимость от способности Meld.\n\n⏱ КД: 10 сек • 💧 Мана: 50",
         "kindLabelEn": "Ability",
         "nameEn": "Psionic Projection",
         "descriptionEn": "CHANNELED - Allows Templar Assassin to teleport to any Psionic Trap after channeling for 2 seconds, detonating it upon arrival as if it was fully charged and instantly dealing 400 bonus damage. Channeling Psionic Projection does not break Meld.\n\n⏱ CD: 10 s • 💧 Mana: 50"
@@ -23023,7 +23023,7 @@
       },
       {
         "label": "Damage",
-        "value": "51–56"
+        "value": "51-56"
       },
       {
         "label": "Armor",
@@ -23097,7 +23097,7 @@
       },
       {
         "label": "Урон",
-        "value": "49–55"
+        "value": "49-55"
       },
       {
         "label": "Броня",
@@ -23247,7 +23247,7 @@
       },
       {
         "label": "Damage",
-        "value": "49–55"
+        "value": "49-55"
       },
       {
         "label": "Armor",
@@ -23323,7 +23323,7 @@
       },
       {
         "label": "Урон",
-        "value": "50–56"
+        "value": "50-56"
       },
       {
         "label": "Броня",
@@ -23475,7 +23475,7 @@
       },
       {
         "label": "Damage",
-        "value": "50–56"
+        "value": "50-56"
       },
       {
         "label": "Armor",
@@ -23549,7 +23549,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–52"
+        "value": "48-52"
       },
       {
         "label": "Броня",
@@ -23689,7 +23689,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–52"
+        "value": "48-52"
       },
       {
         "label": "Armor",
@@ -23763,7 +23763,7 @@
       },
       {
         "label": "Урон",
-        "value": "52–58"
+        "value": "52-58"
       },
       {
         "label": "Броня",
@@ -23836,7 +23836,7 @@
         "kindLabel": "Ультимейт",
         "name": "Rearm",
         "icon": "tinker_rearm.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — сбрасывает перезарядку способностей героя.\n\n⏱ КД: 5.5 / 5 / 4.5 сек • 💧 Мана: 100 / 150 / 200",
+        "description": "ПРЕРЫВАЕМАЯ - сбрасывает перезарядку способностей героя.\n\n⏱ КД: 5.5 / 5 / 4.5 сек • 💧 Мана: 100 / 150 / 200",
         "kindLabelEn": "Ultimate",
         "nameEn": "Rearm",
         "descriptionEn": "CHANNELED - Resets the cooldown on Tinker's abilities.\n\n⏱ CD: 5.5 / 5 / 4.5 s • 💧 Mana: 100 / 150 / 200"
@@ -23846,7 +23846,7 @@
         "kindLabel": "Врождённая",
         "name": "Eureka!",
         "icon": "",
-        "description": "Каждые 3 ед. интеллекта уменьшают перезарядку предметов на 1% (максимум — на 60%).",
+        "description": "Каждые 3 ед. интеллекта уменьшают перезарядку предметов на 1% (максимум - на 60%).",
         "kindLabelEn": "Innate",
         "nameEn": "Eureka!",
         "descriptionEn": "Tinker gains 1% item cooldown reduction per 3 Intelligence, up to a maximum of 60%."
@@ -23903,7 +23903,7 @@
       },
       {
         "label": "Damage",
-        "value": "52–58"
+        "value": "52-58"
       },
       {
         "label": "Armor",
@@ -23980,7 +23980,7 @@
       },
       {
         "label": "Урон",
-        "value": "61–67"
+        "value": "61-67"
       },
       {
         "label": "Броня",
@@ -24043,7 +24043,7 @@
         "kindLabel": "Способность",
         "name": "Tree Volley",
         "icon": "tiny_tree_channel.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой вырывает из земли рядом случайные деревья и швыряет их в указанную область. Каждое брошенное дерево наносит врагам урон от атаки героя с бонусами от Tree Throw.\n\n⏱ КД: 17 сек • 💧 Мана: 150",
+        "description": "ПРЕРЫВАЕМАЯ - герой вырывает из земли рядом случайные деревья и швыряет их в указанную область. Каждое брошенное дерево наносит врагам урон от атаки героя с бонусами от Tree Throw.\n\n⏱ КД: 17 сек • 💧 Мана: 150",
         "kindLabelEn": "Ability",
         "nameEn": "Tree Volley",
         "descriptionEn": "CHANNELED - Tiny channels to throw random trees within range towards the targeted area. Deals Tiny's attack with Tree Throw bonuses.\n\n⏱ CD: 17 s • 💧 Mana: 150"
@@ -24133,7 +24133,7 @@
       },
       {
         "label": "Damage",
-        "value": "61–67"
+        "value": "61-67"
       },
       {
         "label": "Armor",
@@ -24209,7 +24209,7 @@
       },
       {
         "label": "Урон",
-        "value": "85–93"
+        "value": "85-93"
       },
       {
         "label": "Броня",
@@ -24361,7 +24361,7 @@
       },
       {
         "label": "Damage",
-        "value": "85–93"
+        "value": "85-93"
       },
       {
         "label": "Armor",
@@ -24436,7 +24436,7 @@
       },
       {
         "label": "Урон",
-        "value": "51–59"
+        "value": "51-59"
       },
       {
         "label": "Броня",
@@ -24577,7 +24577,7 @@
       },
       {
         "label": "Damage",
-        "value": "51–59"
+        "value": "51-59"
       },
       {
         "label": "Armor",
@@ -24651,7 +24651,7 @@
       },
       {
         "label": "Урон",
-        "value": "52–56"
+        "value": "52-56"
       },
       {
         "label": "Броня",
@@ -24734,7 +24734,7 @@
         "kindLabel": "Ультимейт",
         "name": "Walrus PUNCH!",
         "icon": "tusk_walrus_punch.jpg",
-        "description": "Герой совершает свой коронный удар — настолько мощную критическую атаку с увеличенным уроном, что она подбрасывает жертву в воздух.\n\n⏱ КД: 16 / 13 / 10 сек • 💧 Мана: 75",
+        "description": "Герой совершает свой коронный удар - настолько мощную критическую атаку с увеличенным уроном, что она подбрасывает жертву в воздух.\n\n⏱ КД: 16 / 13 / 10 сек • 💧 Мана: 75",
         "kindLabelEn": "Ultimate",
         "nameEn": "Walrus PUNCH!",
         "descriptionEn": "Tusk connects with his mighty Walrus Punch, a critical strike with bonus damage so powerful it launches its victim into the air.\n\n⏱ CD: 16 / 13 / 10 s • 💧 Mana: 75"
@@ -24811,7 +24811,7 @@
       },
       {
         "label": "Damage",
-        "value": "52–56"
+        "value": "52-56"
       },
       {
         "label": "Armor",
@@ -24887,7 +24887,7 @@
       },
       {
         "label": "Урон",
-        "value": "62–68"
+        "value": "62-68"
       },
       {
         "label": "Броня",
@@ -24950,7 +24950,7 @@
         "kindLabel": "Ультимейт",
         "name": "Fiend's Gate",
         "icon": "abyssal_underlord_dark_portal.jpg",
-        "description": "Открывает два портала: один рядом с владельцем способности, а другой — в указанной точке. Герои могут использовать портал, чтобы после 3.5 / 3.2 / 3 сек. применения перенестись через него. Расстояние между порталами должно быть не меньше 1500.\n\n⏱ КД: 115 / 105 / 95 сек • 💧 Мана: 175\n\n🔷 Aghanim's Scepter: Уменьшает перезарядку и создаёт разлом от Pit of Malice под дальним порталом.",
+        "description": "Открывает два портала: один рядом с владельцем способности, а другой - в указанной точке. Герои могут использовать портал, чтобы после 3.5 / 3.2 / 3 сек. применения перенестись через него. Расстояние между порталами должно быть не меньше 1500.\n\n⏱ КД: 115 / 105 / 95 сек • 💧 Мана: 175\n\n🔷 Aghanim's Scepter: Уменьшает перезарядку и создаёт разлом от Pit of Malice под дальним порталом.",
         "kindLabelEn": "Ultimate",
         "nameEn": "Fiend's Gate",
         "descriptionEn": "Opens 2 portals, one next to Underlord and one in the target location. Heroes can channel a portal for 3.5 / 3.2 / 3 seconds to teleport to the other side. Portals have to be at least 1500 away from each other.\n\n⏱ CD: 115 / 105 / 95 s • 💧 Mana: 175\n\n🔷 Aghanim's Scepter: Summons a Pit of Malice around the furthermost of the portals. Reduces cooldown."
@@ -25029,7 +25029,7 @@
       },
       {
         "label": "Damage",
-        "value": "62–68"
+        "value": "62-68"
       },
       {
         "label": "Armor",
@@ -25104,7 +25104,7 @@
       },
       {
         "label": "Урон",
-        "value": "55–63"
+        "value": "55-63"
       },
       {
         "label": "Броня",
@@ -25245,7 +25245,7 @@
       },
       {
         "label": "Damage",
-        "value": "55–63"
+        "value": "55-63"
       },
       {
         "label": "Armor",
@@ -25319,7 +25319,7 @@
       },
       {
         "label": "Урон",
-        "value": "42–46"
+        "value": "42-46"
       },
       {
         "label": "Броня",
@@ -25459,7 +25459,7 @@
       },
       {
         "label": "Damage",
-        "value": "42–46"
+        "value": "42-46"
       },
       {
         "label": "Armor",
@@ -25535,7 +25535,7 @@
       },
       {
         "label": "Урон",
-        "value": "51–57"
+        "value": "51-57"
       },
       {
         "label": "Броня",
@@ -25598,7 +25598,7 @@
         "kindLabel": "Ультимейт",
         "name": "Nether Swap",
         "icon": "vengefulspirit_nether_swap.jpg",
-        "description": "Мгновенно меняется местами с выбранным героем, останавливая его прерываемые заклинания. Если целью был враг, то способность нанесёт ему урон, а если союзник — даст ему барьер, здоровье которого равно урону способности. Владелец способности получает такой же барьер вне зависимости от цели.\n\n⏱ КД: 46 / 38 / 30 сек • 💧 Мана: 100 / 150 / 200",
+        "description": "Мгновенно меняется местами с выбранным героем, останавливая его прерываемые заклинания. Если целью был враг, то способность нанесёт ему урон, а если союзник - даст ему барьер, здоровье которого равно урону способности. Владелец способности получает такой же барьер вне зависимости от цели.\n\n⏱ КД: 46 / 38 / 30 сек • 💧 Мана: 100 / 150 / 200",
         "kindLabelEn": "Ultimate",
         "nameEn": "Nether Swap",
         "descriptionEn": "Instantaneously swaps positions with a target Hero, friend or enemy. Nether Swap interrupts channeling abilities on the target. Enemy Swapped units take damage. Vengeful Spirit and allied swapped units gain a barrier equal to the damage dealt.\n\n⏱ CD: 46 / 38 / 30 s • 💧 Mana: 100 / 150 / 200"
@@ -25667,7 +25667,7 @@
       },
       {
         "label": "Damage",
-        "value": "51–57"
+        "value": "51-57"
       },
       {
         "label": "Armor",
@@ -25743,7 +25743,7 @@
       },
       {
         "label": "Урон",
-        "value": "18–21"
+        "value": "18-21"
       },
       {
         "label": "Броня",
@@ -25875,7 +25875,7 @@
       },
       {
         "label": "Damage",
-        "value": "18–21"
+        "value": "18-21"
       },
       {
         "label": "Armor",
@@ -25950,7 +25950,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–50"
+        "value": "48-50"
       },
       {
         "label": "Броня",
@@ -26091,7 +26091,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–50"
+        "value": "48-50"
       },
       {
         "label": "Armor",
@@ -26167,7 +26167,7 @@
       },
       {
         "label": "Урон",
-        "value": "21–31"
+        "value": "21-31"
       },
       {
         "label": "Броня",
@@ -26299,7 +26299,7 @@
       },
       {
         "label": "Damage",
-        "value": "21–31"
+        "value": "21-31"
       },
       {
         "label": "Armor",
@@ -26374,7 +26374,7 @@
       },
       {
         "label": "Урон",
-        "value": "18–22"
+        "value": "18-22"
       },
       {
         "label": "Броня",
@@ -26447,7 +26447,7 @@
         "kindLabel": "Врождённая",
         "name": "Intrinsic Edge",
         "icon": "void_spirit_intrinsic_edge.jpg",
-        "description": "Повышает урон от атак за единицу каждого атрибута на 15%. Также увеличивает неосновные бонусы от атрибутов на 30%: сила даёт больше восстановления здоровья, ловкость — больше скорости атаки, а интеллект — больше восстановления маны.",
+        "description": "Повышает урон от атак за единицу каждого атрибута на 15%. Также увеличивает неосновные бонусы от атрибутов на 30%: сила даёт больше восстановления здоровья, ловкость - больше скорости атаки, а интеллект - больше восстановления маны.",
         "kindLabelEn": "Innate",
         "nameEn": "Intrinsic Edge",
         "descriptionEn": "Void Spirit gains 15% more attack damage per point of each attribute, and 30% more HP regen from Strength, attack speed from Agility, and mana regen from Intelligence."
@@ -26505,7 +26505,7 @@
       },
       {
         "label": "Damage",
-        "value": "18–22"
+        "value": "18-22"
       },
       {
         "label": "Armor",
@@ -26551,7 +26551,7 @@
       "Контроль",
       "Инициация"
     ],
-    "description": "Призывает на свою сторону могучих демонов\n\nПризвав на помощь демона-голема, Warlock уничтожает врагов и их постройки. Но чернокнижник способен сеять хаос и без посторонней помощи: одним лишь словом он излечивает союзников и калечит противников — или связывает врагов в общей агонии.",
+    "description": "Призывает на свою сторону могучих демонов\n\nПризвав на помощь демона-голема, Warlock уничтожает врагов и их постройки. Но чернокнижник способен сеять хаос и без посторонней помощи: одним лишь словом он излечивает союзников и калечит противников - или связывает врагов в общей агонии.",
     "stats": [
       {
         "label": "Атрибут",
@@ -26579,7 +26579,7 @@
       },
       {
         "label": "Урон",
-        "value": "52–62"
+        "value": "52-62"
       },
       {
         "label": "Броня",
@@ -26632,7 +26632,7 @@
         "kindLabel": "Способность",
         "name": "Upheaval",
         "icon": "warlock_upheaval.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — мощный поток энергии, который замедляет врагов, наносит им урон и становится сильнее по мере применения. Действует до 10 / 12 / 14 / 16 сек. Эффект сохраняется в течение 1 сек. после того, как враг покинул зону действия или способность прервалась.\n\n⏱ КД: 45 / 40 / 35 / 30 сек • 💧 Мана: 100\n\n💎 Aghanim's Shard: Каждые 2 сек. применения этой способности создаётся один малый бес, живущий 15 сек. При смерти бес взрывается, нанося урон всем врагам вокруг.",
+        "description": "ПРЕРЫВАЕМАЯ - мощный поток энергии, который замедляет врагов, наносит им урон и становится сильнее по мере применения. Действует до 10 / 12 / 14 / 16 сек. Эффект сохраняется в течение 1 сек. после того, как враг покинул зону действия или способность прервалась.\n\n⏱ КД: 45 / 40 / 35 / 30 сек • 💧 Мана: 100\n\n💎 Aghanim's Shard: Каждые 2 сек. применения этой способности создаётся один малый бес, живущий 15 сек. При смерти бес взрывается, нанося урон всем врагам вокруг.",
         "kindLabelEn": "Ability",
         "nameEn": "Upheaval",
         "descriptionEn": "CHANNELED - A powerful slowing and damaging current that grows stronger as it's channeled. Lasts up to 10 / 12 / 14 / 16 seconds. Enemies are slowed for 1 second after leaving the area or the spell ends.\n\n⏱ CD: 45 / 40 / 35 / 30 s • 💧 Mana: 100\n\n💎 Aghanim's Shard: While channeling, Warlock spawns a minor imp every 2 seconds that lasts for 15 seconds and explodes dealing damage to all enemies around them upon death."
@@ -26709,7 +26709,7 @@
       },
       {
         "label": "Damage",
-        "value": "52–62"
+        "value": "52-62"
       },
       {
         "label": "Armor",
@@ -26782,7 +26782,7 @@
       },
       {
         "label": "Урон",
-        "value": "54–60"
+        "value": "54-60"
       },
       {
         "label": "Броня",
@@ -26921,7 +26921,7 @@
       },
       {
         "label": "Damage",
-        "value": "54–60"
+        "value": "54-60"
       },
       {
         "label": "Armor",
@@ -26969,7 +26969,7 @@
       "Контроль",
       "Побег"
     ],
-    "description": "Осыпает одну цель стремительным градом стрел\n\nПроворная и ловкая Windranger всегда поджидает подходящего момента для нападения. Она постоянно в движении — даже когда расчищает путь смертоносным выстрелом или связывает врагов, чтобы нашпиговать их стрелами.",
+    "description": "Осыпает одну цель стремительным градом стрел\n\nПроворная и ловкая Windranger всегда поджидает подходящего момента для нападения. Она постоянно в движении - даже когда расчищает путь смертоносным выстрелом или связывает врагов, чтобы нашпиговать их стрелами.",
     "stats": [
       {
         "label": "Атрибут",
@@ -26997,7 +26997,7 @@
       },
       {
         "label": "Урон",
-        "value": "24–36"
+        "value": "24-36"
       },
       {
         "label": "Броня",
@@ -27040,7 +27040,7 @@
         "kindLabel": "Способность",
         "name": "Powershot",
         "icon": "windrunner_powershot.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — герой заряжает лук, чтобы совершить мощный выстрел, наносящий врагам урон и замедляющий их передвижение. Урон и замедление увеличиваются по мере зарядки, но снижаются с каждым задетым врагом. Максимальное время зарядки: 1 сек.\n\n⏱ КД: 12 / 11 / 10 / 9 сек • 💧 Мана: 90 / 100 / 110 / 120",
+        "description": "ПРЕРЫВАЕМАЯ - герой заряжает лук, чтобы совершить мощный выстрел, наносящий врагам урон и замедляющий их передвижение. Урон и замедление увеличиваются по мере зарядки, но снижаются с каждым задетым врагом. Максимальное время зарядки: 1 сек.\n\n⏱ КД: 12 / 11 / 10 / 9 сек • 💧 Мана: 90 / 100 / 110 / 120",
         "kindLabelEn": "Ability",
         "nameEn": "Powershot",
         "descriptionEn": "CHANNELED - Windranger charges her bow for up to 1 second for a single powerful shot, which deals more damage the longer it is charged. The arrow damages and slows enemies' movement speed along its path. For each enemy that Powershot hits, its damage and slow is reduced.\n\n⏱ CD: 12 / 11 / 10 / 9 s • 💧 Mana: 90 / 100 / 110 / 120"
@@ -27149,7 +27149,7 @@
       },
       {
         "label": "Damage",
-        "value": "24–36"
+        "value": "24-36"
       },
       {
         "label": "Armor",
@@ -27223,7 +27223,7 @@
       },
       {
         "label": "Урон",
-        "value": "42–49"
+        "value": "42-49"
       },
       {
         "label": "Броня",
@@ -27296,7 +27296,7 @@
         "kindLabel": "Врождённая",
         "name": "Eldwurm's Edda",
         "icon": "winter_wyvern_eldwurms_edda.jpg",
-        "description": "Дарует владельцу расходуемый предмет Eldwurm's Edda. Его можно применить, чтобы увеличить текущий и максимальный уровень выбранной базовой способности на 1, а базовый интеллект владельца — на 25% от значения в момент применения.",
+        "description": "Дарует владельцу расходуемый предмет Eldwurm's Edda. Его можно применить, чтобы увеличить текущий и максимальный уровень выбранной базовой способности на 1, а базовый интеллект владельца - на 25% от значения в момент применения.",
         "kindLabelEn": "Innate",
         "nameEn": "Eldwurm's Edda",
         "descriptionEn": "Grants Winter Wyvern the item Eldwurm's Edda, which can be consumed to increase the current and maximum level of a basic ability by one and Winter Wyvern's base intelligence by 25% of its current value at the time of consumption."
@@ -27363,7 +27363,7 @@
       },
       {
         "label": "Damage",
-        "value": "42–49"
+        "value": "42-49"
       },
       {
         "label": "Armor",
@@ -27437,7 +27437,7 @@
       },
       {
         "label": "Урон",
-        "value": "48–58"
+        "value": "48-58"
       },
       {
         "label": "Броня",
@@ -27510,7 +27510,7 @@
         "kindLabel": "Ультимейт",
         "name": "Death Ward",
         "icon": "witch_doctor_death_ward.jpg",
-        "description": "ПРЕРЫВАЕМАЯ — призывает смертоносный тотем, атакующий вражеских героев. Действует до 8 сек. Тотем имеет бонус к точности в 50%.\n\n⏱ КД: 100 / 90 / 80 сек • 💧 Мана: 200 / 250 / 300\n\n🔷 Aghanim's Scepter: Атаки тотема перескакивают между вражескими героями.",
+        "description": "ПРЕРЫВАЕМАЯ - призывает смертоносный тотем, атакующий вражеских героев. Действует до 8 сек. Тотем имеет бонус к точности в 50%.\n\n⏱ КД: 100 / 90 / 80 сек • 💧 Мана: 200 / 250 / 300\n\n🔷 Aghanim's Scepter: Атаки тотема перескакивают между вражескими героями.",
         "kindLabelEn": "Ultimate",
         "nameEn": "Death Ward",
         "descriptionEn": "CHANNELED - Summons a deadly ward to attack enemy heroes within its attack range. Lasts a maximum of 8 seconds. Death Ward has 50% bonus accuracy.\n\n⏱ CD: 100 / 90 / 80 s • 💧 Mana: 200 / 250 / 300\n\n🔷 Aghanim's Scepter: Death Ward attacks bounce between nearby enemies."
@@ -27520,7 +27520,7 @@
         "kindLabel": "Врождённая",
         "name": "Gris-Gris",
         "icon": "",
-        "description": "Герой получает Gris-Gris — предмет, который нельзя выложить или поместить в ранец. Когда владелец погибает, 100% от потерянного из-за смерти золота также добавляется к ценности предмета. Кроме того, она повышается на 1 каждые 3 сек. Применив предмет, герой навсегда лишится его и получит всё накопленное золото. \n\n Чтобы применить предмет, нажмите на него правой кнопкой мыши и выберите «Использовать».",
+        "description": "Герой получает Gris-Gris - предмет, который нельзя выложить или поместить в ранец. Когда владелец погибает, 100% от потерянного из-за смерти золота также добавляется к ценности предмета. Кроме того, она повышается на 1 каждые 3 сек. Применив предмет, герой навсегда лишится его и получит всё накопленное золото. \n\n Чтобы применить предмет, нажмите на него правой кнопкой мыши и выберите «Использовать».",
         "kindLabelEn": "Innate",
         "nameEn": "Gris-Gris",
         "descriptionEn": "Witch Doctor gets a Gris-Gris, an item that cannot be dropped or placed in the backpack. When the owner dies, 100% of the gold lost from death is added to the item, and will be refunded when the item is consumed. The value of the Gris-Gris is increased by 1 every 3s. \n\n Right-click to consume and permanently remove the item."
@@ -27587,7 +27587,7 @@
       },
       {
         "label": "Damage",
-        "value": "48–58"
+        "value": "48-58"
       },
       {
         "label": "Armor",
@@ -27663,7 +27663,7 @@
       },
       {
         "label": "Урон",
-        "value": "62–64"
+        "value": "62-64"
       },
       {
         "label": "Броня",
@@ -27805,7 +27805,7 @@
       },
       {
         "label": "Damage",
-        "value": "62–64"
+        "value": "62-64"
       },
       {
         "label": "Armor",
@@ -27878,7 +27878,7 @@
       },
       {
         "label": "Урон",
-        "value": "52–68"
+        "value": "52-68"
       },
       {
         "label": "Броня",
@@ -27921,7 +27921,7 @@
         "kindLabel": "Способность",
         "name": "Lightning Bolt",
         "icon": "zuus_lightning_bolt.jpg",
-        "description": "Герой обрушивает на вражеское существо молнию, которая наносит урон и ненадолго его оглушает. В радиусе 600 вокруг цели временно даётся беспрепятственный обзор и раскрывается невидимость. Способность можно применить на землю — тогда она сработает на ближайшего вражеского героя в радиусе 325.\n\n⏱ КД: 6 сек • 💧 Мана: 120 / 125 / 130 / 135",
+        "description": "Герой обрушивает на вражеское существо молнию, которая наносит урон и ненадолго его оглушает. В радиусе 600 вокруг цели временно даётся беспрепятственный обзор и раскрывается невидимость. Способность можно применить на землю - тогда она сработает на ближайшего вражеского героя в радиусе 325.\n\n⏱ КД: 6 сек • 💧 Мана: 120 / 125 / 130 / 135",
         "kindLabelEn": "Ability",
         "nameEn": "Lightning Bolt",
         "descriptionEn": "Calls down a bolt of lightning to strike an enemy unit, causing damage and a mini-stun. When cast, Lightning Bolt briefly provides unobstructed vision and True Sight around the target in a 600 radius. Can be cast on the ground, affecting the closest enemy hero in 325 range.\n\n⏱ CD: 6 s • 💧 Mana: 120 / 125 / 130 / 135"
@@ -28037,7 +28037,7 @@
       },
       {
         "label": "Damage",
-        "value": "52–68"
+        "value": "52-68"
       },
       {
         "label": "Armor",

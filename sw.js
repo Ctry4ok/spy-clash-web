@@ -1,4 +1,4 @@
-const CACHE_NAME = "spy-clash-v56";
+const CACHE_NAME = "spy-clash-v57";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -16,13 +16,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (
     event.request.method !== "GET" ||
+    url.origin !== self.location.origin ||
     url.hostname.includes("firebaseio.com") ||
     url.hostname.includes("firebasedatabase.app")
   ) {
     return;
   }
 
-  // Для картинок карт, бойцов, способностей и вариантов — Cache-First (мгновенная загрузка)
+  // Для картинок карт, бойцов, способностей и вариантов - Cache-First (мгновенная загрузка)
   if (
     url.pathname.includes("/assets/cards/") ||
     url.pathname.includes("/assets/classic_spy/") ||
@@ -60,7 +61,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Для HTML/JS/CSS — Network-First (обновления видны сразу с первого обновления страницы!)
+  // Для HTML/JS/CSS - Network-First (обновления видны сразу с первого обновления страницы!)
   event.respondWith(
     fetch(event.request)
       .then((resp) => {

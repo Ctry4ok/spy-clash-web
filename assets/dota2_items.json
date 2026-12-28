@@ -14,7 +14,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Overwhelm: Оглушает выбранного противника на 1.6 сек. \n\nПроходит сквозь невосприимчивость к эффектам.\n\nПассивное: Bash: Каждая атака может оглушить цель на 1.2 сек. и нанести 120 дополнительного физического урона. Вероятность зависит от типа атаки владельца: 25% в ближнем бою, 10% — в дальнем.",
+    "description": "Активное: Overwhelm: Оглушает выбранного противника на 1.6 сек. \n\nПроходит сквозь невосприимчивость к эффектам.\n\nПассивное: Bash: Каждая атака может оглушить цель на 1.2 сек. и нанести 120 дополнительного физического урона. Вероятность зависит от типа атаки владельца: 25% в ближнем бою, 10% - в дальнем.",
     "descriptionEn": "Active: Overwhelm: Stuns a target enemy unit for 1.6 seconds. \n\nPierces Debuff Immunity.\n\nPassive: Bash: Grants melee heroes a 25% chance on hit to stun the target for 1.2 seconds and deal 120 bonus physical damage. Bash chance for ranged heroes is 10%.",
     "stats": [
       {
@@ -556,7 +556,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Пассивное: Assault Aura: Увеличивает броню союзных построек и существ на 5, а их скорость атаки — на 30. Снижает броню врагов на -5.\n\nРадиус: 1200",
+    "description": "Пассивное: Assault Aura: Увеличивает броню союзных построек и существ на 5, а их скорость атаки - на 30. Снижает броню врагов на -5.\n\nРадиус: 1200",
     "descriptionEn": "Passive: Assault Aura: Grants 30 attack speed and 5 armor to nearby allied units and structures, and decreases nearby enemy unit and structure armor by -5.\n\nRadius: 1200",
     "stats": [
       {
@@ -694,7 +694,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Chop Tree: Срубает выбранное дерево.\n\nПассивное: Quell: Увеличивает урон от атак по существам, не являющимися героями, на 10 для героев ближнего боя и на 5 — для дальнего. \n\nПассивное: Cleave: Атаки героя прорубают жертву, нанося врагам в радиусе 650 вокруг неё физический урон (только в ближнем бою).\n\n• Урон героям: 60%\n• Урон крипам: 40%",
+    "description": "Активное: Chop Tree: Срубает выбранное дерево.\n\nПассивное: Quell: Увеличивает урон от атак по существам, не являющимися героями, на 10 для героев ближнего боя и на 5 - для дальнего. \n\nПассивное: Cleave: Атаки героя прорубают жертву, нанося врагам в радиусе 650 вокруг неё физический урон (только в ближнем бою).\n\n• Урон героям: 60%\n• Урон крипам: 40%",
     "descriptionEn": "Active: Chop Tree: Destroy a target tree. \n\nPassive: Quell: Increases attack damage against non-hero units by 10 for melee heroes, and 5 for ranged. \n\nPassive: Cleave: Deals 60% of attack damage as physical damage in a cone up to 650 around the target. Deals 40% against creeps. (Melee Only)",
     "stats": [
       {
@@ -1336,7 +1336,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Soul Rend: Запрещает цели использовать способности на 5 сек. По окончании эффекта жертве наносится магический урон в размере 60% от урона, полученного за время действия.\n\nВсе атаки героев дополнительно наносят цели 50 магического урона, а атаки существ, не являющихся героями, — 20. Этими атаками нельзя промахнуться. Владелец предмета и подконтрольные ему существа не могут промахнуться этими атаками.",
+    "description": "Активное: Soul Rend: Запрещает цели использовать способности на 5 сек. По окончании эффекта жертве наносится магический урон в размере 60% от урона, полученного за время действия.\n\nВсе атаки героев дополнительно наносят цели 50 магического урона, а атаки существ, не являющихся героями, - 20. Этими атаками нельзя промахнуться. Владелец предмета и подконтрольные ему существа не могут промахнуться этими атаками.",
     "descriptionEn": "Active: Soul Rend: Silences a target for 5 seconds. At the end of the silence, an additional 60% of all damage taken during the silence will be dealt to the target as magical damage.\n\nAll attacks on the silenced target will deal additional damage equal to 50 if the attacker is a hero, and 20, if the attacker is a creep. Provides True Strike for your attacks and attacks from your controlled units against the silenced target.",
     "stats": [
       {
@@ -1468,7 +1468,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Endurance: Увеличивает союзникам вокруг скорость атаки на 50 и скорость передвижения на 15%. Действует 6 сек. В первые 1.5 сек. союзников нельзя замедлить.\n\nРадиус: 1200\n\nПассивное: Swiftness Aura: Увеличивает скорость передвижения союзников вокруг на 15, а их восстановление здоровья — на 2.5.\n\nРадиус: 1200\nБонусы к скорости передвижения от нескольких пар ботинок не складываются.",
+    "description": "Активное: Endurance: Увеличивает союзникам вокруг скорость атаки на 50 и скорость передвижения на 15%. Действует 6 сек. В первые 1.5 сек. союзников нельзя замедлить.\n\nРадиус: 1200\n\nПассивное: Swiftness Aura: Увеличивает скорость передвижения союзников вокруг на 15, а их восстановление здоровья - на 2.5.\n\nРадиус: 1200\nБонусы к скорости передвижения от нескольких пар ботинок не складываются.",
     "descriptionEn": "Active: Endurance: Gives +50 attack speed and +15% movement speed to nearby allies for 6 seconds. For the first 1.5 seconds allies are immune to slows.\n\n Radius: 1200 \n\nPassive: Swiftness Aura: Grants 15 movement speed and 2.5 health regeneration to allies. \n\nRadius: 1200\nMovement speed bonuses from multiple pairs of boots do not stack.",
     "stats": [
       {
@@ -2332,7 +2332,7 @@
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
     "typeRank": 1,
-    "description": "Меч, способный пробить броню, — обычный выбор начинающих рыцарей.",
+    "description": "Меч, способный пробить броню, - обычный выбор начинающих рыцарей.",
     "descriptionEn": "A sword that can cut through armor, it's a commonly chosen first weapon for budding swordsmen.",
     "stats": [
       {
@@ -2424,7 +2424,7 @@
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
     "typeRank": 4,
-    "description": "Пассивное: Spellover: Враги, получившие от заклинаний владельца 150 урона, перегреваются и наносят урон всем своим союзникам в радиусе 300. Герои наносят 80 урона, а остальные существа — 20 урона.",
+    "description": "Пассивное: Spellover: Враги, получившие от заклинаний владельца 150 урона, перегреваются и наносят урон всем своим союзникам в радиусе 300. Герои наносят 80 урона, а остальные существа - 20 урона.",
     "descriptionEn": "Passive: Spellover: Dealing 150 spell damage to an enemy causes them to overheat and deal damage to their allies in a 300 unit radius. Hero targets deal 80 damage to their allies, other targets deal 20 damage.",
     "stats": [
       {
@@ -2462,7 +2462,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Пассивное: Hallowed: Каждые 4 сек. владелец получает один заряд этой способности, а его скорость передвижения на 5 сек. увеличивается на 15%. Максимум зарядов: 3.\n\nКогда владелец получает урон от подконтрольного игроку существа или Рошана, все заряды расходуются, и на 5 сек. даётся барьер от всех типов урона, имеющий 120 здоровья за заряд (максимум — 360).",
+    "description": "Пассивное: Hallowed: Каждые 4 сек. владелец получает один заряд этой способности, а его скорость передвижения на 5 сек. увеличивается на 15%. Максимум зарядов: 3.\n\nКогда владелец получает урон от подконтрольного игроку существа или Рошана, все заряды расходуются, и на 5 сек. даётся барьер от всех типов урона, имеющий 120 здоровья за заряд (максимум - 360).",
     "descriptionEn": "Passive: Hallowed: Gain a charge every 4s, up to a maximum of 3 charges. Upon gaining a charge, your movement speed is increased by 15% for 5s.\n\nWhenever you take damage from a player-controlled source or Roshan, consume all charges to gain an all damage barrier for 5s that absorbs 120 damage per charge (360 max).",
     "stats": [
       {
@@ -3350,7 +3350,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Suppress: Применяет на цель и на владельца развеивание. Если целью был враг, также замедляет его передвижение на 4 сек., а если союзник — ускоряет на 4 сек. и даёт +40% к сопротивлению замедлениям. Бонусы для союзника накладываются и на самого владельца.\n\nИ замедление, и ускорение составляют 100% в момент применения, а по мере действия постепенно снижаются до нуля.\nТип развеивания: нормальное\n\nПассивное: Manabreak: Каждая атака сжигает 40 маны врага и наносит ему 1 физического урона за единицу сожжённой маны.",
+    "description": "Активное: Suppress: Применяет на цель и на владельца развеивание. Если целью был враг, также замедляет его передвижение на 4 сек., а если союзник - ускоряет на 4 сек. и даёт +40% к сопротивлению замедлениям. Бонусы для союзника накладываются и на самого владельца.\n\nИ замедление, и ускорение составляют 100% в момент применения, а по мере действия постепенно снижаются до нуля.\nТип развеивания: нормальное\n\nПассивное: Manabreak: Каждая атака сжигает 40 маны врага и наносит ему 1 физического урона за единицу сожжённой маны.",
     "descriptionEn": "Active: Suppress: Dispels both the wearer and the target. Enemy targets are slowed for 4 seconds. Allied targets gain bonus movespeed and 40% slow resistance for 4 seconds. Caster is always granted the ally benefit on cast.\n\nBoth movement speed reduction and increase start at 100% and gradually decrease to 0% over the course of the buff duration.\nDispel Type: Basic Dispel\n\nPassive: Manabreak: Each attack burns 40 mana from the target, and deals 1 physical damage per burned mana.",
     "stats": [
       {
@@ -3582,7 +3582,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Endurance: Увеличивает союзникам вокруг скорость атаки на 35 и скорость передвижения на 13%. Действует 6 сек.\n\nРадиус: 1200\n\nПассивное: Swiftness Aura: Увеличивает скорость передвижения союзников вокруг на 15, а их восстановление здоровья — на 2.5.\n\nРадиус: 1200",
+    "description": "Активное: Endurance: Увеличивает союзникам вокруг скорость атаки на 35 и скорость передвижения на 13%. Действует 6 сек.\n\nРадиус: 1200\n\nПассивное: Swiftness Aura: Увеличивает скорость передвижения союзников вокруг на 15, а их восстановление здоровья - на 2.5.\n\nРадиус: 1200",
     "descriptionEn": "Active: Endurance: Gives +35 attack speed and +13% movement speed to nearby allies for 6 seconds.\n\nRadius: 1200 \n\nPassive: Swiftness Aura: Grants 15 movement speed and 2.5 health regeneration to allies. \n\nRadius: 1200",
     "stats": [
       {
@@ -4208,7 +4208,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Пассивное: Cold Attack: Добавляет к атакам владельца замедляющий эффект, действующий 3 сек. Скорость атаки жертвы снижается на -25%, а замедление передвижения зависит от её типа атаки: у существ ближнего боя оно составляет -20%, а у существ дальнего боя — -40%. Также уменьшает пополнение здоровья жертв на 50%.",
+    "description": "Пассивное: Cold Attack: Добавляет к атакам владельца замедляющий эффект, действующий 3 сек. Скорость атаки жертвы снижается на -25%, а замедление передвижения зависит от её типа атаки: у существ ближнего боя оно составляет -20%, а у существ дальнего боя - -40%. Также уменьшает пополнение здоровья жертв на 50%.",
     "descriptionEn": "Passive: Cold Attack: Attacks lower enemy movement by -20% if they are melee and -40% if they are ranged. Attacks also lower enemy attack speed by -25% and Health Restoration by 50%. Lasts for 3 seconds.",
     "stats": [
       {
@@ -4872,7 +4872,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Mend: Восстанавливает 325 здоровья и 200 маны всем союзникам вокруг, а также снимает с владельца большинство отрицательных эффектов.\n\nРадиус: 1200\nТип развеивания: нормальное\n\nПассивное: Guardian Aura: Увеличивает союзникам восстановление здоровья на 2.5, а восстановление маны — на 1.5.\n\nРадиус: 1200 \nБонусы к скорости передвижения от нескольких пар ботинок не складываются.",
+    "description": "Активное: Mend: Восстанавливает 325 здоровья и 200 маны всем союзникам вокруг, а также снимает с владельца большинство отрицательных эффектов.\n\nРадиус: 1200\nТип развеивания: нормальное\n\nПассивное: Guardian Aura: Увеличивает союзникам восстановление здоровья на 2.5, а восстановление маны - на 1.5.\n\nРадиус: 1200 \nБонусы к скорости передвижения от нескольких пар ботинок не складываются.",
     "descriptionEn": "Active: Mend: Restores 325 health and 200 mana to nearby allies, and removes most negative effects from the caster.\n\nRadius: 1200\nDispel Type: Basic Dispel\n\nPassive: Guardian Aura: Grants 2.5 health regeneration and 1.5 mana regeneration to allied units.\n\nRadius: 1200 \nMovement speed bonuses from multiple pairs of boots do not stack.",
     "stats": [
       {
@@ -4950,7 +4950,7 @@
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
     "typeRank": 4,
-    "description": "Пассивное: Beat the Crowd: Следующая атака дополнительно нанесёт жертве 40 магического урона, а всем врагам в радиусе 250 от неё — 60% урона от этой атаки (в том числе от её магического урона).",
+    "description": "Пассивное: Beat the Crowd: Следующая атака дополнительно нанесёт жертве 40 магического урона, а всем врагам в радиусе 250 от неё - 60% урона от этой атаки (в том числе от её магического урона).",
     "descriptionEn": "Passive: Beat the Crowd: Your next attack deals an additional 40 magic damage and splashes to units within 250 units for 60% of the original attack's damage plus the additional magic damage.",
     "stats": [
       {
@@ -5042,7 +5042,7 @@
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
     "typeRank": 4,
-    "description": "Пассивное: Balance: За каждую способность, не находящуюся на перезарядке, владелец получает +7% к уменьшению расхода маны, а за каждую способность на перезарядке — +9% к вампиризму заклинаниями.",
+    "description": "Пассивное: Balance: За каждую способность, не находящуюся на перезарядке, владелец получает +7% к уменьшению расхода маны, а за каждую способность на перезарядке - +9% к вампиризму заклинаниями.",
     "descriptionEn": "Passive: Balance: Gain 7% spell mana cost reduction for every ability off cooldown and 9% Spell Lifesteal for every ability on cooldown.",
     "stats": [
       {
@@ -5444,7 +5444,7 @@
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
     "typeRank": 1,
-    "description": "Активное: Dominate: Даёт контроль над нейтральным крипом, не являющимся древним, и увеличивает его скорость передвижения до 370, а запас здоровья — до 1000. Также даёт крипу +25 к базовому урону от атак, +4 к броне, +12 к восстановлению здоровья и +4 к восстановлению маны.\n\nЕсли максимальное здоровье существа больше 1000, оно не изменится. Взятие крипа под контроль даёт золото и опыт в размере 50% от награды за его убийство, после чего она становится равна 100 золота, и не позволяет ему умирать от заклинаний, которые мгновенно убивают крипов.\n\nЭто заклинание нельзя применить, если в последние 3 сек. подконтрольный крип получал урон от вражеских героев или Рошана.",
+    "description": "Активное: Dominate: Даёт контроль над нейтральным крипом, не являющимся древним, и увеличивает его скорость передвижения до 370, а запас здоровья - до 1000. Также даёт крипу +25 к базовому урону от атак, +4 к броне, +12 к восстановлению здоровья и +4 к восстановлению маны.\n\nЕсли максимальное здоровье существа больше 1000, оно не изменится. Взятие крипа под контроль даёт золото и опыт в размере 50% от награды за его убийство, после чего она становится равна 100 золота, и не позволяет ему умирать от заклинаний, которые мгновенно убивают крипов.\n\nЭто заклинание нельзя применить, если в последние 3 сек. подконтрольный крип получал урон от вражеских героев или Рошана.",
     "descriptionEn": "Active: Dominate: Takes control of one neutral, non-ancient target unit and sets its movement speed to 370 and max health to a minimum of 1000. Also provides the unit with +25 base attack damage, +12 health regen, +4 mana regen and +4 armor. \n\nDominated units with a max health of greater than 1000 retain their original max health. Grants the caster 50% of the gold and experience bounty of the dominated creep. Dominated unit's bounty is set to 100 gold and it can no longer be killed by abilities that instantly kill creeps otherwise.\n\nThe Helm cannot be used for 3 seconds after the dominated creep takes damage from an enemy hero or Roshan.",
     "stats": [
       {
@@ -5560,7 +5560,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Dominate: Даёт контроль над нейтральным крипом и увеличивает его скорость передвижения до 380, а запас здоровья — до 1900. Также даёт крипу +70 к базовому урону от атак, +7 к броне, +12 к восстановлению здоровья, +4 к восстановлению маны и +1 к уровню некоторых способностей.\n\nЕсли максимальное здоровье существа больше 1900, оно не изменится. Взятие крипа под контроль даёт золото и опыт, равные награде за его убийство, после чего она становится равна 250 золота, и не позволяет ему умирать от заклинаний, которые мгновенно убивают крипов.\n\nЭто заклинание нельзя применить, если в последние 3 сек. подконтрольный крип получал урон от вражеских героев или Рошана.",
+    "description": "Активное: Dominate: Даёт контроль над нейтральным крипом и увеличивает его скорость передвижения до 380, а запас здоровья - до 1900. Также даёт крипу +70 к базовому урону от атак, +7 к броне, +12 к восстановлению здоровья, +4 к восстановлению маны и +1 к уровню некоторых способностей.\n\nЕсли максимальное здоровье существа больше 1900, оно не изменится. Взятие крипа под контроль даёт золото и опыт, равные награде за его убийство, после чего она становится равна 250 золота, и не позволяет ему умирать от заклинаний, которые мгновенно убивают крипов.\n\nЭто заклинание нельзя применить, если в последние 3 сек. подконтрольный крип получал урон от вражеских героев или Рошана.",
     "descriptionEn": "Active: Dominate: Takes control of one neutral target unit and sets its movement speed to 380 and max health to a minimum of 1900. Also provides the unit with +70 base attack damage, +12 health regen, +4 mana regen, +7 armor, and levels up some abilities of the target by 1 level. \n\nDominated units with a max health of greater than 1900 retain their original max health. Grants the caster the gold and experience bounty of the dominated creep. Dominated unit's bounty is set to 250 gold and it can no longer be killed by abilities that instantly kill creeps otherwise.\n\nThe Helm cannot be used for 3 seconds after the dominated creep takes damage from an enemy hero or Roshan.",
     "stats": [
       {
@@ -6800,7 +6800,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Mirror Image: Создаёт 2 иллюзии вашего героя, которые существуют 18 сек.\n\nИллюзии получают 300% урона и имеют 35% действенности предметов, а наносимый ими урон зависит от типа атаки: иллюзии ближнего боя наносят 33% урона, а иллюзии дальнего боя — 25%. \n\nТип развеивания: нормальное",
+    "description": "Активное: Mirror Image: Создаёт 2 иллюзии вашего героя, которые существуют 18 сек.\n\nИллюзии получают 300% урона и имеют 35% действенности предметов, а наносимый ими урон зависит от типа атаки: иллюзии ближнего боя наносят 33% урона, а иллюзии дальнего боя - 25%. \n\nТип развеивания: нормальное",
     "descriptionEn": "Active: Mirror Image: Creates 2 images of your hero that last 18 seconds. \n\nMelee images deal 33% damage, while Ranged images deal 25%. Illusions take 300% damage and have 35% Item Potency. \n\nDispel Type: Basic Dispel",
     "stats": [
       {
@@ -7080,7 +7080,7 @@
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
     "typeRank": 4,
-    "description": "Активное: Pupate: Превращает владельца в насекомое, уменьшая его в размерах и снижая его броню на 30%, но повышая его сопротивление магии на 40%, а скорость передвижения — на 15%. Длительность: 5 сек.",
+    "description": "Активное: Pupate: Превращает владельца в насекомое, уменьшая его в размерах и снижая его броню на 30%, но повышая его сопротивление магии на 40%, а скорость передвижения - на 15%. Длительность: 5 сек.",
     "descriptionEn": "Active: Pupate: Enter into an insect form for 5 seconds, increasing magic resistance by 40% and movement speed by 15%. While an insect, your size is decreased and your armor is reduced by 30%.",
     "stats": [
       {
@@ -7126,7 +7126,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Meteor Hammer: ПРЕРЫВАЕМАЯ — в течение 2 сек. призывает метеорит, который через 0.5 сек. бьёт по области радиусом 400. Удар наносит врагам 150 урона и оглушает их на 0.8 сек., а также на 6 сек. поджигает их, отчего они получают ещё 60 урона каждую секунду.\n\nДействует на постройки, но наносит им 75% урона.\n\nПодожжённые враги, не являющиеся постройками, также замедляются на 15%.",
+    "description": "Активное: Meteor Hammer: ПРЕРЫВАЕМАЯ - в течение 2 сек. призывает метеорит, который через 0.5 сек. бьёт по области радиусом 400. Удар наносит врагам 150 урона и оглушает их на 0.8 сек., а также на 6 сек. поджигает их, отчего они получают ещё 60 урона каждую секунду.\n\nДействует на постройки, но наносит им 75% урона.\n\nПодожжённые враги, не являющиеся постройками, также замедляются на 15%.",
     "descriptionEn": "Active: Meteor Hammer: CHANNELED - After a 2s channel, summons a meteor after 0.5s that strikes a 400 AoE, stunning enemies for 0.8s and dealing 150 impact damage. Continues to deal 60 damage per second for 6s.\n\nNon-building units are also slowed by 15% for 6s.\n\nDeals 75% damage to buildings.",
     "stats": [
       {
@@ -7390,7 +7390,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Использование: Consume: Поглощает предмет и навсегда увеличивает скорость атаки на 60, а радиус обзора ночью — на 200. Можно поглотить лишь один Moon Shard.\n\nПассивное: Shade Sight: Увеличивает радиус обзора ночью.",
+    "description": "Использование: Consume: Поглощает предмет и навсегда увеличивает скорость атаки на 60, а радиус обзора ночью - на 200. Можно поглотить лишь один Moon Shard.\n\nПассивное: Shade Sight: Увеличивает радиус обзора ночью.",
     "descriptionEn": "Use: Consume: Consume the Moon Shard to permanently gain 60 attack speed and 200 bonus night vision. Max 1 use.\n\nPassive: Shade Sight: Grants bonus night vision.",
     "stats": [
       {
@@ -7692,7 +7692,7 @@
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
     "typeRank": 0,
-    "description": "На первый взгляд это обычный посох, однако в нём скрыта огромная мощь — под стать его зловещему первому владельцу.",
+    "description": "На первый взгляд это обычный посох, однако в нём скрыта огромная мощь - под стать его зловещему первому владельцу.",
     "descriptionEn": "Deceptively hidden as an ordinary staff, it is actually very powerful, much like the Eldritch who originally possessed it.",
     "stats": [
       {
@@ -8016,7 +8016,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Пассивное: Corrosion: Атаки замедляют передвижение цели и снижают её броню на -2, а пополнение здоровья — на 18%. Если жертва сражается в ближнем бою, она замедлится на -8%, а если в дальнем — на -16%. Длительность: 3 сек.",
+    "description": "Пассивное: Corrosion: Атаки замедляют передвижение цели и снижают её броню на -2, а пополнение здоровья - на 18%. Если жертва сражается в ближнем бою, она замедлится на -8%, а если в дальнем - на -16%. Длительность: 3 сек.",
     "descriptionEn": "Passive: Corrosion: Your attacks reduce the target's armor by -2, slows their movement by -16% (-8% against melee targets), and reduces Health Restoration by 18%. Lasts for 3 seconds.",
     "stats": [
       {
@@ -8062,7 +8062,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Пассивное: Frost: Атаки замедляют передвижение цели и уменьшают её пополнение здоровья на 15%. Если жертва сражается в ближнем бою, она замедлится на -6%, а если в дальнем — на -13%. Длительность: 3 сек.",
+    "description": "Пассивное: Frost: Атаки замедляют передвижение цели и уменьшают её пополнение здоровья на 15%. Если жертва сражается в ближнем бою, она замедлится на -6%, а если в дальнем - на -13%. Длительность: 3 сек.",
     "descriptionEn": "Passive: Frost: Your attacks slow the target's movement by -13% (-6% against melee targets), and reduces Health Restoration by 15%. Lasts for 3 seconds.",
     "stats": [
       {
@@ -8232,7 +8232,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Overwhelming Blink: Мгновенно перемещает к указанной точке на расстоянии до 1200.\n\nПосле перемещения мгновенно наносит всем врагам в радиусе 800 урон, равный 100 + 50% от силы владельца, и постепенно наносит им урон, равный 100% силы владельца. Также замедляет передвижение врагов на 35%, а атаку — на 70. Замедление действует 4.5 сек.\n\nПредмет нельзя использовать, если в последние 3 сек. его владелец получал урон от вражеских героев или Рошана.",
+    "description": "Активное: Overwhelming Blink: Мгновенно перемещает к указанной точке на расстоянии до 1200.\n\nПосле перемещения мгновенно наносит всем врагам в радиусе 800 урон, равный 100 + 50% от силы владельца, и постепенно наносит им урон, равный 100% силы владельца. Также замедляет передвижение врагов на 35%, а атаку - на 70. Замедление действует 4.5 сек.\n\nПредмет нельзя использовать, если в последние 3 сек. его владелец получал урон от вражеских героев или Рошана.",
     "descriptionEn": "Active: Overwhelming Blink: Teleport to a target point up to 1200 units away.\n\nAfter teleportation, all enemies in a 800 AoE take damage equal to 100 + 50% of your strength and an additional 100% over time, and have 35% movement speed slow and 70 attack speed slow for 4.5 seconds. \n\nOverwhelming Blink cannot be used for 3 seconds after taking damage from an enemy hero or Roshan.",
     "stats": [
       {
@@ -9014,7 +9014,7 @@
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
     "typeRank": 1,
-    "description": "Активное: Chop Tree: Уничтожает выбранное дерево.\n\nПассивное: Quell: Увеличивает урон от атак по существам, не являющимися героями, на 8 для героев ближнего боя или на 4 — для дальнего.",
+    "description": "Активное: Chop Tree: Уничтожает выбранное дерево.\n\nПассивное: Quell: Увеличивает урон от атак по существам, не являющимися героями, на 8 для героев ближнего боя или на 4 - для дальнего.",
     "descriptionEn": "Active: Chop Tree: Destroy a target tree. \n\nPassive: Quell: Increases attack damage against non-hero units by 8 for melee heroes, and 4 for ranged.",
     "stats": [
       {
@@ -10774,7 +10774,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Пассивное: Bash: Каждая атака может оглушить цель на 1.2 сек. и нанести 100 физического урона. Вероятность зависит от типа атаки владельца: 25% в ближнем бою, 10% — в дальнем.",
+    "description": "Пассивное: Bash: Каждая атака может оглушить цель на 1.2 сек. и нанести 100 физического урона. Вероятность зависит от типа атаки владельца: 25% в ближнем бою, 10% - в дальнем.",
     "descriptionEn": "Passive: Bash: Grants melee heroes a 25% chance on hit to stun the target for 1.2 seconds and deal 100 bonus physical damage. Bash chance for ranged heroes is 10%.",
     "stats": [
       {
@@ -11486,7 +11486,7 @@
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
     "typeRank": 3,
-    "description": "Активное: Meteor Hammer: ПРЕРЫВАЕМАЯ — в течение 2 сек. призывает метеорит, который через 0.5 сек. бьёт по области радиусом 400. Удар наносит врагам 150 урона и оглушает их на 0.8 сек., а также на 6 сек. поджигает их, отчего они получают ещё 60 урона каждую секунду.\n\nДействует на постройки, но наносит им 75% урона.\n\nВрагам, не являющиеся постройками, удар наносит дополнительный урон в размере 15% от их максимального здоровья, а поджог замедляет их на 15%.\n\nПассивное: Celestial Flare: По окончании наложенного владельцем эффекта, выводящего врагов из строя, жертвы загораются на 3 сек., отчего получают 60 урона каждую секунду и передвигаются на 15% медленнее.\nЭтот эффект активируется как от способностей, так и от предметов, и складывается с горением от заклинания Meteor Hammer.",
+    "description": "Активное: Meteor Hammer: ПРЕРЫВАЕМАЯ - в течение 2 сек. призывает метеорит, который через 0.5 сек. бьёт по области радиусом 400. Удар наносит врагам 150 урона и оглушает их на 0.8 сек., а также на 6 сек. поджигает их, отчего они получают ещё 60 урона каждую секунду.\n\nДействует на постройки, но наносит им 75% урона.\n\nВрагам, не являющиеся постройками, удар наносит дополнительный урон в размере 15% от их максимального здоровья, а поджог замедляет их на 15%.\n\nПассивное: Celestial Flare: По окончании наложенного владельцем эффекта, выводящего врагов из строя, жертвы загораются на 3 сек., отчего получают 60 урона каждую секунду и передвигаются на 15% медленнее.\nЭтот эффект активируется как от способностей, так и от предметов, и складывается с горением от заклинания Meteor Hammer.",
     "descriptionEn": "Active: Meteor Hammer: CHANNELED - After a 2s channel, summons a meteor after 0.5s that strikes a 400 AoE, stunning enemies for 0.8s and dealing 150 impact damage. Continues to deal 60 damage per second for 6s.\n\nNon-building units take an additional 15% max health impact damage and are slowed by 15% for 6s.\n\nDeals 75% damage to buildings.\n\nPassive: Celestial Flare: After any of your disables ends on an enemy unit, they burn for 60 damage a second and move 15% slower for 3s.\nCelestial Flare can trigger from any of your abilities or items.\nCelestial Flare stacks with Meteor Hammer's Burn.",
     "stats": [
       {

@@ -9,7 +9,7 @@ export const MAFIA_ROLES = {
   commissar: { id: "commissar", title: "Комиссар", titleEn: "Detective", emoji: "🕵️", color: "#42a5f5", desc: "Ночью проверяет одного игрока: мафия он или нет", descEn: "Investigates one player each night to learn if they are Mafia", arts: ["assets/mafia/commissar_1.jpg?v=2", "assets/mafia/commissar_2.jpg?v=2", "assets/mafia/commissar_3.jpg?v=2"] },
   doctor: { id: "doctor", title: "Доктор", titleEn: "Doctor", emoji: "🩺", color: "#2ecc71", desc: "Ночью спасает игрока (нельзя себя в 1-ю ночь и 2 раза подряд одного)", descEn: "Heals one player at night (can't self-heal Night 1 or same target twice)", arts: ["assets/mafia/doctor_1.jpg?v=2", "assets/mafia/doctor_2.jpg?v=2", "assets/mafia/doctor_3.jpg?v=2"] },
   butterfly: { id: "butterfly", title: "Ночная бабочка", titleEn: "Escort", emoji: "🦋", color: "#e066ff", desc: "Забирает игрока: защита и алиби на день (нельзя к себе и 2 раза подряд)", descEn: "Protects a player at night & grants day-vote alibi (can't self-pick or repeat)", arts: ["assets/mafia/butterfly_1.jpg?v=2", "assets/mafia/butterfly_2.jpg?v=2", "assets/mafia/butterfly_3.jpg?v=2"] },
-  maniac: { id: "maniac", title: "Маньяк", titleEn: "Serial Killer", emoji: "🔪", color: "#ff9800", desc: "Играет сам за себя, ночью может убить любого, даже мафию", descEn: "Solo neutral killer — eliminates any player at night, even Mafia", arts: ["assets/mafia/maniac_1.jpg?v=2", "assets/mafia/maniac_2.jpg?v=2", "assets/mafia/maniac_3.jpg?v=2"] },
+  maniac: { id: "maniac", title: "Маньяк", titleEn: "Serial Killer", emoji: "🔪", color: "#ff9800", desc: "Играет сам за себя, ночью может убить любого, даже мафию", descEn: "Solo neutral killer - eliminates any player at night, even Mafia", arts: ["assets/mafia/maniac_1.jpg?v=2", "assets/mafia/maniac_2.jpg?v=2", "assets/mafia/maniac_3.jpg?v=2"] },
   civilian: { id: "civilian", title: "Мирный", titleEn: "Civilian", emoji: "🧑", color: "#9a9aaa", desc: "Днём ищет мафию и маньяка и голосует на изгнании", descEn: "Hunts Mafia & Serial Killer during the day and votes to banish suspects", arts: ["assets/mafia/civilian_1.jpg?v=2", "assets/mafia/civilian_2.jpg?v=2", "assets/mafia/civilian_3.jpg?v=2"] },
 };
 function roleTitle(r) { return isEn() ? (r?.titleEn || r?.title || "") : (r?.title || ""); }
@@ -110,8 +110,8 @@ function actionFeedback(roleId, target) {
   switch (roleId) {
     case "commissar":
       return target.role === "mafia"
-        ? { text: `Ведущий: ${target.name} — МАФИЯ!`, color: "red" }
-        : { text: `Ведущий: ${target.name} — НЕ мафия.`, color: "green" };
+        ? { text: `Ведущий: ${target.name} - МАФИЯ!`, color: "red" }
+        : { text: `Ведущий: ${target.name} - НЕ мафия.`, color: "green" };
     case "mafia":
       return { text: `Вы (Мафия) выбрали целью игрока ${target.name}`, color: "red" };
     case "doctor":
@@ -162,7 +162,7 @@ function checkWinner(room) {
       ...room,
       phase: "FINISHED",
       winner: "maniac",
-      winnerReason: "Мафия повержена, а в живых не осталось сил остановить Маньяка — Маньяк победил!",
+      winnerReason: "Мафия повержена, а в живых не осталось сил остановить Маньяка - Маньяк победил!",
     };
   }
   return room;
@@ -353,7 +353,7 @@ function resolveDayVotes(room) {
       phase: "DAY_DONE",
       exiledPlayerId: "",
       tieCandidates: [],
-      dayBanner: "Игроки пропустили голосование — никто не изгнан.",
+      dayBanner: "Игроки пропустили голосование - никто не изгнан.",
       updatedAt: Date.now(),
     };
   }
@@ -367,7 +367,7 @@ function resolveDayVotes(room) {
       phase: "VOTE_TIE",
       exiledPlayerId: "",
       tieCandidates: leaders,
-      dayBanner: `Ничья по голосам (${names} — по ${maxVotes}). Никто не выбывает, либо ведущий может провести переголосование.`,
+      dayBanner: `Ничья по голосам (${names} - по ${maxVotes}). Никто не выбывает, либо ведущий может провести переголосование.`,
       updatedAt: Date.now(),
     };
   }
@@ -377,7 +377,7 @@ function resolveDayVotes(room) {
       phase: "DAY_DONE",
       exiledPlayerId: "",
       tieCandidates: [],
-      dayBanner: `Большинство проголосовало «Пропустить» (${skipCount} против ${maxVotes}) — никто не изгнан.`,
+      dayBanner: `Большинство проголосовало «Пропустить» (${skipCount} против ${maxVotes}) - никто не изгнан.`,
       updatedAt: Date.now(),
     };
   }
@@ -524,7 +524,7 @@ function startPoll(code) {
       try {
         const latest = await fbReq("GET", `/rooms/mafia_${code}.json`);
         if (!mafiaState.pollActive || mafiaState.inFlightWrites > 0 || writeSeqAtStart > 0) {
-          // Игнорируем ответ, если за время GET пошла наша запись — 0 откатов кадров!
+          // Игнорируем ответ, если за время GET пошла наша запись - 0 откатов кадров!
         } else if (!latest) {
           stopPoll();
           mafiaState.room = null;
@@ -1245,7 +1245,7 @@ export function renderMafiaRules(appEl) {
           • 5-й: + Доктор<br/>
           • 6-й: + Ночная бабочка<br/>
           • 7-й: + Маньяк<br/>
-          • 8+: 8-й Мирный, 9-й Мафия, 10–11 Мирный, 12-й Мафия (далее Мирный → Мирный → Мафия).
+          • 8+: 8-й Мирный, 9-й Мафия, 10-11 Мирный, 12-й Мафия (далее Мирный → Мирный → Мафия).
         </div>
       </div>
 
@@ -1253,11 +1253,11 @@ export function renderMafiaRules(appEl) {
         <div class="eyebrow">Ночь</div>
         <div style="font-size:17px;font-weight:700;margin-bottom:6px;">Порядок пробуждения</div>
         <div style="color:var(--text-sec);line-height:1.45;font-size:14px;">
-          1. <b>Комиссар</b> — проверяет игрока: Мафия красным, остальные (включая Маньяка) зелёным.<br/>
-          2. <b>Мафия</b> — выбирает жертву (если их несколько — согласовывают одну цель).<br/>
-          3. <b>Доктор</b> — лечит игрока (нельзя себя в 1-ю ночь и нельзя 2 раза подряд одного).<br/>
-          4. <b>Ночная бабочка</b> — забирает игрока (нельзя себя и 2 раза подряд). Защищает и даёт алиби на день. Если забрала Мафию, а Маньяк убил Мафию — Мафия умирает, Бабочка остаётся жива.<br/>
-          5. <b>Маньяк</b> — убивает любого игрока, включая Мафию.
+          1. <b>Комиссар</b> - проверяет игрока: Мафия красным, остальные (включая Маньяка) зелёным.<br/>
+          2. <b>Мафия</b> - выбирает жертву (если их несколько - согласовывают одну цель).<br/>
+          3. <b>Доктор</b> - лечит игрока (нельзя себя в 1-ю ночь и нельзя 2 раза подряд одного).<br/>
+          4. <b>Ночная бабочка</b> - забирает игрока (нельзя себя и 2 раза подряд). Защищает и даёт алиби на день. Если забрала Мафию, а Маньяк убил Мафию - Мафия умирает, Бабочка остаётся жива.<br/>
+          5. <b>Маньяк</b> - убивает любого игрока, включая Мафию.
         </div>
       </div>
 
@@ -1269,7 +1269,7 @@ export function renderMafiaRules(appEl) {
           • <b>Мирные</b> побеждают, когда выбыли вся Мафия и Маньяк.<br/>
           • <b>Мафия</b> побеждает, когда живых Мафий ≥ остальных живых (Маньяк считается за мирного, кроме дуэли 1 на 1 с Мафией).<br/>
           • <b>Маньяк</b> побеждает, когда Мафия мертва, а он остался 1 на 1 с мирным (или последним выжившим).<br/>
-          • <b>Дуэль 1 на 1: Мафия против Маньяка</b> — победителя выбирает Ведущий.
+          • <b>Дуэль 1 на 1: Мафия против Маньяка</b> - победителя выбирает Ведущий.
         </div>
       </div>
     </div>
@@ -1363,7 +1363,7 @@ export function renderMafiaRoom(appEl) {
             <div class="${ctrlClass}">
               <div class="row-between">
                 <div>
-                  <div style="font-weight:700;font-size:15px;">🎩 Ведущий — хост комнаты</div>
+                  <div style="font-weight:700;font-size:15px;">🎩 Ведущий - хост комнаты</div>
                   <div style="font-size:12.5px;color:var(--text-sec);margin-top:2px;">
                     ${r.hostIsModerator ? "ON: ведущим станет хост комнаты" : "OFF: ведущий выбирается случайно"}
                   </div>
@@ -1437,7 +1437,7 @@ export function renderMafiaRoom(appEl) {
 
       bodyHtml = `
         <div class="glass-card gold">
-          <span class="pill">ВЫ — ВЕДУЩИЙ</span>
+          <span class="pill">ВЫ - ВЕДУЩИЙ</span>
           <div class="row-between" style="margin-top:12px;">
             <div>
               <div style="font-weight:700;font-size:15px;">Раздать роли вручную</div>
@@ -1615,7 +1615,7 @@ export function renderMafiaRoom(appEl) {
         <div class="glass-card" style="text-align:center;padding:24px;${isGhost ? "border-color:#b388ff;" : ""}">
           <div style="font-size:58px;">${isGhost ? "👻" : "🌙"}</div>
           <div style="font-size:24px;font-weight:800;color:${isGhost ? "#b388ff" : "var(--gold)"};margin-top:8px;">
-            ${isGhost ? `Вы — Призрак (Ночь ${r.nightNumber})` : `Ночь ${r.nightNumber}`}
+            ${isGhost ? `Вы - Призрак (Ночь ${r.nightNumber})` : `Ночь ${r.nightNumber}`}
           </div>
           <div style="color:var(--text-sec);margin-top:6px;">
             ${isGhost ? "Вы выбыли из игры. Наблюдайте за партией как призрак и не подсказывайте живым." : "Город спит... Ожидайте своей очереди."}
@@ -1751,7 +1751,7 @@ export function renderMafiaRoom(appEl) {
       ${
         isGhost
           ? `<div class="glass-card" style="border-color:#b388ff;text-align:center;color:#b388ff;font-weight:600;">
-              <div>👻 Вы — Призрак. Вы выбыли из игры и не участвуете в обсуждении и голосовании.</div>
+              <div>👻 Вы - Призрак. Вы выбыли из игры и не участвуете в обсуждении и голосовании.</div>
               ${
                 (r.revealOnElimination || "choice") === "choice" && !r.revealedRoles?.[me.id]
                   ? `<button class="btn-outline" id="m-ghost-reveal" style="margin-top:10px;height:42px;font-size:13.5px;border-color:var(--gold-border);color:var(--gold);">🃏 Показать мою карту всем</button>`
@@ -1780,7 +1780,7 @@ export function renderMafiaRoom(appEl) {
               <div class="row-between" style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
                 <div>
                   <div style="color:${p.alive ? "var(--text)" : "var(--text-muted)"};">${p.alive ? "" : "👻 "}${esc(p.name)}</div>
-                  ${alibi ? `<div style="font-size:11.5px;color:#e066ff;">🦋 Алиби от бабочки — не голосует и за него нельзя голосовать</div>` : ""}
+                  ${alibi ? `<div style="font-size:11.5px;color:#e066ff;">🦋 Алиби от бабочки - не голосует и за него нельзя голосовать</div>` : ""}
                 </div>
                 <div style="display:flex;gap:6px;align-items:center;">
                   ${commMark !== null ? `<span class="pill" style="color:${commMark ? "#ff4d5a" : "#4ade80"};border-color:${commMark ? "#ff4d5a" : "#4ade80"};">${commMark ? "🔫 МАФИЯ" : "✓ Не мафия"}</span>` : ""}
@@ -1809,7 +1809,7 @@ export function renderMafiaRoom(appEl) {
       </div>
       ${
         !myTurn
-          ? `<div class="glass-card" style="text-align:center;color:var(--text-sec);">${myId === r.alibiPlayerId ? "У вас алиби от Ночной бабочки — вы пропускаете голосование." : "Ожидайте своей очереди..."}</div>`
+          ? `<div class="glass-card" style="text-align:center;color:var(--text-sec);">${myId === r.alibiPlayerId ? "У вас алиби от Ночной бабочки - вы пропускаете голосование." : "Ожидайте своей очереди..."}</div>`
           : `
             <div style="display:flex;flex-direction:column;gap:8px;">
               ${players
@@ -1839,7 +1839,7 @@ export function renderMafiaRoom(appEl) {
       </div>
       ${
         !myTurn
-          ? `<div class="glass-card" style="text-align:center;color:var(--text-sec);">${myId === r.alibiPlayerId ? "У вас алиби от Ночной бабочки — вы не голосуете." : "Ожидайте своей очереди..."}</div>`
+          ? `<div class="glass-card" style="text-align:center;color:var(--text-sec);">${myId === r.alibiPlayerId ? "У вас алиби от Ночной бабочки - вы не голосуете." : "Ожидайте своей очереди..."}</div>`
           : `
             <div style="display:flex;flex-direction:column;gap:10px;">
               ${nominees.map((nid) => `<button class="btn-gold" data-mvote="${esc(nid)}">Изгнать: ${esc(r.players?.[nid]?.name || "?")}${nid === myId ? " (Вы)" : ""}</button>`).join("")}
@@ -1880,7 +1880,7 @@ export function renderMafiaRoom(appEl) {
           `
           : `
             <div class="glass-card" style="text-align:center;color:var(--text-sec);">
-              Ожидаем, пока ${esc(exiled?.name || "игрок")} решит — показывать карту или нет...
+              Ожидаем, пока ${esc(exiled?.name || "игрок")} решит - показывать карту или нет...
             </div>
             ${isMod ? `<button class="btn-outline" id="m-hide-card">Продолжить без показа карты (Ведущий)</button>` : ""}
           `
@@ -2236,7 +2236,7 @@ export function renderMafiaRoom(appEl) {
       if (nextIdx < (r.turnQueue || []).length) {
         putMafiaRoom({ ...r, nominees: curNom, turnIndex: nextIdx, updatedAt: Date.now() });
       } else if (!curNom.length) {
-        putMafiaRoom({ ...r, phase: "DAY_DONE", nominees: [], dayBanner: "Никто не был выставлен на голосование — город засыпает.", updatedAt: Date.now() });
+        putMafiaRoom({ ...r, phase: "DAY_DONE", nominees: [], dayBanner: "Никто не был выставлен на голосование - город засыпает.", updatedAt: Date.now() });
       } else {
         putMafiaRoom({ ...r, phase: "VOTING", nominees: curNom, turnIndex: 0, dayVotes: {}, updatedAt: Date.now() });
       }
@@ -2299,8 +2299,8 @@ export function renderMafiaRoom(appEl) {
       winner: w,
       winnerReason:
         w === "maniac"
-          ? "Мафия и Маньяк остались 1 на 1 — по решению ведущего побеждает Маньяк!"
-          : "Мафия и Маньяк остались 1 на 1 — по решению ведущего побеждает Мафия!",
+          ? "Мафия и Маньяк остались 1 на 1 - по решению ведущего побеждает Маньяк!"
+          : "Мафия и Маньяк остались 1 на 1 - по решению ведущего побеждает Мафия!",
       updatedAt: Date.now(),
     });
   const pickMaf = document.getElementById("m-pick-mafia");

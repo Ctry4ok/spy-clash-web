@@ -1,5 +1,5 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=56";
-import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=56";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=57";
+import { isSoundEnabled, setSoundEnabled, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=57";
 import {
   getAppLang,
   isEn,
@@ -31,7 +31,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=56";
+} from "./i18n.js?v=57";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -203,6 +203,17 @@ function saveDotaPools() {
 }
 function hasAnyDotaPool() {
   return Boolean(state.dotaPools.heroes || state.dotaPools.items);
+}
+function currentDotaPoolIds() {
+  const out = [];
+  if (state.dotaPools.heroes) out.push("heroes");
+  if (state.dotaPools.items) out.push("items");
+  return out;
+}
+function formatDotaPoolsShort(poolIds) {
+  if (!Array.isArray(poolIds) || !poolIds.length) return "";
+  const map = { heroes: tr("Герои", "Heroes"), items: tr("Предметы", "Items") };
+  return poolIds.map((id) => map[id] || id).join(", ");
 }
 
 function loadVibrationPref() {
@@ -734,10 +745,12 @@ function createDeckCardNode(c, idx, isSquare = currentCat().isSquare) {
             ? "square-art"
             : "";
     const priceTag = isDotaItem && c.elixir > 0 ? `<div style="font-size:10px;font-weight:800;color:var(--gold);margin-top:2px;">🪙 ${c.elixir}</div>` : "";
+    const gridSrc = isDotaHero && c.fullArtFile ? `assets/dota2_renders/${encodeURIComponent(c.fullArtFile)}` : cardImgUrl(c);
+    const extraAttrs = hsImgAttrs(c);
     if (isDotaHero) {
-      node.innerHTML = `<div class="deck-art-wrap"><img class="${imgCls}" src="${cardImgUrl(c)}" alt="${esc(dispName)}" loading="lazy" decoding="async" />${renderDotaCornerBadgesHtml(c)}</div><span>${esc(dispName)}</span>`;
+      node.innerHTML = `<div class="deck-art-wrap"><img class="${imgCls}" src="${gridSrc}" alt="${esc(dispName)}" loading="lazy" decoding="async" />${renderDotaCornerBadgesHtml(c)}</div><span>${esc(dispName)}</span>`;
     } else {
-      node.innerHTML = `<img class="${imgCls}" src="${cardImgUrl(c)}" alt="${esc(dispName)}" loading="lazy" decoding="async" /><span>${esc(dispName)}</span>${priceTag}`;
+      node.innerHTML = `<img class="${imgCls}" src="${gridSrc}" alt="${esc(dispName)}" loading="lazy" decoding="async" ${extraAttrs} /><span>${esc(dispName)}</span>${priceTag}`;
     }
   }
   return node;
@@ -865,14 +878,36 @@ function esc(str) {
     .replaceAll('"', "&quot;");
 }
 
+window._hsImgRetry = function (img) {
+  if (!img || !img.src) return;
+  const tries = Number(img.dataset.hsRetry || 0);
+  if (tries >= 3) return;
+  img.dataset.hsRetry = String(tries + 1);
+  const orig = img.dataset.hsOrigSrc || img.getAttribute("src") || "";
+  if (!orig) return;
+  img.dataset.hsOrigSrc = orig;
+  const delay = tries === 0 ? 700 : tries === 1 ? 1600 : 3200;
+  setTimeout(() => {
+    if (!img.isConnected) return;
+    const sep = orig.includes("?") ? "&" : "?";
+    img.src = tries === 0 ? orig : `${orig}${sep}r=${tries}`;
+  }, delay);
+};
+
+function isHsCardObj(card) {
+  return Boolean(
+    card &&
+      card.imageUrl &&
+      (card._folder === "hs_cards" || card._folder === "hs_bg" || card._folder === "hs_heroes" || currentCat().isHearthstone)
+  );
+}
+
+function hsImgAttrs(card) {
+  return isHsCardObj(card) ? `referrerpolicy="no-referrer" onerror="window._hsImgRetry(this)"` : "";
+}
+
 function cardImgUrl(card) {
-  if (
-    card.imageUrl &&
-    (card._folder === "hs_cards" ||
-      card._folder === "hs_bg" ||
-      card._folder === "hs_heroes" ||
-      currentCat().isHearthstone)
-  ) {
+  if (isHsCardObj(card)) {
     return card.imageUrl;
   }
   const folder = card._folder || currentCat().folder;
@@ -1051,6 +1086,7 @@ async function onlineCreateRoom() {
     timerSeconds: 0,
     timerEndsAt: 0,
     hsPools: state.category === "hearthstone" ? currentHsPoolIds() : [],
+    dotaPools: state.category === "dota2" ? currentDotaPoolIds() : [],
     players: { [pid]: { id: pid, name, isHost: true } },
     spyIds: [],
     cardId: "",
@@ -1227,6 +1263,14 @@ async function onlineSetHsPools(poolIds) {
   await fbReq("PATCH", `/rooms/${r.code}.json`, { hsPools: poolIds, updatedAt: r.updatedAt });
 }
 
+async function onlineSetDotaPools(poolIds) {
+  const r = state.onlineRoom;
+  if (!r || r.hostId !== state.myPlayerId || r.phase !== "LOBBY") return;
+  r.dotaPools = poolIds;
+  r.updatedAt = Date.now();
+  await fbReq("PATCH", `/rooms/${r.code}.json`, { dotaPools: poolIds, updatedAt: r.updatedAt });
+}
+
 async function onlineKickPlayer(targetId) {
   const r = state.onlineRoom;
   if (!r || r.hostId !== state.myPlayerId || targetId === r.hostId) return;
@@ -1300,12 +1344,12 @@ async function onlineFinalizeVoting() {
   const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 
   let winner = "spies";
-  let reason = "Никто не проголосовал — шпионы остались нераскрытыми!";
+  let reason = "Никто не проголосовал - шпионы остались нераскрытыми!";
   if (entries.length > 0) {
     const topVotes = entries[0][1];
     const tied = entries.filter((e) => e[1] === topVotes);
     if (tied.length > 1) {
-      reason = "Голоса разделились поровну — шпионы ушли от разоблачения!";
+      reason = "Голоса разделились поровну - шпионы ушли от разоблачения!";
     } else {
       const accused = players.find((p) => p.id === tied[0][0]);
       if (accused && (r.spyIds || []).includes(accused.id)) {
@@ -1478,13 +1522,14 @@ function renderClassicCatBarHtml(barId, activeGroup = state.classicGroup) {
 
 function renderHsPoolSelectorHtml(customPools = null, readOnly = false) {
   const poolsObj = customPools || state.hsPools;
+  const anyOn = Boolean(poolsObj.standard || poolsObj.bg || poolsObj.heroes);
   const rows = [
-    ["standard", "Карты 1 vs 1", `${state.cardsByCat.hearthstone.length} карт`],
-    ["bg", "Поля сражений", `${state.cardsByCat.hs_bg.length} карт`],
-    ["heroes", "Список героев", `${state.cardsByCat.hs_heroes.length} героев`],
+    ["standard", tr("Карты 1 vs 1", "1 vs 1 Cards"), `${state.cardsByCat.hearthstone.length} ${tr("карт", "cards")}`],
+    ["bg", tr("Поля сражений", "Battlegrounds"), `${state.cardsByCat.hs_bg.length} ${tr("карт", "cards")}`],
+    ["heroes", tr("Список героев", "Heroes List"), `${state.cardsByCat.hs_heroes.length} ${tr("героев", "heroes")}`],
   ];
   return `
-    <div class="glass-card gold ${readOnly ? "readonly-host-box" : ""}">
+    <div class="glass-card ${anyOn ? "gold" : ""} ${readOnly ? "readonly-host-box" : ""}" style="${!anyOn && !readOnly ? "border-color:rgba(229,57,53,0.55);" : ""}">
       <div class="row-between" style="margin-bottom:2px;">
         <div style="font-weight:700;">Списки карт для игры</div>
         ${readOnly ? `<span class="pill" style="font-size:10px;padding:3px 8px;color:var(--text-sec);border-color:rgba(255,255,255,0.2);">🔒 Только хост</span>` : ""}
@@ -2045,8 +2090,8 @@ function renderDotaVoiceBarHtml(barId) {
       </div>
       <div class="dota-voice-warn">
         ${tr(
-          `⚠️ Русская озвучка доступна только для ${ruCount} из ${total} героев — у остальных звучит оригинал (EN).`,
-          `⚠️ Russian voices exist only for ${ruCount} of ${total} heroes — others play original EN voices.`
+          `⚠️ Русская озвучка доступна только для ${ruCount} из ${total} героев - у остальных звучит оригинал (EN).`,
+          `⚠️ Russian voices exist only for ${ruCount} of ${total} heroes - others play original EN voices.`
         )}
       </div>
     </div>
@@ -2055,12 +2100,13 @@ function renderDotaVoiceBarHtml(barId) {
 
 function renderDotaPoolSelectorHtml(customPools = null, readOnly = false) {
   const poolsObj = customPools || state.dotaPools;
+  const anyOn = Boolean(poolsObj.heroes || poolsObj.items);
   const rows = [
     ["heroes", tr("Герои Dota 2", "Dota 2 Heroes"), `${state.cardsByCat.dota2.length} ${tr("героев", "heroes")}`],
     ["items", tr("Предметы Dota 2", "Dota 2 Items"), `${state.cardsByCat.dota2_items.length} ${tr("предметов", "items")}`],
   ];
   return `
-    <div class="glass-card gold ${readOnly ? "readonly-host-box" : ""}">
+    <div class="glass-card ${anyOn ? "gold" : ""} ${readOnly ? "readonly-host-box" : ""}" style="${!anyOn && !readOnly ? "border-color:rgba(229,57,53,0.55);" : ""}">
       <div class="row-between" style="margin-bottom:2px;">
         <div style="font-weight:700;">${tr("Списки Dota 2 для игры", "Dota 2 Game Pools")}</div>
         ${readOnly ? `<span class="pill" style="font-size:10px;padding:3px 8px;color:var(--text-sec);border-color:rgba(255,255,255,0.2);">🔒 ${tr("Только хост", "Host only")}</span>` : ""}
@@ -2098,7 +2144,6 @@ function bindDotaPoolSelector(onChange) {
     btn.onclick = () => {
       const k = btn.dataset.dotapool;
       state.dotaPools[k] = !state.dotaPools[k];
-      if (!state.dotaPools.heroes && !state.dotaPools.items) state.dotaPools[k] = true;
       saveDotaPools();
       onChange();
     };
@@ -2285,8 +2330,8 @@ function openDotaItemPriceModal(priceObj, onApplied) {
   const presets = [
     { label: tr("Бесплатно (0)", "Free (0)"), min: "0", max: "0" },
     { label: tr("до 1000", "≤ 1000"), min: "", max: "1000" },
-    { label: "1000–2500", min: "1000", max: "2500" },
-    { label: "2500–4500", min: "2500", max: "4500" },
+    { label: "1000-2500", min: "1000", max: "2500" },
+    { label: "2500-4500", min: "2500", max: "4500" },
     { label: "4500+", min: "4500", max: "" },
   ];
 
@@ -2488,7 +2533,7 @@ function openCrFilterModal(selElixirs, selArenas, onApplied, initialTab = null) 
                     <span style="width:18px;text-align:center;">${checked ? "☑" : "☐"}</span>
                     <span>🏟</span>
                     <span style="font-weight:800;color:var(--gold);white-space:nowrap;">Арена ${num}</span>
-                    <span style="color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;">— ${esc(name)}</span>
+                    <span style="color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;">- ${esc(name)}</span>
                   </div>
                 `;
               })
@@ -2785,7 +2830,7 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
             ].filter(([, val]) => Boolean(val));
       bodyHtml = `
         <div class="dota-hero-scroll-body">
-          <img src="${imgSrc}" alt="${esc(title)}" class="preview-close-trigger" style="cursor:pointer;object-fit:contain;aspect-ratio:404/558;max-width:260px;margin:0 auto;" />
+          <img src="${imgSrc}" alt="${esc(title)}" class="preview-close-trigger" ${hsImgAttrs(card)} style="cursor:pointer;object-fit:contain;aspect-ratio:404/558;max-width:260px;margin:0 auto;display:block;" />
           <div style="font-size:22px;font-weight:900;color:${rarityHex};margin-top:10px;">${esc(title)}</div>
           ${
             descText || metaRows.length > 0 || (isHero && hpSrc)
@@ -2799,7 +2844,7 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
                 ? `
                   <div class="hs-heropower-wrap">
                     <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:var(--gold);text-transform:uppercase;">${tr("Способность героя", "Hero Power")}</div>
-                    <img src="${hpSrc}" alt="${esc(locHeroPowerName(card) || "Hero Power")}" ${hpFallback} />
+                    <img src="${hpSrc}" alt="${esc(locHeroPowerName(card) || "Hero Power")}" referrerpolicy="no-referrer" ${hpFallback} />
                   </div>
                 `
                 : ""
@@ -2848,8 +2893,14 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
       const itemDesc = locDesc(card);
       bodyHtml = `
         <div class="dota-hero-scroll-body">
-          <img src="${imgSrc}" alt="${esc(title)}" class="dota-item-art preview-close-trigger" style="cursor:pointer;" />
-          <div style="font-size:22px;font-weight:900;color:${rarityHex};margin-top:12px;">${esc(title)}</div>
+          <div class="dota-tilt-stage">
+            <div class="dota-tilt-inner" data-tilt3d="1">
+              <img src="${imgSrc}" alt="${esc(title)}" class="dota-item-art preview-close-trigger" draggable="false" style="cursor:pointer;" />
+              <div class="dota-tilt-sheen"></div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">↻ ${tr("Потяните предмет, чтобы покрутить в 3D", "Drag item to tilt in 3D")}</div>
+          <div style="font-size:22px;font-weight:900;color:${rarityHex};margin-top:10px;">${esc(title)}</div>
           <div style="margin-top:7px;">
             <span class="pill" style="font-weight:800;color:${rarityHex};border-color:${rarityHex}66;">${esc(metaText)}</span>
           </div>
@@ -2954,8 +3005,14 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
         `;
       bodyHtml = `
         <div class="dota-hero-scroll-body">
-          <img src="${imgSrc}" alt="${esc(title)}" class="preview-voice-trigger dota-render-art" style="cursor:pointer;" />
-          <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;">
+          <div class="dota-tilt-stage">
+            <div class="dota-tilt-inner" data-tilt3d="1" style="width:100%;max-width:310px;">
+              <img src="${imgSrc}" alt="${esc(title)}" class="preview-voice-trigger dota-render-art" draggable="false" style="cursor:pointer;" />
+              <div class="dota-tilt-sheen"></div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">↻ ${tr("Потяните героя, чтобы покрутить в 3D • Тап - реплика", "Drag hero to tilt in 3D • Tap for voice")}</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;">
             <span style="font-size:24px;font-weight:900;color:${accent};">${esc(title)}</span>
             ${hasVoices ? `<span class="preview-voice-trigger" style="font-size:20px;cursor:pointer;" title="${tr("Реплика героя", "Hero voice")}">🔊</span>` : ""}
           </div>
@@ -3175,6 +3232,78 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
       };
     }
 
+    modal.querySelectorAll("[data-tilt3d]").forEach((tiltEl) => {
+      let tActive = false;
+      let tStartX = 0;
+      let tStartY = 0;
+      let tMoved = false;
+      const applyTilt = (clientX, clientY) => {
+        const rect = tiltEl.getBoundingClientRect();
+        const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2));
+        const ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2));
+        const rotY = nx * 26;
+        const rotX = -ny * 18;
+        tiltEl.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale(1.03)`;
+        const sheen = tiltEl.querySelector(".dota-tilt-sheen");
+        if (sheen) {
+          sheen.style.setProperty("--sx", `${((nx + 1) * 50).toFixed(0)}%`);
+          sheen.style.setProperty("--sy", `${((ny + 1) * 50).toFixed(0)}%`);
+        }
+      };
+      const resetTilt = () => {
+        if (!tActive) return;
+        tActive = false;
+        tiltEl.classList.remove("tilting");
+        tiltEl.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+        if (tMoved) suppressClickUntil = performance.now() + 260;
+      };
+      tiltEl.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        e.stopPropagation();
+        tActive = true;
+        tMoved = false;
+        tStartX = e.touches[0].clientX;
+        tStartY = e.touches[0].clientY;
+        tiltEl.classList.add("tilting");
+        applyTilt(tStartX, tStartY);
+      }, { passive: true });
+      tiltEl.addEventListener("touchmove", (e) => {
+        if (!tActive || e.touches.length !== 1) return;
+        e.stopPropagation();
+        const cx = e.touches[0].clientX;
+        const cy = e.touches[0].clientY;
+        if (Math.hypot(cx - tStartX, cy - tStartY) > 6) {
+          tMoved = true;
+          if (e.cancelable) e.preventDefault();
+        }
+        applyTilt(cx, cy);
+      }, { passive: false });
+      tiltEl.addEventListener("touchend", (e) => { e.stopPropagation(); resetTilt(); });
+      tiltEl.addEventListener("touchcancel", (e) => { e.stopPropagation(); resetTilt(); });
+      tiltEl.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        e.stopPropagation();
+        tActive = true;
+        tMoved = false;
+        tStartX = e.clientX;
+        tStartY = e.clientY;
+        tiltEl.classList.add("tilting");
+        applyTilt(tStartX, tStartY);
+        const onMM = (ev) => {
+          if (!tActive) return;
+          if (Math.hypot(ev.clientX - tStartX, ev.clientY - tStartY) > 6) tMoved = true;
+          applyTilt(ev.clientX, ev.clientY);
+        };
+        const onMU = () => {
+          window.removeEventListener("mousemove", onMM);
+          window.removeEventListener("mouseup", onMU);
+          resetTilt();
+        };
+        window.addEventListener("mousemove", onMM);
+        window.addEventListener("mouseup", onMU);
+      });
+    });
+
     modal.querySelectorAll("[data-vidx]").forEach((btn) => {
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -3260,7 +3389,7 @@ function smoothScrollToTop(scrollContainer, durationMs = 360) {
   const startTime = performance.now();
   const step = (now) => {
     const p = Math.min(1, (now - startTime) / durationMs);
-    const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic — быстрый и плавный
+    const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic - быстрый и плавный
     const nextY = start * (1 - eased);
     if (scrollContainer) scrollContainer.scrollTop = nextY;
     else window.scrollTo(0, nextY);
@@ -4724,7 +4853,7 @@ function renderSettings() {
     if (!btn) return;
     setAppLang(btn.dataset.lang);
     document.documentElement.lang = getAppLang();
-    document.title = tr("Шпион — Игра для компании", "Spy & Mafia — Party Game");
+    document.title = tr("Шпион - Игра для компании", "Spy & Mafia - Party Game");
     renderSettings();
   };
   document.getElementById("toggle-sound").onclick = () => {
@@ -4918,9 +5047,17 @@ function renderPassCount() {
       ${currentCat().isHearthstone ? renderHsPoolSelectorHtml() : ""}
       ${currentCat().isDota ? renderDotaPoolSelectorHtml() : ""}
 
-      <button class="btn-gold" id="btn-next-names" style="margin-top:8px;" ${currentCat().isHearthstone && !hasAnyHsPool() ? "disabled" : ""}>
-        ${currentCat().isHearthstone && !hasAnyHsPool() ? tr("Включите хотя бы один список", "Enable at least one pool") : tr("Далее — имена игроков →", "Next — Player Names →")}
-      </button>
+      ${(() => {
+        const poolMissing = (currentCat().isHearthstone && !hasAnyHsPool()) || (currentCat().isDota && !hasAnyDotaPool());
+        return `
+          <button class="btn-gold ${poolMissing ? "btn-soft-disabled" : ""}" id="btn-next-names" style="margin-top:8px;">
+            ${tr("Далее - имена игроков →", "Next - Player Names →")}
+          </button>
+          <div id="pass-pool-error" class="pool-error-hint" style="display:none;">
+            ${tr("Нужно выбрать хотя бы один набор карточек!", "Select at least one card pool!")}
+          </div>
+        `;
+      })()}
     </div>
   `;
 
@@ -4989,6 +5126,19 @@ function renderPassCount() {
     syncCustomPassTimer();
   };
   document.getElementById("btn-next-names").onclick = () => {
+    const poolMissing = (currentCat().isHearthstone && !hasAnyHsPool()) || (currentCat().isDota && !hasAnyDotaPool());
+    if (poolMissing) {
+      vibratePattern([28, 36, 28]);
+      const btn = document.getElementById("btn-next-names");
+      const err = document.getElementById("pass-pool-error");
+      if (err) err.style.display = "block";
+      if (btn) {
+        btn.classList.remove("shake-anim");
+        void btn.offsetWidth;
+        btn.classList.add("shake-anim");
+      }
+      return;
+    }
     syncNameInputs(state.playerCount);
     state.route = "pass_names";
     render();
@@ -5134,7 +5284,7 @@ function renderPassReveal() {
             </div>
           </div>
           <div class="flip-face flip-back ${p.isSpy ? "spy" : ""}">
-            <span class="pill ${p.isSpy ? "crimson" : ""}">${p.isSpy ? "ВЫ — ШПИОН" : "МИРНЫЙ ИГРОК"}</span>
+            <span class="pill ${p.isSpy ? "crimson" : ""}">${p.isSpy ? "ВЫ - ШПИОН" : "МИРНЫЙ ИГРОК"}</span>
             ${
               p.isSpy
                 ? `
@@ -5145,7 +5295,7 @@ function renderPassReveal() {
                 </div>
               `
                 : `
-                ${r.card.emoji ? `<div class="loc-emoji-large">${esc(r.card.emoji)}</div>` : `<img class="card-art-large" src="${cardImgUrl(r.card)}" alt="${esc(locName(r.card))}" style="margin:14px 0 12px;${currentCat().isMinecraft ? "aspect-ratio:1/1;object-fit:contain;padding:10px;background:rgba(5,5,7,0.55);" : r.card._folder === "dota2_items" ? "width:76%;max-width:220px;aspect-ratio:11/8;object-fit:cover;border-radius:16px;" : currentCat().isDota ? "width:92%;max-width:290px;aspect-ratio:16/10;object-fit:cover;border-radius:16px;" : currentCat().isSquare ? "aspect-ratio:1/1;object-fit:cover;" : ""}" />`}
+                ${r.card.emoji ? `<div class="loc-emoji-large">${esc(r.card.emoji)}</div>` : `<img class="card-art-large" src="${r.card._folder === "dota2_heroes" && r.card.fullArtFile ? `assets/dota2_renders/${encodeURIComponent(r.card.fullArtFile)}` : cardImgUrl(r.card)}" alt="${esc(locName(r.card))}" ${hsImgAttrs(r.card)} style="margin:14px 0 12px;${currentCat().isMinecraft ? "aspect-ratio:1/1;object-fit:contain;padding:10px;background:rgba(5,5,7,0.55);" : r.card._folder === "dota2_items" ? "width:76%;max-width:220px;aspect-ratio:11/8;object-fit:cover;border-radius:16px;" : currentCat().isDota ? "width:82%;max-width:250px;aspect-ratio:1/1;object-fit:contain;padding:6px;background:radial-gradient(circle at 50% 56%, rgba(232,200,114,0.18), rgba(5,5,7,0.88) 76%);border-radius:18px;" : currentCat().isSquare ? "aspect-ratio:1/1;object-fit:cover;" : ""}" />`}
                 <div style="font-size:24px;font-weight:900;color:var(--gold);">${esc(locName(r.card))}</div>
                 <div style="font-size:13.5px;font-weight:600;color:var(--text-sec);margin-top:4px;">${currentCat().isClassicSpy ? `${esc(locType(r.card))} • ${tr("Вычислите шпиона, не называя локацию", "Find the spy without naming the location")}` : currentCat().isMinecraft ? `${esc(locType(r.card))} • ${tr("Вычислите шпиона, не называя моба", "Find the spy without naming the mob")}` : currentCat().isDota ? `${esc(locRarity(r.card))} • ${esc(locType(r.card))} • ${tr("Не называйте напрямую", "Don't name it directly")}` : tr("Вычислите шпиона, не называя карту", "Find the spy without naming the card")}</div>
               `
@@ -5290,7 +5440,7 @@ function renderPassResult() {
           r.card.emoji
             ? `<div class="loc-emoji-large">${esc(r.card.emoji)}</div>`
             : `<div style="margin:16px auto 12px;width:${r.card._folder === "dota2_items" ? "76%" : currentCat().isDota ? "90%" : "78%"};max-width:${r.card._folder === "dota2_items" ? "240px" : currentCat().isDota ? "320px" : "280px"};">
-                <img src="${cardImgUrl(r.card)}" alt="${esc(locName(r.card))}" style="width:100%;aspect-ratio:${r.card._folder === "dota2_items" ? "11/8" : currentCat().isDota ? "16/10" : currentCat().isSquare ? "1/1" : "97/120"};object-fit:${currentCat().isMinecraft ? "contain" : currentCat().isSquare || currentCat().isDota ? "cover" : "fill"};${currentCat().isMinecraft ? "padding:12px;background:rgba(5,5,7,0.55);" : ""}border-radius:18px;display:block;" />
+                <img src="${r.card._folder === "dota2_heroes" && r.card.fullArtFile ? `assets/dota2_renders/${encodeURIComponent(r.card.fullArtFile)}` : cardImgUrl(r.card)}" alt="${esc(locName(r.card))}" ${hsImgAttrs(r.card)} style="width:100%;aspect-ratio:${r.card._folder === "dota2_items" ? "11/8" : currentCat().isDota ? "1/1" : currentCat().isSquare ? "1/1" : "97/120"};object-fit:${currentCat().isMinecraft || (currentCat().isDota && r.card._folder !== "dota2_items") ? "contain" : currentCat().isSquare || currentCat().isDota ? "cover" : "fill"};${currentCat().isMinecraft ? "padding:12px;background:rgba(5,5,7,0.55);" : currentCat().isDota && r.card._folder !== "dota2_items" ? "padding:8px;background:radial-gradient(circle at 50% 56%, rgba(232,200,114,0.18), rgba(5,5,7,0.88) 76%);" : ""}border-radius:18px;display:block;" />
               </div>`
         }
         <div style="font-size:26px;font-weight:800;color:var(--gold);">${esc(locName(r.card))}</div>
@@ -5543,6 +5693,12 @@ function renderOnlineRoom() {
           bg: guestPoolIds.includes("bg"),
           heroes: guestPoolIds.includes("heroes"),
         };
+        const guestDotaIds = Array.isArray(r.dotaPools) ? r.dotaPools : ["heroes"];
+        const guestDotaObj = {
+          heroes: guestDotaIds.includes("heroes"),
+          items: guestDotaIds.includes("items"),
+        };
+        const onlinePoolMissing = (roomCat.isHearthstone && !hasAnyHsPool()) || (roomCat.isDota && !hasAnyDotaPool());
         return `
           <div class="glass-card ${roBox}">
             <div class="row-between" style="margin-bottom:10px;">
@@ -5595,12 +5751,16 @@ function renderOnlineRoom() {
                 : `<div class="chips ${roCtrl}">${[0, 3, 5, 8, 10, 15].map((m) => `<button class="chip ${(r.timerSeconds || 0) === m * 60 ? "active" : ""}" disabled>${m === 0 ? "Без таймера" : m + " мин"}</button>`).join("")}</div>`
             }
           </div>
-          ${currentCat().isHearthstone ? renderHsPoolSelectorHtml(isHost ? state.hsPools : guestPoolsObj, !isHost) : ""}
+          ${roomCat.isHearthstone ? renderHsPoolSelectorHtml(isHost ? state.hsPools : guestPoolsObj, !isHost) : ""}
+          ${roomCat.isDota ? renderDotaPoolSelectorHtml(isHost ? state.dotaPools : guestDotaObj, !isHost) : ""}
           ${
             isHost
-              ? `<button class="btn-gold" id="btn-online-start" ${players.length < 3 || (currentCat().isHearthstone && !hasAnyHsPool()) ? "disabled" : ""}>
-                  ${currentCat().isHearthstone && !hasAnyHsPool() ? "Включите хотя бы один список" : players.length < 3 ? `Ожидание игроков (${players.length}/3)` : "▶ Начать раунд"}
-                </button>`
+              ? `<button class="btn-gold ${onlinePoolMissing ? "btn-soft-disabled" : ""}" id="btn-online-start" ${!onlinePoolMissing && players.length < 3 ? "disabled" : ""}>
+                  ${players.length < 3 ? `${tr("Ожидание игроков", "Waiting for players")} (${players.length}/3)` : `▶ ${tr("Начать раунд", "Start Round")}`}
+                </button>
+                <div id="online-pool-error" class="pool-error-hint" style="display:none;">
+                  ${tr("Нужно выбрать хотя бы один набор карточек!", "Select at least one card pool!")}
+                </div>`
               : `<div class="glass-card" style="text-align:center;">
                   <div style="margin-bottom:8px;">
                     <span class="pill ${players.length >= 3 ? "emerald" : ""}" style="font-size:13px;padding:5px 12px;">
@@ -5639,7 +5799,7 @@ function renderOnlineRoom() {
             <div style="font-size:13px;color:var(--text-sec);margin-top:8px;">Повторное нажатие скроет карту</div>
           </div>
           <div class="flip-face flip-back ${isSpy ? "spy" : ""}">
-            <span class="pill ${isSpy ? "crimson" : ""}">${isSpy ? "ВЫ — ШПИОН" : "МИРНЫЙ ИГРОК"}</span>
+            <span class="pill ${isSpy ? "crimson" : ""}">${isSpy ? "ВЫ - ШПИОН" : "МИРНЫЙ ИГРОК"}</span>
             ${
               isSpy
                 ? `
@@ -5650,7 +5810,7 @@ function renderOnlineRoom() {
                 </div>
               `
                 : `
-                ${card ? (card.emoji ? `<div class="loc-emoji-large">${esc(card.emoji)}</div>` : `<img class="card-art-large" src="${cardImgUrl(card)}" alt="${esc(locName(card))}" style="margin:14px 0 12px;${roomCat.isMinecraft ? "aspect-ratio:1/1;object-fit:contain;padding:10px;background:rgba(5,5,7,0.55);" : card._folder === "dota2_items" ? "width:76%;max-width:220px;aspect-ratio:11/8;object-fit:cover;border-radius:16px;" : roomCat.isDota ? "width:92%;max-width:290px;aspect-ratio:16/10;object-fit:cover;border-radius:16px;" : roomCat.isSquare ? "aspect-ratio:1/1;object-fit:cover;" : ""}" />`) : ""}
+                ${card ? (card.emoji ? `<div class="loc-emoji-large">${esc(card.emoji)}</div>` : `<img class="card-art-large" src="${card._folder === "dota2_heroes" && card.fullArtFile ? `assets/dota2_renders/${encodeURIComponent(card.fullArtFile)}` : cardImgUrl(card)}" alt="${esc(locName(card))}" ${hsImgAttrs(card)} style="margin:14px 0 12px;${roomCat.isMinecraft ? "aspect-ratio:1/1;object-fit:contain;padding:10px;background:rgba(5,5,7,0.55);" : card._folder === "dota2_items" ? "width:76%;max-width:220px;aspect-ratio:11/8;object-fit:cover;border-radius:16px;" : roomCat.isDota ? "width:82%;max-width:250px;aspect-ratio:1/1;object-fit:contain;padding:6px;background:radial-gradient(circle at 50% 56%, rgba(232,200,114,0.18), rgba(5,5,7,0.88) 76%);border-radius:18px;" : roomCat.isSquare ? "aspect-ratio:1/1;object-fit:cover;" : ""}" />`) : ""}
                 <div style="font-size:24px;font-weight:800;color:var(--gold);">${esc(card ? locName(card) : r.cardName)}</div>
               `
             }
@@ -5699,7 +5859,7 @@ function renderOnlineRoom() {
           card
             ? card.emoji
               ? `<div class="loc-emoji-large">${esc(card.emoji)}</div>`
-              : `<div style="margin:14px auto 12px;width:${card._folder === "dota2_items" ? "76%" : roomCat.isDota ? "90%" : "78%"};max-width:${card._folder === "dota2_items" ? "240px" : roomCat.isDota ? "320px" : "280px"};"><img src="${cardImgUrl(card)}" style="width:100%;aspect-ratio:${card._folder === "dota2_items" ? "11/8" : roomCat.isDota ? "16/10" : roomCat.isSquare ? "1/1" : "97/120"};object-fit:${roomCat.isMinecraft ? "contain" : roomCat.isSquare || roomCat.isDota ? "cover" : "fill"};${roomCat.isMinecraft ? "padding:12px;background:rgba(5,5,7,0.55);" : ""}border-radius:18px;display:block;" /></div>`
+              : `<div style="margin:14px auto 12px;width:${card._folder === "dota2_items" ? "76%" : roomCat.isDota ? "82%" : "78%"};max-width:${card._folder === "dota2_items" ? "240px" : roomCat.isDota ? "260px" : "280px"};"><img src="${card._folder === "dota2_heroes" && card.fullArtFile ? `assets/dota2_renders/${encodeURIComponent(card.fullArtFile)}` : cardImgUrl(card)}" ${hsImgAttrs(card)} style="width:100%;aspect-ratio:${card._folder === "dota2_items" ? "11/8" : roomCat.isDota ? "1/1" : roomCat.isSquare ? "1/1" : "97/120"};object-fit:${roomCat.isMinecraft || (roomCat.isDota && card._folder !== "dota2_items") ? "contain" : roomCat.isSquare || roomCat.isDota ? "cover" : "fill"};${roomCat.isMinecraft ? "padding:12px;background:rgba(5,5,7,0.55);" : roomCat.isDota && card._folder !== "dota2_items" ? "padding:8px;background:radial-gradient(circle at 50% 56%, rgba(232,200,114,0.18), rgba(5,5,7,0.88) 76%);" : ""}border-radius:18px;display:block;" /></div>`
             : ""
         }
         <div style="font-size:26px;font-weight:800;color:var(--gold);">${esc(card ? locName(card) : r.cardName)}</div>
@@ -5719,7 +5879,11 @@ function renderOnlineRoom() {
   const onlineTopCornerHtml =
     r.phase === "PLAYING" || r.phase === "VOTING"
       ? (() => {
-          const hsHint = roomCat.isHearthstone ? formatHsPoolsShort(r.hsPools || currentHsPoolIds()) : "";
+          const hsHint = roomCat.isHearthstone
+            ? formatHsPoolsShort(r.hsPools || currentHsPoolIds())
+            : roomCat.isDota
+              ? formatDotaPoolsShort(r.dotaPools || currentDotaPoolIds())
+              : "";
           return `
             <div class="topbar-settings-badge">
               <div>⚙ Шпионов: ${r.spyCount || 1}</div>
@@ -5805,14 +5969,34 @@ function renderOnlineRoom() {
   appEl.querySelectorAll("[data-kick-id]").forEach((btn) => {
     btn.onclick = () => onlineKickPlayer(btn.dataset.kickId);
   });
-  if (currentCat().isHearthstone && isHost && r.phase === "LOBBY") {
+  if (roomCat.isHearthstone && isHost && r.phase === "LOBBY") {
     bindHsPoolSelector(() => {
       onlineSetHsPools(currentHsPoolIds());
       renderOnlineRoom();
     });
   }
+  if (roomCat.isDota && isHost && r.phase === "LOBBY") {
+    bindDotaPoolSelector(() => {
+      onlineSetDotaPools(currentDotaPoolIds());
+      renderOnlineRoom();
+    });
+  }
   const startBtn = document.getElementById("btn-online-start");
-  if (startBtn) startBtn.onclick = (ev) => triggerWaterDropTransition(ev, () => onlineStartRound());
+  if (startBtn) {
+    startBtn.onclick = (ev) => {
+      const onlinePoolMissing = (roomCat.isHearthstone && !hasAnyHsPool()) || (roomCat.isDota && !hasAnyDotaPool());
+      if (onlinePoolMissing) {
+        vibratePattern([28, 36, 28]);
+        const err = document.getElementById("online-pool-error");
+        if (err) err.style.display = "block";
+        startBtn.classList.remove("shake-anim");
+        void startBtn.offsetWidth;
+        startBtn.classList.add("shake-anim");
+        return;
+      }
+      triggerWaterDropTransition(ev, () => onlineStartRound());
+    };
+  }
 
   const flipScene = document.getElementById("online-flip-scene");
   if (flipScene) {
@@ -6328,15 +6512,15 @@ async function init() {
   }
   try {
     const [locRes, crRes, bsRes, hsRes, bgRes, heroRes, mcRes, dotaRes, dotaItemsRes] = await Promise.all([
-      fetch("assets/classic_spy.json?v=55"),
-      fetch("assets/cards.json?v=55"),
-      fetch("assets/brawlers.json?v=55"),
-      fetch("assets/hearthstone.json?v=55"),
-      fetch("assets/hs_bg.json?v=55"),
-      fetch("assets/hs_heroes.json?v=55"),
-      fetch("assets/minecraft.json?v=55"),
-      fetch("assets/dota2.json?v=55"),
-      fetch("assets/dota2_items.json?v=55"),
+      fetch("assets/classic_spy.json?v=57"),
+      fetch("assets/cards.json?v=57"),
+      fetch("assets/brawlers.json?v=57"),
+      fetch("assets/hearthstone.json?v=57"),
+      fetch("assets/hs_bg.json?v=57"),
+      fetch("assets/hs_heroes.json?v=57"),
+      fetch("assets/minecraft.json?v=57"),
+      fetch("assets/dota2.json?v=57"),
+      fetch("assets/dota2_items.json?v=57"),
     ]);
     const loc = await locRes.json();
     const cr = await crRes.json();
@@ -6368,7 +6552,7 @@ async function init() {
     state.cardsByCat.dota2_items = [];
   }
   document.documentElement.lang = getAppLang();
-  document.title = tr("Шпион — Игра для компании", "Spy & Mafia — Party Game");
+  document.title = tr("Шпион - Игра для компании", "Spy & Mafia - Party Game");
   render();
 }
 

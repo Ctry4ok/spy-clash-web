@@ -965,8 +965,61 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   width: 180px;
   aspect-ratio: 11 / 8;
   object-fit: cover;
+  margin: 0 auto;
+  display: block;
   border-radius: 14px;
   border: 2px solid rgba(255, 255, 255, 0.14);
+}
+.dota-tilt-stage {
+  perspective: 900px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  touch-action: pan-y;
+}
+.dota-tilt-inner {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 18px;
+  transform-style: preserve-3d;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  overflow: hidden;
+}
+.dota-tilt-inner.tilting {
+  transition: none;
+}
+.dota-tilt-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 18px;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, 0.26), transparent 62%);
+}
+.dota-tilt-inner.tilting .dota-tilt-sheen {
+  opacity: 1;
+}
+.btn-gold.btn-soft-disabled {
+  background: linear-gradient(135deg, #2a2a34, #1e1e26);
+  color: rgba(255, 255, 255, 0.45);
+  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.pool-error-hint {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(229, 57, 53, 0.14);
+  border: 1px solid rgba(229, 57, 53, 0.55);
+  color: #ff8a80;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  animation: screenIn 160ms ease;
 }
 .dota-hero-scroll-body {
   max-height: 62dvh;
@@ -1035,13 +1088,17 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 }
 .deck-item img.dota-art {
   aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: center 20%;
+  object-fit: contain;
+  object-position: center center;
+  padding: 3px;
   border-radius: 10px;
+  background: radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--rc, #e8c872) 22%, transparent), rgba(5, 5, 7, 0.92) 78%);
 }
 .deck-item img.dota-item-art {
   aspect-ratio: 11 / 8;
   object-fit: cover;
+  margin: 0 auto;
+  display: block;
   border-radius: 10px;
 }
 .deck-art-wrap {
@@ -1050,8 +1107,8 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 }
 .dota-card-vcorner {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  bottom: 3px;
+  right: 3px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -1060,13 +1117,13 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   z-index: 2;
 }
 .dota-cvb {
-  font-size: 8.5px;
+  font-size: 7px;
   font-weight: 900;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
   line-height: 1;
-  padding: 2.5px 4px;
-  border-radius: 5px;
-  background: rgba(5, 5, 7, 0.80);
+  padding: 1.5px 3.5px;
+  border-radius: 4px;
+  background: rgba(5, 5, 7, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.20);
   color: rgba(255, 255, 255, 0.72);
 }
