@@ -2800,8 +2800,10 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
     } else if (cat.isHearthstone) {
       const isHero = card._folder === "hs_heroes" || card.cardType === "hero";
       const isBg = card._folder === "hs_bg";
-      const hpSrc = card.hsHeroPowerUrl || (card.hsHeroPowerFile ? `assets/hs_heropowers/${encodeURIComponent(card.hsHeroPowerFile)}` : "");
-      const hpFallback = `onerror="this.style.display='none';"`;
+      const hpSrc = card.hsHeroPowerFile
+        ? `assets/hs_heropowers/${encodeURIComponent(card.hsHeroPowerFile)}`
+        : card.hsHeroPowerUrl || "";
+      const hpFallback = `onerror="window._hsImgRetry(this)"`;
       const descText = locDesc(card);
       const metaRows = isHero
         ? [
@@ -6434,7 +6436,7 @@ async function init() {
       fetch("assets/brawlers.json?v=57"),
       fetch("assets/hearthstone.json?v=57"),
       fetch("assets/hs_bg.json?v=57"),
-      fetch("assets/hs_heroes.json?v=57"),
+      fetch("assets/hs_heroes.json?v=61"),
       fetch("assets/minecraft.json?v=57"),
       fetch("assets/dota2.json?v=57"),
       fetch("assets/dota2_items.json?v=57"),
