@@ -1,4 +1,4 @@
-const CACHE_NAME = "spy-clash-v58";
+const CACHE_NAME = "spy-clash-v59";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());

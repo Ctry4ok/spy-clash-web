@@ -2894,14 +2894,8 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
       const itemDesc = locDesc(card);
       bodyHtml = `
         <div class="dota-hero-scroll-body">
-          <div class="dota-tilt-stage">
-            <div class="dota-tilt-inner" data-tilt3d="1">
-              <img src="${imgSrc}" alt="${esc(title)}" class="dota-item-art preview-close-trigger" draggable="false" style="cursor:pointer;" />
-              <div class="dota-tilt-sheen"></div>
-            </div>
-          </div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">↻ ${tr("Потяните предмет, чтобы покрутить в 3D", "Drag item to tilt in 3D")}</div>
-          <div style="font-size:22px;font-weight:900;color:${rarityHex};margin-top:10px;">${esc(title)}</div>
+          <img src="${imgSrc}" alt="${esc(title)}" class="dota-item-art preview-close-trigger" style="cursor:pointer;" />
+          <div style="font-size:22px;font-weight:900;color:${rarityHex};margin-top:12px;">${esc(title)}</div>
           <div style="margin-top:7px;">
             <span class="pill" style="font-weight:800;color:${rarityHex};border-color:${rarityHex}66;">${esc(metaText)}</span>
           </div>
@@ -3006,14 +3000,8 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
         `;
       bodyHtml = `
         <div class="dota-hero-scroll-body">
-          <div class="dota-tilt-stage">
-            <div class="dota-tilt-inner" data-tilt3d="1" style="width:100%;max-width:310px;">
-              <img src="${imgSrc}" alt="${esc(title)}" class="preview-voice-trigger dota-render-art" draggable="false" style="cursor:pointer;" />
-              <div class="dota-tilt-sheen"></div>
-            </div>
-          </div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">↻ ${tr("Потяните героя, чтобы покрутить в 3D • Тап - реплика", "Drag hero to tilt in 3D • Tap for voice")}</div>
-          <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;">
+          <img src="${imgSrc}" alt="${esc(title)}" class="preview-voice-trigger dota-render-art" style="cursor:pointer;" />
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;">
             <span style="font-size:24px;font-weight:900;color:${accent};">${esc(title)}</span>
             ${hasVoices ? `<span class="preview-voice-trigger" style="font-size:20px;cursor:pointer;" title="${tr("Реплика героя", "Hero voice")}">🔊</span>` : ""}
           </div>
@@ -3232,78 +3220,6 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
         origRemove();
       };
     }
-
-    modal.querySelectorAll("[data-tilt3d]").forEach((tiltEl) => {
-      let tActive = false;
-      let tStartX = 0;
-      let tStartY = 0;
-      let tMoved = false;
-      const applyTilt = (clientX, clientY) => {
-        const rect = tiltEl.getBoundingClientRect();
-        const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2));
-        const ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2));
-        const rotY = nx * 26;
-        const rotX = -ny * 18;
-        tiltEl.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale(1.03)`;
-        const sheen = tiltEl.querySelector(".dota-tilt-sheen");
-        if (sheen) {
-          sheen.style.setProperty("--sx", `${((nx + 1) * 50).toFixed(0)}%`);
-          sheen.style.setProperty("--sy", `${((ny + 1) * 50).toFixed(0)}%`);
-        }
-      };
-      const resetTilt = () => {
-        if (!tActive) return;
-        tActive = false;
-        tiltEl.classList.remove("tilting");
-        tiltEl.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
-        if (tMoved) suppressClickUntil = performance.now() + 260;
-      };
-      tiltEl.addEventListener("touchstart", (e) => {
-        if (e.touches.length !== 1) return;
-        e.stopPropagation();
-        tActive = true;
-        tMoved = false;
-        tStartX = e.touches[0].clientX;
-        tStartY = e.touches[0].clientY;
-        tiltEl.classList.add("tilting");
-        applyTilt(tStartX, tStartY);
-      }, { passive: true });
-      tiltEl.addEventListener("touchmove", (e) => {
-        if (!tActive || e.touches.length !== 1) return;
-        e.stopPropagation();
-        const cx = e.touches[0].clientX;
-        const cy = e.touches[0].clientY;
-        if (Math.hypot(cx - tStartX, cy - tStartY) > 6) {
-          tMoved = true;
-          if (e.cancelable) e.preventDefault();
-        }
-        applyTilt(cx, cy);
-      }, { passive: false });
-      tiltEl.addEventListener("touchend", (e) => { e.stopPropagation(); resetTilt(); });
-      tiltEl.addEventListener("touchcancel", (e) => { e.stopPropagation(); resetTilt(); });
-      tiltEl.addEventListener("mousedown", (e) => {
-        if (e.button !== 0) return;
-        e.stopPropagation();
-        tActive = true;
-        tMoved = false;
-        tStartX = e.clientX;
-        tStartY = e.clientY;
-        tiltEl.classList.add("tilting");
-        applyTilt(tStartX, tStartY);
-        const onMM = (ev) => {
-          if (!tActive) return;
-          if (Math.hypot(ev.clientX - tStartX, ev.clientY - tStartY) > 6) tMoved = true;
-          applyTilt(ev.clientX, ev.clientY);
-        };
-        const onMU = () => {
-          window.removeEventListener("mousemove", onMM);
-          window.removeEventListener("mouseup", onMU);
-          resetTilt();
-        };
-        window.addEventListener("mousemove", onMM);
-        window.addEventListener("mouseup", onMU);
-      });
-    });
 
     modal.querySelectorAll("[data-vidx]").forEach((btn) => {
       btn.onclick = (e) => {
