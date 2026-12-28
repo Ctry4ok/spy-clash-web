@@ -748,7 +748,8 @@ function createDeckCardNode(c, idx, isSquare = currentCat().isSquare) {
     const gridSrc = isDotaHero && c.fullArtFile ? `assets/dota2_renders/${encodeURIComponent(c.fullArtFile)}` : cardImgUrl(c);
     const extraAttrs = hsImgAttrs(c);
     if (isDotaHero) {
-      node.innerHTML = `<div class="deck-art-wrap"><img class="${imgCls}" src="${gridSrc}" alt="${esc(dispName)}" loading="lazy" decoding="async" />${renderDotaCornerBadgesHtml(c)}</div><span>${esc(dispName)}</span>`;
+      node.classList.add("dota-hero-card");
+      node.innerHTML = `<img class="${imgCls}" src="${gridSrc}" alt="${esc(dispName)}" loading="lazy" decoding="async" /><span>${esc(dispName)}</span>${renderDotaCornerBadgesHtml(c)}`;
     } else {
       node.innerHTML = `<img class="${imgCls}" src="${gridSrc}" alt="${esc(dispName)}" loading="lazy" decoding="async" ${extraAttrs} /><span>${esc(dispName)}</span>${priceTag}`;
     }

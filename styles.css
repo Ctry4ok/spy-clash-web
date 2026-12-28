@@ -1107,25 +1107,29 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 }
 .dota-card-vcorner {
   position: absolute;
-  bottom: 3px;
-  right: 3px;
+  bottom: 2px;
+  right: 2px;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 1.5px;
   pointer-events: none;
   user-select: none;
   z-index: 2;
 }
 .dota-cvb {
-  font-size: 7px;
+  font-size: 6px;
   font-weight: 900;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.15px;
   line-height: 1;
-  padding: 1.5px 3.5px;
-  border-radius: 4px;
-  background: rgba(5, 5, 7, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.20);
+  padding: 1px 2.5px;
+  border-radius: 3px;
+  background: rgba(5, 5, 7, 0.85);
+  border: 0.75px solid rgba(255, 255, 255, 0.20);
   color: rgba(255, 255, 255, 0.72);
+}
+.deck-item.dota-hero-card {
+  position: relative;
+  padding-bottom: 16px;
 }
 .dota-cvb.on {
   background: rgba(16, 48, 28, 0.92);
