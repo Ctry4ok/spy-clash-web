@@ -1,6 +1,6 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=62";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=62";
-import { initNewYearTheme, isNewYearEnabled, setNewYearEnabled, isNewYearMusicEnabled, setNewYearMusicEnabled } from "./newyear.js?v=62";
+import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=63";
+import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=63";
+import { initNewYearTheme } from "./newyear.js?v=63";
 import {
   getAppLang,
   isEn,
@@ -4739,7 +4739,7 @@ function renderSettings() {
           <div>
             <div style="font-size:17px;font-weight:700;">🔊 ${tr("Звуковые эффекты", "Sound Effects")}</div>
             <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">
-              ${tr("Переворот карты, старт игры, победа и поражение", "Card flip, game start, victory and defeat")}
+              ${tr("Нажатия кнопок, переворот карты, старт игры, победа и поражение", "Button drops, card flip, game start, victory and defeat")}
             </div>
           </div>
           <button class="toggle-switch ${sndOn ? "on" : ""}" id="toggle-sound" aria-label="${tr("Звуки", "Sounds")}">
@@ -4747,40 +4747,6 @@ function renderSettings() {
           </button>
         </div>
       </div>
-
-      <div class="glass-card gold">
-        <div class="row-between">
-          <div>
-            <div style="font-size:17px;font-weight:700;">❄️ ${tr("Новогодняя тема", "New Year Theme")}</div>
-            <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">
-              ${tr("Снег, сугробы на кнопках, шапка Санты и праздничные звуки", "Falling snow, snowcaps, Santa hat and holiday SFX")}
-            </div>
-          </div>
-          <button class="toggle-switch ${isNewYearEnabled() ? "on" : ""}" id="toggle-newyear" aria-label="${tr("Новогодняя тема", "New Year Theme")}">
-            <span class="toggle-knob"></span>
-          </button>
-        </div>
-      </div>
-
-      ${
-        isNewYearEnabled()
-          ? `
-        <div class="glass-card gold">
-          <div class="row-between">
-            <div>
-              <div style="font-size:17px;font-weight:700;">🎵 ${tr("Новогодняя музыка", "New Year Music")}</div>
-              <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">
-                ${tr("Спокойная инструментальная мелодия на фоне (без слов)", "Cozy instrumental holiday loop (no lyrics)")}
-              </div>
-            </div>
-            <button class="toggle-switch ${isNewYearMusicEnabled() ? "on" : ""}" id="toggle-ny-music" aria-label="${tr("Новогодняя музыка", "New Year Music")}">
-              <span class="toggle-knob"></span>
-            </button>
-          </div>
-        </div>
-      `
-          : ""
-      }
 
       <div class="glass-card gold">
         <div class="row-between">
@@ -4816,22 +4782,6 @@ function renderSettings() {
     if (next) playGameStart();
     renderSettings();
   };
-  const nyToggle = document.getElementById("toggle-newyear");
-  if (nyToggle) {
-    nyToggle.onclick = () => {
-      setNewYearEnabled(!isNewYearEnabled());
-      syncNewYearMusic();
-      renderSettings();
-    };
-  }
-  const nyMusicToggle = document.getElementById("toggle-ny-music");
-  if (nyMusicToggle) {
-    nyMusicToggle.onclick = () => {
-      setNewYearMusicEnabled(!isNewYearMusicEnabled());
-      syncNewYearMusic();
-      renderSettings();
-    };
-  }
   document.getElementById("toggle-vibration").onclick = () => {
     state.vibrationEnabled = !state.vibrationEnabled;
     localStorage.setItem("spy_vibration_enabled", String(state.vibrationEnabled));
@@ -6523,6 +6473,18 @@ async function init() {
   }
   document.documentElement.lang = getAppLang();
   document.title = tr("Шпион - Игра для компании", "Spy & Mafia - Party Game");
+  // Global soft water-droplet sound on any active interactive UI button
+  document.addEventListener("click", (e) => {
+    const target = e.target && e.target.closest
+      ? e.target.closest(
+          ".start-play-btn, .start-settings-btn, .btn-gold, .btn-outline, .back-btn, .glass-card.clickable, .chip, .seg-btn, .toggle-switch, .stepper-btn, .cr-filter-btn, .variant-tab, .scroll-top-fab"
+        )
+      : null;
+    if (!target) return;
+    if (target.disabled || target.classList.contains("btn-soft-disabled")) return;
+    if (target.id === "btn-online-start" || target.id === "btn-online-restart") return;
+    playUiDrop();
+  });
   initNewYearTheme(appEl);
   render();
 }

@@ -1,5 +1,5 @@
 // Web Audio API procedural SFX + Modular New Year festive audio
-import { isNewYearEnabled, isNewYearMusicEnabled } from "./newyear.js?v=62";
+import { isNewYearEnabled, isNewYearMusicEnabled } from "./newyear.js?v=63";
 
 let ctx = null;
 let sfxEnabled = (() => {
@@ -122,6 +122,45 @@ function playRichNote(ac, startAt, freq, dur, gainPeak, darker = false) {
     osc.start(startAt);
     osc.stop(startAt + dur + 0.02);
   });
+}
+
+export function playUiDrop() {
+  if (!sfxEnabled) return;
+  const ac = getCtx();
+  if (!ac) return;
+  try {
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const osc2 = ac.createOscillator();
+    const g = ac.createGain();
+    const g2 = ac.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(410, now);
+    osc.frequency.exponentialRampToValueAtTime(1060, now + 0.068);
+
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(830, now);
+    osc2.frequency.exponentialRampToValueAtTime(2140, now + 0.055);
+
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.18, now + 0.007);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+
+    g2.gain.setValueAtTime(0.0001, now);
+    g2.gain.linearRampToValueAtTime(0.032, now + 0.006);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.058);
+
+    osc.connect(g);
+    osc2.connect(g2);
+    g.connect(ac.destination);
+    g2.connect(ac.destination);
+
+    osc.start(now);
+    osc2.start(now);
+    osc.stop(now + 0.095);
+    osc2.stop(now + 0.065);
+  } catch {}
 }
 
 export function playCardFlip() {

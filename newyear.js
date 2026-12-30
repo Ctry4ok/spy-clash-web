@@ -1,15 +1,8 @@
-// Modular New Year Holiday Theme (toggleable via DEFAULT_NEW_YEAR_ENABLED or Settings)
+// Modular New Year Holiday Theme (controlled via DEFAULT_NEW_YEAR_ENABLED in code)
 export const DEFAULT_NEW_YEAR_ENABLED = true;
 
-let nyEnabled = (() => {
-  const saved = localStorage.getItem("spy_new_year_enabled");
-  return saved === null ? DEFAULT_NEW_YEAR_ENABLED : saved === "true";
-})();
-
-let nyMusicEnabled = (() => {
-  const saved = localStorage.getItem("spy_new_year_music");
-  return saved === null ? true : saved === "true";
-})();
+let nyEnabled = DEFAULT_NEW_YEAR_ENABLED;
+let nyMusicEnabled = true;
 
 export function isNewYearEnabled() {
   return nyEnabled;
@@ -17,7 +10,6 @@ export function isNewYearEnabled() {
 
 export function setNewYearEnabled(val) {
   nyEnabled = Boolean(val);
-  localStorage.setItem("spy_new_year_enabled", String(nyEnabled));
   syncSnowfall();
   if (observedRoot) applyNewYearDecor(observedRoot);
 }
@@ -28,7 +20,6 @@ export function isNewYearMusicEnabled() {
 
 export function setNewYearMusicEnabled(val) {
   nyMusicEnabled = Boolean(val);
-  localStorage.setItem("spy_new_year_music", String(nyMusicEnabled));
 }
 
 // 6 distinct organic snowdrift silhouettes (viewBox 0 0 240 24) so every button looks unique!
