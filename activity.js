@@ -1,14 +1,14 @@
 // Игра «Активити» - Поле со случайными цветами, командный и круговой режимы, 6-цветные карточки 3/4/5,
 // открытый раунд, встроенный холст (16 цветов + ластик + отмена) с синхронизацией, режим наблюдателя.
-import { tr } from "./i18n.js?v=82";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=82";
+import { tr } from "./i18n.js?v=83";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=83";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=82";
+} from "./profile.js?v=83";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -99,7 +99,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadActivityDb() {
   if (activityState.db) return activityState.db;
-  const res = await fetch("assets/activity_cards.json?v=82");
+  const res = await fetch("assets/activity_cards.json?v=83");
   if (!res.ok) throw new Error("Не удалось загрузить базу карточек Активити");
   activityState.db = await res.json();
   return activityState.db;
@@ -199,17 +199,13 @@ function startPoll(code) {
           activityState.strokes = [];
         }
         if (data.phase === "FINISHED" && !activityState.isSpectator) {
-          const key = `act_${data.code}_${data.updatedAt}`;
+          const key = `act_${data.code}_${data.round || 0}_${data.winnerPawnId || ""}`;
           if (activityState.awardedRoundKey !== key) {
             activityState.awardedRoundKey = key;
             const me = data.players?.[activityState.myId];
             const myPawnId = data.circularMode ? activityState.myId : `team_${me?.teamIdx ?? 0}`;
-            const won = data.winnerPawnId && data.winnerPawnId === myPawnId;
-            grantXpAndAchievements({
-              xp: won ? 60 : 20,
-              reason: won ? "Победа в Активити" : "Партия в Активити",
-              counters: { total_games: 1 },
-            });
+            const won = Boolean(data.winnerPawnId && data.winnerPawnId === myPawnId);
+            grantXpAndAchievements(won ? 60 : 20, { total_games: 1 }, true);
           }
         }
         deps?.render?.();
@@ -254,7 +250,7 @@ async function createRoom(isPublic) {
   try {
     await loadActivityDb();
     const user = getCurrentUser();
-    const name = user?.nickname || deps?.getPlayerName?.() || "Ведущий";
+    const name = user?.nick || deps?.getPlayerName?.() || "Ведущий";
     const code = genCode();
     const myId = genId("a_");
     const room = {
@@ -332,7 +328,7 @@ export async function joinActivityByCode(rawCode) {
     if (data.phase === "FINISHED") throw new Error(tr("Игра уже завершена", "Game already finished"));
 
     const user = getCurrentUser();
-    const name = user?.nickname || deps?.getPlayerName?.() || "Игрок";
+    const name = user?.nick || deps?.getPlayerName?.() || "Игрок";
 
     if (data.phase !== "LOBBY") {
       // Join as Spectator!
@@ -909,7 +905,7 @@ export function renderActivityRoom(app) {
                 return `
                   <div class="row-between" style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);gap:8px;">
                     <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                      <img src="${avatarImgSrc(p.avatarType, p.avatarValue)}" class="avatar-mini ${frameClassFor(p.selectedFrame)}" style="width:32px;height:32px;" />
+                      <img src="${avatarImgSrc(p)}" class="avatar-mini ${frameClassFor(p)}" style="width:32px;height:32px;" />
                       <span style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${room.circularMode ? `${idx + 1}. ` : ""}${esc(p.name)}${p.id === myId ? " (Вы)" : ""}</span>
                     </div>
                     ${
@@ -1046,7 +1042,7 @@ export function renderActivityRoom(app) {
           isActor || isSpec
             ? `${canPickColor && isActor ? `<div style="font-size:13px;color:#4ade80;font-weight:800;margin-bottom:8px;">⬜ Вы на белой клетке - выберите любой цвет задания!</div>` : ""}
                ${renderActivityCardHtml(room.currentCard, room.selectedColor, canPickColor && isActor)}
-               ${activeSlot?.openRound ? `<div style="margin:8px 0;padding:8px;border-radius:10px;background:rgba(239,68,68,0.16);border:1px solid #ef4444;color:#fca5a5;font-weight:900;font-size:13px;">🔥 ОТКРЫТЫЙ РАУНД - угадывают ВСЕ команды/игроки!</div>` : ""}
+               ${activeSlot?.openRound ? `<div style="margin:8px 0;padding:8px;border-radius:10px;background:#fee2e2;border:1.5px solid #dc2626;color:#b91c1c;font-weight:900;font-size:13px;">🔥 ОТКРЫТЫЙ РАУНД - угадывают ВСЕ команды/игроки!</div>` : ""}
                ${isActor ? `<button class="btn-gold" id="ar-go-timer" style="margin-top:12px;" ${!canStartTimer ? "disabled style='opacity:0.45'" : ""}>▶ Начать выполнение (${room.timerSec} сек)</button>` : `<div style="font-size:12px;color:var(--gold);margin-top:8px;">👁 Режим наблюдателя - вы видите карточку</div>`}`
             : `<div style="font-size:40px;margin:8px 0;">🃏</div>
                <div style="font-size:16px;font-weight:900;color:var(--gold);">${esc(activePlayer?.name || "")} смотрит карточку...</div>
@@ -1071,7 +1067,7 @@ export function renderActivityRoom(app) {
         </div>
         <div id="act-timeup-badge" style="display:${left === 0 ? "block" : "none"};color:#ff6b6b;font-weight:900;margin-bottom:6px;">⏰ Время вышло!</div>
 
-        ${isOpen ? `<div style="margin:6px 0;padding:7px 10px;border-radius:10px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;color:#fca5a5;font-weight:900;font-size:12.5px;">🔥 ОТКРЫТЫЙ РАУНД - угадывают ВСЕ!</div>` : `<div style="font-size:12.5px;color:var(--text-sec);margin-bottom:6px;">${esc(room.guessingLabel)}</div>`}
+        ${isOpen ? `<div style="margin:6px 0;padding:7px 10px;border-radius:10px;background:#fee2e2;border:1.5px solid #dc2626;color:#b91c1c;font-weight:900;font-size:12.5px;">🔥 ОТКРЫТЫЙ РАУНД - угадывают ВСЕ!</div>` : `<div style="font-size:12.5px;color:var(--text-sec);margin-bottom:6px;">${esc(room.guessingLabel)}</div>`}
 
         ${
           isActor || isSpec
@@ -1213,19 +1209,29 @@ export function renderActivityRoom(app) {
     if (activeSlot?.type === "draw" && room.drawInApp) {
       bindInteractiveCanvas(room, isActor);
       if (isActor) {
+        const syncDrawToolbarUi = () => {
+          app.querySelectorAll(".act-col-dot").forEach((dot) => {
+            dot.classList.toggle("active", !activityState.isEraser && dot.dataset.col === activityState.brushColor);
+          });
+          app.querySelector("#ar-tool-pen")?.classList.toggle("active", !activityState.isEraser);
+          app.querySelector("#ar-tool-eraser")?.classList.toggle("active", activityState.isEraser);
+          app.querySelectorAll(".ar-sz").forEach((sb) => {
+            sb.classList.toggle("active", Number(sb.dataset.sz) === activityState.brushSize);
+          });
+        };
         app.querySelectorAll(".act-col-dot").forEach((b) => {
           b.onclick = () => {
             activityState.brushColor = b.dataset.col;
             activityState.isEraser = false;
-            deps?.render?.();
+            syncDrawToolbarUi();
           };
         });
         const penBtn = app.querySelector("#ar-tool-pen");
-        if (penBtn) penBtn.onclick = () => { activityState.isEraser = false; deps?.render?.(); };
+        if (penBtn) penBtn.onclick = () => { activityState.isEraser = false; syncDrawToolbarUi(); };
         const erBtn = app.querySelector("#ar-tool-eraser");
-        if (erBtn) erBtn.onclick = () => { activityState.isEraser = true; deps?.render?.(); };
+        if (erBtn) erBtn.onclick = () => { activityState.isEraser = true; syncDrawToolbarUi(); };
         app.querySelectorAll(".ar-sz").forEach((b) => {
-          b.onclick = () => { activityState.brushSize = Number(b.dataset.sz); deps?.render?.(); };
+          b.onclick = () => { activityState.brushSize = Number(b.dataset.sz); syncDrawToolbarUi(); };
         });
         const undoBtn = app.querySelector("#ar-tool-undo");
         if (undoBtn) undoBtn.onclick = () => {
@@ -1290,6 +1296,11 @@ export function renderActivityRoom(app) {
   }
   if (room.phase === "FINISHED") {
     const lobBtn = app.querySelector("#ar-lobby");
-    if (lobBtn) lobBtn.onclick = () => putRoom({ ...room, phase: "LOBBY", round: 0, winnerPawnId: "", currentCard: null });
+    if (lobBtn) lobBtn.onclick = () => {
+      if (room.isPublic) {
+        registerPublicRoom({ mode: "activity", code: room.code, name: room.roomName || room.code, players: Object.keys(room.players || {}).length });
+      }
+      putRoom({ ...room, phase: "LOBBY", round: 0, winnerPawnId: "", currentCard: null });
+    };
   }
 }

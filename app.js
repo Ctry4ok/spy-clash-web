@@ -1,12 +1,12 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=82";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=82";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=82";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=82";
-import { initCrocodileModule, crocodileState, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=82";
-import { initActivityModule, activityState, renderActivityHub, renderActivityRoom } from "./activity.js?v=82";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=82";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=82";
-import { renderQrToDataUrl } from "./qr.js?v=82";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=83";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=83";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=83";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=83";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=83";
+import { initActivityModule, activityState, joinActivityByCode, leaveActivityRoom, renderActivityHub, renderActivityRoom } from "./activity.js?v=83";
+import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=83";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=83";
+import { renderQrToDataUrl } from "./qr.js?v=83";
 import {
   initProfileModule,
   isLoggedIn,
@@ -20,7 +20,7 @@ import {
   bindLobbyFriendsInvite,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=82";
+} from "./profile.js?v=83";
 import {
   getAppLang,
   isEn,
@@ -52,7 +52,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=82";
+} from "./i18n.js?v=83";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -883,7 +883,8 @@ function flipReorderDeckGrid(gridEl, sortedCards, sortMode, scrollContainer = nu
     if (!node) {
       node = createDeckCardNode(c, idx, currentCat().isSquare);
     } else {
-      node.className = glow.cls;
+      const wasDota = node.classList.contains("dota-hero-card");
+      node.className = wasDota ? `${glow.cls} dota-hero-card` : glow.cls;
       node.style.setProperty("--rc", rarityHexCss(c.rarity));
     }
     gridEl.appendChild(node);
@@ -896,26 +897,33 @@ function flipReorderDeckGrid(gridEl, sortedCards, sortMode, scrollContainer = nu
     window.scrollTo(0, savedScroll);
   }
 
-  // FLIP animation: плавное передвижение каждой карты на новую позицию
-  sortedCards.forEach((c) => {
-    const node = gridEl.querySelector(`.deck-item[data-card-id="${CSS.escape(c.id)}"]`);
-    const first = firstRects.get(c.id);
-    if (!node || !first) return;
+  // Batched FLIP animation: 1 read pass + 1 write pass (zero layout thrashing!)
+  const moves = [];
+  gridEl.querySelectorAll(".deck-item").forEach((node) => {
+    const id = node.dataset.cardId;
+    const first = firstRects.get(id);
+    if (!first) return;
     const last = node.getBoundingClientRect();
     const dx = first.left - last.left;
     const dy = first.top - last.top;
-    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) {
+      moves.push({ node, dx, dy });
+    }
+  });
+  moves.forEach(({ node, dx, dy }) => {
     node.style.transition = "none";
-    node.style.transform = `translate(${dx}px, ${dy}px)`;
+    node.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
   });
 
-  void gridEl.offsetHeight; // force reflow
-  requestAnimationFrame(() => {
-    gridEl.querySelectorAll(".deck-item").forEach((node) => {
-      node.style.transition = "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)";
-      node.style.transform = "translate(0, 0)";
+  if (moves.length) {
+    void gridEl.offsetHeight;
+    requestAnimationFrame(() => {
+      moves.forEach(({ node }) => {
+        node.style.transition = "transform 380ms cubic-bezier(0.22, 1, 0.36, 1)";
+        node.style.transform = "translate3d(0, 0, 0)";
+      });
     });
-  });
+  }
 }
 
 function esc(str) {
@@ -4493,6 +4501,7 @@ function openSpyGuessModal() {
 const ROUTE_DEPTH = {
   start: 0,
   settings: 1,
+  profile: 1,
   games: 1,
   categories: 2,
   mafia_hub: 2,
@@ -4503,6 +4512,14 @@ const ROUTE_DEPTH = {
   bunker_cards: 3,
   bunker_rules: 3,
   bunker_room: 3,
+  whoami_hub: 2,
+  whoami_offline: 3,
+  whoami_room: 3,
+  crocodile_hub: 2,
+  crocodile_offline: 3,
+  crocodile_room: 3,
+  activity_hub: 2,
+  activity_room: 3,
   home: 3,
   deck: 4,
   rules: 4,
@@ -4806,81 +4823,81 @@ function renderGamesMenu() {
       </div>
 
       <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding-bottom:36px;">
-        <div class="glass-card gold clickable" id="btn-start-categories" style="margin:0;padding:20px;text-align:left;">
+        <div class="glass-card gold clickable card-3d-hover" id="btn-start-categories" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <span style="font-size:30px;">🕵️</span>
+              <img src="icon-512.png?v=11" alt="Шпион" class="game-3d-icon" style="background:#fff;" />
               <div>
-                <div style="font-weight:800;font-size:20px;color:var(--gold);">${tr("Шпион", "Spy")}</div>
+                <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Шпион", "Spy")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${catCount} ${catWord} • ${tr("Выбор вселенной", "Choose a universe")}</div>
               </div>
             </div>
-            <span style="color:var(--gold);font-size:24px;">›</span>
+            <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
           </div>
         </div>
 
-        <div class="glass-card gold clickable" id="btn-start-mafia" style="margin:0;padding:20px;text-align:left;">
+        <div class="glass-card gold clickable card-3d-hover" id="btn-start-mafia" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <span style="font-size:30px;">🎩</span>
+              <img src="assets/3d/icon_mafia_3d.jpg?v=83" alt="Мафия" class="game-3d-icon" />
               <div>
-                <div style="font-weight:800;font-size:20px;color:var(--gold);">${tr("Мафия", "Mafia")}</div>
+                <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Мафия", "Mafia")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Онлайн по коду • от 4 игроков • 7 ролей", "Online by code • 4+ players • 7 roles")}</div>
               </div>
             </div>
-            <span style="color:var(--gold);font-size:24px;">›</span>
+            <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
           </div>
         </div>
 
-        <div class="glass-card gold clickable" id="btn-start-bunker" style="margin:0;padding:20px;text-align:left;">
+        <div class="glass-card gold clickable card-3d-hover" id="btn-start-bunker" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <span style="font-size:30px;">☢️</span>
+              <img src="assets/3d/icon_bunker_3d.jpg?v=83" alt="Бункер" class="game-3d-icon" />
               <div>
-                <div style="font-weight:800;font-size:20px;color:var(--gold);">${tr("Бункер", "Bunker")}</div>
+                <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Бункер", "Bunker")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Онлайн по коду • от 6 игроков • 436 карт", "Online by code • 6+ players • 436 cards")}</div>
               </div>
             </div>
-            <span style="color:var(--gold);font-size:24px;">›</span>
+            <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
           </div>
         </div>
 
-        <div class="glass-card gold clickable" id="btn-start-whoami" style="margin:0;padding:20px;text-align:left;">
+        <div class="glass-card gold clickable card-3d-hover" id="btn-start-whoami" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <span style="font-size:30px;">🎭</span>
+              <img src="assets/3d/icon_whoami_3d.jpg?v=83" alt="Кто я?" class="game-3d-icon" />
               <div>
-                <div style="font-weight:800;font-size:20px;color:var(--gold);">${tr("Кто я?", "Who Am I?")}</div>
+                <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Кто я?", "Who Am I?")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Стикер на лоб • 1 устройство и онлайн • 230 слов", "Forehead sticker • Pass & Play + Online • 230 words")}</div>
               </div>
             </div>
-            <span style="color:var(--gold);font-size:24px;">›</span>
+            <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
           </div>
         </div>
 
-        <div class="glass-card gold clickable" id="btn-start-crocodile" style="margin:0;padding:20px;text-align:left;">
+        <div class="glass-card gold clickable card-3d-hover" id="btn-start-crocodile" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <span style="font-size:30px;">🐊</span>
+              <img src="assets/3d/icon_crocodile_3d.jpg?v=83" alt="Крокодил" class="game-3d-icon" />
               <div>
-                <div style="font-weight:800;font-size:20px;color:var(--gold);">${tr("Крокодил", "Crocodile")}</div>
+                <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Крокодил", "Crocodile")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Только жесты • 1 устройство и онлайн • 200 слов", "Gestures only • Pass & Play + Online • 200 words")}</div>
               </div>
             </div>
-            <span style="color:var(--gold);font-size:24px;">›</span>
+            <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
           </div>
         </div>
 
-        <div class="glass-card gold clickable" id="btn-start-activity" style="margin:0;padding:20px;text-align:left;">
+        <div class="glass-card gold clickable card-3d-hover" id="btn-start-activity" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <span style="font-size:30px;">🎨</span>
+              <img src="assets/3d/icon_activity_3d.jpg?v=83" alt="Активити" class="game-3d-icon" />
               <div>
-                <div style="font-weight:800;font-size:20px;color:var(--gold);">${tr("Активити", "Activity")}</div>
+                <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Активити", "Activity")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Поле, команды/круг, холст, наблюдатели • 720 заданий", "Board, teams/circle, canvas, spectators • 720 tasks")}</div>
               </div>
             </div>
-            <span style="color:var(--gold);font-size:24px;">›</span>
+            <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
           </div>
         </div>
       </div>
@@ -5056,6 +5073,8 @@ function setAppTheme(theme) {
   const clean = theme === "dark" ? "dark" : "light";
   localStorage.setItem("variety_theme", clean);
   document.body.classList.toggle("theme-light", clean === "light");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", clean === "light" ? "#fff8f8" : "#050507");
 }
 setAppTheme(getAppTheme());
 
@@ -6979,15 +6998,15 @@ async function init() {
     }
   };
   const [loc, cr, bs, hs, bg, heroes, mc, dota, dotaItems] = await Promise.all([
-    safeFetchJson("assets/classic_spy.json?v=82"),
-    safeFetchJson("assets/cards.json?v=82"),
-    safeFetchJson("assets/brawlers.json?v=82"),
-    safeFetchJson("assets/hearthstone.json?v=82"),
-    safeFetchJson("assets/hs_bg.json?v=82"),
-    safeFetchJson("assets/hs_heroes.json?v=82"),
-    safeFetchJson("assets/minecraft.json?v=82"),
-    safeFetchJson("assets/dota2.json?v=82"),
-    safeFetchJson("assets/dota2_items.json?v=82"),
+    safeFetchJson("assets/classic_spy.json?v=83"),
+    safeFetchJson("assets/cards.json?v=83"),
+    safeFetchJson("assets/brawlers.json?v=83"),
+    safeFetchJson("assets/hearthstone.json?v=83"),
+    safeFetchJson("assets/hs_bg.json?v=83"),
+    safeFetchJson("assets/hs_heroes.json?v=83"),
+    safeFetchJson("assets/minecraft.json?v=83"),
+    safeFetchJson("assets/dota2.json?v=83"),
+    safeFetchJson("assets/dota2_items.json?v=83"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.clash_royale = cr.map((c) => ({ ...c, _folder: "cards" }));
@@ -7030,10 +7049,19 @@ async function init() {
       if (state.onlineRoom) await onlineLeaveRoom();
       if (mafiaState.room) await mafiaLeaveRoom(false);
       if (bunkerState.room) await bunkerLeaveRoom();
+      if (whoAmIState.room) await whoAmILeaveRoom();
+      if (crocodileState.room) await leaveCrocodileRoom();
+      if (activityState.room) await leaveActivityRoom();
       if (inv.mode === "mafia") {
         mafiaJoinByCode(inv.code);
       } else if (inv.mode === "bunker") {
         bunkerJoinByCode(inv.code);
+      } else if (inv.mode === "whoami") {
+        whoAmIJoinByCode(inv.code);
+      } else if (inv.mode === "crocodile") {
+        joinCrocodileByCode(inv.code);
+      } else if (inv.mode === "activity") {
+        joinActivityByCode(inv.code);
       } else {
         if (inv.category && CATEGORIES[inv.category]) state.category = inv.category;
         onlineJoinRoom(inv.code);
@@ -7055,6 +7083,9 @@ async function init() {
       if (isLoggedIn()) {
         if (joinMode === "mafia") mafiaJoinByCode(joinCode);
         else if (joinMode === "bunker") bunkerJoinByCode(joinCode);
+        else if (joinMode === "whoami") whoAmIJoinByCode(joinCode);
+        else if (joinMode === "crocodile") joinCrocodileByCode(joinCode);
+        else if (joinMode === "activity") joinActivityByCode(joinCode);
         else onlineJoinRoom(joinCode);
         return;
       } else {

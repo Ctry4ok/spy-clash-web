@@ -1,18 +1,26 @@
-const CACHE_NAME = "spy-clash-v82";
+const CACHE_NAME = "spy-clash-v83";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./styles.css?v=82",
-  "./app.js?v=82",
-  "./i18n.js?v=82",
-  "./sfx.js?v=82",
-  "./newyear.js?v=82",
-  "./qr.js?v=82",
-  "./profile.js?v=82",
-  "./mafia.js?v=82",
-  "./bunker.js?v=82",
+  "./styles.css?v=83",
+  "./app.js?v=83",
+  "./i18n.js?v=83",
+  "./sfx.js?v=83",
+  "./newyear.js?v=83",
+  "./qr.js?v=83",
+  "./progression.js?v=83",
+  "./public_rooms.js?v=83",
+  "./profile.js?v=83",
+  "./mafia.js?v=83",
+  "./bunker.js?v=83",
+  "./whoami.js?v=83",
+  "./crocodile.js?v=83",
+  "./activity.js?v=83",
   "./icon-512.png?v=11",
   "./assets/spy.jpg",
+  "./assets/3d/bunker_table_3d.jpg",
+  "./assets/3d/activity_felt_3d.jpg",
+  "./assets/3d/card_back_3d.jpg",
 ];
 
 self.addEventListener("install", (event) => {

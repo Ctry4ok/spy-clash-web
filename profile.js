@@ -1,8 +1,8 @@
 // User Profile, Accounts (Firebase RTDB with SHA-256 + admin recoveryCode),
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites,
 // XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
-import { tr } from "./i18n.js?v=82";
-import { playAchievementUnlock } from "./sfx.js?v=82";
+import { tr } from "./i18n.js?v=83";
+import { playAchievementUnlock } from "./sfx.js?v=83";
 import {
   AVATAR_FRAMES,
   PLAYER_TITLES,
@@ -18,7 +18,7 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=82";
+} from "./progression.js?v=83";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
@@ -348,6 +348,7 @@ async function refreshFriendsProfiles() {
 
 async function pollUserSocial(initial = false) {
   if (!state.user || !state.user.id) return;
+  if (!initial && typeof document !== "undefined" && document.hidden) return;
   const uid = state.user.id;
   try {
     const fresh = await fbReq("GET", `/users/${uid}.json`);

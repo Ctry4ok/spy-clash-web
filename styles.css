@@ -3889,3 +3889,302 @@ body.theme-light .join-code-legend {
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45));
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
+
+/* =====================================================================
+   v4.5.0: COMPLETE BASE RULES + 3D STUDIO POLISH + LIGHT THEME PARITY
+   ===================================================================== */
+
+/* Missing base modal & hub component classes (used in Dark + Light themes) */
+.modal-card {
+  width: min(92vw, 440px);
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 22px;
+  background: linear-gradient(165deg, #1a1a25 0%, #101018 100%);
+  border: 1.5px solid var(--gold-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.top-bar-title {
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--gold);
+  text-align: center;
+  flex: 1;
+}
+.lux-card {
+  padding: 16px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(24, 24, 34, 0.94), rgba(15, 15, 22, 0.96));
+  border: 1.5px solid var(--gold-border);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.lux-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: rgba(12, 12, 18, 0.9);
+  border: 1.5px solid var(--subtle-border);
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 700;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.lux-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+}
+.error-banner {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(229, 57, 53, 0.15);
+  border: 1.5px solid rgba(229, 57, 53, 0.55);
+  color: #ff8a80;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-align: center;
+}
+.section-label {
+  font-size: 11.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.avatar-mini {
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+.top-notif-banner.error {
+  border-color: rgba(229, 57, 53, 0.72) !important;
+  background: rgba(183, 28, 28, 0.95) !important;
+  color: #ffffff !important;
+}
+.top-notif-banner.info,
+.top-notif-banner.gold {
+  border-color: var(--gold-border) !important;
+}
+
+/* 3D Glossy Game Menu Icons */
+.game-3d-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid var(--gold-border);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.36), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.card-3d-hover {
+  transform-style: preserve-3d;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.14), 0 14px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.card-3d-hover:hover .game-3d-icon {
+  transform: translateY(-2px) scale(1.06) rotate(-2deg);
+}
+.card-3d-hover:active {
+  transform: translateY(3px) scale(0.985) !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18), 0 6px 14px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* 3D Physical Tactile Buttons, Sort Pills & Filter Chips */
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 0 #9a7010, 0 10px 22px rgba(201, 150, 26, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.55) !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease !important;
+}
+.btn-gold:active:not(:disabled) {
+  transform: translateY(3px) scale(0.985) !important;
+  box-shadow: 0 1px 0 #9a7010, 0 4px 10px rgba(201, 150, 26, 0.25) !important;
+}
+.btn-save-green {
+  box-shadow: 0 4px 0 #15803d, 0 8px 18px rgba(22, 163, 74, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.btn-save-green:active:not(:disabled) {
+  transform: translateY(3px) scale(0.985);
+  box-shadow: 0 1px 0 #15803d;
+}
+.btn-outline {
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.btn-outline:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+}
+.chip,
+.cr-filter-btn,
+.loc-cat-btn,
+.seg-btn {
+  box-shadow: 0 2.5px 0 rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.14s ease !important;
+}
+.chip:active:not(:disabled),
+.cr-filter-btn:active,
+.loc-cat-btn:active,
+.seg-btn:active {
+  transform: translateY(2px) scale(0.96);
+  box-shadow: 0 0.5px 0 rgba(0, 0, 0, 0.2);
+}
+.chip.active {
+  box-shadow: 0 3px 0 rgba(180, 120, 16, 0.4), 0 6px 14px rgba(212, 175, 55, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* 3D Deck Cards Elevation & Specular Lift */
+.deck-item {
+  transform-style: preserve-3d;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+.deck-item:hover {
+  transform: translateY(-4px) scale(1.025);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.38), 0 0 14px rgba(212, 175, 55, 0.22);
+}
+.deck-item:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+/* 3D Embossed Velvet+Gold Card Back (Spy Flip Card + Bunker Closed Cards) */
+.flip-front {
+  background: linear-gradient(160deg, rgba(16, 14, 18, 0.62), rgba(10, 8, 12, 0.72)), url("assets/3d/card_back_3d.jpg?v=83") center/cover no-repeat !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 224, 130, 0.38) !important;
+}
+.bunker-fac-card.is-closed,
+.bunker-fan-card.is-hidden {
+  background-image: linear-gradient(165deg, rgba(15, 16, 24, 0.62), rgba(10, 10, 16, 0.78)), url("assets/3d/card_back_3d.jpg?v=83") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  color: #f8fafc !important;
+}
+
+/* 3D Studio Gunmetal Steel Bunker Command Table */
+.bunker-table-wrap {
+  background: linear-gradient(180deg, rgba(12, 14, 18, 0.35), rgba(8, 10, 14, 0.52)), url("assets/3d/bunker_table_3d.jpg?v=83") center/cover no-repeat !important;
+  border: 2.5px solid rgba(212, 175, 55, 0.48) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 0 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* 3D Studio Lacquered Cherry-Wood & Emerald Felt Activity Board */
+.act-board-cartoon {
+  background: linear-gradient(180deg, rgba(8, 34, 18, 0.14), rgba(6, 24, 12, 0.24)), url("assets/3d/activity_felt_3d.jpg?v=83") center/100% 100% no-repeat !important;
+  border: 2.5px solid #991b1b !important;
+  padding: 18px 14px !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+@keyframes pawnBob3d {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3.5px); }
+}
+.act-pawn-3d {
+  animation: pawnBob3d 1.9s ease-in-out infinite;
+}
+
+/* ===== COMPLETE LIGHT THEME (WHITE & RED) CONTRAST & READABILITY FIXES ===== */
+body.theme-light .error-banner {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #b91c1c;
+}
+body.theme-light .card-3d-hover {
+  box-shadow: 0 5px 0 rgba(183, 28, 28, 0.14), 0 10px 24px rgba(183, 28, 28, 0.09), inset 0 1px 0 #ffffff;
+}
+body.theme-light .chip.active {
+  box-shadow: 0 3px 0 rgba(183, 28, 28, 0.35), 0 6px 14px rgba(211, 47, 47, 0.18);
+}
+body.theme-light .bunker-fan-card:not(.is-hidden) {
+  color: #ffffff;
+}
+body.theme-light .bunker-fan-card .bunker-fan-title,
+body.theme-light .bunker-fan-card .bunker-fan-sub {
+  color: #f8fafc !important;
+}
+body.theme-light .bunker-preview-card {
+  background: linear-gradient(165deg, #ffffff 0%, #fff4f4 100%) !important;
+  border-color: rgba(211, 47, 47, 0.38) !important;
+  color: #1c1214 !important;
+}
+body.theme-light .hs-meta-row,
+body.theme-light .brawl-kit-card,
+body.theme-light .ability-row,
+body.theme-light .mc-drop-row,
+body.theme-light .skin-row,
+body.theme-light .hs-heropower-wrap,
+body.theme-light .lobby-game-banner {
+  background: #fff5f5 !important;
+  border-color: rgba(211, 47, 47, 0.22) !important;
+  color: #1c1214 !important;
+}
+body.theme-light .gender-btn {
+  background: #fff5f5 !important;
+  color: #5a4246 !important;
+  border-color: rgba(211, 47, 47, 0.25) !important;
+}
+body.theme-light .hs-filter-drawer,
+body.theme-light .floating-filters-corner,
+body.theme-light .scroll-top-fab {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #1c1214 !important;
+  border-color: rgba(211, 47, 47, 0.32) !important;
+  box-shadow: 0 10px 26px rgba(183, 28, 28, 0.14) !important;
+}
+body.theme-light .cr-filter-btn {
+  background: linear-gradient(135deg, #fff1f1, #ffe0e0) !important;
+  color: #b71c1c !important;
+  border-color: rgba(211, 47, 47, 0.45) !important;
+}
+body.theme-light .filter-section-label {
+  color: #b71c1c !important;
+}
+body.theme-light .topbar-settings-badge {
+  background: #ffffff !important;
+  color: #b71c1c !important;
+  border-color: rgba(211, 47, 47, 0.34) !important;
+}
+body.theme-light .mafia-art-num {
+  color: #5a4246 !important;
+}
+body.theme-light .flip-back {
+  background: linear-gradient(160deg, #ffffff 0%, #fff2f2 100%) !important;
+  color: #1c1214 !important;
+}
+body.theme-light .flip-back.spy {
+  background: linear-gradient(160deg, #fff0f0 0%, #ffd9d9 100%) !important;
+  color: #9b1616 !important;
+}
+body.theme-light .bunker-table-wrap {
+  border-color: rgba(198, 40, 40, 0.58) !important;
+}
+body.theme-light .bunker-cseat {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #1c1214 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+body.theme-light .btn-friend-gray {
+  background: #f3e5e5 !important;
+  color: #7a5a5e !important;
+  border-color: rgba(183, 28, 28, 0.2) !important;
+}
+body.theme-light .btn-gold.btn-soft-disabled {
+  background: #eedcdc !important;
+  color: #8a6d72 !important;
+  box-shadow: none !important;
+}

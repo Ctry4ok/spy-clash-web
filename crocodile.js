@@ -1,13 +1,13 @@
 // Игра «Крокодил» (жесты) - На одном устройстве + Онлайн (Firebase /rooms/crocodile_<CODE>.json)
-import { tr } from "./i18n.js?v=82";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=82";
+import { tr } from "./i18n.js?v=83";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=83";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=82";
+} from "./profile.js?v=83";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -79,25 +79,34 @@ async function fbReq(method, path, body = null) {
 
 export async function loadCrocodileDb() {
   if (crocodileState.db) return crocodileState.db;
-  const res = await fetch("assets/crocodile_words.json?v=82");
+  const res = await fetch("assets/crocodile_words.json?v=83");
   if (!res.ok) throw new Error("Не удалось загрузить базу слов Крокодила");
   crocodileState.db = await res.json();
   return crocodileState.db;
 }
 
 function drawWord(db, difficulty, used = []) {
-  const cats = db?.categories || [];
   let pool = [];
-  if (!difficulty || difficulty === "all") {
-    pool = cats.flatMap((c) => c.words || []);
-  } else {
-    const found = cats.find((c) => c.id === difficulty);
-    pool = found ? found.words || [] : cats.flatMap((c) => c.words || []);
+  if (db?.levels && typeof db.levels === "object") {
+    if (!difficulty || difficulty === "all") {
+      pool = Object.values(db.levels).flat().filter(Boolean);
+    } else if (Array.isArray(db.levels[difficulty])) {
+      pool = db.levels[difficulty];
+    } else {
+      pool = Object.values(db.levels).flat().filter(Boolean);
+    }
+  } else if (Array.isArray(db?.categories)) {
+    if (!difficulty || difficulty === "all") {
+      pool = db.categories.flatMap((c) => c.words || []);
+    } else {
+      const found = db.categories.find((c) => c.id === difficulty);
+      pool = found ? found.words || [] : db.categories.flatMap((c) => c.words || []);
+    }
   }
   const usedSet = new Set(used || []);
   const fresh = pool.filter((w) => !usedSet.has(w));
   const src = fresh.length ? fresh : pool;
-  if (!src.length) return "Крокодил";
+  if (!src.length) return "Пингвин";
   return src[Math.floor(Math.random() * src.length)];
 }
 
@@ -166,18 +175,14 @@ function startPoll(code) {
       if (JSON.stringify(data) !== JSON.stringify(crocodileState.room)) {
         crocodileState.room = data;
         if (data.phase === "FINISHED") {
-          const key = `croc_${data.code}_${data.updatedAt}`;
+          const key = `croc_${data.code}_${data.round || 0}`;
           if (crocodileState.awardedRoundKey !== key) {
             crocodileState.awardedRoundKey = key;
             const list = Object.values(data.players || {});
             const maxScore = Math.max(0, ...list.map((p) => Number(p.score || 0)));
             const me = data.players?.[crocodileState.myId];
-            const won = me && maxScore > 0 && Number(me.score || 0) === maxScore;
-            grantXpAndAchievements({
-              xp: won ? 45 : 15,
-              reason: won ? "Победа в Крокодиле" : "Игра в Крокодила",
-              counters: { total_games: 1 },
-            });
+            const won = Boolean(me && maxScore > 0 && Number(me.score || 0) === maxScore);
+            grantXpAndAchievements(won ? 45 : 15, { total_games: 1 }, true);
           }
         }
         deps?.render?.();
@@ -193,7 +198,7 @@ async function createRoom(isPublic) {
   try {
     await loadCrocodileDb();
     const user = getCurrentUser();
-    const name = user?.nickname || deps?.getPlayerName?.() || "Ведущий";
+    const name = user?.nick || deps?.getPlayerName?.() || "Ведущий";
     const code = genCode();
     const myId = genId();
     const room = {
@@ -260,7 +265,7 @@ export async function joinCrocodileByCode(rawCode) {
     if (!data) throw new Error(tr("Комната не найдена", "Room not found"));
     if (data.phase !== "LOBBY") throw new Error(tr("Игра уже началась", "Game already started"));
     const user = getCurrentUser();
-    const name = user?.nickname || deps?.getPlayerName?.() || "Игрок";
+    const name = user?.nick || deps?.getPlayerName?.() || "Игрок";
     const myId = genId();
     const players = { ...(data.players || {}) };
     players[myId] = {
@@ -529,7 +534,7 @@ export function renderCrocodileOffline(app) {
       </div>
     `;
 
-    app.querySelector("#co-back").onclick = () => deps?.goTo?.("crocodile_hub");
+    app.querySelector("#co-back").onclick = () => { stopCrocodilePoll(); deps?.goTo?.("crocodile_hub"); };
     app.querySelectorAll(".co-pname").forEach((inp) => {
       inp.oninput = (e) => { st.offlinePlayers[Number(inp.dataset.idx)].name = e.target.value; };
     });
@@ -755,7 +760,7 @@ export function renderCrocodileOffline(app) {
     const finBtn = app.querySelector("#co-finish");
     if (finBtn) finBtn.onclick = () => {
       st.offlinePhase = "finished";
-      grantXpAndAchievements({ xp: 25, reason: "Крокодил (1 устройство)", counters: { total_games: 1 } });
+      grantXpAndAchievements(25, { total_games: 1 }, true);
       deps?.render?.();
     };
     const agBtn = app.querySelector("#co-again");
@@ -812,7 +817,7 @@ export function renderCrocodileRoom(app) {
                 return `
                   <div class="row-between" style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);">
                     <div style="display:flex;align-items:center;gap:10px;">
-                      <img src="${avatarImgSrc(p.avatarType, p.avatarValue)}" class="avatar-mini ${frameClassFor(p.selectedFrame)}" style="width:34px;height:34px;" />
+                      <img src="${avatarImgSrc(p)}" class="avatar-mini ${frameClassFor(p)}" style="width:34px;height:34px;" />
                       <span style="font-weight:800;">${esc(p.name)}${p.id === myId ? " (Вы)" : ""}</span>
                     </div>
                     ${p.isHost ? `<span class="chip active" style="font-size:11px;padding:3px 8px;">👑 Хост</span>` : ""}
@@ -1073,6 +1078,9 @@ export function renderCrocodileRoom(app) {
     const resetPlayers = {};
     for (const [k, v] of Object.entries(room.players || {})) {
       resetPlayers[k] = { ...v, score: 0 };
+    }
+    if (room.isPublic) {
+      registerPublicRoom({ mode: "crocodile", code: room.code, name: room.roomName || room.code, players: Object.keys(resetPlayers).length });
     }
     putRoom({ ...room, players: resetPlayers, phase: "LOBBY", round: 0, currentWord: "", timerStartedAt: 0 });
   };

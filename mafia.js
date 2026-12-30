@@ -1,5 +1,5 @@
-import { tr, isEn } from "./i18n.js?v=82";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=82";
+import { tr, isEn } from "./i18n.js?v=83";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=83";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -9,7 +9,7 @@ import {
   bindLobbyFriendsInvite,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=82";
+} from "./profile.js?v=83";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -450,12 +450,13 @@ function resolveDayVotes(room) {
 }
 
 function summaryLineHex(c) {
+  const light = document.body.classList.contains("theme-light");
   switch (c) {
-    case "bright_green": return "#4ade80";
-    case "green": return "#2ecc71";
-    case "red": return "#ff4d5a";
-    case "gray": return "#9a9aaa";
-    default: return "#f5f5f7";
+    case "bright_green": return light ? "#15803d" : "#4ade80";
+    case "green": return light ? "#16a34a" : "#2ecc71";
+    case "red": return light ? "#c62828" : "#ff4d5a";
+    case "gray": return light ? "#64748b" : "#9a9aaa";
+    default: return "var(--text)";
   }
 }
 
@@ -608,7 +609,7 @@ function startPoll(code) {
           deps.setRoute("mafia_hub");
           renderHostApp();
           return;
-        } else if (mafiaState.myId && mafiaState.myId !== latest.hostId && !latest.players?.[mafiaState.myId]) {
+        } else if (mafiaState.myId && !String(mafiaState.myId).startsWith("spec_") && mafiaState.myId !== latest.hostId && !latest.players?.[mafiaState.myId]) {
           stopPoll();
           mafiaState.room = null;
           mafiaState.error = "Вы были исключены из комнаты организатором.";
@@ -797,6 +798,7 @@ export async function mafiaLeaveRoom(goToStart = false) {
         // Во время активной партии не удаляем комнату, если хост != ведущий; отмечаем игрока выбывшим
         const latest = (await fbReq("GET", `/rooms/mafia_${r.code}.json`).catch(() => r)) || r;
         if (latest.moderatorId === pid) {
+          if (latest.isPublic) unregisterPublicRoom("mafia", r.code);
           await fbReq("DELETE", `/rooms/mafia_${r.code}.json`);
         } else {
           const players = { ...(latest.players || {}) };
@@ -974,7 +976,7 @@ function showMafiaHistoryModal(room, showFull = false) {
 function showMafiaNotebookModal(r) {
   const overlayRoot = document.getElementById("overlay-root");
   if (!overlayRoot || !r) return;
-  const players = sortedPlayers(r).filter((p) => p.id !== r.moderatorId);
+  const players = sortedPlayersOf(r).filter((p) => p.id !== r.moderatorId);
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
 

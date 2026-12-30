@@ -1,7 +1,7 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=82";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=82";
+import { tr } from "./i18n.js?v=83";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=83";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -13,7 +13,7 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=82";
+} from "./profile.js?v=83";
 
 const BUNKER_REACTIONS = ["💩", "🔥", "😂", "🤔", "👎", "❤️", "😱", "👏"];
 
@@ -73,7 +73,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=82");
+  const res = await fetch("assets/bunker_cards.json?v=83");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -2625,15 +2625,19 @@ export function renderBunkerRoom(appEl) {
     backLobbyBtn.onclick = () => {
       const resetP = {};
       Object.entries(r.players || {}).forEach(([id, p]) => {
-        resetP[id] = { ...p, isSpectatorMod: false, alive: true, revealedThisRound: false, cards: [], specials: [] };
+        resetP[id] = { ...p, isSpectatorMod: false, alive: true, exiledRound: 0, revealedThisRound: false, cards: [], specials: [] };
       });
       bunkerState.localFlipped = {};
       bunkerState.lastAnimatedRound = 0;
+      if (r.isPublic) {
+        registerPublicRoom({ mode: "bunker", code: r.code, name: r.roomName || r.code, players: Object.keys(resetP).length });
+      }
       putBunkerRoom({
         ...r,
         phase: "LOBBY",
         roundNumber: 0,
         players: resetP,
+        reactions: {},
         catastrophe: null,
         catastropheRevealed: false,
         bunkerCards: [],
@@ -2680,11 +2684,13 @@ export function renderBunkerRoom(appEl) {
       }
     };
 
+    let suppressNextClickUntil = 0;
     const endScrub = () => {
       if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
       if (activeCardEl) { activeCardEl.classList.remove("scrub-lifted"); activeCardEl = null; }
       if (scrubbing) {
         scrubbing = false;
+        suppressNextClickUntil = Date.now() + 260;
         hideFullCardPreview();
       }
     };
@@ -2713,7 +2719,7 @@ export function renderBunkerRoom(appEl) {
 
     fan.querySelectorAll(".bunker-fan-card").forEach((cardEl) => {
       cardEl.onclick = () => {
-        if (scrubbing) return;
+        if (scrubbing || Date.now() < suppressNextClickUntil) return;
         const type = cardEl.dataset.handType;
         const slot = cardEl.dataset.handSlot;
         if (type === "special") {
