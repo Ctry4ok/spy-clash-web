@@ -1,8 +1,8 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=75";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=75";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=75";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=75";
-import { renderQrToDataUrl } from "./qr.js?v=75";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=76";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=76";
+import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=76";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=76";
+import { renderQrToDataUrl } from "./qr.js?v=76";
 import {
   initProfileModule,
   isLoggedIn,
@@ -16,7 +16,7 @@ import {
   bindLobbyFriendsInvite,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=75";
+} from "./profile.js?v=76";
 import {
   getAppLang,
   isEn,
@@ -48,7 +48,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=75";
+} from "./i18n.js?v=76";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -4803,7 +4803,7 @@ function renderGamesMenu() {
               <span style="font-size:30px;">☢️</span>
               <div>
                 <div style="font-weight:800;font-size:20px;color:var(--gold);">${tr("Бункер", "Bunker")}</div>
-                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Онлайн по коду • от 6 игроков • 322 карты", "Online by code • 6+ players • 322 cards")}</div>
+                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Онлайн по коду • от 6 игроков • 436 карт", "Online by code • 6+ players • 436 cards")}</div>
               </div>
             </div>
             <span style="color:var(--gold);font-size:24px;">›</span>
@@ -6787,15 +6787,15 @@ async function init() {
     }
   };
   const [loc, cr, bs, hs, bg, heroes, mc, dota, dotaItems] = await Promise.all([
-    safeFetchJson("assets/classic_spy.json?v=75"),
-    safeFetchJson("assets/cards.json?v=75"),
-    safeFetchJson("assets/brawlers.json?v=75"),
-    safeFetchJson("assets/hearthstone.json?v=75"),
-    safeFetchJson("assets/hs_bg.json?v=75"),
-    safeFetchJson("assets/hs_heroes.json?v=75"),
-    safeFetchJson("assets/minecraft.json?v=75"),
-    safeFetchJson("assets/dota2.json?v=75"),
-    safeFetchJson("assets/dota2_items.json?v=75"),
+    safeFetchJson("assets/classic_spy.json?v=76"),
+    safeFetchJson("assets/cards.json?v=76"),
+    safeFetchJson("assets/brawlers.json?v=76"),
+    safeFetchJson("assets/hearthstone.json?v=76"),
+    safeFetchJson("assets/hs_bg.json?v=76"),
+    safeFetchJson("assets/hs_heroes.json?v=76"),
+    safeFetchJson("assets/minecraft.json?v=76"),
+    safeFetchJson("assets/dota2.json?v=76"),
+    safeFetchJson("assets/dota2_items.json?v=76"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.clash_royale = cr.map((c) => ({ ...c, _folder: "cards" }));
