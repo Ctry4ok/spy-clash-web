@@ -1,4 +1,12 @@
-import { tr, isEn } from "./i18n.js?v=55";
+import { tr, isEn } from "./i18n.js?v=64";
+import {
+  isLoggedIn,
+  getCurrentUser,
+  avatarImgSrc,
+  openLobbyPlayerActionsModal,
+  renderLobbyFriendsInviteHtml,
+  bindLobbyFriendsInvite,
+} from "./profile.js?v=64";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -492,7 +500,10 @@ function handleMafiaPhaseAudio(prevPhase, nextRoom) {
             : nextRoom.winner === "civilians"
               ? myRole !== "mafia" && myRole !== "maniac"
               : true;
-    if (iWon) deps?.playVictory?.();
+    if (iWon) {
+      deps?.playVictory?.();
+      deps?.triggerVictoryConfetti?.();
+    }
     else deps?.playDefeat?.();
   }
 }
@@ -561,9 +572,13 @@ function startPoll(code) {
 }
 
 async function mafiaCreateRoom() {
-  const name = deps.getPlayerName().trim();
-  if (!name) return;
-  deps.savePlayerName(name);
+  const user = getCurrentUser();
+  if (!user) {
+    deps.setRoute("profile");
+    renderHostApp();
+    return;
+  }
+  const name = user.nick.trim();
   mafiaState.error = "";
   mafiaState.loading = true;
   renderHostApp();
@@ -579,7 +594,18 @@ async function mafiaCreateRoom() {
     revealOnElimination: "choice",
     manualRoles: false,
     moderatorId: "",
-    players: { [pid]: { id: pid, name, isHost: true, role: "", alive: true } },
+    players: {
+      [pid]: {
+        id: pid,
+        name,
+        userId: String(user.id),
+        avatarType: user.avatarType || "default",
+        avatarValue: user.avatarValue || "av_m01.png",
+        isHost: true,
+        role: "",
+        alive: true,
+      },
+    },
     nightNumber: 0,
     activeNightRole: "",
     pendingTargets: {},
@@ -613,11 +639,21 @@ async function mafiaCreateRoom() {
   }
 }
 
+export async function mafiaJoinByCode(codeOverride) {
+  mafiaState.joinCode = String(codeOverride || "").trim().toUpperCase();
+  return mafiaJoinRoom();
+}
+
 async function mafiaJoinRoom() {
-  const name = deps.getPlayerName().trim();
+  const user = getCurrentUser();
+  if (!user) {
+    deps.setRoute("profile");
+    renderHostApp();
+    return;
+  }
+  const name = user.nick.trim();
   const code = mafiaState.joinCode.trim().toUpperCase();
   if (!name || code.length < 4) return;
-  deps.savePlayerName(name);
   mafiaState.error = "";
   mafiaState.loading = true;
   renderHostApp();
@@ -633,7 +669,16 @@ async function mafiaJoinRoom() {
       return;
     }
     const pid = genId();
-    const me = { id: pid, name, isHost: false, role: "", alive: true };
+    const me = {
+      id: pid,
+      name,
+      userId: String(user.id),
+      avatarType: user.avatarType || "default",
+      avatarValue: user.avatarValue || "av_m01.png",
+      isHost: false,
+      role: "",
+      alive: true,
+    };
     await fbReq("PUT", `/rooms/mafia_${code}/players/${pid}.json`, me);
     mafiaState.myId = pid;
     mafiaState.room = { ...existing, players: { ...(existing.players || {}), [pid]: me } };
@@ -818,7 +863,7 @@ function showMafiaRolesModal(room) {
 }
 
 export function renderMafiaHub(appEl) {
-  const playerName = deps.getPlayerName();
+  const user = getCurrentUser();
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -831,30 +876,51 @@ export function renderMafiaHub(appEl) {
 
       ${mafiaState.error ? `<div class="error-box">${esc(mafiaState.error)}</div>` : ""}
 
-      <p class="eyebrow">${tr("Профиль игрока", "Player Profile")}</p>
-      <div class="glass-card gold" id="mhub-name-card">
-        <div id="mhub-name-title" style="font-weight:700;margin-bottom:4px;">👤 ${tr("Ваше имя", "Your Name")}</div>
-        <div style="font-size:13px;color:var(--text-sec);margin-bottom:10px;">${tr("Сохраняется автоматически для всех онлайн-игр.", "Saved automatically for all online games.")}</div>
-        <input class="input" id="mhub-name" placeholder="${tr("Например: Артём", "e.g. Alex")}" value="${esc(playerName)}" />
-      </div>
+      ${
+        !user
+          ? `
+          <div class="glass-card gold" style="text-align:center;padding:24px 18px;">
+            <div style="font-size:34px;margin-bottom:8px;">👤</div>
+            <div style="font-size:19px;font-weight:800;margin-bottom:6px;">${tr("Войдите в аккаунт", "Sign In Required")}</div>
+            <div style="font-size:13.5px;color:var(--text-sec);margin-bottom:16px;">
+              ${tr("Для онлайн-игры в Мафию войдите или создайте профиль - ник и аватар подтянутся автоматически.", "Sign in or create a profile to play Mafia online.")}
+            </div>
+            <button class="btn-gold" id="mhub-go-profile">👤 ${tr("Войти / Создать аккаунт", "Sign In / Create Account")}</button>
+          </div>
+        `
+          : `
+          <div class="glass-card gold clickable" id="mhub-open-profile" style="padding:14px 16px;">
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img src="${avatarImgSrc(user)}" class="profile-avatar-sm" alt="" />
+                <div>
+                  <div style="font-weight:800;font-size:16px;color:var(--gold);">${esc(user.nick)}</div>
+                  <div style="font-size:12px;color:var(--text-sec);">ID: ${esc(user.id)}</div>
+                </div>
+              </div>
+              <span class="pill" style="font-size:11px;">${tr("Профиль", "Profile")} ›</span>
+            </div>
+          </div>
 
-      <p class="eyebrow" style="margin-top:10px;">${tr("Выберите действие", "Choose Action")}</p>
-      <button class="btn-gold" id="mhub-create" ${mafiaState.loading ? "disabled" : ""}>
-        ${mafiaState.loading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
-      </button>
-
-      <fieldset class="join-code-fieldset">
-        <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
-        <div class="code-input-row">
-          <input class="input code-input" id="mhub-code" maxlength="8" placeholder="K7M9PX" value="${esc(mafiaState.joinCode)}" />
-          <button type="button" class="paste-code-btn" id="mhub-paste" title="${tr("Вставить код из буфера обмена", "Paste room code")}">
-            <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+          <p class="eyebrow" style="margin-top:10px;">${tr("Выберите действие", "Choose Action")}</p>
+          <button class="btn-gold" id="mhub-create" ${mafiaState.loading ? "disabled" : ""}>
+            ${mafiaState.loading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
           </button>
-        </div>
-        <button class="btn-gold" id="mhub-join" style="margin-top:12px;" ${mafiaState.loading || mafiaState.joinCode.trim().length < 4 ? "disabled" : ""}>
-          ${mafiaState.loading ? tr("Подключение...", "Connecting...") : tr("🔑 Войти в комнату", "🔑 Join Room")}
-        </button>
-      </fieldset>
+
+          <fieldset class="join-code-fieldset">
+            <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
+            <div class="code-input-row">
+              <input class="input code-input" id="mhub-code" maxlength="8" placeholder="K7M9PX" value="${esc(mafiaState.joinCode)}" />
+              <button type="button" class="paste-code-btn" id="mhub-paste" title="${tr("Вставить код из буфера обмена", "Paste room code")}">
+                <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+              </button>
+            </div>
+            <button class="btn-gold" id="mhub-join" style="margin-top:12px;" ${mafiaState.loading || mafiaState.joinCode.trim().length < 4 ? "disabled" : ""}>
+              ${mafiaState.loading ? tr("Подключение...", "Connecting...") : tr("🔑 Войти в комнату", "🔑 Join Room")}
+            </button>
+          </fieldset>
+        `
+      }
 
       <button class="btn-outline" id="mhub-cards" style="margin-top:14px;">🃏 ${tr("Карты ролей Мафии (7)", "Mafia Role Cards (7)")}</button>
       <button class="btn-outline" id="mhub-rules" style="margin-top:10px;">📖 ${tr("Правила Мафии и роли", "Mafia Rules & Roles")}</button>
@@ -874,36 +940,19 @@ export function renderMafiaHub(appEl) {
     renderHostApp();
   };
 
-  const nameCard = document.getElementById("mhub-name-card");
-  const nameTitle = document.getElementById("mhub-name-title");
-  const nameInp = document.getElementById("mhub-name");
+  if (!user) {
+    document.getElementById("mhub-go-profile").onclick = () => {
+      deps.setRoute("profile");
+      renderHostApp();
+    };
+    return;
+  }
 
-  const requireName = () => {
-    if (deps.getPlayerName().trim().length > 0) return true;
-    deps.vibratePattern?.([25, 40, 25]);
-    if (nameCard) {
-      nameCard.classList.add("name-error-card");
-      nameCard.classList.remove("shake-anim");
-      void nameCard.offsetWidth;
-      nameCard.classList.add("shake-anim");
-    }
-    if (nameTitle) {
-      nameTitle.textContent = "👤 Введите ваше имя!";
-      nameTitle.style.color = "var(--crimson)";
-    }
-    nameInp?.focus();
-    return false;
+  document.getElementById("mhub-open-profile").onclick = () => {
+    deps.setRoute("profile");
+    renderHostApp();
   };
-
-  nameInp.oninput = (e) => {
-    deps.savePlayerName(e.target.value);
-    if (e.target.value.trim().length > 0) {
-      nameCard.classList.remove("name-error-card", "shake-anim");
-      nameTitle.textContent = "👤 Ваше имя";
-      nameTitle.style.color = "";
-    }
-  };
-  document.getElementById("mhub-create").onclick = () => { if (requireName()) mafiaCreateRoom(); };
+  document.getElementById("mhub-create").onclick = () => mafiaCreateRoom();
   const codeInp = document.getElementById("mhub-code");
   const jb = document.getElementById("mhub-join");
   const syncMCode = () => {
@@ -926,10 +975,10 @@ export function renderMafiaHub(appEl) {
           mafiaState.joinCode = cleaned;
           syncMCode();
           pasteBtn.classList.add("pasted");
-          pasteBtn.innerHTML = `<span>✓</span><span>Готово</span>`;
+          pasteBtn.innerHTML = `<span>✓</span><span>${tr("Готово", "Done")}</span>`;
           setTimeout(() => {
             pasteBtn.classList.remove("pasted");
-            pasteBtn.innerHTML = `<span>📋</span><span>Вставить</span>`;
+            pasteBtn.innerHTML = `<span>📋</span><span>${tr("Вставить", "Paste")}</span>`;
           }, 1200);
           return;
         }
@@ -937,7 +986,7 @@ export function renderMafiaHub(appEl) {
       codeInp?.focus();
     };
   }
-  if (jb) jb.onclick = () => { if (requireName()) mafiaJoinRoom(); };
+  if (jb) jb.onclick = () => mafiaJoinRoom();
 }
 
 export function renderMafiaCards(appEl) {
@@ -1325,6 +1374,8 @@ export function renderMafiaRoom(appEl) {
         </div>
       </div>
 
+      <button class="btn-outline" id="m-show-qr" style="margin-bottom:10px;height:44px;">📱 ${tr("Показать QR-код для входа", "Show Join QR Code")}</button>
+
       <div class="glass-card">
         <div class="row-between" style="margin-bottom:10px;">
           <div style="font-weight:700;">Игроки</div>
@@ -1333,8 +1384,11 @@ export function renderMafiaRoom(appEl) {
         ${players
           .map(
             (p, i) => `
-          <div class="row-between" style="padding:6px 0;">
-            <span>${i + 1}. ${esc(p.name)}</span>
+          <div class="row-between lobby-player-row" data-mlobby-pid="${esc(p.id)}">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <img src="${avatarImgSrc(p)}" class="profile-avatar-xs" alt="" />
+              <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${esc(p.name)}</span>
+            </div>
             ${
               p.isHost
                 ? `<span class="pill">ХОСТ</span>`
@@ -1347,6 +1401,8 @@ export function renderMafiaRoom(appEl) {
           )
           .join("")}
       </div>
+
+      ${renderLobbyFriendsInviteHtml()}
 
       ${(() => {
         const revMode = r.revealOnElimination || "choice";
@@ -2023,6 +2079,18 @@ export function renderMafiaRoom(appEl) {
       mafiaState.copiedCode = true;
       renderHostApp();
     };
+  }
+  const mQrBtn = document.getElementById("m-show-qr");
+  if (mQrBtn) mQrBtn.onclick = () => deps.openQrRoomModal?.(r.code, "mafia");
+  appEl.querySelectorAll("[data-mlobby-pid]").forEach((row) => {
+    row.onclick = (e) => {
+      if (e.target.closest("[data-mkick]")) return;
+      const p = players.find((pl) => pl.id === row.dataset.mlobbyPid);
+      if (p) openLobbyPlayerActionsModal(p);
+    };
+  });
+  if (r.phase === "LOBBY") {
+    bindLobbyFriendsInvite(appEl, { code: r.code, mode: "mafia" });
   }
   appEl.querySelectorAll("[data-mkick]").forEach((btn) => {
     btn.onclick = async () => {

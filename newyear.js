@@ -245,3 +245,296 @@ export function initNewYearTheme(rootEl) {
     obs.observe(rootEl, { childList: true, subtree: true });
   }
 }
+
+// ===== Victory Confetti & Golden Sparks + Snowflakes =====
+export function triggerVictoryConfetti() {
+  const c = document.createElement("canvas");
+  c.className = "ny-fx-canvas";
+  c.setAttribute("aria-hidden", "true");
+  document.body.appendChild(c);
+  const ctx = c.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  c.width = Math.floor(w * dpr);
+  c.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const colors = ["#f5df99", "#d4af37", "#ffffff", "#b3e5fc", "#ffd54f", "#4ade80"];
+  const parts = Array.from({ length: 85 }, () => {
+    const fromLeft = Math.random() < 0.5;
+    const angle = fromLeft ? -Math.PI * (0.18 + Math.random() * 0.34) : -Math.PI * (0.48 + Math.random() * 0.34);
+    const spd = 6 + Math.random() * 9;
+    return {
+      x: fromLeft ? w * 0.14 : w * 0.86,
+      y: h * 0.65,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd - 2,
+      size: 4 + Math.random() * 6,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.25,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      isSnow: Math.random() < 0.32,
+      life: 1.0,
+    };
+  });
+
+  const t0 = performance.now();
+  const loop = (now) => {
+    const elapsed = now - t0;
+    ctx.clearRect(0, 0, w, h);
+    let alive = 0;
+    for (const p of parts) {
+      p.vy += 0.22;
+      p.vx *= 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      p.life = Math.max(0, 1 - elapsed / 2600);
+      if (p.life <= 0 || p.y > h + 30) continue;
+      alive++;
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.isSnow) {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64);
+      }
+      ctx.restore();
+    }
+    if (alive > 0 && elapsed < 2700) {
+      requestAnimationFrame(loop);
+    } else {
+      c.remove();
+    }
+  };
+  requestAnimationFrame(loop);
+}
+
+// ===== Distinct Multi-Color New Year Midnight Rocket Fireworks =====
+export function triggerNewYearFireworks() {
+  const c = document.createElement("canvas");
+  c.className = "ny-fx-canvas";
+  c.setAttribute("aria-hidden", "true");
+  document.body.appendChild(c);
+  const ctx = c.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  c.width = Math.floor(w * dpr);
+  c.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const palettes = [
+    ["#ff3b5c", "#ff9e00", "#fff0a8"],
+    ["#00e5ff", "#3b82f6", "#e0f7fa"],
+    ["#c084fc", "#ec4899", "#fdf2f8"],
+    ["#4ade80", "#facc15", "#ffffff"],
+    ["#f97316", "#ef4444", "#fde047"],
+  ];
+
+  const bursts = [];
+  const spawnBurst = (delayMs, cx, cy, pal) => {
+    setTimeout(() => {
+      const count = 44;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+        const spd = 2.2 + Math.random() * 5.8;
+        bursts.push({
+          x: cx,
+          y: cy,
+          px: cx,
+          py: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          color: pal[i % pal.length],
+          alpha: 1.0,
+          decay: 0.014 + Math.random() * 0.012,
+        });
+      }
+    }, delayMs);
+  };
+
+  const shots = [
+    [0, w * 0.25, h * 0.26, palettes[0]],
+    [340, w * 0.74, h * 0.22, palettes[1]],
+    [700, w * 0.50, h * 0.18, palettes[2]],
+    [1150, w * 0.28, h * 0.36, palettes[3]],
+    [1550, w * 0.72, h * 0.34, palettes[4]],
+    [2050, w * 0.48, h * 0.24, palettes[0]],
+    [2550, w * 0.32, h * 0.20, palettes[1]],
+    [2950, w * 0.68, h * 0.26, palettes[2]],
+  ];
+  shots.forEach(([d, x, y, p]) => spawnBurst(d, x, y, p));
+
+  const t0 = performance.now();
+  const loop = (now) => {
+    const elapsed = now - t0;
+    ctx.fillStyle = "rgba(5, 5, 7, 0.20)";
+    ctx.clearRect(0, 0, w, h);
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.px = b.x;
+      b.py = b.y;
+      b.vy += 0.075;
+      b.vx *= 0.975;
+      b.vy *= 0.975;
+      b.x += b.vx;
+      b.y += b.vy;
+      b.alpha -= b.decay;
+      if (b.alpha <= 0) {
+        bursts.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = b.alpha;
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(b.px, b.py);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (elapsed < 4700 || bursts.length > 0) {
+      requestAnimationFrame(loop);
+    } else {
+      c.remove();
+    }
+  };
+  requestAnimationFrame(loop);
+}
+
+// ===== New Year Countdown (Jan 1, 00:00:00 local time) =====
+let countdownTimer = null;
+let celebratedYear = Number(localStorage.getItem("spy_ny_celebrated_year") || 0);
+
+export function getNewYearCountdownInfo() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth(); // 0 = Jan, 11 = Dec
+  const d = now.getDate();
+  // Jan 1..Jan 7 -> celebrate current year!
+  if (m === 0 && d <= 7) {
+    return { reached: true, targetYear: y, days: 0, hours: 0, mins: 0, secs: 0 };
+  }
+  const targetYear = y + 1;
+  const target = new Date(targetYear, 0, 1, 0, 0, 0, 0);
+  const diff = Math.max(0, target.getTime() - now.getTime());
+  if (diff <= 0) {
+    return { reached: true, targetYear, days: 0, hours: 0, mins: 0, secs: 0 };
+  }
+  const totalSec = Math.floor(diff / 1000);
+  return {
+    reached: false,
+    targetYear,
+    days: Math.floor(totalSec / 86400),
+    hours: Math.floor((totalSec % 86400) / 3600),
+    mins: Math.floor((totalSec % 3600) / 60),
+    secs: totalSec % 60,
+  };
+}
+
+export function renderNewYearCountdownHtml(isEn = false) {
+  if (!nyEnabled) return "";
+  const info = getNewYearCountdownInfo();
+  const pad = (n) => String(n).padStart(2, "0");
+  if (info.reached) {
+    return `
+      <div class="ny-countdown-card reached" id="ny-countdown-box" title="${isEn ? "Tap to replay fireworks!" : "Нажмите для праздничного салюта!"}">
+        <div class="ny-cd-title">🎄 ${isEn ? `HAPPY NEW YEAR ${info.targetYear}!` : `С НОВЫМ ${info.targetYear} ГОДОМ!`} 🎆</div>
+        <div class="ny-cd-sub">${isEn ? "Tap for fireworks & cheer!" : "Нажмите для фейерверка и УРА!"}</div>
+      </div>
+    `;
+  }
+  return `
+    <div class="ny-countdown-card" id="ny-countdown-box">
+      <div class="ny-cd-label">✨ ${isEn ? `COUNTDOWN TO ${info.targetYear}` : `ДО НОВОГО ${info.targetYear} ГОДА`} ✨</div>
+      <div class="ny-cd-grid">
+        <div class="ny-cd-cell"><b id="ny-cd-d">${pad(info.days)}</b><span>${isEn ? "days" : "дн"}</span></div>
+        <div class="ny-cd-sep">:</div>
+        <div class="ny-cd-cell"><b id="ny-cd-h">${pad(info.hours)}</b><span>${isEn ? "hrs" : "ч"}</span></div>
+        <div class="ny-cd-sep">:</div>
+        <div class="ny-cd-cell"><b id="ny-cd-m">${pad(info.mins)}</b><span>${isEn ? "min" : "м"}</span></div>
+        <div class="ny-cd-sep">:</div>
+        <div class="ny-cd-cell"><b id="ny-cd-s">${pad(info.secs)}</b><span>${isEn ? "sec" : "с"}</span></div>
+      </div>
+    </div>
+  `;
+}
+
+export function stopNewYearCountdownTick() {
+  if (countdownTimer) {
+    clearInterval(countdownTimer);
+    countdownTimer = null;
+  }
+}
+
+export function startNewYearCountdownTick(onMidnightCelebrate, isEn = false) {
+  stopNewYearCountdownTick();
+  if (!nyEnabled) return;
+
+  const box = document.getElementById("ny-countdown-box");
+  const info0 = getNewYearCountdownInfo();
+  if (info0.reached) {
+    if (celebratedYear !== info0.targetYear) {
+      celebratedYear = info0.targetYear;
+      localStorage.setItem("spy_ny_celebrated_year", String(celebratedYear));
+      triggerNewYearFireworks();
+      if (onMidnightCelebrate) onMidnightCelebrate();
+    }
+    if (box) {
+      box.onclick = () => {
+        triggerNewYearFireworks();
+        if (onMidnightCelebrate) onMidnightCelebrate();
+      };
+    }
+    return;
+  }
+
+  const pad = (n) => String(n).padStart(2, "0");
+  countdownTimer = setInterval(() => {
+    const curBox = document.getElementById("ny-countdown-box");
+    if (!curBox) {
+      stopNewYearCountdownTick();
+      return;
+    }
+    const info = getNewYearCountdownInfo();
+    if (info.reached) {
+      stopNewYearCountdownTick();
+      celebratedYear = info.targetYear;
+      localStorage.setItem("spy_ny_celebrated_year", String(celebratedYear));
+      curBox.classList.add("reached");
+      curBox.innerHTML = `
+        <div class="ny-cd-title">🎄 ${isEn ? `HAPPY NEW YEAR ${info.targetYear}!` : `С НОВЫМ ${info.targetYear} ГОДОМ!`} 🎆</div>
+        <div class="ny-cd-sub">${isEn ? "Tap for fireworks & cheer!" : "Нажмите для фейерверка и УРА!"}</div>
+      `;
+      curBox.onclick = () => {
+        triggerNewYearFireworks();
+        if (onMidnightCelebrate) onMidnightCelebrate();
+      };
+      triggerNewYearFireworks();
+      if (onMidnightCelebrate) onMidnightCelebrate();
+      return;
+    }
+    const dEl = document.getElementById("ny-cd-d");
+    const hEl = document.getElementById("ny-cd-h");
+    const mEl = document.getElementById("ny-cd-m");
+    const sEl = document.getElementById("ny-cd-s");
+    if (dEl) dEl.textContent = pad(info.days);
+    if (hEl) hEl.textContent = pad(info.hours);
+    if (mEl) mEl.textContent = pad(info.mins);
+    if (sEl) sEl.textContent = pad(info.secs);
+  }, 1000);
+}
+

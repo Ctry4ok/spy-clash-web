@@ -1,6 +1,19 @@
-import { initMafiaModule, mafiaState, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=63";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat } from "./sfx.js?v=63";
-import { initNewYearTheme } from "./newyear.js?v=63";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=64";
+import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra } from "./sfx.js?v=64";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=64";
+import { renderQrToDataUrl } from "./qr.js?v=64";
+import {
+  initProfileModule,
+  isLoggedIn,
+  getCurrentUser,
+  getIncomingRequestCount,
+  avatarImgSrc,
+  onProfileChanged,
+  renderProfileScreen,
+  openLobbyPlayerActionsModal,
+  renderLobbyFriendsInviteHtml,
+  bindLobbyFriendsInvite,
+} from "./profile.js?v=64";
 import {
   getAppLang,
   isEn,
@@ -32,7 +45,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=57";
+} from "./i18n.js?v=64";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -241,14 +254,33 @@ function playSpyFinishSfx(room) {
   if (!room) return;
   const meIsSpy = (room.spyIds || []).includes(state.myPlayerId);
   if (room.winner === "spies") {
-    if (meIsSpy) playVictory();
+    if (meIsSpy) { playVictory(); triggerVictoryConfetti(); }
     else playDefeat();
   } else if (room.winner === "civilians") {
-    if (!meIsSpy) playVictory();
+    if (!meIsSpy) { playVictory(); triggerVictoryConfetti(); }
     else playDefeat();
   } else {
     playGameStart();
   }
+}
+
+function openQrRoomModal(code, mode = "spy") {
+  const url = `https://ctry4ok.github.io/spy-clash-web/?join=${encodeURIComponent(code)}&mode=${encodeURIComponent(mode)}`;
+  const qrSrc = renderQrToDataUrl(url, 8, 4);
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  modal.innerHTML = `
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:19px;font-weight:900;color:var(--gold);">📱 ${tr("QR-код для входа", "Room QR Code")}</div>
+      <div style="font-size:13px;color:var(--text-sec);margin-top:4px;">${tr("Наведите камеру, чтобы сразу войти в лобби", "Scan with camera to join lobby")}</div>
+      <img src="${qrSrc}" class="qr-modal-img" alt="QR ${esc(code)}" />
+      <div class="code-banner" style="font-size:28px;margin:4px 0 12px;">${esc(code)}</div>
+      <button class="btn-outline" id="qr-modal-close">${tr("Закрыть", "Close")}</button>
+    </div>
+  `;
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  modal.querySelector("#qr-modal-close").onclick = () => modal.remove();
+  overlayRoot.appendChild(modal);
 }
 
 function loadHsPools() {
@@ -333,6 +365,8 @@ const state = {
   // Pass & Play
   playerCount: 4,
   spyCount: 1,
+  chaosMode: false,
+  pendingJoin: null,
   timerSeconds: 0,
   customMinText: "",
   customSecText: "",
@@ -999,7 +1033,7 @@ function formatMMSS(sec) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function createRoundData(playerNames, spyCount) {
+function createRoundData(playerNames, spyCount, chaosMode = false) {
   const list = activeGameCards();
   const pool = list.length > 0 ? list : activeCards();
   const actualSpies = Math.min(Math.max(1, spyCount), maxSpiesFor(playerNames.length));
@@ -1009,14 +1043,29 @@ function createRoundData(playerNames, spyCount) {
     const j = Math.floor(Math.random() * (i + 1));
     [indices[i], indices[j]] = [indices[j], indices[i]];
   }
-  const spySet = new Set(indices.slice(0, actualSpies));
+  let spySet;
+  let chaosEvent = "";
+  if (chaosMode) {
+    const roll = Math.random();
+    if (roll < 0.2) {
+      spySet = new Set(indices);
+      chaosEvent = "all_spies";
+    } else if (roll < 0.4) {
+      spySet = new Set();
+      chaosEvent = "no_spies";
+    } else {
+      spySet = new Set(indices.slice(0, actualSpies));
+    }
+  } else {
+    spySet = new Set(indices.slice(0, actualSpies));
+  }
   const players = playerNames.map((name, i) => ({
     id: `p_${i}`,
     name,
     isSpy: spySet.has(i),
   }));
   const firstPlayerName = players[Math.floor(Math.random() * players.length)].name;
-  return { card, players, currentIndex: 0, firstPlayerName };
+  return { card, players, currentIndex: 0, firstPlayerName, chaosEvent };
 }
 
 function generateRoomCode() {
@@ -1069,9 +1118,13 @@ function startOnlineCountdownTick() {
 }
 
 async function onlineCreateRoom() {
-  const name = state.onlineName.trim();
-  if (!name) return;
-  localStorage.setItem("spy_online_name", name);
+  const user = getCurrentUser();
+  if (!user) {
+    state.route = "profile";
+    render();
+    return;
+  }
+  const name = user.nick.trim();
   state.onlineError = "";
   state.onlineLoading = true;
   render();
@@ -1085,11 +1138,22 @@ async function onlineCreateRoom() {
     category: state.category,
     phase: "LOBBY",
     spyCount: 1,
+    chaosMode: false,
+    chaosEvent: "",
     timerSeconds: 0,
     timerEndsAt: 0,
     hsPools: state.category === "hearthstone" ? currentHsPoolIds() : [],
     dotaPools: state.category === "dota2" ? currentDotaPoolIds() : [],
-    players: { [pid]: { id: pid, name, isHost: true } },
+    players: {
+      [pid]: {
+        id: pid,
+        name,
+        userId: String(user.id),
+        avatarType: user.avatarType || "default",
+        avatarValue: user.avatarValue || "av_m01.png",
+        isHost: true,
+      },
+    },
     spyIds: [],
     cardId: "",
     cardName: "",
@@ -1116,11 +1180,18 @@ async function onlineCreateRoom() {
   }
 }
 
-async function onlineJoinRoom() {
-  const name = state.onlineName.trim();
-  const code = state.joinCode.trim().toUpperCase();
+async function onlineJoinRoom(overrideCode = null) {
+  const user = getCurrentUser();
+  const code = String(overrideCode || state.joinCode || "").trim().toUpperCase();
+  if (!user) {
+    if (code.length >= 4) state.pendingJoin = { code, mode: "spy" };
+    state.route = "profile";
+    render();
+    return;
+  }
+  const name = user.nick.trim();
   if (!name || code.length < 4) return;
-  localStorage.setItem("spy_online_name", name);
+  state.joinCode = code;
   state.onlineError = "";
   state.onlineLoading = true;
   render();
@@ -1136,7 +1207,14 @@ async function onlineJoinRoom() {
       return;
     }
     const pid = randomId();
-    const me = { id: pid, name, isHost: false };
+    const me = {
+      id: pid,
+      name,
+      userId: String(user.id),
+      avatarType: user.avatarType || "default",
+      avatarValue: user.avatarValue || "av_m01.png",
+      isHost: false,
+    };
     await fbReq("PUT", `/rooms/${code}/players/${pid}.json`, me);
     state.myPlayerId = pid;
     if (existing.category && CATEGORIES[existing.category]) {
@@ -1285,6 +1363,14 @@ async function onlineKickPlayer(targetId) {
   } catch {}
 }
 
+async function onlineSetChaosMode(val) {
+  const r = state.onlineRoom;
+  if (!r || r.hostId !== state.myPlayerId || r.phase !== "LOBBY") return;
+  r.chaosMode = Boolean(val);
+  r.updatedAt = Date.now();
+  await fbReq("PATCH", `/rooms/${r.code}.json`, { chaosMode: r.chaosMode, updatedAt: r.updatedAt });
+}
+
 async function onlineStartRound() {
   const r = state.onlineRoom;
   if (!r || r.hostId !== state.myPlayerId) return;
@@ -1292,7 +1378,7 @@ async function onlineStartRound() {
   if (players.length < 3) return;
 
   const actualSpies = Math.min(Math.max(1, r.spyCount || 1), maxSpiesFor(players.length));
-  const round = createRoundData(players.map((p) => p.name), actualSpies);
+  const round = createRoundData(players.map((p) => p.name), actualSpies, Boolean(r.chaosMode));
   const spyIds = players.filter((_, i) => round.players[i].isSpy).map((p) => p.id);
 
   const now = Date.now();
@@ -1301,6 +1387,7 @@ async function onlineStartRound() {
     ...r,
     phase: "PLAYING",
     spyCount: actualSpies,
+    chaosEvent: round.chaosEvent || "",
     timerEndsAt: endsAt,
     spyIds,
     cardId: round.card.id,
@@ -4416,6 +4503,28 @@ function renderImmediate() {
     case "settings":
       renderSettings();
       break;
+    case "profile":
+      renderProfileScreen(
+        appEl,
+        () => {
+          state.route = "start";
+          render();
+        },
+        () => {
+          const pj = state.pendingJoin;
+          state.pendingJoin = null;
+          if (pj && pj.code) {
+            if (pj.mode === "mafia") {
+              mafiaJoinByCode(pj.code);
+            } else {
+              onlineJoinRoom(pj.code);
+            }
+          } else {
+            render();
+          }
+        }
+      );
+      break;
     case "home":
       renderHome();
       break;
@@ -4494,12 +4603,15 @@ function render() {
 
 function renderStart() {
   stopPassTimer();
+  const reqCount = getIncomingRequestCount();
   appEl.innerHTML = `
     <div class="screen start-center-screen">
+      ${renderNewYearCountdownHtml(isEn())}
+
       <div style="display:flex;flex-direction:column;align-items:center;">
         <span class="pill">${tr("ИГРЫ ДЛЯ КОМПАНИИ", "PARTY GAMES")}</span>
-        <img src="icon-512.png" alt="${tr("Шпион и Мафия", "Spy & Mafia")}" class="start-hero-icon" style="margin:20px 0 18px;" />
-        <h1 class="hero-title" style="margin:0 0 8px;font-size:34px;letter-spacing:3px;">${tr("ШПИОН & МАФИЯ", "SPY & MAFIA")}</h1>
+        <img src="icon-512.png" alt="${tr("Шпион и Мафия", "Spy & Mafia")}" class="start-hero-icon" style="margin:14px 0 14px;" />
+        <h1 class="hero-title" style="margin:0 0 8px;font-size:32px;letter-spacing:3px;">${tr("ШПИОН & МАФИЯ", "SPY & MAFIA")}</h1>
         <p class="hero-sub" style="margin:0;max-width:300px;">
           ${tr("На одном телефоне или онлайн по коду с друзьями.", "Pass & Play on one phone or Online by room code with friends.")}
         </p>
@@ -4507,16 +4619,29 @@ function renderStart() {
 
       <div class="start-actions-col">
         <button class="start-play-btn" id="btn-start-play">${tr("ИГРАТЬ", "PLAY")}</button>
+        <button class="start-settings-btn" id="btn-start-profile" style="position:relative;">
+          👤 ${isLoggedIn() ? esc(getCurrentUser().nick) : tr("ПРОФИЛЬ", "PROFILE")}
+          ${reqCount > 0 ? `<span class="red-count-badge start-btn-badge">${reqCount}</span>` : ""}
+        </button>
         <button class="start-settings-btn" id="btn-start-settings">⚙️ ${tr("НАСТРОЙКИ", "SETTINGS")}</button>
       </div>
     </div>
   `;
 
+  startNewYearCountdownTick(() => playNewYearUra(), isEn());
+
   document.getElementById("btn-start-play").onclick = () => {
+    stopNewYearCountdownTick();
     state.route = "games";
     render();
   };
+  document.getElementById("btn-start-profile").onclick = () => {
+    stopNewYearCountdownTick();
+    state.route = "profile";
+    render();
+  };
   document.getElementById("btn-start-settings").onclick = () => {
+    stopNewYearCountdownTick();
     state.route = "settings";
     render();
   };
@@ -4964,6 +5089,23 @@ function renderPassCount() {
         </div>
       </div>
 
+      <div class="glass-card">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:700;">🎲 ${tr("Режим «Хаос»", "Chaos Mode")}</div>
+            <div style="font-size:12.5px;color:var(--text-sec);margin-top:2px;">
+              ${tr("20% все шпионы, 20% все мирные, 60% обычный раунд", "20% all spies, 20% all civilians, 60% normal")}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="hs-pool-state ${state.chaosMode ? "on" : ""}">${state.chaosMode ? "ON" : "OFF"}</span>
+            <button class="toggle-switch ${state.chaosMode ? "on" : ""}" id="toggle-pass-chaos" aria-label="Chaos Mode">
+              <span class="toggle-knob"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       ${currentCat().isHearthstone ? renderHsPoolSelectorHtml() : ""}
       ${currentCat().isDota ? renderDotaPoolSelectorHtml() : ""}
 
@@ -5045,6 +5187,13 @@ function renderPassCount() {
     e.target.value = d;
     syncCustomPassTimer();
   };
+  const passChaosBtn = document.getElementById("toggle-pass-chaos");
+  if (passChaosBtn) {
+    passChaosBtn.onclick = () => {
+      state.chaosMode = !state.chaosMode;
+      renderPassCount();
+    };
+  }
   document.getElementById("btn-next-names").onclick = () => {
     const poolMissing = (currentCat().isHearthstone && !hasAnyHsPool()) || (currentCat().isDota && !hasAnyDotaPool());
     if (poolMissing) {
@@ -5164,7 +5313,7 @@ function renderPassNames() {
           : state.nameInputs.map((s) => s.trim());
       if (fc > 0) saveCustomNames(names);
 
-      state.passRound = createRoundData(names, state.spyCount);
+      state.passRound = createRoundData(names, state.spyCount, state.chaosMode);
       state.cardFlipped = false;
       state.remainingSec = state.timerSeconds;
       state.timerPaused = false;
@@ -5344,6 +5493,7 @@ function renderPassResult() {
   const r = state.passRound;
   if (!r) return;
 
+  triggerVictoryConfetti();
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -5355,6 +5505,13 @@ function renderPassResult() {
       </div>
 
       <div class="glass-card gold" style="text-align:center;padding:20px;">
+        ${
+          r.chaosEvent === "all_spies"
+            ? `<div style="margin-bottom:8px;"><span class="pill crimson">🎲 ХАОС: ВСЕ БЫЛИ ШПИОНАМИ!</span></div>`
+            : r.chaosEvent === "no_spies"
+              ? `<div style="margin-bottom:8px;"><span class="pill emerald">🎲 ХАОС: ШПИОНОВ НЕ БЫЛО!</span></div>`
+              : ""
+        }
         <span class="pill">${currentCat().isClassicSpy ? tr("ЗАГАДАННАЯ ЛОКАЦИЯ", "SECRET LOCATION") : currentCat().isMinecraft ? tr("ЗАГАДАННЫЙ МОБ", "SECRET MOB") : currentCat().isDota ? (r.card._folder === "dota2_items" ? tr("ЗАГАДАННЫЙ ПРЕДМЕТ", "SECRET ITEM") : tr("ЗАГАДАННЫЙ ГЕРОЙ", "SECRET HERO")) : currentCat().hasElixir || currentCat().isHearthstone ? tr("ЗАГАДАННАЯ КАРТА", "SECRET CARD") : tr("ЗАГАДАННЫЙ ПЕРСОНАЖ", "SECRET BRAWLER")}</span>
         ${
           r.card.emoji
@@ -5393,7 +5550,7 @@ function renderPassResult() {
   };
   document.getElementById("btn-again").onclick = (ev) => {
     triggerWaterDropTransition(ev, () => {
-      state.passRound = createRoundData(r.players.map((p) => p.name), state.spyCount);
+      state.passRound = createRoundData(r.players.map((p) => p.name), state.spyCount, state.chaosMode);
       state.cardFlipped = false;
       state.remainingSec = state.timerSeconds;
       state.timerPaused = false;
@@ -5412,51 +5569,73 @@ function renderPassResult() {
 
 function renderOnlineHub() {
   const cat = currentCat();
+  const user = getCurrentUser();
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
         <button class="back-btn" id="back-home">←</button>
         <div>
           <div class="topbar-sub">Шпион • ${esc(cat.title)}</div>
-          <div class="topbar-title">Онлайн по коду</div>
+          <div class="topbar-title">${tr("Онлайн по коду", "Online by Code")}</div>
         </div>
       </div>
 
       <div class="lobby-game-banner">
         <img src="${cat.icon}" alt="${esc(cat.title)}" style="${cat.isClassicSpy ? "background:#fff;" : ""}" />
         <div style="flex:1;min-width:0;">
-          <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold);">Выбранный режим</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold);">${tr("Выбранный режим", "Selected Mode")}</div>
           <div style="font-size:17px;font-weight:800;color:var(--text);margin-top:2px;">Шпион • ${esc(cat.title)}</div>
         </div>
       </div>
 
       ${state.onlineError ? `<div class="error-box">${esc(state.onlineError)}</div>` : ""}
 
-      <p class="eyebrow">Профиль игрока</p>
-      <div class="glass-card gold" id="online-name-card">
-        <div id="online-name-title" style="font-weight:700;margin-bottom:4px;">👤 Ваше имя</div>
-        <div style="font-size:13px;color:var(--text-sec);margin-bottom:10px;">Сохраняется автоматически для всех онлайн-игр.</div>
-        <input class="input" id="online-name" placeholder="Например: Артём" value="${esc(state.onlineName)}" />
-      </div>
+      ${
+        !user
+          ? `
+          <div class="glass-card gold" style="text-align:center;padding:24px 18px;">
+            <div style="font-size:34px;margin-bottom:8px;">👤</div>
+            <div style="font-size:19px;font-weight:800;margin-bottom:6px;">${tr("Войдите в аккаунт", "Sign In Required")}</div>
+            <div style="font-size:13.5px;color:var(--text-sec);margin-bottom:16px;">
+              ${tr("Для онлайн-игры создайте или войдите в свой профиль - ник и аватар подтянутся автоматически.", "Sign in or create an account to play online - your nickname and avatar are used automatically.")}
+            </div>
+            <button class="btn-gold" id="btn-online-go-profile">👤 ${tr("Войти / Создать аккаунт", "Sign In / Create Account")}</button>
+          </div>
+        `
+          : `
+          <div class="glass-card gold clickable" id="btn-online-open-profile" style="padding:14px 16px;">
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img src="${avatarImgSrc(user)}" class="profile-avatar-sm" alt="" />
+                <div>
+                  <div style="font-weight:800;font-size:16px;color:var(--gold);">${esc(user.nick)}</div>
+                  <div style="font-size:12px;color:var(--text-sec);">ID: ${esc(user.id)}</div>
+                </div>
+              </div>
+              <span class="pill" style="font-size:11px;">${tr("Профиль", "Profile")} ›</span>
+            </div>
+          </div>
 
-      <p class="eyebrow" style="margin-top:10px;">Выберите действие</p>
+          <p class="eyebrow" style="margin-top:10px;">${tr("Выберите действие", "Choose Action")}</p>
 
-      <button class="btn-gold" id="btn-create-room" ${state.onlineLoading ? "disabled" : ""}>
-        ${state.onlineLoading ? "Загрузка..." : "＋ Создать комнату"}
-      </button>
-
-      <fieldset class="join-code-fieldset">
-        <legend class="join-code-legend">Вход по коду</legend>
-        <div class="code-input-row">
-          <input class="input code-input" id="online-code" maxlength="8" placeholder="K7M9PX" value="${esc(state.joinCode)}" />
-          <button type="button" class="paste-code-btn" id="btn-paste-online-code" title="Вставить код из буфера обмена">
-            <span>📋</span><span>Вставить</span>
+          <button class="btn-gold" id="btn-create-room" ${state.onlineLoading ? "disabled" : ""}>
+            ${state.onlineLoading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
           </button>
-        </div>
-        <button class="btn-gold" id="btn-join-room" style="margin-top:12px;" ${state.onlineLoading || state.joinCode.trim().length < 4 ? "disabled" : ""}>
-          ${state.onlineLoading ? "Подключение..." : "🔑 Войти в комнату"}
-        </button>
-      </fieldset>
+
+          <fieldset class="join-code-fieldset">
+            <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
+            <div class="code-input-row">
+              <input class="input code-input" id="online-code" maxlength="8" placeholder="K7M9PX" value="${esc(state.joinCode)}" />
+              <button type="button" class="paste-code-btn" id="btn-paste-online-code" title="${tr("Вставить код из буфера обмена", "Paste room code")}">
+                <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+              </button>
+            </div>
+            <button class="btn-gold" id="btn-join-room" style="margin-top:12px;" ${state.onlineLoading || state.joinCode.trim().length < 4 ? "disabled" : ""}>
+              ${state.onlineLoading ? tr("Подключение...", "Connecting...") : tr("🔑 Войти в комнату", "🔑 Join Room")}
+            </button>
+          </fieldset>
+        `
+      }
     </div>
   `;
 
@@ -5465,51 +5644,19 @@ function renderOnlineHub() {
     render();
   };
 
-  const nameCard = document.getElementById("online-name-card");
-  const nameTitle = document.getElementById("online-name-title");
-  const nameInp = document.getElementById("online-name");
+  if (!user) {
+    document.getElementById("btn-online-go-profile").onclick = () => {
+      state.route = "profile";
+      render();
+    };
+    return;
+  }
 
-  const triggerNameShake = () => {
-    vibratePattern([25, 40, 25]);
-    if (nameCard) {
-      nameCard.classList.add("name-error-card");
-      nameCard.classList.remove("shake-anim");
-      void nameCard.offsetWidth;
-      nameCard.classList.add("shake-anim");
-    }
-    if (nameTitle) {
-      nameTitle.textContent = "👤 Введите ваше имя!";
-      nameTitle.style.color = "var(--crimson)";
-    }
-    if (nameInp) nameInp.focus();
-    setTimeout(() => {
-      if (state.onlineName.trim().length === 0 && nameCard) {
-        nameCard.classList.remove("shake-anim");
-      }
-    }, 400);
+  document.getElementById("btn-online-open-profile").onclick = () => {
+    state.route = "profile";
+    render();
   };
-
-  const requireOnlineName = () => {
-    if (state.onlineName.trim().length > 0) return true;
-    triggerNameShake();
-    return false;
-  };
-
-  nameInp.oninput = (e) => {
-    state.onlineName = e.target.value;
-    localStorage.setItem("spy_online_name", state.onlineName.trim());
-    if (state.onlineName.trim().length > 0 && nameCard) {
-      nameCard.classList.remove("name-error-card", "shake-anim");
-      if (nameTitle) {
-        nameTitle.textContent = "👤 Ваше имя";
-        nameTitle.style.color = "";
-      }
-    }
-  };
-
-  document.getElementById("btn-create-room").onclick = () => {
-    if (requireOnlineName()) onlineCreateRoom();
-  };
+  document.getElementById("btn-create-room").onclick = () => onlineCreateRoom();
   const codeInp = document.getElementById("online-code");
   const joinBtn = document.getElementById("btn-join-room");
   const syncCodeUi = () => {
@@ -5532,10 +5679,10 @@ function renderOnlineHub() {
           state.joinCode = cleaned;
           syncCodeUi();
           pasteBtn.classList.add("pasted");
-          pasteBtn.innerHTML = `<span>✓</span><span>Готово</span>`;
+          pasteBtn.innerHTML = `<span>✓</span><span>${tr("Готово", "Done")}</span>`;
           setTimeout(() => {
             pasteBtn.classList.remove("pasted");
-            pasteBtn.innerHTML = `<span>📋</span><span>Вставить</span>`;
+            pasteBtn.innerHTML = `<span>📋</span><span>${tr("Вставить", "Paste")}</span>`;
           }, 1200);
           return;
         }
@@ -5544,9 +5691,7 @@ function renderOnlineHub() {
     };
   }
   if (joinBtn) {
-    joinBtn.onclick = () => {
-      if (requireOnlineName()) onlineJoinRoom();
-    };
+    joinBtn.onclick = () => onlineJoinRoom();
   }
 }
 
@@ -5571,25 +5716,30 @@ function renderOnlineRoom() {
       </div>
 
       <div class="glass-card gold clickable" id="copy-code-card" style="text-align:center;">
-        <div class="eyebrow">Код комнаты</div>
+        <div class="eyebrow">${tr("Код комнаты", "Room Code")}</div>
         <div class="code-banner">${esc(r.code)}</div>
         <div style="font-size:13px;color:${state.copiedCode ? "var(--emerald)" : "var(--gold)"};">
-          ${state.copiedCode ? "✓ Код скопирован!" : "📋 Нажмите, чтобы скопировать код"}
+          ${state.copiedCode ? tr("✓ Код скопирован!", "✓ Code copied!") : tr("📋 Нажмите, чтобы скопировать код", "📋 Tap to copy code")}
         </div>
       </div>
 
+      <button class="btn-outline" id="btn-online-qr" style="margin-bottom:10px;height:44px;">📱 ${tr("Показать QR-код для входа", "Show Join QR Code")}</button>
+
       <div class="glass-card">
         <div class="row-between" style="margin-bottom:10px;">
-          <div style="font-weight:700;">Игроки</div>
+          <div style="font-weight:700;">${tr("Игроки", "Players")}</div>
           <span class="pill ${players.length >= 3 ? "emerald" : ""}" style="font-size:12px;padding:4px 10px;">
-            ${players.length}/3 ${players.length >= 3 ? "✓ Готово" : "мин."}
+            ${players.length}/3 ${players.length >= 3 ? tr("✓ Готово", "✓ Ready") : tr("мин.", "min")}
           </span>
         </div>
         ${players
           .map(
             (p, i) => `
-          <div class="row-between" style="padding:6px 0;">
-            <span>${i + 1}. ${esc(p.name)}</span>
+          <div class="row-between lobby-player-row" data-lobby-player-id="${esc(p.id)}">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <img src="${avatarImgSrc(p)}" class="profile-avatar-xs" alt="" />
+              <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${esc(p.name)}</span>
+            </div>
             ${
               p.isHost
                 ? `<span class="pill">ХОСТ</span>`
@@ -5602,6 +5752,8 @@ function renderOnlineRoom() {
           )
           .join("")}
       </div>
+
+      ${renderLobbyFriendsInviteHtml()}
 
       ${(() => {
         const roBox = isHost ? "" : "readonly-host-box";
@@ -5670,6 +5822,23 @@ function renderOnlineRoom() {
               `
                 : `<div class="chips ${roCtrl}">${[0, 3, 5, 8, 10, 15].map((m) => `<button class="chip ${(r.timerSeconds || 0) === m * 60 ? "active" : ""}" disabled>${m === 0 ? "Без таймера" : m + " мин"}</button>`).join("")}</div>`
             }
+          </div>
+          <div class="glass-card ${roBox}">
+            <div class="row-between">
+              <div>
+                <div style="font-weight:700;">🎲 ${tr("Режим «Хаос»", "Chaos Mode")}</div>
+                <div style="font-size:12px;color:var(--text-sec);margin-top:2px;">
+                  ${tr("20% все шпионы, 20% все мирные, 60% обычный", "20% all spies, 20% all civilians, 60% normal")}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${lockBadge}
+                <span class="hs-pool-state ${r.chaosMode ? "on" : ""}">${r.chaosMode ? "ON" : "OFF"}</span>
+                <button class="toggle-switch ${r.chaosMode ? "on" : ""}" id="toggle-online-chaos" ${isHost ? "" : "disabled"}>
+                  <span class="toggle-knob"></span>
+                </button>
+              </div>
+            </div>
           </div>
           ${roomCat.isHearthstone ? renderHsPoolSelectorHtml(isHost ? state.hsPools : guestPoolsObj, !isHost) : ""}
           ${roomCat.isDota ? renderDotaPoolSelectorHtml(isHost ? state.dotaPools : guestDotaObj, !isHost) : ""}
@@ -5773,6 +5942,13 @@ function renderOnlineRoom() {
     const spyNames = players.filter((p) => (r.spyIds || []).includes(p.id)).map((p) => p.name);
     bodyHtml = `
       <div class="glass-card gold" style="text-align:center;padding:20px;">
+        ${
+          r.chaosEvent === "all_spies"
+            ? `<div style="margin-bottom:8px;"><span class="pill crimson">🎲 ХАОС: ВСЕ БЫЛИ ШПИОНАМИ!</span></div>`
+            : r.chaosEvent === "no_spies"
+              ? `<div style="margin-bottom:8px;"><span class="pill emerald">🎲 ХАОС: ШПИОНОВ НЕ БЫЛО!</span></div>`
+              : ""
+        }
         <span class="pill ${pillClass}">${banner}</span>
         <div style="margin:12px 0;font-size:15px;">${esc(r.reason)}</div>
         ${
@@ -5884,6 +6060,25 @@ function renderOnlineRoom() {
       if (d && Number(d) > 59) d = "59";
       oSec.value = d;
       syncOnlineCustom();
+    };
+  }
+  const qrBtn = document.getElementById("btn-online-qr");
+  if (qrBtn) qrBtn.onclick = () => openQrRoomModal(r.code, "spy");
+  appEl.querySelectorAll("[data-lobby-player-id]").forEach((row) => {
+    row.onclick = (e) => {
+      if (e.target.closest("[data-kick-id]")) return;
+      const p = players.find((pl) => pl.id === row.dataset.lobbyPlayerId);
+      if (p) openLobbyPlayerActionsModal(p);
+    };
+  });
+  if (r.phase === "LOBBY") {
+    bindLobbyFriendsInvite(appEl, { code: r.code, mode: "spy", category: r.category });
+  }
+  const onlineChaosBtn = document.getElementById("toggle-online-chaos");
+  if (onlineChaosBtn && isHost) {
+    onlineChaosBtn.onclick = async () => {
+      await onlineSetChaosMode(!r.chaosMode);
+      renderOnlineRoom();
     };
   }
   appEl.querySelectorAll("[data-kick-id]").forEach((btn) => {
@@ -6424,6 +6619,8 @@ async function init() {
     playGameStart,
     playVictory,
     playDefeat,
+    triggerVictoryConfetti,
+    openQrRoomModal,
     showExitConfirmModal,
     triggerWaterDropTransition,
   });
@@ -6486,6 +6683,43 @@ async function init() {
     playUiDrop();
   });
   initNewYearTheme(appEl);
+  onProfileChanged(() => {
+    if (state.route === "start" || state.route === "online_room" || state.route === "mafia_room") {
+      render();
+    }
+  });
+  await initProfileModule({
+    onJoinInvite: (inv) => {
+      if (inv.mode === "mafia") {
+        mafiaJoinByCode(inv.code);
+      } else {
+        if (inv.category && CATEGORIES[inv.category]) state.category = inv.category;
+        onlineJoinRoom(inv.code);
+      }
+    },
+    onOpenRequests: () => {
+      state.route = "profile";
+      render();
+    },
+  });
+
+  // Handle direct QR code join link (?join=CODE&mode=spy|mafia)
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const joinCode = (params.get("join") || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+    const joinMode = (params.get("mode") || "spy").toLowerCase();
+    if (joinCode.length >= 4) {
+      window.history.replaceState({}, "", window.location.pathname);
+      if (isLoggedIn()) {
+        if (joinMode === "mafia") mafiaJoinByCode(joinCode);
+        else onlineJoinRoom(joinCode);
+        return;
+      } else {
+        state.pendingJoin = { code: joinCode, mode: joinMode };
+        state.route = "profile";
+      }
+    }
+  } catch {}
   render();
 }
 

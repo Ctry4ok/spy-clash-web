@@ -1,0 +1,1241 @@
+// User Profile, Accounts (Firebase RTDB with SHA-256 + admin recoveryCode),
+// 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites
+import { tr } from "./i18n.js?v=64";
+
+const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
+const SESSION_KEY = "spy_profile_session_v1";
+
+export const MALE_AVATARS = Array.from({ length: 10 }, (_, i) => `av_m${String(i + 1).padStart(2, "0")}.png`);
+export const FEMALE_AVATARS = Array.from({ length: 10 }, (_, i) => `av_f${String(i + 1).padStart(2, "0")}.png`);
+
+const state = {
+  user: null, // full user object synced with Firebase
+  friendsData: {}, // { [uid]: { id, nick, avatarType, avatarValue, gender, birthday } }
+  incomingRequests: [], // [{ fromId, fromNick, createdAt }]
+  seenRequestIds: new Set(),
+  seenInviteIds: new Set(),
+  activeInvite: null,
+  pollTimer: null,
+  onUpdateCallbacks: new Set(),
+  onJoinInviteCallback: null,
+  onOpenRequestsCallback: null,
+  profileSubView: "main", // main | friends | add_friend | requests
+  authTab: "login", // login | register | recover
+  authError: "",
+  authSuccess: "",
+  authLoading: false,
+  draft: null, // { nick, gender, birthday, avatarType, avatarValue }
+  draftDirty: false,
+  saveMsg: "",
+};
+
+function esc(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+async function fbReq(method, path, body = null) {
+  const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
+    method,
+    headers: body !== null ? { "Content-Type": "application/json" } : undefined,
+    body: body !== null ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+function nickIndexKey(nick) {
+  const norm = String(nick || "").trim().toLowerCase();
+  return Array.from(new TextEncoder().encode(norm))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function randomHex(len = 12) {
+  const arr = new Uint8Array(Math.ceil(len / 2));
+  if (window.crypto && window.crypto.getRandomValues) {
+    window.crypto.getRandomValues(arr);
+  } else {
+    for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+  }
+  return Array.from(arr).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, len);
+}
+
+function generateRecoveryCode() {
+  const alpha = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const part = (n) => Array.from({ length: n }, () => alpha[Math.floor(Math.random() * alpha.length)]).join("");
+  return `RC-${part(4)}-${part(4)}`;
+}
+
+// Pure-JS SHA-256 fallback if crypto.subtle is unavailable
+function sha256Fallback(ascii) {
+  const rightRotate = (v, a) => (v >>> a) | (v << (32 - a));
+  const maxWord = Math.pow(2, 32);
+  let result = "";
+  const words = [];
+  const bytes = new TextEncoder().encode(ascii);
+  const bitLen = bytes.length * 8;
+  const hash = [];
+  const k = [];
+  let primeCounter = 0;
+  const isComposite = {};
+  for (let candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  const padded = Array.from(bytes);
+  padded.push(0x80);
+  while (padded.length % 64 !== 56) padded.push(0);
+  for (let i = 0; i < padded.length; i++) {
+    words[i >> 2] |= padded[i] << (((3 - i) % 4) * 8);
+  }
+  words[words.length] = (bitLen / maxWord) | 0;
+  words[words.length] = bitLen | 0;
+  for (let j = 0; j < words.length; ) {
+    const w = words.slice(j, (j += 16));
+    const oldHash = hash.slice(0);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const temp1 =
+        hash[7] +
+        (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+        ((e & hash[5]) ^ (~e & hash[6])) +
+        k[i] +
+        (w[i] =
+          i < 16
+            ? w[i]
+            : (w[i - 16] +
+                (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                w[i - 7] +
+                (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+              0);
+      const temp2 =
+        (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+        ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash[7] = hash[6]; hash[6] = hash[5]; hash[5] = hash[4];
+      hash[4] = (hash[3] + temp1) | 0;
+      hash[3] = hash[2]; hash[2] = hash[1]; hash[1] = hash[0];
+      hash[0] = (temp1 + temp2) | 0;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) {
+    for (let j = 3; j + 1; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? "0" : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+
+export async function sha256Hex(str) {
+  try {
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch {}
+  return sha256Fallback(str);
+}
+
+export function avatarImgSrc(userObj) {
+  if (!userObj) return `assets/avatars/${MALE_AVATARS[0]}`;
+  if (userObj.avatarType === "custom" && typeof userObj.avatarValue === "string" && userObj.avatarValue.startsWith("data:image/")) {
+    return userObj.avatarValue;
+  }
+  const file = userObj.avatarValue && userObj.avatarValue.endsWith(".png") ? userObj.avatarValue : MALE_AVATARS[0];
+  return `assets/avatars/${encodeURIComponent(file)}`;
+}
+
+export function getCurrentUser() {
+  return state.user;
+}
+
+export function isLoggedIn() {
+  return Boolean(state.user && state.user.id);
+}
+
+export function getIncomingRequestCount() {
+  return state.incomingRequests.length;
+}
+
+export function getFriendIds() {
+  return state.user && state.user.friends ? Object.keys(state.user.friends).filter((k) => state.user.friends[k]) : [];
+}
+
+export function isFriend(uid) {
+  if (!uid || !state.user || !state.user.friends) return false;
+  return Boolean(state.user.friends[String(uid)]);
+}
+
+export function onProfileChanged(cb) {
+  state.onUpdateCallbacks.add(cb);
+}
+
+function notifyProfileChanged() {
+  state.onUpdateCallbacks.forEach((cb) => {
+    try { cb(); } catch {}
+  });
+}
+
+function saveSession(uid, passwordHash) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ uid, passwordHash }));
+}
+
+function clearSession() {
+  localStorage.removeItem(SESSION_KEY);
+}
+
+// ===== Top floating toast (slides up & fades out cleanly) =====
+export function showTopToast(text, accent = "emerald") {
+  const el = document.createElement("div");
+  el.className = `top-toast ${accent}`;
+  el.textContent = text;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => {
+    el.classList.remove("show");
+    el.classList.add("hide-up");
+    setTimeout(() => el.remove(), 420);
+  }, 2400);
+}
+
+function showFriendRequestBanner(req) {
+  const existing = document.getElementById("ny-req-banner");
+  if (existing) existing.remove();
+  const el = document.createElement("div");
+  el.id = "ny-req-banner";
+  el.className = "top-notif-banner";
+  el.innerHTML = `
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:0.6px;text-transform:uppercase;">${tr("Новый запрос в друзья", "New Friend Request")}</div>
+      <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-top:2px;">👤 ${esc(req.fromNick)} ${tr("кинул(а) запрос в друзья", "sent you a friend request")}</div>
+    </div>
+    <button class="notif-btn-go" id="req-banner-open">${tr("Открыть", "Open")}</button>
+    <button class="notif-btn-x" id="req-banner-close">✕</button>
+  `;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  const close = () => {
+    el.classList.remove("show");
+    setTimeout(() => el.remove(), 320);
+  };
+  el.querySelector("#req-banner-open").onclick = () => {
+    close();
+    state.profileSubView = "requests";
+    if (state.onOpenRequestsCallback) state.onOpenRequestsCallback();
+  };
+  el.querySelector("#req-banner-close").onclick = close;
+  setTimeout(close, 6500);
+}
+
+function showLobbyInviteBanner(inv) {
+  const existing = document.getElementById("ny-invite-banner");
+  if (existing) existing.remove();
+  const modeLabel = inv.mode === "mafia" ? tr("Мафия", "Mafia") : tr("Шпион", "Spy");
+  const el = document.createElement("div");
+  el.id = "ny-invite-banner";
+  el.className = "top-notif-banner invite";
+  el.innerHTML = `
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:11px;font-weight:800;color:#4ade80;letter-spacing:0.6px;text-transform:uppercase;">🎮 ${tr("Приглашение в игру", "Game Invite")}</div>
+      <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-top:2px;">${esc(inv.fromNick)} ${tr("приглашает в", "invites you to")} ${modeLabel} (${esc(inv.code)})</div>
+    </div>
+    <button class="notif-btn-go" id="inv-banner-join">${tr("Войти", "Join")}</button>
+    <button class="notif-btn-x" id="inv-banner-close">✕</button>
+  `;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  const close = () => {
+    el.classList.remove("show");
+    setTimeout(() => el.remove(), 320);
+  };
+  el.querySelector("#inv-banner-join").onclick = async () => {
+    close();
+    await dismissInvite(inv.id);
+    if (state.onJoinInviteCallback) state.onJoinInviteCallback(inv);
+  };
+  el.querySelector("#inv-banner-close").onclick = async () => {
+    close();
+    await dismissInvite(inv.id);
+  };
+}
+
+export async function dismissInvite(inviteId) {
+  if (!state.user || !inviteId) return;
+  try {
+    await fbReq("DELETE", `/invites/${state.user.id}/${inviteId}.json`);
+  } catch {}
+}
+
+async function refreshFriendsProfiles() {
+  const fids = getFriendIds();
+  await Promise.all(
+    fids.map(async (fid) => {
+      try {
+        const u = await fbReq("GET", `/users/${fid}.json`);
+        if (u && u.id) {
+          state.friendsData[fid] = {
+            id: String(u.id),
+            nick: u.nick || `ID ${fid}`,
+            avatarType: u.avatarType || "default",
+            avatarValue: u.avatarValue || MALE_AVATARS[0],
+            gender: u.gender || "",
+            birthday: u.birthday || "",
+          };
+        }
+      } catch {}
+    })
+  );
+}
+
+async function pollUserSocial(initial = false) {
+  if (!state.user || !state.user.id) return;
+  const uid = state.user.id;
+  try {
+    const fresh = await fbReq("GET", `/users/${uid}.json`);
+    if (fresh && fresh.id) {
+      const prevFriendCount = getFriendIds().length;
+      const prevReqCount = state.incomingRequests.length;
+      state.user = fresh;
+      const reqObj = fresh.friendRequests || {};
+      const list = Object.values(reqObj).filter((r) => r && r.fromId);
+      state.incomingRequests = list;
+
+      for (const r of list) {
+        if (!state.seenRequestIds.has(r.fromId)) {
+          state.seenRequestIds.add(r.fromId);
+          if (!initial) showFriendRequestBanner(r);
+        }
+      }
+
+      if (getFriendIds().length !== prevFriendCount || initial) {
+        await refreshFriendsProfiles();
+      }
+      if (list.length !== prevReqCount || getFriendIds().length !== prevFriendCount) {
+        notifyProfileChanged();
+      }
+    }
+
+    // Poll lobby invites (ignore invites older than 10 minutes)
+    const invMap = await fbReq("GET", `/invites/${uid}.json`);
+    if (invMap && typeof invMap === "object") {
+      const now = Date.now();
+      for (const [invId, inv] of Object.entries(invMap)) {
+        if (!inv || !inv.code) continue;
+        if (now - (inv.createdAt || 0) > 10 * 60 * 1000) {
+          dismissInvite(invId);
+          continue;
+        }
+        if (!state.seenInviteIds.has(invId)) {
+          state.seenInviteIds.add(invId);
+          showLobbyInviteBanner({ ...inv, id: invId });
+        }
+      }
+    }
+  } catch {}
+}
+
+function startSocialPolling() {
+  stopSocialPolling();
+  pollUserSocial(true);
+  state.pollTimer = setInterval(() => pollUserSocial(false), 3800);
+}
+
+function stopSocialPolling() {
+  if (state.pollTimer) {
+    clearInterval(state.pollTimer);
+    state.pollTimer = null;
+  }
+}
+
+export async function initProfileModule({ onJoinInvite, onOpenRequests } = {}) {
+  state.onJoinInviteCallback = onJoinInvite || null;
+  state.onOpenRequestsCallback = onOpenRequests || null;
+  try {
+    const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (raw && raw.uid && raw.passwordHash) {
+      const u = await fbReq("GET", `/users/${raw.uid}.json`);
+      if (u && u.id && u.passwordHash === raw.passwordHash) {
+        state.user = u;
+        syncDraftFromUser();
+        startSocialPolling();
+        notifyProfileChanged();
+      } else {
+        clearSession();
+      }
+    }
+  } catch {}
+}
+
+function syncDraftFromUser() {
+  if (!state.user) {
+    state.draft = null;
+    state.draftDirty = false;
+    return;
+  }
+  state.draft = {
+    nick: state.user.nick || "",
+    gender: state.user.gender || "",
+    birthday: state.user.birthday || "",
+    avatarType: state.user.avatarType || "default",
+    avatarValue: state.user.avatarValue || MALE_AVATARS[0],
+  };
+  state.draftDirty = false;
+}
+
+async function generateUniqueNumericId() {
+  for (let i = 0; i < 15; i++) {
+    const candidate = String(100000 + Math.floor(Math.random() * 900000));
+    const exists = await fbReq("GET", `/users/${candidate}/id.json`);
+    if (!exists) return candidate;
+  }
+  return String(Date.now()).slice(-7);
+}
+
+export async function registerAccount(nick, password) {
+  const cleanNick = String(nick || "").trim();
+  const cleanPass = String(password || "");
+  if (cleanNick.length < 2 || cleanNick.length > 20) {
+    throw new Error(tr("Ник должен быть от 2 до 20 символов", "Nickname must be 2-20 characters"));
+  }
+  if (cleanPass.length < 4) {
+    throw new Error(tr("Пароль должен быть не короче 4 символов", "Password must be at least 4 characters"));
+  }
+  const nKey = nickIndexKey(cleanNick);
+  const existingUid = await fbReq("GET", `/nickIndex/${nKey}.json`);
+  if (existingUid) {
+    throw new Error(tr("Этот ник уже занят", "This nickname is already taken"));
+  }
+
+  const uid = await generateUniqueNumericId();
+  const salt = randomHex(16);
+  const passwordHash = await sha256Hex(`${salt}:${cleanPass}`);
+  const recoveryCode = generateRecoveryCode();
+  const userObj = {
+    id: uid,
+    nick: cleanNick,
+    nickLower: cleanNick.toLowerCase(),
+    salt,
+    passwordHash,
+    recoveryCode,
+    gender: "",
+    birthday: "",
+    avatarType: "default",
+    avatarValue: MALE_AVATARS[Math.floor(Math.random() * MALE_AVATARS.length)],
+    createdAt: Date.now(),
+    friends: {},
+    friendRequests: {},
+  };
+
+  await fbReq("PUT", `/users/${uid}.json`, userObj);
+  await fbReq("PUT", `/nickIndex/${nKey}.json`, uid);
+  state.user = userObj;
+  saveSession(uid, passwordHash);
+  syncDraftFromUser();
+  startSocialPolling();
+  notifyProfileChanged();
+  return userObj;
+}
+
+export async function loginAccount(nick, password) {
+  const cleanNick = String(nick || "").trim();
+  const cleanPass = String(password || "");
+  if (!cleanNick || !cleanPass) {
+    throw new Error(tr("Введите ник и пароль", "Enter nickname and password"));
+  }
+  const nKey = nickIndexKey(cleanNick);
+  const uid = await fbReq("GET", `/nickIndex/${nKey}.json`);
+  if (!uid) {
+    throw new Error(tr("Аккаунт с таким ником не найден", "Account not found"));
+  }
+  const u = await fbReq("GET", `/users/${uid}.json`);
+  if (!u || !u.id) {
+    throw new Error(tr("Аккаунт не найден", "Account not found"));
+  }
+  const checkHash = await sha256Hex(`${u.salt || ""}:${cleanPass}`);
+  if (checkHash !== u.passwordHash) {
+    throw new Error(tr("Неверный пароль", "Incorrect password"));
+  }
+  state.user = u;
+  saveSession(u.id, u.passwordHash);
+  syncDraftFromUser();
+  startSocialPolling();
+  notifyProfileChanged();
+  return u;
+}
+
+export async function recoverAccount(nick, recoveryCode, newPassword) {
+  const cleanNick = String(nick || "").trim();
+  const cleanCode = String(recoveryCode || "").trim().toUpperCase();
+  const cleanPass = String(newPassword || "");
+  if (!cleanNick || !cleanCode || cleanPass.length < 4) {
+    throw new Error(tr("Заполните ник, код восстановления и новый пароль (от 4 симв.)", "Fill nickname, recovery code & new password (min 4 chars)"));
+  }
+  const uid = await fbReq("GET", `/nickIndex/${nickIndexKey(cleanNick)}.json`);
+  if (!uid) throw new Error(tr("Аккаунт не найден", "Account not found"));
+  const u = await fbReq("GET", `/users/${uid}.json`);
+  if (!u || String(u.recoveryCode || "").toUpperCase() !== cleanCode) {
+    throw new Error(tr("Неверный код восстановления", "Invalid recovery code"));
+  }
+  const newSalt = randomHex(16);
+  const newHash = await sha256Hex(`${newSalt}:${cleanPass}`);
+  const nextCode = generateRecoveryCode();
+  await fbReq("PATCH", `/users/${uid}.json`, { salt: newSalt, passwordHash: newHash, recoveryCode: nextCode });
+  u.salt = newSalt;
+  u.passwordHash = newHash;
+  u.recoveryCode = nextCode;
+  state.user = u;
+  saveSession(u.id, newHash);
+  syncDraftFromUser();
+  startSocialPolling();
+  notifyProfileChanged();
+  return u;
+}
+
+export function logoutAccount() {
+  stopSocialPolling();
+  clearSession();
+  state.user = null;
+  state.friendsData = {};
+  state.incomingRequests = [];
+  state.seenRequestIds.clear();
+  state.seenInviteIds.clear();
+  state.draft = null;
+  state.draftDirty = false;
+  state.profileSubView = "main";
+  notifyProfileChanged();
+}
+
+export async function saveProfileDraft() {
+  if (!state.user || !state.draft) return;
+  const uid = state.user.id;
+  const newNick = state.draft.nick.trim();
+  if (newNick.length < 2 || newNick.length > 20) {
+    throw new Error(tr("Ник должен быть от 2 до 20 символов", "Nickname must be 2-20 characters"));
+  }
+  const oldKey = nickIndexKey(state.user.nick);
+  const newKey = nickIndexKey(newNick);
+  if (newKey !== oldKey) {
+    const taken = await fbReq("GET", `/nickIndex/${newKey}.json`);
+    if (taken && String(taken) !== String(uid)) {
+      throw new Error(tr("Этот ник уже занят другим игроком", "This nickname is already taken"));
+    }
+    await fbReq("PUT", `/nickIndex/${newKey}.json`, uid);
+    await fbReq("DELETE", `/nickIndex/${oldKey}.json`).catch(() => {});
+  }
+
+  const patch = {
+    nick: newNick,
+    nickLower: newNick.toLowerCase(),
+    gender: state.draft.gender || "",
+    birthday: state.draft.birthday || "",
+    avatarType: state.draft.avatarType || "default",
+    avatarValue: state.draft.avatarValue || MALE_AVATARS[0],
+  };
+  await fbReq("PATCH", `/users/${uid}.json`, patch);
+  state.user = { ...state.user, ...patch };
+  state.draftDirty = false;
+  state.saveMsg = tr("Профиль сохранён!", "Profile saved!");
+  notifyProfileChanged();
+}
+
+export async function sendFriendRequestById(targetId) {
+  if (!state.user) throw new Error(tr("Сначала войдите в аккаунт", "Sign in first"));
+  const tid = String(targetId || "").replace(/\D/g, "");
+  if (!tid) throw new Error(tr("Введите числовой ID игрока", "Enter numeric player ID"));
+  if (tid === String(state.user.id)) throw new Error(tr("Нельзя добавить самого себя", "You cannot add yourself"));
+  if (isFriend(tid)) throw new Error(tr("Игрок уже в друзьях", "Already in your friends list"));
+  const target = await fbReq("GET", `/users/${tid}.json`);
+  if (!target || !target.id) throw new Error(tr("Игрок с таким ID не найден", "Player with this ID not found"));
+
+  await fbReq("PUT", `/users/${tid}/friendRequests/${state.user.id}.json`, {
+    fromId: String(state.user.id),
+    fromNick: state.user.nick,
+    createdAt: Date.now(),
+  });
+  return target.nick || `ID ${tid}`;
+}
+
+export async function acceptFriendRequest(fromId) {
+  if (!state.user) return;
+  const uid = String(state.user.id);
+  const fid = String(fromId);
+  await Promise.all([
+    fbReq("PUT", `/users/${uid}/friends/${fid}.json`, true),
+    fbReq("PUT", `/users/${fid}/friends/${uid}.json`, true),
+    fbReq("DELETE", `/users/${uid}/friendRequests/${fid}.json`),
+    fbReq("DELETE", `/users/${fid}/friendRequests/${uid}.json`).catch(() => {}),
+  ]);
+  await pollUserSocial(false);
+  await refreshFriendsProfiles();
+  notifyProfileChanged();
+}
+
+export async function declineFriendRequest(fromId) {
+  if (!state.user) return;
+  await fbReq("DELETE", `/users/${state.user.id}/friendRequests/${fromId}.json`);
+  await pollUserSocial(false);
+  notifyProfileChanged();
+}
+
+export async function removeFriend(friendId) {
+  if (!state.user) return;
+  const uid = String(state.user.id);
+  const fid = String(friendId);
+  await Promise.all([
+    fbReq("DELETE", `/users/${uid}/friends/${fid}.json`),
+    fbReq("DELETE", `/users/${fid}/friends/${uid}.json`).catch(() => {}),
+  ]);
+  delete state.friendsData[fid];
+  await pollUserSocial(false);
+  notifyProfileChanged();
+}
+
+export async function sendLobbyInvite(friendId, { code, mode, category = "" }) {
+  if (!state.user || !friendId || !code) return;
+  const invId = `inv_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+  await fbReq("PUT", `/invites/${friendId}/${invId}.json`, {
+    id: invId,
+    fromId: String(state.user.id),
+    fromNick: state.user.nick,
+    mode,
+    category,
+    code,
+    createdAt: Date.now(),
+  });
+}
+
+export async function fetchPublicProfile(uid) {
+  if (!uid) return null;
+  try {
+    const u = await fbReq("GET", `/users/${uid}.json`);
+    if (!u || !u.id) return null;
+    return {
+      id: String(u.id),
+      nick: u.nick || `ID ${uid}`,
+      gender: u.gender || "",
+      birthday: u.birthday || "",
+      avatarType: u.avatarType || "default",
+      avatarValue: u.avatarValue || MALE_AVATARS[0],
+    };
+  } catch {
+    return null;
+  }
+}
+
+function compressGalleryFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Read failed"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image"));
+      img.onload = () => {
+        const size = 200;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ===== Public Profile Modal (for viewing other players) =====
+export async function openPublicProfileModal(userId, fallbackName = "") {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot) return;
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  modal.innerHTML = `<div class="modal-card" style="text-align:center;"><div style="color:var(--text-sec);">${tr("Загрузка профиля...", "Loading profile...")}</div></div>`;
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  overlayRoot.appendChild(modal);
+
+  const prof = await fetchPublicProfile(userId);
+  if (!prof) {
+    modal.innerHTML = `
+      <div class="modal-card" style="text-align:center;">
+        <div style="font-size:18px;font-weight:800;margin-bottom:8px;">${esc(fallbackName || tr("Игрок", "Player"))}</div>
+        <div style="color:var(--text-sec);font-size:13px;margin-bottom:14px;">${tr("Профиль недоступен", "Profile unavailable")}</div>
+        <button class="btn-outline" id="pub-prof-close">${tr("Закрыть", "Close")}</button>
+      </div>
+    `;
+    modal.querySelector("#pub-prof-close").onclick = () => modal.remove();
+    return;
+  }
+
+  const genderText = prof.gender === "male" ? `♂ ${tr("Мужской", "Male")}` : prof.gender === "female" ? `♀ ${tr("Женский", "Female")}` : tr("Не указан", "Not set");
+  const isMe = state.user && String(state.user.id) === String(prof.id);
+  const alreadyFriend = isFriend(prof.id);
+
+  modal.innerHTML = `
+    <div class="modal-card" style="text-align:center;">
+      <img src="${avatarImgSrc(prof)}" class="profile-avatar-lg" alt="${esc(prof.nick)}" />
+      <div style="font-size:22px;font-weight:900;color:var(--gold);margin-top:10px;">${esc(prof.nick)}</div>
+      <div style="font-size:12.5px;color:var(--text-sec);margin-top:2px;">ID: ${esc(prof.id)}</div>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:14px;text-align:left;">
+        <div class="hs-meta-row"><span>${tr("Пол", "Gender")}</span><span style="color:var(--text);font-weight:700;">${genderText}</span></div>
+        ${prof.birthday ? `<div class="hs-meta-row"><span>${tr("День рождения", "Birthday")}</span><span style="color:var(--text);font-weight:700;">🎂 ${esc(prof.birthday)}</span></div>` : ""}
+      </div>
+      ${
+        !isMe && isLoggedIn()
+          ? alreadyFriend
+            ? `<button class="btn-friend-gray" style="margin-top:14px;width:100%;" disabled>✓ ${tr("В друзьях", "Friends")}</button>`
+            : `<button class="btn-friend-green" id="pub-add-friend" style="margin-top:14px;width:100%;">➕ ${tr("Добавить в друзья", "Add Friend")}</button>`
+          : ""
+      }
+      <button class="btn-outline" id="pub-prof-close" style="margin-top:10px;">${tr("Закрыть", "Close")}</button>
+    </div>
+  `;
+  modal.querySelector("#pub-prof-close").onclick = () => modal.remove();
+  const addBtn = modal.querySelector("#pub-add-friend");
+  if (addBtn) {
+    addBtn.onclick = async () => {
+      addBtn.disabled = true;
+      try {
+        await sendFriendRequestById(prof.id);
+        addBtn.textContent = `✓ ${tr("Запрос отправлен", "Request Sent")}`;
+        addBtn.className = "btn-friend-gray";
+        showTopToast(`${tr("Запрос отправлен игроку", "Friend request sent to")} ${prof.nick}`);
+      } catch (e) {
+        addBtn.disabled = false;
+        showTopToast(e.message, "crimson");
+      }
+    };
+  }
+}
+
+// ===== Lobby Player Actions Modal (Profile + Add Friend / In Friends) =====
+export function openLobbyPlayerActionsModal(player) {
+  if (!player) return;
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot) return;
+  const uid = player.userId || "";
+  const isMe = state.user && uid && String(state.user.id) === String(uid);
+  const alreadyFriend = uid && isFriend(uid);
+
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  modal.innerHTML = `
+    <div class="modal-card" style="text-align:center;">
+      <img src="${avatarImgSrc(player)}" class="profile-avatar-md" alt="${esc(player.name)}" />
+      <div style="font-size:20px;font-weight:800;color:var(--gold);margin-top:8px;">${esc(player.name)}</div>
+      ${uid ? `<div style="font-size:12px;color:var(--text-sec);margin-top:2px;">ID: ${esc(uid)}</div>` : ""}
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">
+        ${uid ? `<button class="btn-outline" id="lpa-profile">👤 ${tr("Профиль", "Profile")}</button>` : ""}
+        ${
+          uid && !isMe && isLoggedIn()
+            ? alreadyFriend
+              ? `<button class="btn-friend-gray" disabled>✓ ${tr("В друзьях", "Friends")}</button>`
+              : `<button class="btn-friend-green" id="lpa-add-friend">➕ ${tr("Добавить в друзья", "Add Friend")}</button>`
+            : ""
+        }
+        <button class="btn-outline" id="lpa-close" style="border-color:var(--subtle-border);color:var(--text-sec);">${tr("Закрыть", "Close")}</button>
+      </div>
+    </div>
+  `;
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  modal.querySelector("#lpa-close").onclick = () => modal.remove();
+  const profBtn = modal.querySelector("#lpa-profile");
+  if (profBtn) {
+    profBtn.onclick = () => {
+      modal.remove();
+      openPublicProfileModal(uid, player.name);
+    };
+  }
+  const addBtn = modal.querySelector("#lpa-add-friend");
+  if (addBtn) {
+    addBtn.onclick = async () => {
+      addBtn.disabled = true;
+      try {
+        await sendFriendRequestById(uid);
+        addBtn.textContent = `✓ ${tr("Запрос отправлен", "Request Sent")}`;
+        addBtn.className = "btn-friend-gray";
+        showTopToast(`${tr("Запрос отправлен игроку", "Request sent to")} ${player.name}`);
+      } catch (e) {
+        addBtn.disabled = false;
+        showTopToast(e.message, "crimson");
+      }
+    };
+  }
+  overlayRoot.appendChild(modal);
+}
+
+// ===== Lobby Friends Invite Section =====
+export function renderLobbyFriendsInviteHtml() {
+  if (!isLoggedIn()) return "";
+  const fids = getFriendIds();
+  if (!fids.length) return "";
+  return `
+    <div class="glass-card" style="margin-top:10px;">
+      <div style="font-weight:700;margin-bottom:8px;">👥 ${tr("Пригласить друзей", "Invite Friends")} (${fids.length})</div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:190px;overflow-y:auto;">
+        ${fids
+          .map((fid) => {
+            const f = state.friendsData[fid] || { id: fid, nick: `ID ${fid}`, avatarType: "default", avatarValue: MALE_AVATARS[0] };
+            return `
+              <div class="row-between" style="padding:4px 0;">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  <img src="${avatarImgSrc(f)}" class="profile-avatar-xs" alt="" />
+                  <div style="min-width:0;">
+                    <div style="font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.nick)}</div>
+                    <div style="font-size:11px;color:var(--text-muted);">ID: ${esc(f.id)}</div>
+                  </div>
+                </div>
+                <button class="friend-invite-plus" data-invite-fid="${esc(f.id)}" data-invite-nick="${esc(f.nick)}" aria-label="${tr("Пригласить", "Invite")}">+</button>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    </div>
+  `;
+}
+
+export function bindLobbyFriendsInvite(container, { code, mode, category = "" }) {
+  if (!container) return;
+  container.querySelectorAll("[data-invite-fid]").forEach((btn) => {
+    btn.onclick = async () => {
+      const fid = btn.dataset.inviteFid;
+      const fnick = btn.dataset.inviteNick || `ID ${fid}`;
+      btn.disabled = true;
+      btn.textContent = "✓";
+      try {
+        await sendLobbyInvite(fid, { code, mode, category });
+        showTopToast(`${tr("Игрок", "Player")} ${fnick} ${tr("приглашён!", "invited!")}`);
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = "+";
+        showTopToast(e.message, "crimson");
+      }
+    };
+  });
+}
+
+// ===== Avatar Picker Modal (Gallery + 10M + 10F) =====
+function openAvatarPickerModal(onPick) {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot) return;
+  let genderTab = state.draft?.gender === "female" ? "female" : "male";
+
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+
+  const draw = () => {
+    const list = genderTab === "female" ? FEMALE_AVATARS : MALE_AVATARS;
+    modal.innerHTML = `
+      <div class="modal-card" style="max-height:85vh;overflow-y:auto;">
+        <div style="font-size:19px;font-weight:800;color:var(--gold);margin-bottom:10px;text-align:center;">${tr("Выбор аватара", "Choose Avatar")}</div>
+        <label class="btn-gold" style="margin-bottom:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+          📷 ${tr("Выбрать фото из галереи", "Choose from Gallery")}
+          <input type="file" accept="image/*" id="av-gallery-input" style="display:none;" />
+        </label>
+        <div class="segmented" style="grid-template-columns:1fr 1fr;margin-bottom:12px;">
+          <button class="seg-btn ${genderTab === "male" ? "active" : ""}" id="av-tab-m">♂ ${tr("Мужские (10)", "Male (10)")}</button>
+          <button class="seg-btn ${genderTab === "female" ? "active" : ""}" id="av-tab-f">♀ ${tr("Женские (10)", "Female (10)")}</button>
+        </div>
+        <div class="avatar-picker-grid">
+          ${list
+            .map(
+              (fn) => `
+            <button class="avatar-pick-cell ${state.draft?.avatarType === "default" && state.draft?.avatarValue === fn ? "selected" : ""}" data-avfile="${fn}">
+              <img src="assets/avatars/${fn}" alt="" />
+            </button>
+          `
+            )
+            .join("")}
+        </div>
+        <button class="btn-outline" id="av-close" style="margin-top:12px;">${tr("Отмена", "Cancel")}</button>
+      </div>
+    `;
+    modal.querySelector("#av-tab-m").onclick = () => { genderTab = "male"; draw(); };
+    modal.querySelector("#av-tab-f").onclick = () => { genderTab = "female"; draw(); };
+    modal.querySelector("#av-close").onclick = () => modal.remove();
+    modal.querySelector("#av-gallery-input").onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressGalleryFile(file);
+        onPick("custom", dataUrl);
+        modal.remove();
+      } catch {
+        showTopToast(tr("Не удалось загрузить фото", "Failed to load image"), "crimson");
+      }
+    };
+    modal.querySelectorAll("[data-avfile]").forEach((btn) => {
+      btn.onclick = () => {
+        onPick("default", btn.dataset.avfile);
+        modal.remove();
+      };
+    });
+  };
+
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  overlayRoot.appendChild(modal);
+  draw();
+}
+
+// ===== Main Profile Screen Renderer =====
+export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
+  if (!isLoggedIn()) {
+    const tab = state.authTab;
+    appEl.innerHTML = `
+      <div class="screen">
+        <div class="topbar">
+          <button class="back-btn" id="prof-back">←</button>
+          <div>
+            <div class="topbar-sub">${tr("Аккаунт игрока", "Player Account")}</div>
+            <div class="topbar-title">${tr("Профиль", "Profile")}</div>
+          </div>
+        </div>
+
+        <div class="segmented" style="grid-template-columns:1fr 1fr;margin-bottom:14px;">
+          <button class="seg-btn ${tab === "login" ? "active" : ""}" id="auth-tab-login">${tr("Войти в аккаунт", "Sign In")}</button>
+          <button class="seg-btn ${tab === "register" ? "active" : ""}" id="auth-tab-reg">${tr("Создать аккаунт", "Create Account")}</button>
+        </div>
+
+        <div class="glass-card gold">
+          <div style="font-size:18px;font-weight:800;margin-bottom:10px;">
+            ${tab === "login" ? tr("Вход в аккаунт", "Sign In") : tab === "register" ? tr("Создание аккаунта", "Create Account") : tr("Восстановление пароля", "Recover Account")}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <input class="input" id="auth-nick" placeholder="${tr("Никнейм", "Nickname")}" maxlength="20" autocomplete="username" />
+            ${
+              tab === "recover"
+                ? `<input class="input" id="auth-code" placeholder="${tr("Код восстановления (RC-XXXX-XXXX)", "Recovery code (RC-XXXX-XXXX)")}" />
+                   <input class="input" type="password" id="auth-pass" placeholder="${tr("Новый пароль (от 4 символов)", "New password (min 4 chars)")}" />`
+                : `<input class="input" type="password" id="auth-pass" placeholder="${tr("Пароль (от 4 символов)", "Password (min 4 chars)")}" autocomplete="${tab === "login" ? "current-password" : "new-password"}" />`
+            }
+          </div>
+          ${state.authError ? `<div class="pool-error-hint" style="margin-top:10px;">${esc(state.authError)}</div>` : ""}
+          ${state.authSuccess ? `<div style="margin-top:10px;color:#4ade80;font-weight:700;font-size:13px;text-align:center;">${esc(state.authSuccess)}</div>` : ""}
+
+          <button class="btn-gold" id="auth-submit" style="margin-top:14px;" ${state.authLoading ? "disabled" : ""}>
+            ${state.authLoading ? tr("Подождите...", "Please wait...") : tab === "login" ? tr("Войти", "Sign In") : tab === "register" ? tr("Создать аккаунт", "Create Account") : tr("Сбросить пароль и войти", "Reset Password & Sign In")}
+          </button>
+
+          ${
+            tab !== "recover"
+              ? `<button class="btn-outline" id="auth-go-recover" style="margin-top:10px;font-size:13px;height:44px;">🔑 ${tr("Забыли пароль? Войти по коду восстановления", "Forgot password? Use recovery code")}</button>`
+              : `<button class="btn-outline" id="auth-back-login" style="margin-top:10px;font-size:13px;height:44px;">← ${tr("Вернуться ко входу", "Back to Sign In")}</button>`
+          }
+        </div>
+      </div>
+    `;
+
+    document.getElementById("prof-back").onclick = onBack;
+    document.getElementById("auth-tab-login").onclick = () => { state.authTab = "login"; state.authError = ""; renderProfileScreen(appEl, onBack, onAuthDone); };
+    document.getElementById("auth-tab-reg").onclick = () => { state.authTab = "register"; state.authError = ""; renderProfileScreen(appEl, onBack, onAuthDone); };
+    const recBtn = document.getElementById("auth-go-recover");
+    if (recBtn) recBtn.onclick = () => { state.authTab = "recover"; state.authError = ""; renderProfileScreen(appEl, onBack, onAuthDone); };
+    const blBtn = document.getElementById("auth-back-login");
+    if (blBtn) blBtn.onclick = () => { state.authTab = "login"; state.authError = ""; renderProfileScreen(appEl, onBack, onAuthDone); };
+
+    document.getElementById("auth-submit").onclick = async () => {
+      const nick = document.getElementById("auth-nick").value;
+      const pass = document.getElementById("auth-pass").value;
+      const codeEl = document.getElementById("auth-code");
+      state.authError = "";
+      state.authSuccess = "";
+      state.authLoading = true;
+      renderProfileScreen(appEl, onBack, onAuthDone);
+      try {
+        if (tab === "login") await loginAccount(nick, pass);
+        else if (tab === "register") await registerAccount(nick, pass);
+        else await recoverAccount(nick, codeEl ? codeEl.value : "", pass);
+        state.authLoading = false;
+        if (onAuthDone) onAuthDone();
+        else renderProfileScreen(appEl, onBack, onAuthDone);
+      } catch (e) {
+        state.authLoading = false;
+        state.authError = e.message || "Error";
+        renderProfileScreen(appEl, onBack, onAuthDone);
+      }
+    };
+    return;
+  }
+
+  // Logged-in Profile!
+  if (!state.draft) syncDraftFromUser();
+  const u = state.user;
+  const d = state.draft;
+  const fids = getFriendIds();
+  const reqs = state.incomingRequests;
+  const sub = state.profileSubView;
+
+  let bodyHtml = "";
+  if (sub === "friends") {
+    bodyHtml = `
+      <div class="glass-card gold">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div style="font-size:18px;font-weight:800;">👥 ${tr("Список друзей", "Friends List")} (${fids.length})</div>
+          <button class="chip" id="prof-sub-back">← ${tr("Назад", "Back")}</button>
+        </div>
+        ${
+          fids.length === 0
+            ? `<div style="color:var(--text-sec);text-align:center;padding:18px 0;">${tr("Пока нет друзей. Добавьте по ID!", "No friends yet. Add one by ID!")}</div>`
+            : `<div style="display:flex;flex-direction:column;gap:10px;">
+                ${fids
+                  .map((fid) => {
+                    const f = state.friendsData[fid] || { id: fid, nick: `ID ${fid}`, avatarType: "default", avatarValue: MALE_AVATARS[0] };
+                    return `
+                      <div class="row-between" style="padding:6px 0;border-bottom:1px solid var(--subtle-border);">
+                        <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" data-view-prof="${esc(f.id)}" data-view-nick="${esc(f.nick)}">
+                          <img src="${avatarImgSrc(f)}" class="profile-avatar-sm" alt="" />
+                          <div>
+                            <div style="font-weight:800;font-size:15px;">${esc(f.nick)}</div>
+                            <div style="font-size:11.5px;color:var(--text-muted);">ID: ${esc(f.id)}</div>
+                          </div>
+                        </div>
+                        <button class="chip" style="color:var(--crimson);border-color:rgba(229,57,53,0.45);" data-rm-friend="${esc(f.id)}">✕</button>
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>`
+        }
+      </div>
+    `;
+  } else if (sub === "add_friend") {
+    bodyHtml = `
+      <div class="glass-card gold">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div style="font-size:18px;font-weight:800;">➕ ${tr("Добавить друга по ID", "Add Friend by ID")}</div>
+          <button class="chip" id="prof-sub-back">← ${tr("Назад", "Back")}</button>
+        </div>
+        <div style="font-size:13px;color:var(--text-sec);margin-bottom:10px;">
+          ${tr("Ваш личный ID:", "Your Personal ID:")} <b style="color:var(--gold);">${esc(u.id)}</b>
+        </div>
+        <input class="input" id="add-friend-id-input" inputmode="numeric" placeholder="${tr("Введите ID игрока (например 482915)", "Enter player ID (e.g. 482915)")}" />
+        <div id="add-friend-status" style="margin-top:8px;font-size:13px;font-weight:700;"></div>
+        <button class="btn-friend-green" id="btn-send-friend-req" style="margin-top:12px;width:100%;">➕ ${tr("Отправить запрос в друзья", "Send Friend Request")}</button>
+      </div>
+    `;
+  } else if (sub === "requests") {
+    bodyHtml = `
+      <div class="glass-card gold">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div style="font-size:18px;font-weight:800;">🔔 ${tr("Запросы в друзья", "Friend Requests")} (${reqs.length})</div>
+          <button class="chip" id="prof-sub-back">← ${tr("Назад", "Back")}</button>
+        </div>
+        ${
+          reqs.length === 0
+            ? `<div style="color:var(--text-sec);text-align:center;padding:18px 0;">${tr("Входящих запросов пока нет", "No incoming friend requests")}</div>`
+            : `<div style="display:flex;flex-direction:column;gap:10px;">
+                ${reqs
+                  .map(
+                    (r) => `
+                  <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--subtle-border);">
+                    <div>
+                      <div style="font-weight:800;font-size:15px;">${esc(r.fromNick)}</div>
+                      <div style="font-size:11.5px;color:var(--text-muted);">ID: ${esc(r.fromId)}</div>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                      <button class="req-action-accept" data-acc-req="${esc(r.fromId)}" aria-label="${tr("Принять", "Accept")}">✓</button>
+                      <button class="req-action-decline" data-dec-req="${esc(r.fromId)}" aria-label="${tr("Отклонить", "Decline")}">✕</button>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>`
+        }
+      </div>
+    `;
+  } else {
+    bodyHtml = `
+      <div class="glass-card gold" style="text-align:center;">
+        <div style="position:relative;display:inline-block;cursor:pointer;" id="prof-avatar-trigger">
+          <img src="${avatarImgSrc(d)}" class="profile-avatar-lg" alt="${esc(d.nick)}" />
+          <div class="profile-avatar-edit-pill">📷</div>
+        </div>
+        <div style="margin-top:8px;">
+          <button class="chip" id="prof-copy-id">ID: ${esc(u.id)} 📋</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;text-align:left;">
+          <div>
+            <div style="font-size:12px;color:var(--text-sec);margin-bottom:4px;font-weight:700;">${tr("Никнейм (используется во всех режимах)", "Nickname (used in all modes)")}</div>
+            <input class="input" id="prof-nick-input" maxlength="20" value="${esc(d.nick)}" />
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-sec);margin-bottom:4px;font-weight:700;">${tr("День рождения", "Birthday")}</div>
+            <input class="input" type="date" id="prof-bday-input" value="${esc(d.birthday || "")}" />
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-sec);margin-bottom:6px;font-weight:700;">${tr("Пол", "Gender")}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="gender-btn ${d.gender === "male" ? "active-male" : ""}" id="prof-gender-m">♂ ${tr("Мужской", "Male")}</button>
+              <button class="gender-btn ${d.gender === "female" ? "active-female" : ""}" id="prof-gender-f">♀ ${tr("Женский", "Female")}</button>
+            </div>
+          </div>
+        </div>
+
+        ${state.saveMsg ? `<div style="margin-top:10px;color:#4ade80;font-weight:700;font-size:13px;">✓ ${esc(state.saveMsg)}</div>` : ""}
+        <button class="btn-save-green" id="prof-save-btn" style="margin-top:14px;width:100%;${state.draftDirty ? "" : "opacity:0.55;"}">
+          ✓ ${tr("Сохранить", "Save")}
+        </button>
+      </div>
+
+      <div class="glass-card" style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn-outline" id="prof-open-friends">👥 ${tr("Список друзей", "Friends List")} (${fids.length})</button>
+        <button class="btn-outline" id="prof-open-add">➕ ${tr("Добавить друга по ID", "Add Friend by ID")}</button>
+        <button class="btn-outline" id="prof-open-reqs" style="position:relative;">
+          🔔 ${tr("Запросы в друзья", "Friend Requests")} (${reqs.length})
+          ${reqs.length > 0 ? `<span class="red-count-badge" style="margin-left:8px;">${reqs.length}</span>` : ""}
+        </button>
+      </div>
+
+      <button class="btn-outline crimson" id="prof-logout" style="margin-top:4px;">${tr("Выйти из аккаунта", "Sign Out")}</button>
+    `;
+  }
+
+  appEl.innerHTML = `
+    <div class="screen">
+      <div class="topbar">
+        <button class="back-btn" id="prof-back">←</button>
+        <div>
+          <div class="topbar-sub">ID: ${esc(u.id)}</div>
+          <div class="topbar-title">${tr("Профиль", "Profile")}</div>
+        </div>
+      </div>
+      ${bodyHtml}
+    </div>
+  `;
+
+  document.getElementById("prof-back").onclick = () => {
+    if (state.profileSubView !== "main") {
+      state.profileSubView = "main";
+      renderProfileScreen(appEl, onBack, onAuthDone);
+    } else {
+      onBack();
+    }
+  };
+
+  const subBack = document.getElementById("prof-sub-back");
+  if (subBack) {
+    subBack.onclick = () => {
+      state.profileSubView = "main";
+      renderProfileScreen(appEl, onBack, onAuthDone);
+    };
+  }
+
+  if (sub === "main") {
+    document.getElementById("prof-avatar-trigger").onclick = () => {
+      openAvatarPickerModal((type, val) => {
+        state.draft.avatarType = type;
+        state.draft.avatarValue = val;
+        state.draftDirty = true;
+        state.saveMsg = "";
+        renderProfileScreen(appEl, onBack, onAuthDone);
+      });
+    };
+    document.getElementById("prof-copy-id").onclick = async () => {
+      try { await navigator.clipboard.writeText(String(u.id)); } catch {}
+      showTopToast(`ID ${u.id} ${tr("скопирован!", "copied!")}`);
+    };
+    document.getElementById("prof-nick-input").oninput = (e) => {
+      state.draft.nick = e.target.value;
+      state.draftDirty = true;
+      state.saveMsg = "";
+      const sb = document.getElementById("prof-save-btn");
+      if (sb) sb.style.opacity = "1";
+    };
+    document.getElementById("prof-bday-input").onchange = (e) => {
+      state.draft.birthday = e.target.value;
+      state.draftDirty = true;
+      state.saveMsg = "";
+      const sb = document.getElementById("prof-save-btn");
+      if (sb) sb.style.opacity = "1";
+    };
+    document.getElementById("prof-gender-m").onclick = () => {
+      state.draft.gender = "male";
+      state.draftDirty = true;
+      state.saveMsg = "";
+      renderProfileScreen(appEl, onBack, onAuthDone);
+    };
+    document.getElementById("prof-gender-f").onclick = () => {
+      state.draft.gender = "female";
+      state.draftDirty = true;
+      state.saveMsg = "";
+      renderProfileScreen(appEl, onBack, onAuthDone);
+    };
+    document.getElementById("prof-save-btn").onclick = async () => {
+      try {
+        await saveProfileDraft();
+        renderProfileScreen(appEl, onBack, onAuthDone);
+      } catch (e) {
+        showTopToast(e.message, "crimson");
+      }
+    };
+    document.getElementById("prof-open-friends").onclick = async () => {
+      await refreshFriendsProfiles();
+      state.profileSubView = "friends";
+      renderProfileScreen(appEl, onBack, onAuthDone);
+    };
+    document.getElementById("prof-open-add").onclick = () => {
+      state.profileSubView = "add_friend";
+      renderProfileScreen(appEl, onBack, onAuthDone);
+    };
+    document.getElementById("prof-open-reqs").onclick = async () => {
+      await pollUserSocial(false);
+      state.profileSubView = "requests";
+      renderProfileScreen(appEl, onBack, onAuthDone);
+    };
+    document.getElementById("prof-logout").onclick = () => {
+      logoutAccount();
+      renderProfileScreen(appEl, onBack, onAuthDone);
+    };
+  } else if (sub === "friends") {
+    appEl.querySelectorAll("[data-view-prof]").forEach((el) => {
+      el.onclick = () => openPublicProfileModal(el.dataset.viewProf, el.dataset.viewNick);
+    });
+    appEl.querySelectorAll("[data-rm-friend]").forEach((btn) => {
+      btn.onclick = async () => {
+        await removeFriend(btn.dataset.rmFriend);
+        renderProfileScreen(appEl, onBack, onAuthDone);
+      };
+    });
+  } else if (sub === "add_friend") {
+    document.getElementById("btn-send-friend-req").onclick = async () => {
+      const val = document.getElementById("add-friend-id-input").value;
+      const stEl = document.getElementById("add-friend-status");
+      try {
+        const nick = await sendFriendRequestById(val);
+        if (stEl) { stEl.style.color = "#4ade80"; stEl.textContent = `✓ ${tr("Запрос отправлен игроку", "Request sent to")} ${nick}!`; }
+        document.getElementById("add-friend-id-input").value = "";
+      } catch (e) {
+        if (stEl) { stEl.style.color = "#ff8a80"; stEl.textContent = e.message; }
+      }
+    };
+  } else if (sub === "requests") {
+    appEl.querySelectorAll("[data-acc-req]").forEach((btn) => {
+      btn.onclick = async () => {
+        await acceptFriendRequest(btn.dataset.accReq);
+        showTopToast(tr("Добавлен в друзья!", "Friend added!"));
+        renderProfileScreen(appEl, onBack, onAuthDone);
+      };
+    });
+    appEl.querySelectorAll("[data-dec-req]").forEach((btn) => {
+      btn.onclick = async () => {
+        await declineFriendRequest(btn.dataset.decReq);
+        renderProfileScreen(appEl, onBack, onAuthDone);
+      };
+    });
+  }
+}

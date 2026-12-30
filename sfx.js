@@ -1,5 +1,5 @@
 // Web Audio API procedural SFX + Modular New Year festive audio
-import { isNewYearEnabled, isNewYearMusicEnabled } from "./newyear.js?v=63";
+import { isNewYearEnabled, isNewYearMusicEnabled } from "./newyear.js?v=64";
 
 let ctx = null;
 let sfxEnabled = (() => {
@@ -13,6 +13,7 @@ const nyClipUrls = {
   start: "assets/sfx/ny_start.m4a",
   victory: "assets/sfx/ny_victory.m4a",
   defeat: "assets/sfx/ny_defeat.m4a",
+  ura: "assets/sfx/ny_ura.m4a",
 };
 
 function playNyClip(kind, volume = 0.92, fallbackFn = null) {
@@ -320,6 +321,11 @@ export function playVictory() {
     return;
   }
   playClassicVictory();
+}
+
+export function playNewYearUra() {
+  if (!sfxEnabled) return;
+  playNyClip("ura", 1.0, playClassicVictory);
 }
 
 export function playDefeat() {
