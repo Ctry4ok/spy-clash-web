@@ -1,6 +1,6 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=67";
+import { tr } from "./i18n.js?v=68";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -9,7 +9,7 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordBunkerResult,
-} from "./profile.js?v=67";
+} from "./profile.js?v=68";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -65,7 +65,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=67");
+  const res = await fetch("assets/bunker_cards.json?v=68");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -396,7 +396,12 @@ export async function bunkerCreateRoom() {
       turnOrder: [],
       turnIndex: 0,
       activeEffects: [],
+      nominees: [],
+      voteQueue: [],
+      voteTurnIndex: 0,
       votes: {},
+      lastVoteTally: {},
+      exiledPlayerId: "",
       tieCandidates: [],
       banner: "",
       reproductionCheckPassed: true,
@@ -594,25 +599,37 @@ async function bunkerRevealMyCard(slot) {
 
 async function bunkerNextTurn() {
   const r = bunkerState.room;
-  if (!r || r.moderatorId !== bunkerState.myPlayerId || r.phase !== "TURNS") return;
+  const meId = bunkerState.myPlayerId;
+  if (!r || r.phase !== "TURNS") return;
   const curId = (r.turnOrder || [])[r.turnIndex];
+  if (curId !== meId) return;
   const curPlayer = curId ? r.players?.[curId] : null;
-  if (curPlayer && curPlayer.alive && !curPlayer.revealedThisRound) return;
+  if (!curPlayer || !curPlayer.alive || !curPlayer.revealedThisRound) return;
   const nextIdx = (r.turnIndex || 0) + 1;
   if (nextIdx < (r.turnOrder || []).length) {
     await putBunkerRoom({ ...r, turnIndex: nextIdx });
     return;
   }
   // Все игроки высказались в этом раунде!
-  const aliveCount = Object.values(r.players || {}).filter((p) => !p.isSpectatorMod && p.alive).length;
+  const aliveList = Object.values(r.players || {}).filter((p) => !p.isSpectatorMod && p.alive);
+  const aliveCount = aliveList.length;
   const cancelFx = (r.activeEffects || []).some((e) => e.effectKey === "cancel_vote");
-  if (r.exilesThisRound > 0 && !cancelFx && aliveCount > r.seatsInBunker) {
+  const mustVoteFinal = r.roundNumber >= r.maxRounds && aliveCount > r.seatsInBunker;
+  const plannedExiles = mustVoteFinal ? Math.max(r.exilesThisRound || 0, aliveCount - r.seatsInBunker) : (r.exilesThisRound || 0);
+  if (plannedExiles > 0 && (!cancelFx || mustVoteFinal) && aliveCount > r.seatsInBunker) {
+    const queue = aliveList.filter((p) => canPlayerVoteNow(r, p)).map((p) => p.id);
     await putBunkerRoom({
       ...r,
-      phase: "VOTING",
+      phase: "NOMINATION",
+      exilesThisRound: plannedExiles,
+      nominees: [],
+      voteQueue: queue,
+      voteTurnIndex: 0,
       votes: {},
+      lastVoteTally: {},
+      exiledPlayerId: "",
       tieCandidates: [],
-      banner: `Голосование! Выберите, кто покинет очередь в бункер (изгнаний в раунде: ${r.exilesThisRound - r.exilesDoneThisRound}).`,
+      banner: `Выставление на голосование! Игроки по очереди называют кандидатов на изгнание.`,
     });
   } else {
     await advanceToNextRoundOrFinale(r);
@@ -621,13 +638,12 @@ async function bunkerNextTurn() {
 
 async function advanceToNextRoundOrFinale(r) {
   const alivePlayers = Object.values(r.players || {}).filter((p) => !p.isSpectatorMod && p.alive);
-  if (alivePlayers.length <= r.seatsInBunker || r.roundNumber >= r.maxRounds) {
+  if (alivePlayers.length <= r.seatsInBunker) {
     // Финал! Проверяем условие продолжения рода, если включено
     let repro = { passed: true, msg: "" };
     if (r.reproductionMode) {
       repro = checkReproduction(alivePlayers);
     }
-    // Открываем все оставшиеся карты у выживших для финального разбора
     const finalPlayers = {};
     Object.entries(r.players || {}).forEach(([id, p]) => {
       if (!p.isSpectatorMod && p.alive) {
@@ -659,6 +675,26 @@ async function advanceToNextRoundOrFinale(r) {
     return;
   }
 
+  // Если уже последний раунд, но в живых больше мест в бункере - обязательно проводим финальное голосование!
+  if (r.roundNumber >= r.maxRounds) {
+    const queue = alivePlayers.filter((p) => canPlayerVoteNow(r, p)).map((p) => p.id);
+    await putBunkerRoom({
+      ...r,
+      phase: "NOMINATION",
+      exilesThisRound: alivePlayers.length - r.seatsInBunker,
+      exilesDoneThisRound: 0,
+      nominees: [],
+      voteQueue: queue,
+      voteTurnIndex: 0,
+      votes: {},
+      lastVoteTally: {},
+      exiledPlayerId: "",
+      tieCandidates: [],
+      banner: `Финальное голосование! Нужно оставить ровно ${r.seatsInBunker} мест(а) в бункере.`,
+    });
+    return;
+  }
+
   const nextRound = r.roundNumber + 1;
   const totalPlaying = Object.values(r.players || {}).filter((p) => !p.isSpectatorMod).length;
   const sched = exilesScheduleFor(totalPlaying, r.seatsInBunker);
@@ -669,7 +705,12 @@ async function advanceToNextRoundOrFinale(r) {
     exilesThisRound: sched[nextRound - 1] || 0,
     exilesDoneThisRound: 0,
     activeEffects: [],
+    nominees: [],
+    voteQueue: [],
+    voteTurnIndex: 0,
     votes: {},
+    lastVoteTally: {},
+    exiledPlayerId: "",
     tieCandidates: [],
     banner: `Раунд ${nextRound}: ведущий открывает следующую карту Бункера!`,
   });
@@ -700,41 +741,70 @@ function voteWeightFor(room, player) {
   return w;
 }
 
+async function bunkerSubmitNomination(targetId) {
+  const r = bunkerState.room;
+  const me = r?.players?.[bunkerState.myPlayerId];
+  if (!r || !me || r.phase !== "NOMINATION") return;
+  if ((r.voteQueue || [])[r.voteTurnIndex] !== me.id) return;
+  const nextNominees = targetId && !(r.nominees || []).includes(targetId) ? [...(r.nominees || []), targetId] : [...(r.nominees || [])];
+  const nextIdx = (r.voteTurnIndex || 0) + 1;
+  if (nextIdx < (r.voteQueue || []).length) {
+    await putBunkerRoom({ ...r, nominees: nextNominees, voteTurnIndex: nextIdx });
+    return;
+  }
+  const immuneIds = new Set((r.activeEffects || []).filter((e) => e.effectKey === "immunity").map((e) => e.actorId));
+  const finalNominees = nextNominees.length
+    ? nextNominees
+    : Object.values(r.players || {}).filter((p) => !p.isSpectatorMod && p.alive && !immuneIds.has(p.id)).map((p) => p.id);
+  await putBunkerRoom({
+    ...r,
+    phase: "VOTING",
+    nominees: finalNominees,
+    voteTurnIndex: 0,
+    votes: {},
+    lastVoteTally: {},
+    banner: "Голосование по очереди! Выберите, кто покинет очередь в бункер.",
+  });
+}
+
 async function bunkerCastVote(targetId) {
   const r = bunkerState.room;
   const me = r?.players?.[bunkerState.myPlayerId];
   if (!r || !me || r.phase !== "VOTING") return;
+  if ((r.voteQueue || [])[r.voteTurnIndex] !== me.id) return;
   if (!canPlayerVoteNow(r, me)) return;
-  if ((r.votes || {})[me.id]) return;
   const nextVotes = { ...(r.votes || {}), [me.id]: targetId };
-  const eligible = Object.values(r.players || {}).filter((p) => canPlayerVoteNow(r, p));
-  const updated = { ...r, votes: nextVotes };
-  if (Object.keys(nextVotes).length >= eligible.length) {
+  const nextIdx = (r.voteTurnIndex || 0) + 1;
+  const updated = { ...r, votes: nextVotes, voteTurnIndex: nextIdx };
+  if (nextIdx >= (r.voteQueue || []).length) {
     await resolveBunkerVotes(updated);
   } else {
     await putBunkerRoom(updated);
   }
 }
 
-async function resolveBunkerVotes(r) {
+function computeLiveVoteCounts(r) {
   const fx = r.activeEffects || [];
   const immuneIds = new Set(fx.filter((e) => e.effectKey === "immunity").map((e) => e.actorId));
   const retaliators = new Set(fx.filter((e) => e.effectKey === "retaliation").map((e) => e.actorId));
   const counts = {};
-
+  (r.nominees || []).forEach((id) => { counts[id] = 0; });
   Object.entries(r.votes || {}).forEach(([voterId, targetId]) => {
     const voter = r.players?.[voterId];
-    if (!voter || !canPlayerVoteNow(r, voter)) return;
-    if (immuneIds.has(targetId)) return;
+    if (!voter || !canPlayerVoteNow(r, voter) || immuneIds.has(targetId)) return;
     const w = voteWeightFor(r, voter);
     counts[targetId] = (counts[targetId] || 0) + w;
-    // Ответный удар!
     if (retaliators.has(targetId) && !immuneIds.has(voterId)) {
       counts[voterId] = (counts[voterId] || 0) + 1;
     }
   });
+  return counts;
+}
 
-  const entries = Object.entries(counts);
+async function resolveBunkerVotes(r) {
+  const fx = r.activeEffects || [];
+  const counts = computeLiveVoteCounts(r);
+  const entries = Object.entries(counts).filter(([, v]) => v > 0);
   if (!entries.length) {
     await advanceToNextRoundOrFinale(r);
     return;
@@ -743,9 +813,9 @@ async function resolveBunkerVotes(r) {
   const leaders = entries.filter(([, v]) => v === maxV).map(([id]) => id);
 
   if (leaders.length > 1) {
-    const tieSurvives = fx.some((e) => e.effectKey === "tie_survives");
+    const tieSurvives = fx.some((e) => e.effectKey === "tie_survives") && r.roundNumber < r.maxRounds;
     if (tieSurvives) {
-      await advanceToNextRoundOrFinale({ ...r, banner: "Ничья + карта «Тихий час» - никто не выбывает!" });
+      await advanceToNextRoundOrFinale({ ...r, lastVoteTally: counts, banner: "Ничья + карта «Тихий час» - никто не выбывает!" });
       return;
     }
     const names = leaders.map((id) => r.players?.[id]?.name || "?").join(", ");
@@ -753,7 +823,8 @@ async function resolveBunkerVotes(r) {
       ...r,
       phase: "VOTE_TIE",
       tieCandidates: leaders,
-      banner: `Ничья по голосам (${names} - по ${maxV}). Ведущий может запустить переголосование или пропустить.`,
+      lastVoteTally: counts,
+      banner: `Ничья по голосам (${names} - по 👍 ${maxV}). Ведущий запускает переголосование.`,
     });
     return;
   }
@@ -762,27 +833,58 @@ async function resolveBunkerVotes(r) {
   const exiled = r.players[exiledId];
   const nextPlayers = {
     ...r.players,
-    [exiledId]: {
-      ...exiled,
-      alive: false,
-      cards: (exiled.cards || []).map((c) => ({ ...c, revealed: true })),
-    },
+    [exiledId]: { ...exiled, alive: false },
   };
   const exDone = (r.exilesDoneThisRound || 0) + 1;
-  const aliveLeft = Object.values(nextPlayers).filter((p) => !p.isSpectatorMod && p.alive).length;
+  await putBunkerRoom({
+    ...r,
+    phase: "EXILE_CHOICE",
+    players: nextPlayers,
+    exilesDoneThisRound: exDone,
+    exiledPlayerId: exiledId,
+    lastVoteTally: counts,
+    votes: {},
+    tieCandidates: [],
+    banner: `❌ По итогам голосования изгнан(а) ${exiled.name} (👍 ${maxV})!`,
+  });
+}
+
+async function bunkerRespondExileReveal(showCards) {
+  const r = bunkerState.room;
+  const meId = bunkerState.myPlayerId;
+  if (!r || r.phase !== "EXILE_CHOICE") return;
+  if (meId !== r.exiledPlayerId && meId !== r.moderatorId) return;
+  const exiled = r.players?.[r.exiledPlayerId];
+  let nextPlayers = { ...(r.players || {}) };
+  if (showCards && exiled) {
+    nextPlayers[exiled.id] = {
+      ...exiled,
+      cards: (exiled.cards || []).map((c) => ({ ...c, revealed: true })),
+    };
+  }
+  const aliveList = Object.values(nextPlayers).filter((p) => !p.isSpectatorMod && p.alive);
   const nextRoom = {
     ...r,
     players: nextPlayers,
-    exilesDoneThisRound: exDone,
-    votes: {},
-    tieCandidates: [],
-    banner: `❌ Игрок ${exiled.name} изгнан из очереди в бункер (${maxV} гол.)!`,
+    exiledPlayerId: "",
+    banner: showCards
+      ? `👁 ${exiled?.name || "Игрок"} открыл(а) все оставшиеся карты!`
+      : `🔒 ${exiled?.name || "Игрок"} оставил(а) карты закрытыми.`,
   };
-
-  if (aliveLeft <= r.seatsInBunker) {
+  if (aliveList.length <= r.seatsInBunker) {
     await advanceToNextRoundOrFinale(nextRoom);
-  } else if (exDone < r.exilesThisRound) {
-    await putBunkerRoom({ ...nextRoom, phase: "VOTING" });
+  } else if (r.exilesDoneThisRound < r.exilesThisRound) {
+    const queue = aliveList.filter((p) => canPlayerVoteNow(nextRoom, p)).map((p) => p.id);
+    await putBunkerRoom({
+      ...nextRoom,
+      phase: "NOMINATION",
+      nominees: [],
+      voteQueue: queue,
+      voteTurnIndex: 0,
+      votes: {},
+      lastVoteTally: {},
+      banner: "Следующее изгнание в этом раунде! Игроки выставляют кандидатов.",
+    });
   } else {
     await advanceToNextRoundOrFinale(nextRoom);
   }
@@ -1323,7 +1425,13 @@ export function renderBunkerRoom(appEl) {
       </div>
     `;
 
-    document.getElementById("bk-leave").onclick = async () => { await bunkerLeaveRoom(); deps?.setRoute?.("bunker_hub"); deps?.render?.(); };
+    document.getElementById("bk-leave").onclick = () => {
+      deps?.showExitConfirmModal?.(async () => {
+        await bunkerLeaveRoom();
+        deps?.setRoute?.("bunker_hub");
+        deps?.render?.();
+      });
+    };
     document.getElementById("bk-copy-code").onclick = async () => {
       try { await navigator.clipboard.writeText(r.code); } catch {}
       bunkerState.copiedCode = true;
@@ -1406,62 +1514,140 @@ export function renderBunkerRoom(appEl) {
     `;
   };
 
+  const renderVoteTallyHtml = (countsMap) => {
+    const rows = Object.entries(countsMap || {}).sort((a, b) => b[1] - a[1]);
+    if (!rows.length) return "";
+    return `
+      <div style="display:flex;flex-direction:column;gap:5px;margin:8px 0;">
+        ${rows
+          .map(([id, cnt]) => {
+            const nm = r.players?.[id]?.name || "?";
+            return `
+              <div class="row-between" style="padding:6px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid var(--subtle-border);">
+                <span style="font-weight:700;font-size:13px;">${esc(nm)}</span>
+                <span style="font-weight:900;color:var(--gold);font-size:13.5px;">👍 ${cnt}</span>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+  };
+
   // Центральная зона действий
   let actionPanelHtml = "";
   if (r.phase === "BUNKER_REVEAL") {
     actionPanelHtml = isMod
-      ? `<button class="btn-gold" id="bk-open-round-card">🏛️ Открыть карту Бункера #${r.roundNumber} и начать раунд</button>`
-      : `<div style="text-align:center;color:var(--gold);font-weight:700;font-size:13.5px;">Ведущий открывает карту Бункера #${r.roundNumber}...</div>`;
+      ? `<button class="btn-gold" id="bk-open-round-card">🏛️ Посмотреть карту Бункера #${r.roundNumber} и открыть всем</button>`
+      : `<div style="text-align:center;color:var(--gold);font-weight:700;font-size:13.5px;">Ведущий изучает и открывает карту Бункера #${r.roundNumber}...</div>`;
   } else if (r.phase === "TURNS") {
-    const curRevealed = Boolean(activeTurnPlayer?.revealedThisRound);
+    const myRevealed = Boolean(me?.revealedThisRound);
     actionPanelHtml = `
       <div style="text-align:center;font-size:13.5px;color:var(--text-sec);">
         Сейчас ходит: <b style="color:var(--gold);">${esc(activeTurnPlayer?.name || "?")}</b>
-        ${isMyTurn && !me?.revealedThisRound ? `<div style="color:#4ade80;font-weight:800;margin-top:4px;">${r.roundNumber === 1 ? "Нажми на карту «Профессия» в руке, чтобы открыть её!" : "Нажми на 1 закрытую карту в руке, чтобы открыть её!"}</div>` : ""}
+        ${isMyTurn && !myRevealed ? `<div style="color:#4ade80;font-weight:800;margin-top:4px;">${r.roundNumber === 1 ? "Нажми на карту «Профессия» в руке, чтобы открыть её!" : "Нажми на 1 закрытую карту в руке, чтобы открыть её!"}</div>` : ""}
       </div>
       ${
-        isMod
-          ? `<button class="${curRevealed ? "btn-gold" : "btn-friend-gray"}" id="bk-next-turn" ${curRevealed ? "" : "disabled"} style="margin-top:10px;width:100%;">
-              ${curRevealed ? `▶ Следующий игрок (${(r.turnIndex || 0) + 1}/${(r.turnOrder || []).length})` : `⏳ Ждём, пока ${esc(activeTurnPlayer?.name || "игрок")} откроет карту`}
+        isMyTurn
+          ? `<button class="${myRevealed ? "btn-gold" : "btn-friend-gray"}" id="bk-next-turn" ${myRevealed ? "" : "disabled"} style="margin-top:10px;width:100%;">
+              ${myRevealed ? `▶ Следующий игрок (${(r.turnIndex || 0) + 1}/${(r.turnOrder || []).length})` : "⏳ Сначала откройте карту из руки"}
             </button>`
           : ""
       }
     `;
-  } else if (r.phase === "VOTING") {
-    const canVote = canPlayerVoteNow(r, me);
-    const alreadyVoted = Boolean(me && (r.votes || {})[me.id]);
+  } else if (r.phase === "NOMINATION") {
+    const nomTurnId = (r.voteQueue || [])[r.voteTurnIndex];
+    const nomTurnPlayer = nomTurnId ? r.players?.[nomTurnId] : null;
+    const isMyNomTurn = Boolean(me && nomTurnId === me.id);
     const immuneIds = new Set((r.activeEffects || []).filter((e) => e.effectKey === "immunity").map((e) => e.actorId));
-    const candidates = (r.tieCandidates && r.tieCandidates.length ? r.tieCandidates : aliveList.map((p) => p.id))
-      .map((id) => r.players?.[id])
-      .filter((p) => p && p.alive);
-    const eligibleCount = aliveList.filter((p) => canPlayerVoteNow(r, p)).length;
+    const curNomNames = (r.nominees || []).map((id) => r.players?.[id]?.name || "?");
     actionPanelHtml = `
       <div style="text-align:center;margin-bottom:8px;">
-        <span class="pill crimson">🗳 ГОЛОСОВАНИЕ (${Object.keys(r.votes || {}).length}/${eligibleCount})</span>
+        <span class="pill" style="color:var(--gold);border-color:var(--gold);">📢 ВЫСТАВЛЕНИЕ (${(r.voteTurnIndex || 0) + 1}/${(r.voteQueue || []).length})</span>
+        <div style="font-size:13px;color:var(--text-sec);margin-top:6px;">
+          Выставляет: <b style="color:var(--gold);">${esc(nomTurnPlayer?.name || "?")}</b>
+        </div>
+        ${curNomNames.length ? `<div style="font-size:12px;color:#ff8a80;margin-top:4px;">На голосовании: ${esc(curNomNames.join(", "))}</div>` : ""}
       </div>
       ${
-        !canVote
-          ? `<div style="text-align:center;color:var(--text-muted);font-size:13px;">${!me?.alive ? "Вы изгнаны и не можете голосовать." : "Вы не можете голосовать в этом раунде из-за Особого условия."}</div>`
-          : alreadyVoted
-            ? `<div style="text-align:center;color:#4ade80;font-weight:700;font-size:13.5px;">✓ Ваш голос учтён! Ждём остальных...</div>`
-            : `<div style="display:flex;flex-direction:column;gap:7px;">
-                ${candidates
-                  .map((c) => {
-                    const imm = immuneIds.has(c.id);
-                    return `<button class="btn-outline" data-bk-vote="${esc(c.id)}" ${imm ? "disabled" : ""} style="height:42px;font-size:13.5px;">${imm ? "🛡️ " : ""}${esc(c.name)}${imm ? " (Иммунитет)" : ""}</button>`;
-                  })
-                  .join("")}
-              </div>`
+        isMyNomTurn
+          ? `<div style="display:flex;flex-direction:column;gap:7px;">
+              ${aliveList
+                .map((c) => {
+                  const imm = immuneIds.has(c.id);
+                  const alreadyNom = (r.nominees || []).includes(c.id);
+                  return `<button class="btn-outline" data-bk-nom="${esc(c.id)}" ${imm ? "disabled" : ""} style="height:40px;font-size:13px;">${imm ? "🛡️ " : alreadyNom ? "✓ " : ""}${esc(c.name)}${imm ? " (Иммунитет)" : ""}</button>`;
+                })
+                .join("")}
+              <button class="btn-outline" data-bk-nom="" style="height:40px;font-size:13px;color:var(--text-sec);">Пропустить выставление</button>
+            </div>`
+          : ""
       }
-      ${isMod ? `<button class="btn-gold" id="bk-force-vote" style="margin-top:10px;">Подвести итог голосования</button>` : ""}
+    `;
+  } else if (r.phase === "VOTING") {
+    const vTurnId = (r.voteQueue || [])[r.voteTurnIndex];
+    const vTurnPlayer = vTurnId ? r.players?.[vTurnId] : null;
+    const isMyVoteTurn = Boolean(me && vTurnId === me.id);
+    const immuneIds = new Set((r.activeEffects || []).filter((e) => e.effectKey === "immunity").map((e) => e.actorId));
+    const liveCounts = computeLiveVoteCounts(r);
+    const candidates = (r.tieCandidates && r.tieCandidates.length ? r.tieCandidates : (r.nominees && r.nominees.length ? r.nominees : aliveList.map((p) => p.id)))
+      .map((id) => r.players?.[id])
+      .filter((p) => p && p.alive);
+    actionPanelHtml = `
+      <div style="text-align:center;margin-bottom:6px;">
+        <span class="pill crimson">🗳 ГОЛОСОВАНИЕ (${Object.keys(r.votes || {}).length}/${(r.voteQueue || []).length})</span>
+        <div style="font-size:13px;color:var(--text-sec);margin-top:5px;">
+          Голосует: <b style="color:var(--gold);">${esc(vTurnPlayer?.name || "?")}</b>
+        </div>
+      </div>
+      ${renderVoteTallyHtml(liveCounts)}
+      ${
+        isMyVoteTurn
+          ? `<div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;">
+              ${candidates
+                .map((c) => {
+                  const imm = immuneIds.has(c.id);
+                  return `<button class="btn-outline" data-bk-vote="${esc(c.id)}" ${imm ? "disabled" : ""} style="height:42px;font-size:13.5px;">👍 Проголосовать против ${esc(c.name)}</button>`;
+                })
+                .join("")}
+            </div>`
+          : `<div style="text-align:center;color:var(--text-muted);font-size:12.5px;margin-top:6px;">${!me?.alive ? "Вы изгнаны и не можете голосовать." : "Ждём хода текущего голосующего..."}</div>`
+      }
+      ${isMod ? `<button class="btn-gold" id="bk-force-vote" style="margin-top:10px;">Подвести итог сейчас</button>` : ""}
     `;
   } else if (r.phase === "VOTE_TIE") {
-    actionPanelHtml = isMod
-      ? `
-        <button class="btn-gold" id="bk-revote">🔄 Запустить переголосование</button>
-        <button class="btn-outline" id="bk-skip-tie" style="margin-top:8px;">Пропустить и перейти к след. раунду</button>
-      `
-      : `<div style="text-align:center;color:var(--gold);font-size:13px;">Ведущий решает: переголосование или пропуск...</div>`;
+    const mustExileNow = r.roundNumber >= r.maxRounds && aliveList.length > r.seatsInBunker;
+    actionPanelHtml = `
+      ${renderVoteTallyHtml(r.lastVoteTally)}
+      ${
+        isMod
+          ? `
+            <button class="btn-gold" id="bk-revote">🔄 Запустить переголосование</button>
+            ${!mustExileNow ? `<button class="btn-outline" id="bk-skip-tie" style="margin-top:8px;">Пропустить и перейти к след. раунду</button>` : ""}
+          `
+          : `<div style="text-align:center;color:var(--gold);font-size:13px;">Ведущий запускает переголосование...</div>`
+      }
+    `;
+  } else if (r.phase === "EXILE_CHOICE") {
+    const exiledP = r.players?.[r.exiledPlayerId];
+    const isExiledMe = Boolean(me && me.id === r.exiledPlayerId);
+    actionPanelHtml = `
+      <div style="text-align:center;margin-bottom:6px;">
+        <span class="pill crimson">❌ ИЗГНАН(А): ${esc(exiledP?.name || "?")}</span>
+      </div>
+      ${renderVoteTallyHtml(r.lastVoteTally)}
+      ${
+        isExiledMe || isMod
+          ? `<div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+              <div style="text-align:center;font-size:13px;color:var(--gold);font-weight:700;">
+                ${isExiledMe ? "Показать ваши оставшиеся карты всем игрокам?" : `Ожидаем выбор ${esc(exiledP?.name || "игрока")} (или решите за него):`}
+              </div>
+              <button class="btn-gold" id="bk-exile-show">👁 Показать остальные карты</button>
+              <button class="btn-outline" id="bk-exile-hide">🔒 Оставить карты скрытыми</button>
+            </div>`
+          : `<div style="text-align:center;color:var(--text-sec);font-size:13px;margin-top:8px;">${esc(exiledP?.name || "Игрок")} решает, показывать ли свои остальные карты...</div>`
+      }
+    `;
   } else if (r.phase === "FINALE_CHECK") {
     actionPanelHtml = `
       <div style="text-align:center;">
@@ -1658,6 +1844,24 @@ export function renderBunkerRoom(appEl) {
     };
   }
 
+  const openModBunkerCardPreview = () => {
+    const bc = (r.bunkerCards || [])[currentRoundCardIdx];
+    if (!bc) return;
+    const col = bc.kind === "good" ? "#4ade80" : "#f87171";
+    const sub = bc.kind === "good" ? `БУНКЕР #${r.roundNumber} • ПЛЮС` : `БУНКЕР #${r.roundNumber} • ПРОБЛЕМА`;
+    const publish = () => { hideFullCardPreview(); bunkerOpenRoundCard(); };
+    showFullCardPreview(
+      bc,
+      col,
+      sub,
+      `<button class="btn-gold" id="bk-mod-publish-fac" style="margin-top:14px;">📢 Открыть всем и начать раунд</button>`,
+      (ov) => {
+        ov.onclick = (e) => { if (e.target === ov) publish(); };
+        ov.querySelector("#bk-mod-publish-fac").onclick = publish;
+      }
+    );
+  };
+
   // Клик по картам Бункера на столе
   appEl.querySelectorAll("[data-fac-idx]").forEach((el) => {
     el.onclick = () => {
@@ -1665,7 +1869,7 @@ export function renderBunkerRoom(appEl) {
       const bc = (r.bunkerCards || [])[idx];
       if (!bc) return;
       if (r.phase === "BUNKER_REVEAL" && idx === currentRoundCardIdx && !bc.revealed && isMod) {
-        bunkerOpenRoundCard();
+        openModBunkerCardPreview();
         return;
       }
       if (bc.revealed) {
@@ -1684,20 +1888,32 @@ export function renderBunkerRoom(appEl) {
     };
   });
 
-  // Кнопки ведущего и голосования
+  // Кнопки ведущего, ходов и голосования
   const openCardBtn = document.getElementById("bk-open-round-card");
-  if (openCardBtn) openCardBtn.onclick = () => bunkerOpenRoundCard();
+  if (openCardBtn) openCardBtn.onclick = () => openModBunkerCardPreview();
   const nextTurnBtn = document.getElementById("bk-next-turn");
   if (nextTurnBtn) nextTurnBtn.onclick = () => bunkerNextTurn();
+  appEl.querySelectorAll("[data-bk-nom]").forEach((btn) => {
+    btn.onclick = () => bunkerSubmitNomination(btn.dataset.bkNom || null);
+  });
   appEl.querySelectorAll("[data-bk-vote]").forEach((btn) => {
     btn.onclick = () => bunkerCastVote(btn.dataset.bkVote);
   });
   const forceVoteBtn = document.getElementById("bk-force-vote");
   if (forceVoteBtn) forceVoteBtn.onclick = () => resolveBunkerVotes(r);
   const revoteBtn = document.getElementById("bk-revote");
-  if (revoteBtn) revoteBtn.onclick = () => putBunkerRoom({ ...r, phase: "VOTING", votes: {}, banner: "Переголосование между лидерами!" });
+  if (revoteBtn) {
+    revoteBtn.onclick = () => {
+      const queue = aliveList.filter((p) => canPlayerVoteNow(r, p)).map((p) => p.id);
+      putBunkerRoom({ ...r, phase: "VOTING", nominees: r.tieCandidates || [], voteQueue: queue, voteTurnIndex: 0, votes: {}, banner: "Переголосование между лидерами!" });
+    };
+  }
   const skipTieBtn = document.getElementById("bk-skip-tie");
   if (skipTieBtn) skipTieBtn.onclick = () => advanceToNextRoundOrFinale({ ...r, tieCandidates: [], banner: "Ничья - никто не выбыл." });
+  const exShowBtn = document.getElementById("bk-exile-show");
+  if (exShowBtn) exShowBtn.onclick = () => bunkerRespondExileReveal(true);
+  const exHideBtn = document.getElementById("bk-exile-hide");
+  if (exHideBtn) exHideBtn.onclick = () => bunkerRespondExileReveal(false);
   const winBtn = document.getElementById("bk-final-win");
   if (winBtn) {
     winBtn.onclick = () => putBunkerRoom({

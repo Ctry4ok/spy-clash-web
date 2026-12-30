@@ -331,7 +331,7 @@ export function playNewYearUra() {
 export function playBunkerDrum() {
   if (!sfxEnabled) return;
   try {
-    const a = new Audio("assets/sfx/bunker_drum.m4a?v=67");
+    const a = new Audio("assets/sfx/bunker_drum.m4a?v=68");
     a.volume = 0.95;
     a.play().catch(() => {});
   } catch {}

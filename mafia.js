@@ -1,4 +1,4 @@
-import { tr, isEn } from "./i18n.js?v=67";
+import { tr, isEn } from "./i18n.js?v=68";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -7,7 +7,7 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordMafiaResult,
-} from "./profile.js?v=67";
+} from "./profile.js?v=68";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -2069,8 +2069,7 @@ export function renderMafiaRoom(appEl) {
   `;
 
   document.getElementById("m-leave").onclick = () => {
-    if (r.phase !== "LOBBY") deps.showExitConfirmModal(() => mafiaLeaveRoom(true));
-    else mafiaLeaveRoom(false);
+    deps.showExitConfirmModal(() => mafiaLeaveRoom(r.phase !== "LOBBY"));
   };
   const topRoles = document.getElementById("m-top-roles");
   if (topRoles) topRoles.onclick = () => showMafiaRolesModal(r);
