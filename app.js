@@ -1,8 +1,8 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=68";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=68";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=68";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=68";
-import { renderQrToDataUrl } from "./qr.js?v=68";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=69";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=69";
+import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=69";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=69";
+import { renderQrToDataUrl } from "./qr.js?v=69";
 import {
   initProfileModule,
   isLoggedIn,
@@ -15,7 +15,7 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordSpyResult,
-} from "./profile.js?v=68";
+} from "./profile.js?v=69";
 import {
   getAppLang,
   isEn,
@@ -47,7 +47,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=68";
+} from "./i18n.js?v=69";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -1594,6 +1594,21 @@ function placesWord(n) {
   return "мест";
 }
 
+function classicGroupEmoji(label) {
+  const s = String(label || "").toLowerCase();
+  if (s.includes("стран") || s.includes("город")) return "🌍";
+  if (s.includes("классик") || s.includes("мегапол")) return "🏙️";
+  if (s.includes("отдых") || s.includes("культ")) return "🎭";
+  if (s.includes("трансп") || s.includes("экстрим")) return "🚀";
+  if (s.includes("природ") || s.includes("географ")) return "🏔️";
+  if (s.includes("истор") || s.includes("эпох")) return "🏰";
+  if (s.includes("спорт") || s.includes("развлеч")) return "🏟️";
+  if (s.includes("наук") || s.includes("техно")) return "🔬";
+  if (s.includes("еда") || s.includes("гастро")) return "🍽️";
+  if (s.includes("нестандарт") || s.includes("темат")) return "🎬";
+  return "📍";
+}
+
 function renderClassicCatBarHtml(barId, activeGroup = state.classicGroup) {
   const all = state.cardsByCat.classic_spy || [];
   const groups = [];
@@ -1609,8 +1624,8 @@ function renderClassicCatBarHtml(barId, activeGroup = state.classicGroup) {
   return `
     <div class="loc-cat-bar" id="${barId}">
       <button class="loc-cat-btn ${activeGroup === null ? "active" : ""}" data-locg="" style="--rc:#e8c872;">
-        <span class="loc-cat-title">${tr("Все", "All")}</span>
-        <span class="loc-cat-count">${all.length} ${isEn() ? "places" : placesWord(all.length)}</span>
+        <span>🗺️ ${tr("Все", "All")}</span>
+        <span class="loc-cat-count">(${all.length})</span>
       </button>
       ${groups
         .map((g) => {
@@ -1618,8 +1633,8 @@ function renderClassicCatBarHtml(barId, activeGroup = state.classicGroup) {
           const isAct = activeGroup === g.label;
           return `
             <button class="loc-cat-btn ${isAct ? "active" : ""}" data-locg="${esc(g.label)}" style="--rc:${hex};">
-              <span class="loc-cat-title">${esc(isEn() ? g.labelEn : g.label)}</span>
-              <span class="loc-cat-count">${g.count} ${isEn() ? "places" : placesWord(g.count)}</span>
+              <span>${classicGroupEmoji(g.label)} ${esc(isEn() ? g.labelEn : g.label)}</span>
+              <span class="loc-cat-count">(${g.count})</span>
             </button>
           `;
         })

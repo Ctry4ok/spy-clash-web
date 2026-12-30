@@ -1,6 +1,6 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=68";
+import { tr } from "./i18n.js?v=69";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -9,7 +9,7 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordBunkerResult,
-} from "./profile.js?v=68";
+} from "./profile.js?v=69";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -65,7 +65,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=68");
+  const res = await fetch("assets/bunker_cards.json?v=69");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -377,6 +377,7 @@ export async function bunkerCreateRoom() {
       exilesThisRound: 0,
       exilesDoneThisRound: 0,
       catastrophe: null,
+      catastropheRevealed: false,
       bunkerCards: [],
       players: {
         [pid]: {
@@ -534,7 +535,7 @@ async function bunkerStartGame() {
 
   await putBunkerRoom({
     ...r,
-    phase: "BUNKER_REVEAL",
+    phase: "CATASTROPHE_REVEAL",
     moderatorId: r.hostId,
     seatsInBunker: seats,
     roundNumber: 1,
@@ -542,18 +543,35 @@ async function bunkerStartGame() {
     exilesThisRound: sched[0],
     exilesDoneThisRound: 0,
     catastrophe,
+    catastropheRevealed: false,
     bunkerCards,
     players,
     turnOrder: shuffle(playingIds),
     turnIndex: 0,
     activeEffects: [],
+    nominees: [],
+    voteQueue: [],
+    voteTurnIndex: 0,
     votes: {},
+    lastVoteTally: {},
+    exiledPlayerId: "",
     tieCandidates: [],
-    banner: "Ведущий открывает 1-ю карту Бункера!",
+    banner: "Ведущий читает и открывает карту Катастрофы!",
     reproductionCheckPassed: true,
     reproductionCheckMsg: "",
     survived: false,
     winnerReason: "",
+  });
+}
+
+async function bunkerOpenCatastrophe() {
+  const r = bunkerState.room;
+  if (!r || r.moderatorId !== bunkerState.myPlayerId || r.phase !== "CATASTROPHE_REVEAL") return;
+  await putBunkerRoom({
+    ...r,
+    phase: "BUNKER_REVEAL",
+    catastropheRevealed: true,
+    banner: "Катастрофа раскрыта! Ведущий открывает 1-ю карту Бункера.",
   });
 }
 
@@ -720,7 +738,9 @@ function canPlayerVoteNow(room, player) {
   if (!player || player.isSpectatorMod || !player.alive) return false;
   const fx = room.activeEffects || [];
   const raceCard = (player.cards || []).find((c) => c.slot === "race");
-  const g = raceCard?.reproType || raceCard?.gender || "none";
+  // Карты Особых условий по полу действуют ТОЛЬКО на игроков с раскрытой картой «Раса и пол»!
+  if (!raceCard?.revealed) return true;
+  const g = raceCard.reproType || raceCard.gender || "none";
   if (fx.some((e) => e.effectKey === "only_males_vote")) {
     if (g !== "male" && g !== "both") return false;
   }
@@ -734,10 +754,13 @@ function voteWeightFor(room, player) {
   let w = 1;
   const fx = room.activeEffects || [];
   const raceCard = (player.cards || []).find((c) => c.slot === "race");
-  const g = raceCard?.reproType || raceCard?.gender || "none";
   if (fx.some((e) => e.effectKey === "double_my_vote" && e.actorId === player.id)) w *= 2;
-  if (fx.some((e) => e.effectKey === "female_double_vote") && (g === "female" || g === "both")) w *= 2;
-  if (fx.some((e) => e.effectKey === "male_double_vote") && (g === "male" || g === "both")) w *= 2;
+  // Удвоение голосов по полу работает только если карта «Раса и пол» уже раскрыта!
+  if (raceCard?.revealed) {
+    const g = raceCard.reproType || raceCard.gender || "none";
+    if (fx.some((e) => e.effectKey === "female_double_vote") && (g === "female" || g === "both")) w *= 2;
+    if (fx.some((e) => e.effectKey === "male_double_vote") && (g === "male" || g === "both")) w *= 2;
+  }
   return w;
 }
 
@@ -853,7 +876,7 @@ async function bunkerRespondExileReveal(showCards) {
   const r = bunkerState.room;
   const meId = bunkerState.myPlayerId;
   if (!r || r.phase !== "EXILE_CHOICE") return;
-  if (meId !== r.exiledPlayerId && meId !== r.moderatorId) return;
+  if (meId !== r.exiledPlayerId) return;
   const exiled = r.players?.[r.exiledPlayerId];
   let nextPlayers = { ...(r.players || {}) };
   if (showCards && exiled) {
@@ -1536,7 +1559,11 @@ export function renderBunkerRoom(appEl) {
 
   // Центральная зона действий
   let actionPanelHtml = "";
-  if (r.phase === "BUNKER_REVEAL") {
+  if (r.phase === "CATASTROPHE_REVEAL") {
+    actionPanelHtml = isMod
+      ? `<button class="btn-gold" id="bk-open-cat-btn">☄️ Посмотреть Катастрофу и открыть всем</button>`
+      : `<div style="text-align:center;color:var(--gold);font-weight:700;font-size:13.5px;">Ведущий читает и открывает карту Катастрофы...</div>`;
+  } else if (r.phase === "BUNKER_REVEAL") {
     actionPanelHtml = isMod
       ? `<button class="btn-gold" id="bk-open-round-card">🏛️ Посмотреть карту Бункера #${r.roundNumber} и открыть всем</button>`
       : `<div style="text-align:center;color:var(--gold);font-weight:700;font-size:13.5px;">Ведущий изучает и открывает карту Бункера #${r.roundNumber}...</div>`;
@@ -1637,10 +1664,10 @@ export function renderBunkerRoom(appEl) {
       </div>
       ${renderVoteTallyHtml(r.lastVoteTally)}
       ${
-        isExiledMe || isMod
+        isExiledMe
           ? `<div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
               <div style="text-align:center;font-size:13px;color:var(--gold);font-weight:700;">
-                ${isExiledMe ? "Показать ваши оставшиеся карты всем игрокам?" : `Ожидаем выбор ${esc(exiledP?.name || "игрока")} (или решите за него):`}
+                Показать ваши оставшиеся карты всем игрокам?
               </div>
               <button class="btn-gold" id="bk-exile-show">👁 Показать остальные карты</button>
               <button class="btn-outline" id="bk-exile-hide">🔒 Оставить карты скрытыми</button>
@@ -1769,11 +1796,16 @@ export function renderBunkerRoom(appEl) {
         <div class="bunker-seats-col">${leftSeats.map(renderSeatHtml).join("")}</div>
 
         <div class="bunker-table-center">
-          <div class="bunker-cat-card" id="bk-cat-card">
+          <div class="bunker-cat-card ${!r.catastropheRevealed && r.phase === "CATASTROPHE_REVEAL" ? "glow-ready" : ""}" id="bk-cat-card">
             <div style="font-size:10px;font-weight:900;color:#ff8a80;letter-spacing:1px;">КАТАСТРОФА</div>
-            <div style="font-size:26px;margin:2px 0;">${r.catastrophe?.emoji || "☄️"}</div>
-            <div style="font-size:13px;font-weight:900;color:var(--text);">${esc(r.catastrophe?.title || "")}</div>
-            <div style="font-size:10.5px;color:var(--gold);margin-top:2px;">${esc(r.catastrophe?.duration || "")}</div>
+            ${
+              r.catastropheRevealed
+                ? `<div style="font-size:26px;margin:2px 0;">${r.catastrophe?.emoji || "☄️"}</div>
+                   <div style="font-size:13px;font-weight:900;color:var(--text);">${esc(r.catastrophe?.title || "")}</div>
+                   <div style="font-size:10.5px;color:var(--gold);margin-top:2px;">${esc(r.catastrophe?.duration || "")}</div>`
+                : `<div style="font-size:26px;margin:2px 0;">❓</div>
+                   <div style="font-size:12.5px;font-weight:800;color:var(--gold);">${isMod ? "Нажми, чтобы прочитать" : "Скрыто"}</div>`
+            }
           </div>
 
           <div class="bunker-facilities-row">
@@ -1834,15 +1866,36 @@ export function renderBunkerRoom(appEl) {
     };
   });
 
-  // Клик по Катастрофе -> полное описание
+  const openModCatastrophePreview = () => {
+    if (!r.catastrophe) return;
+    const publish = () => { hideFullCardPreview(); bunkerOpenCatastrophe(); };
+    showFullCardPreview(
+      r.catastrophe,
+      "#ef4444",
+      "КАТАСТРОФА",
+      `<button class="btn-gold" id="bk-mod-publish-cat" style="margin-top:14px;">📢 Открыть Катастрофу всем</button>`,
+      (ov) => {
+        ov.onclick = (e) => { if (e.target === ov) publish(); };
+        ov.querySelector("#bk-mod-publish-cat").onclick = publish;
+      }
+    );
+  };
+
+  // Клик по Катастрофе -> у ведущего приватный просмотр до открытия, после открытия - всем
   const catEl = document.getElementById("bk-cat-card");
   if (catEl && r.catastrophe) {
     catEl.onclick = () => {
+      if (!r.catastropheRevealed) {
+        if (isMod && r.phase === "CATASTROPHE_REVEAL") openModCatastrophePreview();
+        return;
+      }
       showFullCardPreview(r.catastrophe, "#ef4444", "КАТАСТРОФА", `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`, (ov) => {
         ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
       });
     };
   }
+  const openCatBtn = document.getElementById("bk-open-cat-btn");
+  if (openCatBtn) openCatBtn.onclick = () => openModCatastrophePreview();
 
   const openModBunkerCardPreview = () => {
     const bc = (r.bunkerCards || [])[currentRoundCardIdx];
