@@ -1,13 +1,13 @@
 // Игра «Кто я?» (Стикер на лоб) - На одном устройстве + Онлайн (Firebase /rooms/whoami_<CODE>.json)
-import { tr } from "./i18n.js?v=81";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=81";
+import { tr } from "./i18n.js?v=82";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=82";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=81";
+} from "./profile.js?v=82";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -78,7 +78,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadWhoAmIDb() {
   if (whoAmIState.db) return whoAmIState.db;
-  const res = await fetch("assets/whoami_words.json?v=81");
+  const res = await fetch("assets/whoami_words.json?v=82");
   if (!res.ok) throw new Error("Не удалось загрузить базу слов");
   whoAmIState.db = await res.json();
   return whoAmIState.db;
@@ -347,7 +347,7 @@ async function markMyWordGuessed() {
   await putRoom({ ...r, phase: allDone ? "FINISHED" : "PLAYING", players: nextPlayers });
 }
 
-// ===== ЭКРАН 1: ХАБ «КТО Я?» =====
+// ===== ЭКРАН 1: ХАБ «КТО Я?» (оформление в стиле Шпион / Clash Royale + жёлтые кнопки) =====
 export function renderWhoAmIHub(appEl) {
   const user = getCurrentUser();
   appEl.innerHTML = `
@@ -360,38 +360,56 @@ export function renderWhoAmIHub(appEl) {
         </div>
       </div>
 
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:46px;height:46px;border-radius:12px;border:1px solid var(--gold-border);display:grid;place-items:center;font-size:26px;background:rgba(212,175,55,0.12);">🎭</div>
+        <span class="pill">КТО Я? EDITION</span>
+      </div>
+      <h1 class="hero-title">${tr("КТО Я?", "WHO AM I?")}</h1>
+      <p class="hero-sub">${tr("Угадайте загаданного персонажа или предмет, задавая вопросы «да/нет». Все видят ваше слово, кроме вас!", "Guess the secret character or object on your forehead by asking yes/no questions.")}</p>
+
       ${whoAmIState.error ? `<div class="glass-card" style="border-color:rgba(229,57,53,0.6);color:#ff8a80;font-weight:700;">${esc(whoAmIState.error)}</div>` : ""}
 
-      <div class="glass-card gold" style="display:flex;flex-direction:column;gap:10px;">
-        <div style="font-weight:900;font-size:16px;color:var(--gold);">📱 На одном устройстве</div>
-        <div style="font-size:13px;color:var(--text-sec);">
-          Для компании вживую: приложи телефон ко лбу или передавай по кругу. Автовыдача слов или вписывание друг другу!
+      <p class="eyebrow">${tr("Выберите режим", "Choose Mode")}</p>
+
+      <div class="glass-card gold" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="mode-row">
+          <div class="mode-icon">📱</div>
+          <div style="flex:1;">
+            <div class="mode-title">${tr("На одном телефоне", "Pass & Play")}</div>
+            <div class="mode-desc">${tr("Приложи телефон ко лбу или передавай по кругу • Автовыдача или свои слова", "Hold phone to forehead or pass around • Auto or custom words")}</div>
+          </div>
         </div>
-        <button class="btn-gold" id="wa-open-offline">📱 Играть на одном устройстве</button>
+        <button class="btn-gold" id="wa-open-offline">📱 ${tr("Играть на одном устройстве", "Play Pass & Play")}</button>
       </div>
 
-      <div class="glass-card" style="display:flex;flex-direction:column;gap:10px;">
-        <div style="font-weight:900;font-size:16px;color:var(--gold);">🌐 Онлайн по коду</div>
-        <div style="font-size:13px;color:var(--text-sec);">
-          Каждый видит слова всех остальных на своём экране, но не видит своё. Задавай вопросы «да/нет» и угадай, кто ты!
+      <div class="glass-card gold" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="mode-row">
+          <div class="mode-icon">🌐</div>
+          <div style="flex:1;">
+            <div class="mode-title">${tr("Онлайн по коду", "Online by Code")}</div>
+            <div class="mode-desc">${tr("Можно играть на расстоянии • каждый видит слова остальных, но не своё", "Play remotely • everyone sees others' words except their own")}</div>
+          </div>
         </div>
         ${
           !user
-            ? `<button class="btn-outline" id="wa-go-profile">👤 Войти в аккаунт для онлайна</button>`
+            ? `<button class="btn-gold" id="wa-go-profile">👤 ${tr("Войти в аккаунт для онлайна", "Sign in for Online")}</button>`
             : `
               <button class="btn-gold" id="wa-create" ${whoAmIState.loading ? "disabled" : ""}>
-                ${whoAmIState.loading ? "Загрузка..." : "➕ Создать онлайн-комнату"}
+                ${whoAmIState.loading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
               </button>
-              <button class="btn-outline" id="wa-public" style="border-color:rgba(74,222,128,0.55);color:#4ade80;">
-                🌐 Публичные комнаты «Кто я?»
+              <button class="btn-gold" id="wa-public">
+                🌐 ${tr("Публичные комнаты «Кто я?»", "Public Rooms")}
               </button>
-              <fieldset class="code-fieldset" style="margin-top:4px;">
-                <legend>Вход по коду</legend>
-                <div style="display:flex;gap:8px;align-items:center;">
-                  <input class="input" id="wa-join-code" maxlength="6" placeholder="КОД" value="${esc(whoAmIState.joinCode)}" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center;flex:1;" />
-                  <button class="chip" id="wa-paste-code" style="height:46px;padding:0 12px;">📋</button>
+              <fieldset class="join-code-fieldset" style="margin-top:4px;">
+                <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
+                <div class="code-input-row">
+                  <input class="input code-input" id="wa-join-code" maxlength="8" placeholder="A1B2C3" value="${esc(whoAmIState.joinCode)}" />
+                  <button type="button" class="paste-code-btn" id="wa-paste-code">
+                    <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+                  </button>
                 </div>
-                <button class="btn-outline" id="wa-join-btn" style="margin-top:10px;" ${whoAmIState.loading ? "disabled" : ""}>Войти в комнату</button>
+                <div class="code-err-hint" id="wa-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
+                <button class="btn-gold" id="wa-join-btn" style="margin-top:12px;" ${whoAmIState.loading ? "disabled" : ""}>🔑 ${tr("Войти в комнату", "Join Room")}</button>
               </fieldset>
             `
         }
@@ -414,19 +432,39 @@ export function renderWhoAmIHub(appEl) {
   const pb = document.getElementById("wa-public");
   if (pb) pb.onclick = () => openPublicRoomsModal("whoami", (code) => whoAmIJoinByCode(code));
   const inp = document.getElementById("wa-join-code");
-  if (inp) inp.oninput = (e) => { whoAmIState.joinCode = e.target.value.toUpperCase(); };
+  const errEl = document.getElementById("wa-code-err");
+  if (inp) inp.oninput = (e) => {
+    whoAmIState.joinCode = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+    inp.value = whoAmIState.joinCode;
+    inp.classList.remove("code-input-err");
+    inp.placeholder = "A1B2C3";
+    errEl?.classList.remove("show");
+  };
   const pasteBtn = document.getElementById("wa-paste-code");
   if (pasteBtn) {
     pasteBtn.onclick = async () => {
       try {
-        const txt = (await navigator.clipboard.readText()).trim().toUpperCase().slice(0, 6);
+        const txt = (await navigator.clipboard.readText()).trim().replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
         whoAmIState.joinCode = txt;
-        if (inp) inp.value = txt;
+        if (inp) { inp.value = txt; inp.classList.remove("code-input-err"); }
+        errEl?.classList.remove("show");
       } catch {}
     };
   }
   const jb = document.getElementById("wa-join-btn");
-  if (jb) jb.onclick = () => whoAmIJoinByCode(whoAmIState.joinCode);
+  if (jb) jb.onclick = () => {
+    if (whoAmIState.joinCode.trim().length < 4) {
+      inp?.classList.add("code-input-err");
+      if (inp) inp.placeholder = tr("Введите код", "Enter code");
+      errEl?.classList.add("show");
+      jb.classList.remove("code-shake");
+      void jb.offsetWidth;
+      jb.classList.add("code-shake");
+      inp?.focus();
+      return;
+    }
+    whoAmIJoinByCode(whoAmIState.joinCode);
+  };
 }
 
 // ===== ЭКРАН 2: ОФЛАЙН (НА ОДНОМ УСТРОЙСТВЕ) =====

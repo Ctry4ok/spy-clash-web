@@ -1,5 +1,5 @@
-import { tr, isEn } from "./i18n.js?v=81";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=81";
+import { tr, isEn } from "./i18n.js?v=82";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=82";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -9,7 +9,7 @@ import {
   bindLobbyFriendsInvite,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=81";
+} from "./profile.js?v=82";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -1104,12 +1104,13 @@ export function renderMafiaHub(appEl) {
           <fieldset class="join-code-fieldset">
             <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
             <div class="code-input-row">
-              <input class="input code-input" id="mhub-code" maxlength="8" placeholder="K7M9PX" value="${esc(mafiaState.joinCode)}" />
+              <input class="input code-input" id="mhub-code" maxlength="8" placeholder="A1B2C3" value="${esc(mafiaState.joinCode)}" />
               <button type="button" class="paste-code-btn" id="mhub-paste" title="${tr("Вставить код из буфера обмена", "Paste room code")}">
                 <span>📋</span><span>${tr("Вставить", "Paste")}</span>
               </button>
             </div>
-            <button class="btn-gold" id="mhub-join" style="margin-top:12px;" ${mafiaState.loading || mafiaState.joinCode.trim().length < 4 ? "disabled" : ""}>
+            <div class="code-err-hint" id="mhub-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
+            <button class="btn-gold" id="mhub-join" style="margin-top:12px;" ${mafiaState.loading ? "disabled" : ""}>
               ${mafiaState.loading ? tr("Подключение...", "Connecting...") : tr("🔑 Войти в комнату", "🔑 Join Room")}
             </button>
           </fieldset>
@@ -1154,10 +1155,16 @@ export function renderMafiaHub(appEl) {
       openPublicRoomsModal("mafia", (code) => mafiaJoinByCode(code));
   }
   const codeInp = document.getElementById("mhub-code");
+  const mErr = document.getElementById("mhub-code-err");
   const jb = document.getElementById("mhub-join");
   const syncMCode = () => {
-    if (codeInp) codeInp.value = mafiaState.joinCode;
-    if (jb) jb.disabled = mafiaState.loading || mafiaState.joinCode.trim().length < 4;
+    if (codeInp) {
+      codeInp.value = mafiaState.joinCode;
+      codeInp.classList.remove("code-input-err");
+      codeInp.placeholder = "A1B2C3";
+    }
+    mErr?.classList.remove("show");
+    if (jb) jb.disabled = mafiaState.loading;
   };
   if (codeInp) {
     codeInp.oninput = (e) => {
@@ -1186,7 +1193,21 @@ export function renderMafiaHub(appEl) {
       codeInp?.focus();
     };
   }
-  if (jb) jb.onclick = () => mafiaJoinRoom();
+  if (jb) {
+    jb.onclick = () => {
+      if (mafiaState.joinCode.trim().length < 4) {
+        codeInp?.classList.add("code-input-err");
+        if (codeInp) codeInp.placeholder = tr("Введите код", "Enter code");
+        mErr?.classList.add("show");
+        jb.classList.remove("code-shake");
+        void jb.offsetWidth;
+        jb.classList.add("code-shake");
+        codeInp?.focus();
+        return;
+      }
+      mafiaJoinRoom();
+    };
+  }
 }
 
 export function renderMafiaCards(appEl) {

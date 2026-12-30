@@ -1,6 +1,6 @@
 // Public Rooms browser & Room Privacy Choice modal (Spy, Mafia, Bunker)
 // Uses /rooms/_public/{mode}_{code}.json (readable with HTTP 200 under /rooms/$roomId rules)
-import { tr } from "./i18n.js?v=81";
+import { tr } from "./i18n.js?v=82";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 

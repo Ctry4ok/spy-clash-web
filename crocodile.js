@@ -1,13 +1,13 @@
 // Игра «Крокодил» (жесты) - На одном устройстве + Онлайн (Firebase /rooms/crocodile_<CODE>.json)
-import { tr } from "./i18n.js?v=81";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=81";
+import { tr } from "./i18n.js?v=82";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=82";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=81";
+} from "./profile.js?v=82";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -79,7 +79,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadCrocodileDb() {
   if (crocodileState.db) return crocodileState.db;
-  const res = await fetch("assets/crocodile_words.json?v=81");
+  const res = await fetch("assets/crocodile_words.json?v=82");
   if (!res.ok) throw new Error("Не удалось загрузить базу слов Крокодила");
   crocodileState.db = await res.json();
   return crocodileState.db;
@@ -392,18 +392,21 @@ export function renderCrocodileHub(app) {
         </button>
       </div>
 
-      <div class="join-code-fieldset">
-        <span class="join-code-legend">${tr("Вход по коду", "Join by Code")}</span>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input class="lux-input" id="croc-code-input" maxlength="6" placeholder="ABCDEF" value="${codeVal}" style="text-transform:uppercase;letter-spacing:3px;font-weight:800;text-align:center;flex:1;" />
-          <button class="btn-outline" id="croc-paste-btn" title="Вставить" style="width:46px;height:46px;padding:0;font-size:18px;">📋</button>
-          <button class="btn-gold" id="croc-join-btn" style="width:auto;padding:0 18px;height:46px;">${tr("Войти", "Join")}</button>
+      <fieldset class="join-code-fieldset">
+        <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
+        <div class="code-input-row">
+          <input class="input code-input" id="croc-code-input" maxlength="8" placeholder="A1B2C3" value="${codeVal}" />
+          <button type="button" class="paste-code-btn" id="croc-paste-btn" title="Вставить">
+            <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+          </button>
         </div>
-      </div>
+        <div class="code-err-hint" id="croc-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
+        <button class="btn-gold" id="croc-join-btn" style="margin-top:12px;">🔑 ${tr("Войти в комнату", "Join Room")}</button>
+      </fieldset>
     </div>
   `;
 
-  app.querySelector("#croc-back").onclick = () => deps?.goTo?.("games_menu");
+  app.querySelector("#croc-back").onclick = () => deps?.goTo?.("games");
   app.querySelector("#croc-offline-btn").onclick = async () => {
     try { await loadCrocodileDb(); } catch {}
     crocodileState.offlinePhase = "setup";
@@ -417,17 +420,39 @@ export function renderCrocodileHub(app) {
     openPublicRoomsModal("crocodile", (code) => joinCrocodileByCode(code));
   };
   const codeInp = app.querySelector("#croc-code-input");
-  codeInp.oninput = (e) => { crocodileState.joinCode = e.target.value.toUpperCase(); };
+  const errEl = app.querySelector("#croc-code-err");
+  const joinBtn = app.querySelector("#croc-join-btn");
+  codeInp.oninput = (e) => {
+    crocodileState.joinCode = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+    codeInp.value = crocodileState.joinCode;
+    codeInp.classList.remove("code-input-err");
+    codeInp.placeholder = "A1B2C3";
+    errEl?.classList.remove("show");
+  };
   app.querySelector("#croc-paste-btn").onclick = async () => {
     try {
-      const txt = (await navigator.clipboard.readText()).trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      const txt = (await navigator.clipboard.readText()).trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
       if (txt) {
         crocodileState.joinCode = txt;
         codeInp.value = txt;
+        codeInp.classList.remove("code-input-err");
+        errEl?.classList.remove("show");
       }
     } catch {}
   };
-  app.querySelector("#croc-join-btn").onclick = () => joinCrocodileByCode(codeInp.value);
+  joinBtn.onclick = () => {
+    if (codeInp.value.trim().length < 4) {
+      codeInp.classList.add("code-input-err");
+      codeInp.placeholder = tr("Введите код", "Enter code");
+      errEl?.classList.add("show");
+      joinBtn.classList.remove("code-shake");
+      void joinBtn.offsetWidth;
+      joinBtn.classList.add("code-shake");
+      codeInp.focus();
+      return;
+    }
+    joinCrocodileByCode(codeInp.value);
+  };
 }
 
 // ---------- RENDER: OFFLINE PASS & PLAY ----------

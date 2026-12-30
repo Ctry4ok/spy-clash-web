@@ -1,14 +1,14 @@
 // Игра «Активити» - Поле со случайными цветами, командный и круговой режимы, 6-цветные карточки 3/4/5,
 // открытый раунд, встроенный холст (16 цветов + ластик + отмена) с синхронизацией, режим наблюдателя.
-import { tr } from "./i18n.js?v=81";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=81";
+import { tr } from "./i18n.js?v=82";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=82";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=81";
+} from "./profile.js?v=82";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -99,7 +99,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadActivityDb() {
   if (activityState.db) return activityState.db;
-  const res = await fetch("assets/activity_cards.json?v=81");
+  const res = await fetch("assets/activity_cards.json?v=82");
   if (!res.ok) throw new Error("Не удалось загрузить базу карточек Активити");
   activityState.db = await res.json();
   return activityState.db;
@@ -472,7 +472,59 @@ function buildTurnState(room, nextTurnIdx, pawnsOverride = null) {
   };
 }
 
-// ---------- BOARD RENDERER (SNAKE GRID) ----------
+// ---------- CARTOON SVG ILLUSTRATIONS & FULL 3D PAWNS ----------
+function cartoonTileArtSvg(type) {
+  if (type === "draw") {
+    return `<svg viewBox="0 0 36 36" class="act-tile-svg"><rect x="6" y="10" width="18" height="20" rx="3" fill="#fff" stroke="#1e293b" stroke-width="2"/><path d="M10 22 Q13 17 16 21 T21 19" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/><g transform="rotate(35 24 14)"><rect x="21" y="4" width="6" height="17" rx="1.5" fill="#fbbf24" stroke="#1e293b" stroke-width="1.8"/><polygon points="21,21 27,21 24,27" fill="#fde68a" stroke="#1e293b" stroke-width="1.6"/><polygon points="23,25 25,25 24,27.5" fill="#1e293b"/><rect x="21" y="4" width="6" height="4" rx="1" fill="#f472b6" stroke="#1e293b" stroke-width="1.5"/></g></svg>`;
+  }
+  if (type === "explain") {
+    return `<svg viewBox="0 0 36 36" class="act-tile-svg"><path d="M6 16 C6 9 12 6 19 6 C26 6 31 10 31 16 C31 22 26 26 19 26 L13 26 L7 31 L9 24.5 C7 22.5 6 19.5 6 16 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/><rect x="17" y="10.5" width="3.8" height="8.5" rx="1.8" fill="#ef4444"/><circle cx="18.9" cy="22.3" r="2.1" fill="#ef4444"/></svg>`;
+  }
+  if (type === "mime") {
+    return `<svg viewBox="0 0 36 36" class="act-tile-svg"><path d="M7 9 C7 7 12 6 18 6 C24 6 29 7 29 9 L28 21 C27 27 23 31 18 31 C13 31 9 27 8 21 Z" fill="#fffbeb" stroke="#1e293b" stroke-width="2.2"/><circle cx="14" cy="15.5" r="2.2" fill="#1e293b"/><circle cx="22" cy="15.5" r="2.2" fill="#1e293b"/><path d="M13 22 Q18 26.5 23 22" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/><circle cx="11" cy="19.5" r="2" fill="#fda4af" opacity="0.75"/><circle cx="25" cy="19.5" r="2" fill="#fda4af" opacity="0.75"/></svg>`;
+  }
+  if (type === "finish") {
+    return `<svg viewBox="0 0 36 36" class="act-tile-svg"><path d="M11 8 H25 V16 C25 21 22 24 18 24 C14 24 11 21 11 16 Z" fill="#fde047" stroke="#78350f" stroke-width="2"/><path d="M11 11 H7 C7 16 9 18 11 18" fill="none" stroke="#f59e0b" stroke-width="2.2"/><path d="M25 11 H29 C29 16 27 18 25 18" fill="none" stroke="#f59e0b" stroke-width="2.2"/><rect x="16" y="24" width="4" height="4" fill="#d97706"/><rect x="11" y="28" width="14" height="4" rx="1.5" fill="#92400e"/><polygon points="18,11 19.3,14 22.5,14.2 20,16.2 20.8,19.2 18,17.5 15.2,19.2 16,16.2 13.5,14.2 16.7,14" fill="#fff"/></svg>`;
+  }
+  // Start white tile
+  return `<svg viewBox="0 0 36 36" class="act-tile-svg"><path d="M7 18 H24 M18 10 L27 18 L18 26" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+function render3DPawnSvg(color, initial, name, uid) {
+  const safeId = String(uid || "p").replace(/[^a-zA-Z0-9]/g, "");
+  return `
+    <svg viewBox="0 0 36 48" class="act-pawn-3d" title="${esc(name)}">
+      <defs>
+        <radialGradient id="ph_${safeId}" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+          <stop offset="28%" stop-color="${color}"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+        </radialGradient>
+        <linearGradient id="pb_${safeId}" x1="12%" y1="0%" x2="92%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+          <stop offset="26%" stop-color="${color}"/>
+          <stop offset="72%" stop-color="${color}"/>
+          <stop offset="100%" stop-color="#090d16" stop-opacity="0.88"/>
+        </linearGradient>
+      </defs>
+      <!-- Ground cast shadow -->
+      <ellipse cx="19" cy="43.5" rx="12.5" ry="3.8" fill="rgba(0,0,0,0.42)"/>
+      <!-- 3D flared pedestal base -->
+      <ellipse cx="18" cy="41.5" rx="12" ry="4.2" fill="#0f172a" opacity="0.5"/>
+      <path d="M6 40.5 C6 36 10.5 34 12.5 31 L14 21 H22 L23.5 31 C25.5 34 30 36 30 40.5 C30 43.2 24.6 44.5 18 44.5 C11.4 44.5 6 43.2 6 40.5 Z" fill="url(#pb_${safeId})" stroke="rgba(255,255,255,0.72)" stroke-width="1.2"/>
+      <!-- Neck collar ring -->
+      <ellipse cx="18" cy="21" rx="6.2" ry="2.2" fill="${color}" stroke="rgba(255,255,255,0.75)" stroke-width="1"/>
+      <!-- 3D spherical glossy head -->
+      <circle cx="18" cy="12.5" r="8.4" fill="url(#ph_${safeId})" stroke="rgba(255,255,255,0.75)" stroke-width="1.2"/>
+      <!-- Specular catchlight -->
+      <ellipse cx="14.5" cy="9.2" rx="2.6" ry="1.6" transform="rotate(-28 14.5 9.2)" fill="rgba(255,255,255,0.88)"/>
+      <!-- Initial letter on torso -->
+      <text x="18" y="36.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900" font-family="system-ui,sans-serif" style="text-shadow:0 1px 2px rgba(0,0,0,0.8);">${esc(initial)}</text>
+    </svg>
+  `;
+}
+
+// ---------- BOARD RENDERER (CARTOON SNAKE GAME TABLE + 3D PAWNS) ----------
 function renderBoardHtml(room) {
   const board = room.boardColors || [];
   const pawns = room.pawns || [];
@@ -485,34 +537,44 @@ function renderBoardHtml(room) {
       slice.push({ idx: j, color: board[j] });
     }
     const rowIdx = Math.floor(i / cols);
-    if (rowIdx % 2 === 1) slice.reverse(); // Snake path!
-    rows.push(slice);
+    const reversed = rowIdx % 2 === 1;
+    if (reversed) slice.reverse();
+    rows.push({ slice, reversed, rowIdx });
   }
 
   return `
-    <div class="act-board-wrap">
+    <div class="act-board-wrap act-board-cartoon">
       <div class="row-between" style="margin-bottom:8px;">
-        <span style="font-size:12px;font-weight:900;color:var(--gold);">🎲 ИГРОВОЕ ПОЛЕ (${board.length - 1} клеток)</span>
-        <span style="font-size:11px;color:var(--text-sec);">⬜ Любой • 🎨 Рис. • 💬 Объясн. • 🎭 Показ</span>
+        <span style="font-size:12.5px;font-weight:900;color:#fde047;text-shadow:0 1px 3px rgba(0,0,0,0.5);">🎲 ПОЛЕ АКТИВИТИ (${board.length - 1} кл.)</span>
+        <span style="font-size:10.5px;color:rgba(255,255,255,0.88);font-weight:700;">🎨 Рис. • 💬 Объясн. • 🎭 Показ</span>
       </div>
       <div class="act-board-grid">
         ${rows
           .map(
-            (row) => `
+            ({ slice, reversed }) => `
           <div class="act-board-row">
-            ${row
+            ${slice
               .map((cell) => {
                 const meta = SLOT_META[cell.color] || SLOT_META.white;
                 const here = pawns.filter((pw) => Number(pw.pos || 0) === cell.idx);
+                const isLast = cell.idx === board.length - 1;
+                const nextInSameRow = !isLast && Math.floor((cell.idx + 1) / cols) === Math.floor(cell.idx / cols);
+                const dirArrow = isLast ? "" : nextInSameRow ? (reversed ? "←" : "→") : "↓";
                 return `
-                  <div class="act-cell" style="background:${meta.bg};color:${meta.fg};">
-                    <span class="act-cell-num">${cell.idx === 0 ? "S" : cell.idx === board.length - 1 ? "🏆" : cell.idx}</span>
-                    <span class="act-cell-ico">${meta.icon}</span>
+                  <div class="act-cell act-cell-cartoon" style="background:linear-gradient(155deg, ${meta.bg}, ${meta.bg}dd);color:${meta.fg};">
+                    <span class="act-cell-num">${cell.idx === 0 ? "СТАРТ" : isLast ? "ФИНИШ" : cell.idx}</span>
+                    ${dirArrow ? `<span class="act-cell-dir">${dirArrow}</span>` : ""}
+                    ${cartoonTileArtSvg(meta.type)}
                     ${
                       here.length
-                        ? `<div class="act-pawns">${here
-                            .map(
-                              (pw) => `<span class="act-pawn" title="${esc(pw.name)}" style="background:${pw.color};">${esc(pw.name.slice(0, 1).toUpperCase())}</span>`
+                        ? `<div class="act-pawns-3d">${here
+                            .map((pw, pi) =>
+                              render3DPawnSvg(
+                                pw.color,
+                                pw.name.slice(0, 1).toUpperCase(),
+                                pw.name,
+                                `${cell.idx}_${pi}_${pw.id}`
+                              )
                             )
                             .join("")}</div>`
                         : ""
@@ -524,14 +586,14 @@ function renderBoardHtml(room) {
           )
           .join("")}
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
         ${pawns
           .map(
             (pw) => `
-          <div style="display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid ${pw.id === room.activePawnId ? pw.color : "rgba(255,255,255,0.1)"};font-size:11.5px;font-weight:800;">
-            <span style="width:10px;height:10px;border-radius:50%;background:${pw.color};display:inline-block;"></span>
+          <div style="display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:10px;background:rgba(0,0,0,0.28);border:1.5px solid ${pw.id === room.activePawnId ? "#fde047" : "rgba(255,255,255,0.18)"};font-size:11.5px;font-weight:800;color:#ffffff;">
+            <span style="width:11px;height:11px;border-radius:50%;background:${pw.color};border:1.5px solid #fff;display:inline-block;"></span>
             <span>${esc(pw.name)}</span>
-            <span style="color:var(--gold);">${pw.pos}/${board.length - 1}</span>
+            <span style="color:#fde047;">${pw.pos}/${board.length - 1}</span>
           </div>`
           )
           .join("")}
@@ -695,21 +757,24 @@ export function renderActivityHub(app) {
         <button class="btn-outline" id="act-public-btn">🌐 ${tr("Публичные комнаты", "Public Rooms")}</button>
       </div>
 
-      <div class="join-code-fieldset">
-        <span class="join-code-legend">${tr("Вход по коду / Наблюдатель", "Join by Code / Spectate")}</span>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input class="lux-input" id="act-code-input" maxlength="6" placeholder="ABCDEF" value="${codeVal}" style="text-transform:uppercase;letter-spacing:3px;font-weight:800;text-align:center;flex:1;" />
-          <button class="btn-outline" id="act-paste-btn" title="Вставить" style="width:46px;height:46px;padding:0;font-size:18px;">📋</button>
-          <button class="btn-gold" id="act-join-btn" style="width:auto;padding:0 18px;height:46px;">${tr("Войти", "Join")}</button>
+      <fieldset class="join-code-fieldset">
+        <legend class="join-code-legend">${tr("Вход по коду / Наблюдатель", "Join by Code / Spectate")}</legend>
+        <div class="code-input-row">
+          <input class="input code-input" id="act-code-input" maxlength="8" placeholder="A1B2C3" value="${codeVal}" />
+          <button type="button" class="paste-code-btn" id="act-paste-btn" title="Вставить">
+            <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+          </button>
         </div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;text-align:center;">
+        <div class="code-err-hint" id="act-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
+        <button class="btn-gold" id="act-join-btn" style="margin-top:12px;">🔑 ${tr("Войти в комнату", "Join Room")}</button>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;text-align:center;">
           👁 Если игра уже идёт, вы подключитесь как наблюдатель!
         </div>
-      </div>
+      </fieldset>
     </div>
   `;
 
-  app.querySelector("#act-back").onclick = () => deps?.goTo?.("games_menu");
+  app.querySelector("#act-back").onclick = () => deps?.goTo?.("games");
   app.querySelector("#act-create-btn").onclick = () => {
     openRoomPrivacyChoiceModal((isPub) => createRoom(isPub));
   };
@@ -717,14 +782,39 @@ export function renderActivityHub(app) {
     openPublicRoomsModal("activity", (code) => joinActivityByCode(code));
   };
   const codeInp = app.querySelector("#act-code-input");
-  codeInp.oninput = (e) => { activityState.joinCode = e.target.value.toUpperCase(); };
+  const errEl = app.querySelector("#act-code-err");
+  const joinBtn = app.querySelector("#act-join-btn");
+  codeInp.oninput = (e) => {
+    activityState.joinCode = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+    codeInp.value = activityState.joinCode;
+    codeInp.classList.remove("code-input-err");
+    codeInp.placeholder = "A1B2C3";
+    errEl?.classList.remove("show");
+  };
   app.querySelector("#act-paste-btn").onclick = async () => {
     try {
-      const txt = (await navigator.clipboard.readText()).trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-      if (txt) { activityState.joinCode = txt; codeInp.value = txt; }
+      const txt = (await navigator.clipboard.readText()).trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+      if (txt) {
+        activityState.joinCode = txt;
+        codeInp.value = txt;
+        codeInp.classList.remove("code-input-err");
+        errEl?.classList.remove("show");
+      }
     } catch {}
   };
-  app.querySelector("#act-join-btn").onclick = () => joinActivityByCode(codeInp.value);
+  joinBtn.onclick = () => {
+    if (codeInp.value.trim().length < 4) {
+      codeInp.classList.add("code-input-err");
+      codeInp.placeholder = tr("Введите код", "Enter code");
+      errEl?.classList.add("show");
+      joinBtn.classList.remove("code-shake");
+      void joinBtn.offsetWidth;
+      joinBtn.classList.add("code-shake");
+      codeInp.focus();
+      return;
+    }
+    joinActivityByCode(codeInp.value);
+  };
 }
 
 // ---------- RENDER: ONLINE ROOM ----------

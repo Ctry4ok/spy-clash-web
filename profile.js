@@ -1,8 +1,8 @@
 // User Profile, Accounts (Firebase RTDB with SHA-256 + admin recoveryCode),
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites,
 // XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
-import { tr } from "./i18n.js?v=81";
-import { playAchievementUnlock } from "./sfx.js?v=81";
+import { tr } from "./i18n.js?v=82";
+import { playAchievementUnlock } from "./sfx.js?v=82";
 import {
   AVATAR_FRAMES,
   PLAYER_TITLES,
@@ -18,7 +18,7 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=81";
+} from "./progression.js?v=82";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
@@ -992,14 +992,14 @@ export async function recordBunkerResult(won, catastrophe = "", traits = [], mat
   const today = new Date().toISOString().slice(0, 10);
   if (won) {
     st.bunker.wins += 1;
-    if (traits && traits.length) {
-      st.bunker.winBuilds = [
-        { catastrophe: String(catastrophe || ""), date: today, traits: traits.map((x) => String(x)) },
-        ...(st.bunker.winBuilds || []),
-      ].slice(0, 15);
-    }
   } else {
     st.bunker.losses += 1;
+  }
+  if (traits && traits.length) {
+    st.bunker.winBuilds = [
+      { catastrophe: String(catastrophe || ""), date: today, won: Boolean(won), traits: traits.map((x) => String(x)) },
+      ...(st.bunker.winBuilds || []),
+    ].slice(0, 20);
   }
   if (matchDetails && Array.isArray(matchDetails.players) && matchDetails.players.length) {
     st.bunker.history = [

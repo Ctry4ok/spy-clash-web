@@ -1,7 +1,7 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=81";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=81";
+import { tr } from "./i18n.js?v=82";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=82";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -13,7 +13,7 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=81";
+} from "./profile.js?v=82";
 
 const BUNKER_REACTIONS = ["💩", "🔥", "😂", "🤔", "👎", "❤️", "😱", "👏"];
 
@@ -73,7 +73,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=81");
+  const res = await fetch("assets/bunker_cards.json?v=82");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -298,10 +298,10 @@ function handleBunkerPhaseFx(prevRoom, nextRoom) {
     const me = nextRoom.players?.[bunkerState.myPlayerId];
     const iSurvived = Boolean(me && !me.isSpectatorMod && me.alive && nextRoom.survived);
     const iAmSpec = Boolean(me && me.isSpectatorMod);
-    if (!iAmSpec && me) {
+    if (me) {
       const traits = (me.cards || []).map((c) => `${c.emoji} ${c.title}`);
       const allPlaying = Object.values(nextRoom.players || {}).filter((p) => !p.isSpectatorMod);
-      recordBunkerResult(iSurvived, nextRoom.catastrophe?.title || "", iSurvived ? traits : [], {
+      recordBunkerResult(iSurvived, nextRoom.catastrophe?.title || "", traits, {
         survived: Boolean(nextRoom.survived),
         seats: Number(nextRoom.seatsInBunker || 0),
         players: allPlaying.map((p) => ({
@@ -1620,13 +1620,14 @@ export function renderBunkerHub(appEl) {
               🌐 Публичные комнаты Бункера
             </button>
 
-            <fieldset class="code-fieldset">
-              <legend>Вход по коду</legend>
-              <div style="display:flex;gap:8px;align-items:center;">
-                <input class="input" id="bk-join-code" maxlength="6" placeholder="КОД" value="${esc(bunkerState.joinCode)}" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center;flex:1;" />
-                <button class="chip" id="bk-paste-code" style="height:46px;padding:0 12px;">📋</button>
+            <fieldset class="join-code-fieldset">
+              <legend class="join-code-legend">Вход по коду</legend>
+              <div class="code-input-row">
+                <input class="input code-input" id="bk-join-code" maxlength="8" placeholder="A1B2C3" value="${esc(bunkerState.joinCode)}" />
+                <button type="button" class="paste-code-btn" id="bk-paste-code"><span>📋</span><span>Вставить</span></button>
               </div>
-              <button class="btn-outline" id="bk-join-btn" style="margin-top:10px;" ${bunkerState.loading ? "disabled" : ""}>Войти в комнату</button>
+              <div class="code-err-hint" id="bk-code-err">Введите код комнаты (например, A1B2C3)</div>
+              <button class="btn-gold" id="bk-join-btn" style="margin-top:12px;" ${bunkerState.loading ? "disabled" : ""}>🔑 Войти в комнату</button>
             </fieldset>
           `
       }
@@ -1649,19 +1650,39 @@ export function renderBunkerHub(appEl) {
   if (bkPubBtn) bkPubBtn.onclick = () => openPublicRoomsModal("bunker", (code) => bunkerJoinByCode(code));
 
   const codeInp = document.getElementById("bk-join-code");
-  if (codeInp) codeInp.oninput = (e) => { bunkerState.joinCode = e.target.value.toUpperCase(); };
+  const bkErr = document.getElementById("bk-code-err");
+  if (codeInp) codeInp.oninput = (e) => {
+    bunkerState.joinCode = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+    codeInp.value = bunkerState.joinCode;
+    codeInp.classList.remove("code-input-err");
+    codeInp.placeholder = "A1B2C3";
+    bkErr?.classList.remove("show");
+  };
   const pasteBtn = document.getElementById("bk-paste-code");
   if (pasteBtn) {
     pasteBtn.onclick = async () => {
       try {
-        const txt = (await navigator.clipboard.readText()).trim().toUpperCase().slice(0, 6);
+        const txt = (await navigator.clipboard.readText()).trim().replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
         bunkerState.joinCode = txt;
-        if (codeInp) codeInp.value = txt;
+        if (codeInp) { codeInp.value = txt; codeInp.classList.remove("code-input-err"); }
+        bkErr?.classList.remove("show");
       } catch {}
     };
   }
   const joinBtn = document.getElementById("bk-join-btn");
-  if (joinBtn) joinBtn.onclick = () => bunkerJoinByCode(bunkerState.joinCode);
+  if (joinBtn) joinBtn.onclick = () => {
+    if (bunkerState.joinCode.trim().length < 4) {
+      codeInp?.classList.add("code-input-err");
+      if (codeInp) codeInp.placeholder = "Введите код";
+      bkErr?.classList.add("show");
+      joinBtn.classList.remove("code-shake");
+      void joinBtn.offsetWidth;
+      joinBtn.classList.add("code-shake");
+      codeInp?.focus();
+      return;
+    }
+    bunkerJoinByCode(bunkerState.joinCode);
+  };
 }
 
 // ===== ЭКРАН 2: СПИСОК КАРТОЧЕК БУНКЕРА (СОРТИРОВКА ПО КАТЕГОРИЯМ) =====

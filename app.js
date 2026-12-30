@@ -1,12 +1,12 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=81";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=81";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=81";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=81";
-import { initCrocodileModule, crocodileState, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=81";
-import { initActivityModule, activityState, renderActivityHub, renderActivityRoom } from "./activity.js?v=81";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=81";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=81";
-import { renderQrToDataUrl } from "./qr.js?v=81";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=82";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=82";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=82";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=82";
+import { initCrocodileModule, crocodileState, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=82";
+import { initActivityModule, activityState, renderActivityHub, renderActivityRoom } from "./activity.js?v=82";
+import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=82";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=82";
+import { renderQrToDataUrl } from "./qr.js?v=82";
 import {
   initProfileModule,
   isLoggedIn,
@@ -20,7 +20,7 @@ import {
   bindLobbyFriendsInvite,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=81";
+} from "./profile.js?v=82";
 import {
   getAppLang,
   isEn,
@@ -52,7 +52,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=81";
+} from "./i18n.js?v=82";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -5875,12 +5875,13 @@ function renderOnlineHub() {
           <fieldset class="join-code-fieldset">
             <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
             <div class="code-input-row">
-              <input class="input code-input" id="online-code" maxlength="8" placeholder="K7M9PX" value="${esc(state.joinCode)}" />
+              <input class="input code-input" id="online-code" maxlength="8" placeholder="A1B2C3" value="${esc(state.joinCode)}" />
               <button type="button" class="paste-code-btn" id="btn-paste-online-code" title="${tr("Вставить код из буфера обмена", "Paste room code")}">
                 <span>📋</span><span>${tr("Вставить", "Paste")}</span>
               </button>
             </div>
-            <button class="btn-gold" id="btn-join-room" style="margin-top:12px;" ${state.onlineLoading || state.joinCode.trim().length < 4 ? "disabled" : ""}>
+            <div class="code-err-hint" id="online-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
+            <button class="btn-gold" id="btn-join-room" style="margin-top:12px;" ${state.onlineLoading ? "disabled" : ""}>
               ${state.onlineLoading ? tr("Подключение...", "Connecting...") : tr("🔑 Войти в комнату", "🔑 Join Room")}
             </button>
           </fieldset>
@@ -5919,10 +5920,16 @@ function renderOnlineHub() {
       }, state.category);
   }
   const codeInp = document.getElementById("online-code");
+  const codeErr = document.getElementById("online-code-err");
   const joinBtn = document.getElementById("btn-join-room");
   const syncCodeUi = () => {
-    if (codeInp) codeInp.value = state.joinCode;
-    if (joinBtn) joinBtn.disabled = state.onlineLoading || state.joinCode.trim().length < 4;
+    if (codeInp) {
+      codeInp.value = state.joinCode;
+      codeInp.classList.remove("code-input-err");
+      codeInp.placeholder = "A1B2C3";
+    }
+    codeErr?.classList.remove("show");
+    if (joinBtn) joinBtn.disabled = state.onlineLoading;
   };
   if (codeInp) {
     codeInp.oninput = (e) => {
@@ -5952,7 +5959,19 @@ function renderOnlineHub() {
     };
   }
   if (joinBtn) {
-    joinBtn.onclick = () => onlineJoinRoom();
+    joinBtn.onclick = () => {
+      if (state.joinCode.trim().length < 4) {
+        codeInp?.classList.add("code-input-err");
+        if (codeInp) codeInp.placeholder = tr("Введите код", "Enter code");
+        codeErr?.classList.add("show");
+        joinBtn.classList.remove("code-shake");
+        void joinBtn.offsetWidth;
+        joinBtn.classList.add("code-shake");
+        codeInp?.focus();
+        return;
+      }
+      onlineJoinRoom();
+    };
   }
 }
 
@@ -6960,15 +6979,15 @@ async function init() {
     }
   };
   const [loc, cr, bs, hs, bg, heroes, mc, dota, dotaItems] = await Promise.all([
-    safeFetchJson("assets/classic_spy.json?v=81"),
-    safeFetchJson("assets/cards.json?v=81"),
-    safeFetchJson("assets/brawlers.json?v=81"),
-    safeFetchJson("assets/hearthstone.json?v=81"),
-    safeFetchJson("assets/hs_bg.json?v=81"),
-    safeFetchJson("assets/hs_heroes.json?v=81"),
-    safeFetchJson("assets/minecraft.json?v=81"),
-    safeFetchJson("assets/dota2.json?v=81"),
-    safeFetchJson("assets/dota2_items.json?v=81"),
+    safeFetchJson("assets/classic_spy.json?v=82"),
+    safeFetchJson("assets/cards.json?v=82"),
+    safeFetchJson("assets/brawlers.json?v=82"),
+    safeFetchJson("assets/hearthstone.json?v=82"),
+    safeFetchJson("assets/hs_bg.json?v=82"),
+    safeFetchJson("assets/hs_heroes.json?v=82"),
+    safeFetchJson("assets/minecraft.json?v=82"),
+    safeFetchJson("assets/dota2.json?v=82"),
+    safeFetchJson("assets/dota2_items.json?v=82"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.clash_royale = cr.map((c) => ({ ...c, _folder: "cards" }));
