@@ -1,9 +1,61 @@
-// Web Audio API procedural SFX (100% offline, instant on iOS Safari & Desktop)
+// Web Audio API procedural SFX + Modular New Year festive audio
+import { isNewYearEnabled, isNewYearMusicEnabled } from "./newyear.js?v=62";
+
 let ctx = null;
 let sfxEnabled = (() => {
   const saved = localStorage.getItem("spy_sound_enabled");
   return saved === null ? true : saved === "true";
 })();
+
+let nyMusicAudio = null;
+let nyMusicUnlocked = false;
+const nyClipUrls = {
+  start: "assets/sfx/ny_start.m4a",
+  victory: "assets/sfx/ny_victory.m4a",
+  defeat: "assets/sfx/ny_defeat.m4a",
+};
+
+function playNyClip(kind, volume = 0.92, fallbackFn = null) {
+  try {
+    const a = new Audio(nyClipUrls[kind]);
+    a.volume = volume;
+    const p = a.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        if (fallbackFn) fallbackFn();
+      });
+    }
+    return true;
+  } catch {
+    if (fallbackFn) fallbackFn();
+    return false;
+  }
+}
+
+export function syncNewYearMusic() {
+  const shouldPlay = sfxEnabled && isNewYearEnabled() && isNewYearMusicEnabled() && !document.hidden;
+  if (!shouldPlay) {
+    if (nyMusicAudio && !nyMusicAudio.paused) {
+      try { nyMusicAudio.pause(); } catch {}
+    }
+    return;
+  }
+  if (!nyMusicUnlocked) return;
+  try {
+    if (!nyMusicAudio) {
+      nyMusicAudio = new Audio("assets/sfx/ny_music.m4a");
+      nyMusicAudio.loop = true;
+      nyMusicAudio.volume = 0.24;
+    }
+    if (nyMusicAudio.paused) {
+      nyMusicAudio.play().catch(() => {});
+    }
+  } catch {}
+}
+
+document.addEventListener("visibilitychange", () => {
+  syncNewYearMusic();
+});
 
 function getCtx() {
   if (!ctx) {
@@ -21,6 +73,10 @@ function getCtx() {
 function unlockOnce() {
   const c = getCtx();
   if (c && c.state === "suspended") c.resume().catch(() => {});
+  if (!nyMusicUnlocked) {
+    nyMusicUnlocked = true;
+    syncNewYearMusic();
+  }
 }
 ["pointerdown", "touchstart", "click"].forEach((ev) => {
   window.addEventListener(ev, unlockOnce, { passive: true });
@@ -33,6 +89,7 @@ export function isSoundEnabled() {
 export function setSoundEnabled(val) {
   sfxEnabled = Boolean(val);
   localStorage.setItem("spy_sound_enabled", String(sfxEnabled));
+  syncNewYearMusic();
 }
 
 function playRichNote(ac, startAt, freq, dur, gainPeak, darker = false) {
@@ -168,8 +225,7 @@ export function playCardToDeck() {
   } catch {}
 }
 
-export function playGameStart() {
-  if (!sfxEnabled) return;
+function playClassicGameStart() {
   const ac = getCtx();
   if (!ac) return;
   try {
@@ -181,8 +237,7 @@ export function playGameStart() {
   } catch {}
 }
 
-export function playVictory() {
-  if (!sfxEnabled) return;
+function playClassicVictory() {
   const ac = getCtx();
   if (!ac) return;
   try {
@@ -197,8 +252,7 @@ export function playVictory() {
   } catch {}
 }
 
-export function playDefeat() {
-  if (!sfxEnabled) return;
+function playClassicDefeat() {
   const ac = getCtx();
   if (!ac) return;
   try {
@@ -209,4 +263,31 @@ export function playDefeat() {
     playRichNote(ac, t + 0.54, 196.0, 0.45, 0.28, true); // G3
     playRichNote(ac, t + 0.54, 155.56, 0.45, 0.18, true); // Eb3
   } catch {}
+}
+
+export function playGameStart() {
+  if (!sfxEnabled) return;
+  if (isNewYearEnabled()) {
+    playNyClip("start", 0.94, playClassicGameStart);
+    return;
+  }
+  playClassicGameStart();
+}
+
+export function playVictory() {
+  if (!sfxEnabled) return;
+  if (isNewYearEnabled()) {
+    playNyClip("victory", 0.94, playClassicVictory);
+    return;
+  }
+  playClassicVictory();
+}
+
+export function playDefeat() {
+  if (!sfxEnabled) return;
+  if (isNewYearEnabled()) {
+    playNyClip("defeat", 0.94, playClassicDefeat);
+    return;
+  }
+  playClassicDefeat();
 }
