@@ -1,12 +1,12 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=83";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=83";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=83";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=83";
-import { initCrocodileModule, crocodileState, joinCrocodileByCode, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=83";
-import { initActivityModule, activityState, joinActivityByCode, leaveActivityRoom, renderActivityHub, renderActivityRoom } from "./activity.js?v=83";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=83";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=83";
-import { renderQrToDataUrl } from "./qr.js?v=83";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=84";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat } from "./public_rooms.js?v=84";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=84";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=84";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=84";
+import { initActivityModule, activityState, joinActivityByCode, leaveActivityRoom, renderActivityHub, renderActivityRoom } from "./activity.js?v=84";
+import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=84";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=84";
+import { renderQrToDataUrl } from "./qr.js?v=84";
 import {
   initProfileModule,
   isLoggedIn,
@@ -20,7 +20,7 @@ import {
   bindLobbyFriendsInvite,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=83";
+} from "./profile.js?v=84";
 import {
   getAppLang,
   isEn,
@@ -52,7 +52,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=83";
+} from "./i18n.js?v=84";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -4728,7 +4728,26 @@ function renderImmediate() {
   }
 }
 
+function updateActivePublicHeartbeat() {
+  let meta = null;
+  if (state.route === "online_room" && state.onlineRoom?.isPublic && state.onlineRoom.phase !== "FINISHED") {
+    meta = { mode: "spy", code: state.onlineRoom.code, players: Object.keys(state.onlineRoom.players || {}).length };
+  } else if (state.route === "mafia_room" && mafiaState.room?.isPublic && mafiaState.room.phase !== "FINISHED") {
+    meta = { mode: "mafia", code: mafiaState.room.code, players: Object.keys(mafiaState.room.players || {}).length };
+  } else if (state.route === "bunker_room" && bunkerState.room?.isPublic && bunkerState.room.phase !== "FINISHED") {
+    meta = { mode: "bunker", code: bunkerState.room.code, players: Object.keys(bunkerState.room.players || {}).length };
+  } else if (state.route === "whoami_room" && whoAmIState.room?.isPublic && whoAmIState.room.phase !== "FINISHED") {
+    meta = { mode: "whoami", code: whoAmIState.room.code, players: Object.keys(whoAmIState.room.players || {}).length };
+  } else if (state.route === "crocodile_room" && crocodileState.room?.isPublic && crocodileState.room.phase !== "FINISHED") {
+    meta = { mode: "crocodile", code: crocodileState.room.code, players: Object.keys(crocodileState.room.players || {}).length };
+  } else if (state.route === "activity_room" && activityState.room?.isPublic && activityState.room.phase !== "FINISHED") {
+    meta = { mode: "activity", code: activityState.room.code, players: Object.keys(activityState.room.players || {}).length };
+  }
+  syncPublicRoomHeartbeat(meta);
+}
+
 function render() {
+  updateActivePublicHeartbeat();
   const prevRoute = lastRenderedRoute;
   const nextRoute = state.route;
   const routeChanged = Boolean(prevRoute) && prevRoute !== nextRoute;
@@ -4839,7 +4858,7 @@ function renderGamesMenu() {
         <div class="glass-card gold clickable card-3d-hover" id="btn-start-mafia" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/icon_mafia_3d.jpg?v=83" alt="Мафия" class="game-3d-icon" />
+              <img src="assets/3d/icon_mafia_3d.jpg?v=84" alt="Мафия" class="game-3d-icon" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Мафия", "Mafia")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Онлайн по коду • от 4 игроков • 7 ролей", "Online by code • 4+ players • 7 roles")}</div>
@@ -4852,7 +4871,7 @@ function renderGamesMenu() {
         <div class="glass-card gold clickable card-3d-hover" id="btn-start-bunker" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/icon_bunker_3d.jpg?v=83" alt="Бункер" class="game-3d-icon" />
+              <img src="assets/3d/icon_bunker_3d.jpg?v=84" alt="Бункер" class="game-3d-icon" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Бункер", "Bunker")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Онлайн по коду • от 6 игроков • 436 карт", "Online by code • 6+ players • 436 cards")}</div>
@@ -4865,7 +4884,7 @@ function renderGamesMenu() {
         <div class="glass-card gold clickable card-3d-hover" id="btn-start-whoami" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/icon_whoami_3d.jpg?v=83" alt="Кто я?" class="game-3d-icon" />
+              <img src="assets/3d/icon_whoami_3d.jpg?v=84" alt="Кто я?" class="game-3d-icon" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Кто я?", "Who Am I?")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Стикер на лоб • 1 устройство и онлайн • 230 слов", "Forehead sticker • Pass & Play + Online • 230 words")}</div>
@@ -4878,7 +4897,7 @@ function renderGamesMenu() {
         <div class="glass-card gold clickable card-3d-hover" id="btn-start-crocodile" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/icon_crocodile_3d.jpg?v=83" alt="Крокодил" class="game-3d-icon" />
+              <img src="assets/3d/icon_crocodile_3d.jpg?v=84" alt="Крокодил" class="game-3d-icon" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Крокодил", "Crocodile")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Только жесты • 1 устройство и онлайн • 200 слов", "Gestures only • Pass & Play + Online • 200 words")}</div>
@@ -4891,7 +4910,7 @@ function renderGamesMenu() {
         <div class="glass-card gold clickable card-3d-hover" id="btn-start-activity" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/icon_activity_3d.jpg?v=83" alt="Активити" class="game-3d-icon" />
+              <img src="assets/3d/icon_activity_3d.jpg?v=84" alt="Активити" class="game-3d-icon" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Активити", "Activity")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Поле, команды/круг, холст, наблюдатели • 720 заданий", "Board, teams/circle, canvas, spectators • 720 tasks")}</div>
@@ -6998,15 +7017,15 @@ async function init() {
     }
   };
   const [loc, cr, bs, hs, bg, heroes, mc, dota, dotaItems] = await Promise.all([
-    safeFetchJson("assets/classic_spy.json?v=83"),
-    safeFetchJson("assets/cards.json?v=83"),
-    safeFetchJson("assets/brawlers.json?v=83"),
-    safeFetchJson("assets/hearthstone.json?v=83"),
-    safeFetchJson("assets/hs_bg.json?v=83"),
-    safeFetchJson("assets/hs_heroes.json?v=83"),
-    safeFetchJson("assets/minecraft.json?v=83"),
-    safeFetchJson("assets/dota2.json?v=83"),
-    safeFetchJson("assets/dota2_items.json?v=83"),
+    safeFetchJson("assets/classic_spy.json?v=84"),
+    safeFetchJson("assets/cards.json?v=84"),
+    safeFetchJson("assets/brawlers.json?v=84"),
+    safeFetchJson("assets/hearthstone.json?v=84"),
+    safeFetchJson("assets/hs_bg.json?v=84"),
+    safeFetchJson("assets/hs_heroes.json?v=84"),
+    safeFetchJson("assets/minecraft.json?v=84"),
+    safeFetchJson("assets/dota2.json?v=84"),
+    safeFetchJson("assets/dota2_items.json?v=84"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.clash_royale = cr.map((c) => ({ ...c, _folder: "cards" }));

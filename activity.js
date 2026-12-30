@@ -1,14 +1,14 @@
 // Игра «Активити» - Поле со случайными цветами, командный и круговой режимы, 6-цветные карточки 3/4/5,
 // открытый раунд, встроенный холст (16 цветов + ластик + отмена) с синхронизацией, режим наблюдателя.
-import { tr } from "./i18n.js?v=83";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=83";
+import { tr } from "./i18n.js?v=84";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=84";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=83";
+} from "./profile.js?v=84";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -99,7 +99,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadActivityDb() {
   if (activityState.db) return activityState.db;
-  const res = await fetch("assets/activity_cards.json?v=83");
+  const res = await fetch("assets/activity_cards.json?v=84");
   if (!res.ok) throw new Error("Не удалось загрузить базу карточек Активити");
   activityState.db = await res.json();
   return activityState.db;

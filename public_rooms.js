@@ -1,6 +1,6 @@
 // Public Rooms browser & Room Privacy Choice modal (Spy, Mafia, Bunker)
 // Uses /rooms/_public/{mode}_{code}.json (readable with HTTP 200 under /rooms/$roomId rules)
-import { tr } from "./i18n.js?v=83";
+import { tr } from "./i18n.js?v=84";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 
@@ -24,6 +24,7 @@ const SPY_CAT_NAMES = {
 export async function registerPublicRoom({ mode, code, name, category = "", players = 1 }) {
   if (!mode || !code) return;
   const key = `${mode}_${String(code).toUpperCase()}`;
+  const now = Date.now();
   try {
     await fetch(`${FIREBASE_DB_URL}/rooms/_public/${key}.json`, {
       method: "PUT",
@@ -34,7 +35,8 @@ export async function registerPublicRoom({ mode, code, name, category = "", play
         name: String(name || code),
         category: String(category || ""),
         players: Number(players || 1),
-        updatedAt: Date.now(),
+        updatedAt: now,
+        lastActiveAt: now,
       }),
     });
   } catch {}
@@ -46,6 +48,69 @@ export async function unregisterPublicRoom(mode, code) {
   try {
     await fetch(`${FIREBASE_DB_URL}/rooms/_public/${key}.json`, { method: "DELETE" });
   } catch {}
+}
+
+// ===== Public Room Heartbeat (45s ping -> auto-expire abandoned rooms after 2.5 min) =====
+const HEARTBEAT_INTERVAL_MS = 45 * 1000;
+const ABANDONED_TTL_MS = 150 * 1000; // 2.5 minutes without any active player
+
+let _hbKey = "";
+let _hbMeta = null;
+let _hbTimer = null;
+let _hbListenersBound = false;
+
+async function sendPublicHeartbeat(meta) {
+  if (!meta || !meta.mode || !meta.code) return;
+  if (typeof document !== "undefined" && document.hidden) return;
+  const key = `${meta.mode}_${String(meta.code).toUpperCase()}`;
+  const now = Date.now();
+  try {
+    await fetch(`${FIREBASE_DB_URL}/rooms/_public/${key}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lastActiveAt: now,
+        updatedAt: now,
+        players: Number(meta.players || 1),
+      }),
+    });
+  } catch {}
+}
+
+export function syncPublicRoomHeartbeat(meta) {
+  if (!_hbListenersBound && typeof window !== "undefined") {
+    _hbListenersBound = true;
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && _hbMeta) sendPublicHeartbeat(_hbMeta);
+    });
+    window.addEventListener("pagehide", () => {
+      if (_hbMeta && Number(_hbMeta.players || 0) <= 1) {
+        const key = `${_hbMeta.mode}_${String(_hbMeta.code).toUpperCase()}`;
+        try {
+          fetch(`${FIREBASE_DB_URL}/rooms/_public/${key}.json`, {
+            method: "DELETE",
+            keepalive: true,
+          });
+        } catch {}
+      }
+    });
+  }
+
+  const nextKey = meta && meta.mode && meta.code ? `${meta.mode}_${String(meta.code).toUpperCase()}` : "";
+  _hbMeta = nextKey ? meta : null;
+  if (nextKey === _hbKey) return;
+
+  if (_hbTimer) {
+    clearInterval(_hbTimer);
+    _hbTimer = null;
+  }
+  _hbKey = nextKey;
+  if (!nextKey) return;
+
+  sendPublicHeartbeat(_hbMeta);
+  _hbTimer = setInterval(() => {
+    if (_hbMeta) sendPublicHeartbeat(_hbMeta);
+  }, HEARTBEAT_INTERVAL_MS);
 }
 
 export function openRoomPrivacyChoiceModal(onChoose) {
@@ -88,19 +153,18 @@ export async function fetchPublicRooms(mode, category = "") {
   const data = await res.json();
   if (!data || typeof data !== "object") return [];
   const now = Date.now();
-  const maxAgeMs = 3 * 60 * 60 * 1000;
   const candidates = [];
 
   for (const [key, item] of Object.entries(data)) {
     if (!item || typeof item !== "object") continue;
     if (item.mode !== mode) continue;
     if (mode === "spy" && category && item.category && item.category !== category) continue;
-    const upd = Number(item.updatedAt || 0);
-    if (upd > 0 && now - upd > maxAgeMs) {
+    const lastSeen = Math.max(Number(item.lastActiveAt || 0), Number(item.updatedAt || 0));
+    if (lastSeen > 0 && now - lastSeen > ABANDONED_TTL_MS) {
       unregisterPublicRoom(mode, item.code);
       continue;
     }
-    candidates.push({ key, ...item });
+    candidates.push({ key, ...item, _lastSeen: lastSeen });
   }
 
   // Verify live room state & player count directly per room (all under /rooms/$roomId => HTTP 200)
@@ -131,7 +195,8 @@ export async function fetchPublicRooms(mode, category = "") {
         const liveCat = room.category || it.category || "";
         if (mode === "spy" && category && liveCat !== category) return null;
         const pCount = Object.keys(room.players || {}).length;
-        if (pCount <= 0) {
+        const freshTs = Math.max(Number(it._lastSeen || 0), Number(room.updatedAt || 0));
+        if (pCount <= 0 || (freshTs > 0 && now - freshTs > ABANDONED_TTL_MS)) {
           unregisterPublicRoom(mode, it.code);
           return null;
         }
