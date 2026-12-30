@@ -1,5 +1,5 @@
-import { tr, isEn } from "./i18n.js?v=77";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal } from "./public_rooms.js?v=77";
+import { tr, isEn } from "./i18n.js?v=78";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=78";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -9,7 +9,7 @@ import {
   bindLobbyFriendsInvite,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=77";
+} from "./profile.js?v=78";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -695,6 +695,9 @@ async function mafiaCreateRoom(isPublic = false) {
   };
   try {
     await fbReq("PUT", `/rooms/mafia_${code}.json`, room);
+    if (isPublic) {
+      registerPublicRoom({ mode: "mafia", code, name: room.roomName, players: 1 });
+    }
     mafiaState.myId = pid;
     mafiaState.room = room;
     mafiaState.copiedCode = false;
@@ -773,7 +776,10 @@ export async function mafiaLeaveRoom(goToStart = false) {
   if (r && pid) {
     try {
       if (r.phase === "LOBBY" || r.phase === "FINISHED") {
-        if (r.hostId === pid) await fbReq("DELETE", `/rooms/mafia_${r.code}.json`);
+        if (r.hostId === pid) {
+          await fbReq("DELETE", `/rooms/mafia_${r.code}.json`);
+          if (r.isPublic) unregisterPublicRoom("mafia", r.code);
+        }
         else {
           await fbReq("DELETE", `/rooms/mafia_${r.code}/players/${pid}.json`);
           await fbReq("PUT", `/rooms/mafia_${r.code}/updatedAt.json`, nextTs(r.updatedAt)).catch(() => {});

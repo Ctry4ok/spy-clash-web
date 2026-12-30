@@ -1,7 +1,7 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=77";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal } from "./public_rooms.js?v=77";
+import { tr } from "./i18n.js?v=78";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=78";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -13,7 +13,7 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=77";
+} from "./profile.js?v=78";
 
 const BUNKER_REACTIONS = ["💩", "🔥", "😂", "🤔", "👎", "❤️", "😱", "👏"];
 
@@ -73,7 +73,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=77");
+  const res = await fetch("assets/bunker_cards.json?v=78");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -466,6 +466,9 @@ export async function bunkerCreateRoom(isPublic = false) {
     bunkerState.lastFinishedStamp = 0;
     bunkerState.localFlipped = {};
     await putBunkerRoom(room);
+    if (isPublic) {
+      registerPublicRoom({ mode: "bunker", code, name: room.roomName, players: 1 });
+    }
     startBunkerPoll(code);
     deps?.setRoute?.("bunker_room");
   } catch (e) {
@@ -539,7 +542,10 @@ export async function bunkerLeaveRoom() {
   bunkerState.localFlipped = {};
   if (r && pid) {
     try {
-      if (r.hostId === pid) await fbReq("DELETE", `/rooms/bunker_${r.code}.json`);
+      if (r.hostId === pid) {
+        await fbReq("DELETE", `/rooms/bunker_${r.code}.json`);
+        if (r.isPublic) unregisterPublicRoom("bunker", r.code);
+      }
       else await fbReq("DELETE", `/rooms/bunker_${r.code}/players/${pid}.json`);
     } catch {}
   }

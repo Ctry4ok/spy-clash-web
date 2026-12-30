@@ -1,8 +1,8 @@
 // User Profile, Accounts (Firebase RTDB with SHA-256 + admin recoveryCode),
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites,
 // XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
-import { tr } from "./i18n.js?v=77";
-import { playAchievementUnlock } from "./sfx.js?v=77";
+import { tr } from "./i18n.js?v=78";
+import { playAchievementUnlock } from "./sfx.js?v=78";
 import {
   AVATAR_FRAMES,
   PLAYER_TITLES,
@@ -18,7 +18,7 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=77";
+} from "./progression.js?v=78";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
@@ -438,7 +438,7 @@ function syncDraftFromUser() {
     avatarType: state.user.avatarType || "default",
     avatarValue: state.user.avatarValue || MALE_AVATARS[0],
     selectedFrame: state.user.selectedFrame || "default",
-    selectedTitle: state.user.selectedTitle || "t_look",
+    selectedTitle: state.user.selectedTitle || "",
   };
   state.draftDirty = false;
 }
@@ -484,7 +484,7 @@ export async function registerAccount(nick, password) {
     avatarValue: MALE_AVATARS[Math.floor(Math.random() * MALE_AVATARS.length)],
     xp: 0,
     selectedFrame: "default",
-    selectedTitle: "t_look",
+    selectedTitle: "",
     achievements: {},
     createdAt: Date.now(),
     friends: {},
@@ -596,7 +596,7 @@ export async function saveProfileDraft() {
     avatarType: state.draft.avatarType || "default",
     avatarValue: state.draft.avatarValue || MALE_AVATARS[0],
     selectedFrame: state.draft.selectedFrame || "default",
-    selectedTitle: state.draft.selectedTitle || "t_look",
+    selectedTitle: state.draft.selectedTitle || "",
   };
   await fbReq("PATCH", `/users/${uid}.json`, patch);
   state.user = { ...state.user, ...patch };
@@ -696,7 +696,7 @@ export async function fetchPublicProfile(uid) {
       avatarValue: u.avatarValue || MALE_AVATARS[0],
       xp: Number(u.xp || 0),
       selectedFrame: u.selectedFrame || "default",
-      selectedTitle: u.selectedTitle || "t_look",
+      selectedTitle: u.selectedTitle || "",
       achievements: u.achievements || {},
       stats: u.stats || null,
     };
@@ -1310,6 +1310,104 @@ export function bindLobbyFriendsInvite(container, { code, mode, category = "" })
   });
 }
 
+function openFramePickerModal(userObj, lvlInfo, initialFrame, onSave) {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot) return;
+  let picked = initialFrame || "default";
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+
+  const draw = () => {
+    const frObj = getFrameById(picked);
+    modal.innerHTML = `
+      <div class="modal-card pop-from-point" style="text-align:center;max-height:84vh;overflow-y:auto;">
+        <div style="font-size:18px;font-weight:900;color:var(--gold);margin-bottom:10px;">🖼️ Выбор рамки аватара</div>
+        <div style="margin:6px 0 8px;">
+          <img src="${avatarImgSrc(userObj)}" class="profile-avatar-lg ${frObj.cssClass}" alt="" />
+        </div>
+        <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:12px;">${frObj.emoji} ${esc(frObj.name)}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px;">
+          ${AVATAR_FRAMES.map((fr) => {
+            const unlocked = lvlInfo.level >= fr.minLevel;
+            const active = picked === fr.id;
+            return `<button class="chip ${active ? "active" : ""}" data-fp-id="${fr.id}" ${unlocked ? "" : "disabled"} style="font-size:12px;padding:6px 10px;${unlocked ? "" : "opacity:0.4;"}">${fr.emoji} ${esc(fr.name)}${unlocked ? "" : ` (Ур.${fr.minLevel})`}</button>`;
+          }).join("")}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-cancel-red" id="fp-cancel">✕ Отмена</button>
+          <button class="btn-save-green" id="fp-save" style="height:44px;font-size:14px;">✓ Сохранить</button>
+        </div>
+      </div>
+    `;
+    modal.querySelector("#fp-cancel").onclick = () => modal.remove();
+    modal.querySelector("#fp-save").onclick = async () => {
+      modal.remove();
+      await onSave(picked);
+    };
+    modal.querySelectorAll("[data-fp-id]").forEach((btn) => {
+      btn.onclick = () => {
+        if (btn.disabled) return;
+        picked = btn.dataset.fpId;
+        draw();
+      };
+    });
+  };
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  overlayRoot.appendChild(modal);
+  draw();
+}
+
+function openTitlePickerModal(lvlInfo, initialTitle, onSave) {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot) return;
+  let picked = initialTitle || "";
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+
+  const draw = () => {
+    const tObj = getTitleById(picked);
+    modal.innerHTML = `
+      <div class="modal-card pop-from-point" style="text-align:center;max-height:84vh;overflow-y:auto;">
+        <div style="font-size:18px;font-weight:900;color:var(--gold);margin-bottom:8px;">🏷️ Подпись профиля</div>
+        <div style="margin:6px 0 12px;">
+          ${
+            tObj
+              ? `<span class="player-title-pill" style="font-size:13px;padding:5px 14px;">«${esc(tObj.text)}»</span>`
+              : `<span style="font-size:12.5px;color:var(--text-muted);font-style:italic;">Без подписи</span>`
+          }
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px;">
+          <button class="chip ${picked === "" ? "active" : ""}" data-tp-id="" style="font-size:12px;padding:6px 10px;">✕ Без подписи</button>
+          ${PLAYER_TITLES.map((tl) => {
+            const unlocked = lvlInfo.level >= tl.minLevel;
+            const active = picked === tl.id;
+            return `<button class="chip ${active ? "active" : ""}" data-tp-id="${tl.id}" ${unlocked ? "" : "disabled"} style="font-size:12px;padding:6px 10px;${unlocked ? "" : "opacity:0.4;"}">${unlocked ? "🏷️" : "🔒"} ${esc(tl.text)}${unlocked ? "" : ` (Ур.${tl.minLevel})`}</button>`;
+          }).join("")}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-cancel-red" id="tp-cancel">✕ Отмена</button>
+          <button class="btn-save-green" id="tp-save" style="height:44px;font-size:14px;">✓ Сохранить</button>
+        </div>
+      </div>
+    `;
+    modal.querySelector("#tp-cancel").onclick = () => modal.remove();
+    modal.querySelector("#tp-save").onclick = async () => {
+      modal.remove();
+      await onSave(picked);
+    };
+    modal.querySelectorAll("[data-tp-id]").forEach((btn) => {
+      btn.onclick = () => {
+        if (btn.disabled) return;
+        picked = btn.dataset.tpId;
+        draw();
+      };
+    });
+  };
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  overlayRoot.appendChild(modal);
+  draw();
+}
+
 // ===== Avatar Picker Modal (Gallery + 10M + 10F) =====
 function openAvatarPickerModal(onPick) {
   const overlayRoot = document.getElementById("overlay-root");
@@ -1569,6 +1667,8 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
         </div>
       </div>
     `;
+  } else if (sub === "stats") {
+    bodyHtml = renderProfileStatsHtml(u.stats);
   } else {
     const lvlInfo = levelInfoFromXp(u.xp || 0);
     const curTitleObj = getTitleById(d.selectedTitle);
@@ -1584,11 +1684,18 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
           <div class="level-bar-track"><div class="level-bar-fill" style="width:${lvlInfo.pct}%;"></div></div>
         </div>
 
-        <div style="position:relative;display:inline-block;cursor:pointer;" id="prof-avatar-trigger">
-          <img src="${avatarImgSrc(d)}" class="profile-avatar-lg ${frameClassFor(d)}" alt="${esc(d.nick)}" />
-          <div class="profile-avatar-edit-pill">📷</div>
+        <div style="position:relative;display:inline-block;">
+          <img src="${avatarImgSrc(d)}" class="profile-avatar-lg ${frameClassFor(d)}" id="prof-avatar-trigger" style="cursor:pointer;" alt="${esc(d.nick)}" />
+          <div class="profile-avatar-frame-pill" id="prof-frame-trigger" title="Выбрать рамку">🖼️</div>
+          <div class="profile-avatar-edit-pill" id="prof-avatar-cam-trigger" style="cursor:pointer;" title="Сменить фото">📷</div>
         </div>
-        ${curTitleObj ? `<div style="margin-top:8px;"><span class="player-title-pill">«${esc(curTitleObj.text)}»</span></div>` : ""}
+
+        <div style="margin-top:10px;">
+          <button class="player-title-hint-btn ${curTitleObj ? "has-title" : ""}" id="prof-title-trigger">
+            ${curTitleObj ? `«${esc(curTitleObj.text)}» ✏️` : `🏷️ + Выбрать подпись`}
+          </button>
+        </div>
+
         <div style="margin-top:8px;">
           <button class="chip" id="prof-copy-id">ID: ${esc(u.id)} 📋</button>
         </div>
@@ -1609,28 +1716,6 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
               <button class="gender-btn ${d.gender === "female" ? "active-female" : ""}" id="prof-gender-f">♀ ${tr("Женский", "Female")}</button>
             </div>
           </div>
-
-          <div>
-            <div style="font-size:12px;color:var(--text-sec);margin-bottom:6px;font-weight:700;">🖼️ Рамка аватара (открываются с уровнем)</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              ${AVATAR_FRAMES.map((fr) => {
-                const unlocked = lvlInfo.level >= fr.minLevel;
-                const active = d.selectedFrame === fr.id;
-                return `<button class="chip ${active ? "active" : ""}" data-pick-frame="${fr.id}" ${unlocked ? "" : "disabled"} style="font-size:11.5px;padding:5px 9px;${unlocked ? "" : "opacity:0.42;"}">${fr.emoji} ${esc(fr.name)}${unlocked ? "" : ` (Ур.${fr.minLevel})`}</button>`;
-              }).join("")}
-            </div>
-          </div>
-
-          <div>
-            <div style="font-size:12px;color:var(--text-sec);margin-bottom:6px;font-weight:700;">🏷️ Подпись профиля (открываются с уровнем)</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              ${PLAYER_TITLES.map((tl) => {
-                const unlocked = lvlInfo.level >= tl.minLevel;
-                const active = d.selectedTitle === tl.id;
-                return `<button class="chip ${active ? "active" : ""}" data-pick-title="${tl.id}" ${unlocked ? "" : "disabled"} style="font-size:11.5px;padding:5px 9px;${unlocked ? "" : "opacity:0.42;"}">${unlocked ? "🏷️" : "🔒"} ${esc(tl.text)}${unlocked ? "" : ` (Ур.${tl.minLevel})`}</button>`;
-              }).join("")}
-            </div>
-          </div>
         </div>
 
         ${state.saveMsg ? `<div style="margin-top:10px;color:#4ade80;font-weight:700;font-size:13px;">✓ ${esc(state.saveMsg)}</div>` : ""}
@@ -1639,9 +1724,10 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
         </button>
       </div>
 
-      <button class="btn-gold" id="prof-open-ach">🏅 ${tr("Достижения", "Achievements")} (${totalUnlocked}/${ACHIEVEMENTS.length * 3})</button>
-
-      ${renderProfileStatsHtml(u.stats)}
+      <div class="grid-2">
+        <button class="btn-gold" id="prof-open-stats" style="font-size:14px;">📊 ${tr("Статистика", "Stats")}</button>
+        <button class="btn-gold" id="prof-open-ach" style="font-size:14px;">🏅 ${tr("Достижения", "Achievements")} (${totalUnlocked}/${ACHIEVEMENTS.length * 3})</button>
+      </div>
 
       <div class="glass-card" style="display:flex;flex-direction:column;gap:10px;">
         <button class="btn-outline" id="prof-open-friends">👥 ${tr("Список друзей", "Friends List")} (${fids.length})</button>
@@ -1669,10 +1755,17 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
     </div>
   `;
 
+  const goSubView = (nextSub) => {
+    state.profileSubView = nextSub;
+    renderProfileScreen(appEl, onBack, onAuthDone);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+
   document.getElementById("prof-back").onclick = () => {
     if (state.profileSubView !== "main") {
-      state.profileSubView = "main";
-      renderProfileScreen(appEl, onBack, onAuthDone);
+      goSubView("main");
     } else {
       onBack();
     }
@@ -1680,15 +1773,14 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
 
   const subBack = document.getElementById("prof-sub-back");
   if (subBack) {
-    subBack.onclick = () => {
-      state.profileSubView = "main";
-      renderProfileScreen(appEl, onBack, onAuthDone);
-    };
+    subBack.onclick = () => goSubView("main");
   }
 
-  if (sub === "main") {
+  if (sub === "stats") {
     bindMafiaHistoryClicks(appEl, u.stats);
-    document.getElementById("prof-avatar-trigger").onclick = () => {
+  } else if (sub === "main") {
+    const lvlInfo = levelInfoFromXp(u.xp || 0);
+    const openAvPicker = () => {
       openAvatarPickerModal((type, val) => {
         state.draft.avatarType = type;
         state.draft.avatarValue = val;
@@ -1697,6 +1789,41 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
         renderProfileScreen(appEl, onBack, onAuthDone);
       });
     };
+    document.getElementById("prof-avatar-trigger").onclick = openAvPicker;
+    const camBtn = document.getElementById("prof-avatar-cam-trigger");
+    if (camBtn) camBtn.onclick = openAvPicker;
+    const frameBtn = document.getElementById("prof-frame-trigger");
+    if (frameBtn) {
+      frameBtn.onclick = () => {
+        openFramePickerModal(d, lvlInfo, d.selectedFrame, async (newFrame) => {
+          state.draft.selectedFrame = newFrame;
+          state.user.selectedFrame = newFrame;
+          try {
+            await fbReq("PATCH", `/users/${u.id}.json`, { selectedFrame: newFrame });
+            showTopToast("Рамка сохранена!");
+          } catch {}
+          renderProfileScreen(appEl, onBack, onAuthDone);
+        });
+      };
+    }
+    const titleBtn = document.getElementById("prof-title-trigger");
+    if (titleBtn) {
+      titleBtn.onclick = () => {
+        openTitlePickerModal(lvlInfo, d.selectedTitle, async (newTitle) => {
+          state.draft.selectedTitle = newTitle;
+          state.user.selectedTitle = newTitle;
+          try {
+            await fbReq("PATCH", `/users/${u.id}.json`, { selectedTitle: newTitle });
+            showTopToast(newTitle ? "Подпись сохранена!" : "Подпись убрана!");
+          } catch {}
+          renderProfileScreen(appEl, onBack, onAuthDone);
+        });
+      };
+    }
+    const statsBtn = document.getElementById("prof-open-stats");
+    if (statsBtn) statsBtn.onclick = () => goSubView("stats");
+    const achBtn = document.getElementById("prof-open-ach");
+    if (achBtn) achBtn.onclick = () => goSubView("achievements");
     document.getElementById("prof-copy-id").onclick = async () => {
       try { await navigator.clipboard.writeText(String(u.id)); } catch {}
       showTopToast(`ID ${u.id} ${tr("скопирован!", "copied!")}`);
@@ -1727,31 +1854,6 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
       state.saveMsg = "";
       renderProfileScreen(appEl, onBack, onAuthDone);
     };
-    appEl.querySelectorAll("[data-pick-frame]").forEach((btn) => {
-      btn.onclick = () => {
-        if (btn.disabled) return;
-        state.draft.selectedFrame = btn.dataset.pickFrame;
-        state.draftDirty = true;
-        state.saveMsg = "";
-        renderProfileScreen(appEl, onBack, onAuthDone);
-      };
-    });
-    appEl.querySelectorAll("[data-pick-title]").forEach((btn) => {
-      btn.onclick = () => {
-        if (btn.disabled) return;
-        state.draft.selectedTitle = btn.dataset.pickTitle;
-        state.draftDirty = true;
-        state.saveMsg = "";
-        renderProfileScreen(appEl, onBack, onAuthDone);
-      };
-    });
-    const achBtn = document.getElementById("prof-open-ach");
-    if (achBtn) {
-      achBtn.onclick = () => {
-        state.profileSubView = "achievements";
-        renderProfileScreen(appEl, onBack, onAuthDone);
-      };
-    }
     document.getElementById("prof-save-btn").onclick = async () => {
       try {
         await saveProfileDraft();
@@ -1762,17 +1864,14 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
     };
     document.getElementById("prof-open-friends").onclick = async () => {
       await refreshFriendsProfiles();
-      state.profileSubView = "friends";
-      renderProfileScreen(appEl, onBack, onAuthDone);
+      goSubView("friends");
     };
     document.getElementById("prof-open-add").onclick = () => {
-      state.profileSubView = "add_friend";
-      renderProfileScreen(appEl, onBack, onAuthDone);
+      goSubView("add_friend");
     };
     document.getElementById("prof-open-reqs").onclick = async () => {
       await pollUserSocial(false);
-      state.profileSubView = "requests";
-      renderProfileScreen(appEl, onBack, onAuthDone);
+      goSubView("requests");
     };
     document.getElementById("prof-logout").onclick = () => {
       logoutAccount();

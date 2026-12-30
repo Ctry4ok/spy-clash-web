@@ -99,7 +99,8 @@ export const TIER_META = [
 ];
 
 export function xpNeededForLevel(level) {
-  return 100 + Math.max(0, level - 1) * 50;
+  const n = Math.max(0, level - 1);
+  return 100 + n * 60 + n * n * 25;
 }
 
 export function levelInfoFromXp(totalXp) {
@@ -119,7 +120,8 @@ export function getFrameById(id) {
 }
 
 export function getTitleById(id) {
-  return PLAYER_TITLES.find((t) => t.id === id) || PLAYER_TITLES[0];
+  if (!id) return null;
+  return PLAYER_TITLES.find((t) => t.id === id) || null;
 }
 
 export function frameClassFor(userObj) {
