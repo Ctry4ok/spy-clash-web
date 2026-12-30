@@ -38,9 +38,11 @@ const SNOWCAP_PATHS = [
   "M 8,8 C 28,4 58,4 82,1 C 108,-2 142,-2 168,2 C 194,6 218,4 232,8 C 234,11 224,13 212,11 C 196,9 184,13 170,11 C 154,9 144,18 134,16 C 122,14 110,11 94,14 C 76,17 62,10 44,12 C 28,14 16,12 8,10 Z",
 ];
 
+let snowGradSeq = 0;
+
 function buildSnowcapHtml(variantIdx) {
   const v = ((variantIdx % SNOWCAP_PATHS.length) + SNOWCAP_PATHS.length) % SNOWCAP_PATHS.length;
-  const gradId = `nySnowG${v}`;
+  const gradId = `nySnowG_${v}_${++snowGradSeq}`;
   return `
     <svg class="ny-snowcap" viewBox="0 0 240 24" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -134,6 +136,7 @@ export function applyNewYearDecor(root) {
 // Lightweight falling snow canvas overlay
 let snowCanvas = null;
 let snowRaf = 0;
+let snowResizeHandler = null;
 let flakes = [];
 
 function initFlakes(w, h) {
@@ -154,6 +157,10 @@ function stopSnowfall() {
   if (snowRaf) {
     cancelAnimationFrame(snowRaf);
     snowRaf = 0;
+  }
+  if (snowResizeHandler) {
+    window.removeEventListener("resize", snowResizeHandler);
+    snowResizeHandler = null;
   }
   if (snowCanvas) {
     snowCanvas.remove();
@@ -182,12 +189,12 @@ function startSnowfall() {
     if (!flakes.length) initFlakes(w, h);
   };
   resize();
+  snowResizeHandler = resize;
   window.addEventListener("resize", resize);
 
   let lastT = performance.now();
   const tick = (now) => {
     if (!snowCanvas || !nyEnabled) {
-      window.removeEventListener("resize", resize);
       stopSnowfall();
       return;
     }
@@ -227,6 +234,7 @@ export function syncSnowfall() {
 
 let observedRoot = null;
 let decorQueued = false;
+let applyingDecor = false;
 
 export function initNewYearTheme(rootEl) {
   observedRoot = rootEl;
@@ -235,11 +243,16 @@ export function initNewYearTheme(rootEl) {
 
   if (rootEl && typeof MutationObserver !== "undefined") {
     const obs = new MutationObserver(() => {
-      if (!nyEnabled || decorQueued) return;
+      if (!nyEnabled || decorQueued || applyingDecor) return;
       decorQueued = true;
       requestAnimationFrame(() => {
         decorQueued = false;
-        applyNewYearDecor(rootEl);
+        applyingDecor = true;
+        try {
+          applyNewYearDecor(rootEl);
+        } finally {
+          applyingDecor = false;
+        }
       });
     });
     obs.observe(rootEl, { childList: true, subtree: true });
@@ -375,7 +388,6 @@ export function triggerNewYearFireworks() {
   const t0 = performance.now();
   const loop = (now) => {
     const elapsed = now - t0;
-    ctx.fillStyle = "rgba(5, 5, 7, 0.20)";
     ctx.clearRect(0, 0, w, h);
     for (let i = bursts.length - 1; i >= 0; i--) {
       const b = bursts[i];

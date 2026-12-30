@@ -1,7 +1,26 @@
-const CACHE_NAME = "spy-clash-v71";
+const CACHE_NAME = "spy-clash-v72";
+const PRECACHE_URLS = [
+  "./",
+  "./index.html",
+  "./styles.css?v=72",
+  "./app.js?v=72",
+  "./i18n.js?v=72",
+  "./sfx.js?v=72",
+  "./newyear.js?v=72",
+  "./qr.js?v=72",
+  "./profile.js?v=72",
+  "./mafia.js?v=72",
+  "./bunker.js?v=72",
+  "./icon-512.png",
+  "./assets/spy.jpg",
+];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(self.skipWaiting());
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((c) => Promise.all(PRECACHE_URLS.map((u) => c.add(u).catch(() => {}))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (event) => {
@@ -23,7 +42,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Для картинок карт, бойцов, способностей и вариантов - Cache-First (мгновенная загрузка)
+  // Для картинок карт, бойцов, способностей, аватаров и звуков - Cache-First (мгновенная загрузка)
   if (
     url.pathname.includes("/assets/cards/") ||
     url.pathname.includes("/assets/classic_spy/") ||
@@ -44,6 +63,9 @@ self.addEventListener("fetch", (event) => {
     url.pathname.includes("/assets/dota2_voices_en/") ||
     url.pathname.includes("/assets/dota2_voices_ru/") ||
     url.pathname.includes("/assets/variants/") ||
+    url.pathname.includes("/assets/sfx/") ||
+    url.pathname.includes("/assets/avatars/") ||
+    /\/assets\/cat_[^/]+\.png$/i.test(url.pathname) ||
     url.pathname.endsWith("/spy.jpg")
   ) {
     event.respondWith(

@@ -198,8 +198,8 @@ export function encodeQrMatrix(text) {
   mat[8][8] = fBit(7);
   mat[7][8] = fBit(6);
   for (let i = 9; i < 15; i++) mat[14 - i][8] = fBit(14 - i);
-  for (let i = 0; i < 8; i++) mat[size - 1 - i][8] = fBit(14 - i);
-  for (let i = 8; i < 15; i++) mat[8][size - 15 + i] = fBit(14 - i);
+  for (let i = 0; i < 7; i++) mat[size - 1 - i][8] = fBit(14 - i);
+  for (let i = 7; i < 15; i++) mat[8][size - 15 + i] = fBit(14 - i);
 
   return mat;
 }

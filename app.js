@@ -1,8 +1,8 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=71";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=71";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=71";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=71";
-import { renderQrToDataUrl } from "./qr.js?v=71";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=72";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=72";
+import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=72";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=72";
+import { renderQrToDataUrl } from "./qr.js?v=72";
 import {
   initProfileModule,
   isLoggedIn,
@@ -15,7 +15,8 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordSpyResult,
-} from "./profile.js?v=71";
+  showTopToast,
+} from "./profile.js?v=72";
 import {
   getAppLang,
   isEn,
@@ -47,7 +48,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=71";
+} from "./i18n.js?v=72";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -255,12 +256,13 @@ function vibrateRoundEnd() {
 function playSpyFinishSfx(room) {
   if (!room) return;
   const meIsSpy = (room.spyIds || []).includes(state.myPlayerId);
+  const isSpecialChaos = room.chaosEvent === "all_spies" || room.chaosEvent === "no_spies";
   if (room.winner === "spies") {
-    recordSpyResult(meIsSpy, meIsSpy);
+    if (!isSpecialChaos) recordSpyResult(meIsSpy, meIsSpy);
     if (meIsSpy) { playVictory(); triggerVictoryConfetti(); }
     else playDefeat();
   } else if (room.winner === "civilians") {
-    recordSpyResult(meIsSpy, !meIsSpy);
+    if (!isSpecialChaos) recordSpyResult(meIsSpy, !meIsSpy);
     if (!meIsSpy) { playVictory(); triggerVictoryConfetti(); }
     else playDefeat();
   } else {
@@ -638,16 +640,16 @@ function getSortedDeckCards(
   if (cat.isHearthstone) {
     if (poolTab === "bg") {
       base = base.filter((c) => matchesBgFilter(c, state.bgFilter));
-      return base.sort((a, b) => (a.bgTier ?? 99) - (b.bgTier ?? 99) || a.name.localeCompare(b.name, "ru"));
+      return base.sort((a, b) => (a.bgTier ?? 99) - (b.bgTier ?? 99) || cmpName(a, b));
     }
     if (poolTab === "heroes") {
       if (state.heroArmorFilter.size > 0) {
         base = base.filter((c) => state.heroArmorFilter.has(c.hsArmor));
       }
-      return base.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+      return base.sort(cmpName);
     }
     base = base.filter((c) => matchesHsFilter(c, hsFilterObj));
-    return base.sort((a, b) => (a.elixir ?? 0) - (b.elixir ?? 0) || a.name.localeCompare(b.name, "ru"));
+    return base.sort((a, b) => (a.elixir ?? 0) - (b.elixir ?? 0) || cmpName(a, b));
   }
   if (cat.hasElixir && crElixirs && crElixirs.size > 0) {
     base = base.filter((c) => crElixirs.has(String(c.elixirLabel ?? c.elixir ?? "?")));
@@ -661,7 +663,7 @@ function getSortedDeckCards(
         (a.arenaNum ?? 99) - (b.arenaNum ?? 99) ||
         (a.elixir ?? 99) - (b.elixir ?? 99) ||
         (a.rarityRank ?? 0) - (b.rarityRank ?? 0) ||
-        a.name.localeCompare(b.name, "ru")
+        cmpName(a, b)
     );
   }
   if (sortMode === "elixir" && cat.hasElixir) {
@@ -669,7 +671,7 @@ function getSortedDeckCards(
       (a, b) =>
         (a.elixir ?? 99) - (b.elixir ?? 99) ||
         (a.rarityRank ?? 0) - (b.rarityRank ?? 0) ||
-        a.name.localeCompare(b.name, "ru")
+        cmpName(a, b)
     );
   }
   if (sortMode === "rarity") {
@@ -677,10 +679,10 @@ function getSortedDeckCards(
       cat.hasElixir
         ? (a.rarityRank ?? 0) - (b.rarityRank ?? 0) ||
           (a.elixir ?? 99) - (b.elixir ?? 99) ||
-          a.name.localeCompare(b.name, "ru")
+          cmpName(a, b)
         : (a.rarityRank ?? 0) - (b.rarityRank ?? 0) ||
           (a.typeRank ?? 0) - (b.typeRank ?? 0) ||
-          a.name.localeCompare(b.name, "ru")
+          cmpName(a, b)
     );
   }
   if (sortMode === "type") {
@@ -689,13 +691,13 @@ function getSortedDeckCards(
         ? (a.typeRank ?? 0) - (b.typeRank ?? 0) ||
           (a.elixir ?? 99) - (b.elixir ?? 99) ||
           (a.rarityRank ?? 0) - (b.rarityRank ?? 0) ||
-          a.name.localeCompare(b.name, "ru")
+          cmpName(a, b)
         : (a.typeRank ?? 0) - (b.typeRank ?? 0) ||
           (a.rarityRank ?? 0) - (b.rarityRank ?? 0) ||
-          a.name.localeCompare(b.name, "ru")
+          cmpName(a, b)
     );
   }
-  return base.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  return base.sort(cmpName);
 }
 
 function rarityHexCss(rarity, catId = state.category) {
@@ -1330,8 +1332,13 @@ async function onlineSetSpies(count) {
   if (!r || r.hostId !== state.myPlayerId) return;
   r.spyCount = count;
   r.updatedAt = Date.now();
+  state.onlineInFlightWrites = (state.onlineInFlightWrites || 0) + 1;
   render();
-  await fbReq("PATCH", `/rooms/${r.code}.json`, { spyCount: count, updatedAt: r.updatedAt });
+  try {
+    await fbReq("PATCH", `/rooms/${r.code}.json`, { spyCount: count, updatedAt: r.updatedAt });
+  } finally {
+    state.onlineInFlightWrites = Math.max(0, (state.onlineInFlightWrites || 1) - 1);
+  }
 }
 
 async function onlineSetTimer(seconds) {
@@ -1340,7 +1347,12 @@ async function onlineSetTimer(seconds) {
   const clamped = Math.max(0, Math.min(7200, Math.floor(seconds || 0)));
   r.timerSeconds = clamped;
   r.updatedAt = Date.now();
-  await fbReq("PATCH", `/rooms/${r.code}.json`, { timerSeconds: clamped, updatedAt: r.updatedAt });
+  state.onlineInFlightWrites = (state.onlineInFlightWrites || 0) + 1;
+  try {
+    await fbReq("PATCH", `/rooms/${r.code}.json`, { timerSeconds: clamped, updatedAt: r.updatedAt });
+  } finally {
+    state.onlineInFlightWrites = Math.max(0, (state.onlineInFlightWrites || 1) - 1);
+  }
 }
 
 async function onlineSetHsPools(poolIds) {
@@ -1348,7 +1360,12 @@ async function onlineSetHsPools(poolIds) {
   if (!r || r.hostId !== state.myPlayerId || r.phase !== "LOBBY") return;
   r.hsPools = poolIds;
   r.updatedAt = Date.now();
-  await fbReq("PATCH", `/rooms/${r.code}.json`, { hsPools: poolIds, updatedAt: r.updatedAt });
+  state.onlineInFlightWrites = (state.onlineInFlightWrites || 0) + 1;
+  try {
+    await fbReq("PATCH", `/rooms/${r.code}.json`, { hsPools: poolIds, updatedAt: r.updatedAt });
+  } finally {
+    state.onlineInFlightWrites = Math.max(0, (state.onlineInFlightWrites || 1) - 1);
+  }
 }
 
 async function onlineSetDotaPools(poolIds) {
@@ -1356,7 +1373,12 @@ async function onlineSetDotaPools(poolIds) {
   if (!r || r.hostId !== state.myPlayerId || r.phase !== "LOBBY") return;
   r.dotaPools = poolIds;
   r.updatedAt = Date.now();
-  await fbReq("PATCH", `/rooms/${r.code}.json`, { dotaPools: poolIds, updatedAt: r.updatedAt });
+  state.onlineInFlightWrites = (state.onlineInFlightWrites || 0) + 1;
+  try {
+    await fbReq("PATCH", `/rooms/${r.code}.json`, { dotaPools: poolIds, updatedAt: r.updatedAt });
+  } finally {
+    state.onlineInFlightWrites = Math.max(0, (state.onlineInFlightWrites || 1) - 1);
+  }
 }
 
 async function onlineKickPlayer(targetId) {
@@ -1458,6 +1480,14 @@ async function onlineFinalizeVoting() {
     const tied = entries.filter((e) => e[1] === topVotes);
     if (tied.length > 1) {
       reason = "Голоса разделились поровну - шпионы ушли от разоблачения!";
+    } else if (tied[0][0] === "__NO_SPY__") {
+      if (r.chaosEvent === "no_spies" || (r.spyIds || []).length === 0) {
+        winner = "civilians";
+        reason = "Игроки верно раскусили Хаос - в этом раунде шпионов не было!";
+      } else {
+        winner = "spies";
+        reason = "Игроки решили, что шпионов нет, но шпион был среди них!";
+      }
     } else {
       const accused = players.find((p) => p.id === tied[0][0]);
       if (accused && (r.spyIds || []).includes(accused.id)) {
@@ -1479,7 +1509,7 @@ async function onlineFinalizeVoting() {
 
 async function onlineGuessCard(cardId) {
   const r = state.onlineRoom;
-  if (!r || !(r.spyIds || []).includes(state.myPlayerId)) return;
+  if (!r || (r.phase !== "PLAYING" && r.phase !== "VOTING") || !(r.spyIds || []).includes(state.myPlayerId)) return;
   const spyName = r.players?.[state.myPlayerId]?.name || "Шпион";
   const guessed = findCardById(cardId);
   if (!guessed) return;
@@ -1525,6 +1555,8 @@ async function onlineBackToLobby() {
     phase: "LOBBY",
     timerEndsAt: 0,
     spyIds: [],
+    chaosEvent: "",
+    firstPlayerName: "",
     cardId: "",
     cardName: "",
     votes: {},
@@ -2741,6 +2773,7 @@ function getEffectiveVoiceInfo(card) {
 let currentVoiceAudio = null;
 let lastVoiceUrl = null;
 function playRandomBrawlerVoice(card) {
+  if (!isSoundEnabled()) return;
   const { urls } = getEffectiveVoiceInfo(card);
   if (!urls.length) return;
   const pool = urls.length > 1 && lastVoiceUrl ? urls.filter((u) => u !== lastVoiceUrl) : urls;
@@ -3335,14 +3368,20 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
       });
       const onWinMove = (e) => { if (mouseDown) onMove(e.clientX, e.clientY, e); };
       const onWinUp = () => { if (mouseDown) { mouseDown = false; onEnd(); } };
+      modal._cleanupWinDrag?.();
       window.addEventListener("mousemove", onWinMove);
       window.addEventListener("mouseup", onWinUp);
-      const origRemove = modal.remove.bind(modal);
-      modal.remove = () => {
+      modal._cleanupWinDrag = () => {
         window.removeEventListener("mousemove", onWinMove);
         window.removeEventListener("mouseup", onWinUp);
-        origRemove();
       };
+      if (!modal._origRemove) {
+        modal._origRemove = modal.remove.bind(modal);
+        modal.remove = () => {
+          modal._cleanupWinDrag?.();
+          modal._origRemove();
+        };
+      }
     }
 
     modal.querySelectorAll("[data-vidx]").forEach((btn) => {
@@ -3771,7 +3810,13 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
         : catItemWord(cat);
   const searchPh = isDotaItems ? tr("Поиск предмета...", "Search item...") : catSearchPh(cat);
 
-  overlayRoot.innerHTML = `
+  let ovHost = document.getElementById("deck-overlay-host");
+  if (!ovHost) {
+    ovHost = document.createElement("div");
+    ovHost.id = "deck-overlay-host";
+    overlayRoot.prepend(ovHost);
+  }
+  ovHost.innerHTML = `
     <div class="overlay-screen" id="deck-overlay-scroll">
       <div class="app-shell">
         <div class="screen">
@@ -4094,7 +4139,13 @@ function openSpyGuessModal() {
           ? renderHeroFilterBarHtml("ghf-bar")
           : renderHsFilterBarHtml(state.hsFilter, "ghsf-bar");
     const gSearchPh = isGuessDotaItems ? tr("Поиск предмета...", "Search item...") : catSearchPh(cat);
-    overlayRoot.innerHTML = `
+    let gHost = document.getElementById("spy-guess-host");
+    if (!gHost) {
+      gHost = document.createElement("div");
+      gHost.id = "spy-guess-host";
+      overlayRoot.prepend(gHost);
+    }
+    gHost.innerHTML = `
       <div class="modal-backdrop" id="guess-backdrop">
         <div class="glass-card" id="guess-card-host" style="position:relative;width:min(94vw,440px);height:84dvh;display:flex;flex-direction:column;border-color:rgba(229,57,53,0.55);margin:0;padding:14px;">
           <div class="row-between" style="margin-bottom:8px;">
@@ -4417,6 +4468,7 @@ function openSpyGuessModal() {
       const item = e.target.closest(".deck-item");
       if (!item) return;
       const cid = item.dataset.cardId;
+      cleanupDeckScrollHelpers();
       overlayRoot.innerHTML = "";
       onlineGuessCard(cid);
     };
@@ -4518,12 +4570,14 @@ function triggerWaterDropTransition(ev, actionFn) {
     ],
     { duration: 1100, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
   );
-  anim.onfinish = () => {
+  const finishDrop = () => {
     underlay.remove();
     appEl.style.position = "";
     appEl.style.zIndex = "";
     waterDropInFlight = false;
   };
+  anim.onfinish = finishDrop;
+  anim.oncancel = finishDrop;
 }
 
 function renderImmediate() {
@@ -5401,7 +5455,9 @@ function renderPassReveal() {
   if (!r) return;
   const p = r.players[r.currentIndex];
   const isLast = r.currentIndex + 1 >= r.players.length;
-  const allies = p.isSpy ? r.players.filter((x) => x.isSpy && x.id !== p.id).map((x) => x.name) : [];
+  const allies = p.isSpy && r.chaosEvent !== "all_spies"
+    ? r.players.filter((x) => x.isSpy && x.id !== p.id).map((x) => x.name)
+    : [];
 
   appEl.innerHTML = `
     <div class="screen" style="align-items:center;">
@@ -5490,6 +5546,7 @@ function renderPassPlay() {
   const r = state.passRound;
   if (!r) return;
   const spiesCount = r.players.filter((p) => p.isSpy).length;
+  const displaySpies = state.chaosMode ? `${state.spyCount} 🎲` : String(spiesCount);
 
   const hsHint = currentCat().isHearthstone ? formatHsPoolsShort(currentHsPoolIds()) : "";
   appEl.innerHTML = `
@@ -5501,7 +5558,7 @@ function renderPassPlay() {
           <div class="topbar-title">На одном телефоне</div>
         </div>
         <div class="topbar-settings-badge">
-          <div>⚙ Шпионов: ${spiesCount}</div>
+          <div>⚙ Шпионов: ${displaySpies}</div>
           <div>⏱ ${esc(formatTimerLabel(state.timerSeconds))}${hsHint ? ` • ${esc(hsHint)}` : ""}</div>
         </div>
       </div>
@@ -5524,7 +5581,7 @@ function renderPassPlay() {
         }
         <div style="font-size:13px;color:var(--text-sec);margin-top:6px;">Первым задаёт вопрос</div>
         <div style="font-size:28px;font-weight:800;color:var(--gold);margin:6px 0 12px;">${esc(r.firstPlayerName)}</div>
-        <div style="font-size:13px;color:var(--text-sec);">Шпионов: ${spiesCount} • Игроков: ${r.players.length}</div>
+        <div style="font-size:13px;color:var(--text-sec);">Шпионов: ${displaySpies} • Игроков: ${r.players.length}</div>
       </div>
 
       <button class="btn-outline" id="btn-open-deck-overlay">🃏 Открыть ${esc(currentCat().deckTitle.toLowerCase())} (${activeCards().length})</button>
@@ -5588,7 +5645,7 @@ function renderPassResult() {
           r.card.emoji
             ? `<div class="loc-emoji-large">${esc(r.card.emoji)}</div>`
             : `<div style="margin:16px auto 12px;width:${r.card._folder === "dota2_items" ? "76%" : currentCat().isDota ? "90%" : "78%"};max-width:${r.card._folder === "dota2_items" ? "240px" : currentCat().isDota ? "320px" : "280px"};">
-                <img src="${r.card._folder === "dota2_heroes" && r.card.fullArtFile ? `assets/dota2_renders/${encodeURIComponent(r.card.fullArtFile)}` : cardImgUrl(r.card)}" alt="${esc(locName(r.card))}" ${hsImgAttrs(r.card)} style="width:100%;aspect-ratio:${r.card._folder === "dota2_items" ? "11/8" : currentCat().isDota ? "1/1" : currentCat().isSquare ? "1/1" : "97/120"};object-fit:${currentCat().isMinecraft || (currentCat().isDota && r.card._folder !== "dota2_items") ? "contain" : currentCat().isSquare || currentCat().isDota ? "cover" : "fill"};${currentCat().isMinecraft ? "padding:12px;background:rgba(5,5,7,0.55);" : currentCat().isDota && r.card._folder !== "dota2_items" ? "padding:8px;background:radial-gradient(circle at 50% 56%, rgba(232,200,114,0.18), rgba(5,5,7,0.88) 76%);" : ""}border-radius:18px;display:block;" />
+                <img src="${r.card._folder === "dota2_heroes" && r.card.fullArtFile ? `assets/dota2_renders/${encodeURIComponent(r.card.fullArtFile)}` : cardImgUrl(r.card)}" alt="${esc(locName(r.card))}" ${hsImgAttrs(r.card)} style="width:100%;aspect-ratio:${r.card._folder === "dota2_items" ? "11/8" : currentCat().isHearthstone ? "404/558" : currentCat().isDota ? "1/1" : currentCat().isSquare ? "1/1" : "97/120"};object-fit:${currentCat().isHearthstone || currentCat().isMinecraft || (currentCat().isDota && r.card._folder !== "dota2_items") ? "contain" : currentCat().isSquare || currentCat().isDota ? "cover" : "fill"};${currentCat().isMinecraft ? "padding:12px;background:rgba(5,5,7,0.55);" : currentCat().isDota && r.card._folder !== "dota2_items" ? "padding:8px;background:radial-gradient(circle at 50% 56%, rgba(232,200,114,0.18), rgba(5,5,7,0.88) 76%);" : ""}border-radius:18px;display:block;" />
               </div>`
         }
         <div style="font-size:26px;font-weight:800;color:var(--gold);">${esc(locName(r.card))}</div>
@@ -5937,7 +5994,7 @@ function renderOnlineRoom() {
     `;
   } else if (r.phase === "PLAYING") {
     const card = isSpy ? null : findCardById(r.cardId);
-    const allies = isSpy
+    const allies = isSpy && r.chaosEvent !== "all_spies"
       ? players.filter((p) => (r.spyIds || []).includes(p.id) && p.id !== state.myPlayerId).map((p) => p.name)
       : [];
     const remSec = r.timerEndsAt > 0 ? Math.max(0, Math.floor((r.timerEndsAt - Date.now()) / 1000)) : 0;
@@ -6002,6 +6059,7 @@ function renderOnlineRoom() {
               `<button class="btn-outline" data-vote-id="${esc(p.id)}" ${alreadyVoted ? "disabled" : ""}>${esc(p.name)}</button>`
           )
           .join("")}
+        ${r.chaosMode ? `<button class="btn-outline" data-vote-id="__NO_SPY__" ${alreadyVoted ? "disabled" : ""} style="border-color:rgba(74,222,128,0.55);color:#4ade80;">🎲 Шпионов нет! (Хаос)</button>` : ""}
       </div>
       ${isHost ? `<button class="btn-gold" id="btn-online-end-vote" style="margin-top:18px;">Подвести итоги сейчас</button>` : ""}
     `;
@@ -6026,7 +6084,7 @@ function renderOnlineRoom() {
           card
             ? card.emoji
               ? `<div class="loc-emoji-large">${esc(card.emoji)}</div>`
-              : `<div style="margin:14px auto 12px;width:${card._folder === "dota2_items" ? "76%" : roomCat.isDota ? "82%" : "78%"};max-width:${card._folder === "dota2_items" ? "240px" : roomCat.isDota ? "260px" : "280px"};"><img src="${card._folder === "dota2_heroes" && card.fullArtFile ? `assets/dota2_renders/${encodeURIComponent(card.fullArtFile)}` : cardImgUrl(card)}" ${hsImgAttrs(card)} style="width:100%;aspect-ratio:${card._folder === "dota2_items" ? "11/8" : roomCat.isDota ? "1/1" : roomCat.isSquare ? "1/1" : "97/120"};object-fit:${roomCat.isMinecraft || (roomCat.isDota && card._folder !== "dota2_items") ? "contain" : roomCat.isSquare || roomCat.isDota ? "cover" : "fill"};${roomCat.isMinecraft ? "padding:12px;background:rgba(5,5,7,0.55);" : roomCat.isDota && card._folder !== "dota2_items" ? "padding:8px;background:radial-gradient(circle at 50% 56%, rgba(232,200,114,0.18), rgba(5,5,7,0.88) 76%);" : ""}border-radius:18px;display:block;" /></div>`
+              : `<div style="margin:14px auto 12px;width:${card._folder === "dota2_items" ? "76%" : roomCat.isDota ? "82%" : "78%"};max-width:${card._folder === "dota2_items" ? "240px" : roomCat.isDota ? "260px" : "280px"};"><img src="${card._folder === "dota2_heroes" && card.fullArtFile ? `assets/dota2_renders/${encodeURIComponent(card.fullArtFile)}` : cardImgUrl(card)}" ${hsImgAttrs(card)} style="width:100%;aspect-ratio:${card._folder === "dota2_items" ? "11/8" : roomCat.isHearthstone ? "404/558" : roomCat.isDota ? "1/1" : roomCat.isSquare ? "1/1" : "97/120"};object-fit:${roomCat.isHearthstone || roomCat.isMinecraft || (roomCat.isDota && card._folder !== "dota2_items") ? "contain" : roomCat.isSquare || roomCat.isDota ? "cover" : "fill"};${roomCat.isMinecraft ? "padding:12px;background:rgba(5,5,7,0.55);" : roomCat.isDota && card._folder !== "dota2_items" ? "padding:8px;background:radial-gradient(circle at 50% 56%, rgba(232,200,114,0.18), rgba(5,5,7,0.88) 76%);" : ""}border-radius:18px;display:block;" /></div>`
             : ""
         }
         <div style="font-size:26px;font-weight:800;color:var(--gold);">${esc(card ? locName(card) : r.cardName)}</div>
@@ -6208,7 +6266,16 @@ function renderOnlineRoom() {
   if (endVoteBtn) endVoteBtn.onclick = () => onlineFinalizeVoting();
 
   const restartBtn = document.getElementById("btn-online-restart");
-  if (restartBtn) restartBtn.onclick = (ev) => triggerWaterDropTransition(ev, () => onlineStartRound());
+  if (restartBtn) {
+    restartBtn.onclick = (ev) => {
+      const curPlayers = getOnlinePlayers(state.onlineRoom);
+      if (curPlayers.length < 3) {
+        showTopToast("Нужно минимум 3 игрока в комнате!", "crimson");
+        return;
+      }
+      triggerWaterDropTransition(ev, () => onlineStartRound());
+    };
+  }
 
   const lobbyBtn = document.getElementById("btn-online-lobby");
   if (lobbyBtn) lobbyBtn.onclick = () => onlineBackToLobby();
@@ -6709,47 +6776,36 @@ async function init() {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
-  try {
-    const [locRes, crRes, bsRes, hsRes, bgRes, heroRes, mcRes, dotaRes, dotaItemsRes] = await Promise.all([
-      fetch("assets/classic_spy.json?v=57"),
-      fetch("assets/cards.json?v=57"),
-      fetch("assets/brawlers.json?v=57"),
-      fetch("assets/hearthstone.json?v=57"),
-      fetch("assets/hs_bg.json?v=57"),
-      fetch("assets/hs_heroes.json?v=61"),
-      fetch("assets/minecraft.json?v=57"),
-      fetch("assets/dota2.json?v=57"),
-      fetch("assets/dota2_items.json?v=57"),
-    ]);
-    const loc = await locRes.json();
-    const cr = await crRes.json();
-    const bs = await bsRes.json();
-    const hs = await hsRes.json();
-    const bg = await bgRes.json();
-    const heroes = await heroRes.json();
-    const mc = await mcRes.json();
-    const dota = await dotaRes.json();
-    const dotaItems = await dotaItemsRes.json();
-    state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
-    state.cardsByCat.clash_royale = cr.map((c) => ({ ...c, _folder: "cards" }));
-    state.cardsByCat.brawl_stars = bs.map((c) => ({ ...c, _folder: "brawlers" }));
-    state.cardsByCat.hearthstone = hs.map((c) => ({ ...c, _folder: "hs_cards" }));
-    state.cardsByCat.hs_bg = bg.map((c) => ({ ...c, _folder: "hs_bg" }));
-    state.cardsByCat.hs_heroes = heroes.map((c) => ({ ...c, _folder: "hs_heroes" }));
-    state.cardsByCat.minecraft = mc.map((c) => ({ ...c, _folder: "mc_mobs" }));
-    state.cardsByCat.dota2 = dota.map((c) => ({ ...c, _folder: "dota2_heroes" }));
-    state.cardsByCat.dota2_items = dotaItems.map((c) => ({ ...c, _folder: "dota2_items" }));
-  } catch {
-    state.cardsByCat.classic_spy = [];
-    state.cardsByCat.clash_royale = [];
-    state.cardsByCat.brawl_stars = [];
-    state.cardsByCat.hearthstone = [];
-    state.cardsByCat.hs_bg = [];
-    state.cardsByCat.hs_heroes = [];
-    state.cardsByCat.minecraft = [];
-    state.cardsByCat.dota2 = [];
-    state.cardsByCat.dota2_items = [];
-  }
+  const safeFetchJson = async (url) => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return [];
+      const parsed = await res.json();
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+  const [loc, cr, bs, hs, bg, heroes, mc, dota, dotaItems] = await Promise.all([
+    safeFetchJson("assets/classic_spy.json?v=72"),
+    safeFetchJson("assets/cards.json?v=72"),
+    safeFetchJson("assets/brawlers.json?v=72"),
+    safeFetchJson("assets/hearthstone.json?v=72"),
+    safeFetchJson("assets/hs_bg.json?v=72"),
+    safeFetchJson("assets/hs_heroes.json?v=72"),
+    safeFetchJson("assets/minecraft.json?v=72"),
+    safeFetchJson("assets/dota2.json?v=72"),
+    safeFetchJson("assets/dota2_items.json?v=72"),
+  ]);
+  state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
+  state.cardsByCat.clash_royale = cr.map((c) => ({ ...c, _folder: "cards" }));
+  state.cardsByCat.brawl_stars = bs.map((c) => ({ ...c, _folder: "brawlers" }));
+  state.cardsByCat.hearthstone = hs.map((c) => ({ ...c, _folder: "hs_cards" }));
+  state.cardsByCat.hs_bg = bg.map((c) => ({ ...c, _folder: "hs_bg" }));
+  state.cardsByCat.hs_heroes = heroes.map((c) => ({ ...c, _folder: "hs_heroes" }));
+  state.cardsByCat.minecraft = mc.map((c) => ({ ...c, _folder: "mc_mobs" }));
+  state.cardsByCat.dota2 = dota.map((c) => ({ ...c, _folder: "dota2_heroes" }));
+  state.cardsByCat.dota2_items = dotaItems.map((c) => ({ ...c, _folder: "dota2_items" }));
   document.documentElement.lang = getAppLang();
   document.title = tr("Шпион - Игра для компании", "Spy & Mafia - Party Game");
   // Global soft water-droplet sound on any active interactive UI button
@@ -6766,12 +6822,22 @@ async function init() {
   });
   initNewYearTheme(appEl);
   onProfileChanged(() => {
-    if (state.route === "start" || state.route === "online_room" || state.route === "mafia_room" || state.route === "bunker_room") {
+    if (
+      state.route === "start" ||
+      state.route === "profile" ||
+      state.route === "online_room" ||
+      state.route === "mafia_room" ||
+      state.route === "bunker_room"
+    ) {
       render();
     }
   });
   await initProfileModule({
-    onJoinInvite: (inv) => {
+    onJoinInvite: async (inv) => {
+      // Всегда корректно выходим из любых активных комнат перед входом по приглашению!
+      if (state.onlineRoom) await onlineLeaveRoom();
+      if (mafiaState.room) await mafiaLeaveRoom(false);
+      if (bunkerState.room) await bunkerLeaveRoom();
       if (inv.mode === "mafia") {
         mafiaJoinByCode(inv.code);
       } else if (inv.mode === "bunker") {

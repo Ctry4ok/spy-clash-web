@@ -1,6 +1,6 @@
 // User Profile, Accounts (Firebase RTDB with SHA-256 + admin recoveryCode),
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites
-import { tr } from "./i18n.js?v=71";
+import { tr } from "./i18n.js?v=72";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com/rooms/_accounts";
 const SESSION_KEY = "spy_profile_session_v1";
@@ -556,6 +556,17 @@ export async function sendFriendRequestById(targetId) {
   const target = await fbReq("GET", `/users/${tid}.json`);
   if (!target || !target.id) throw new Error(tr("Игрок с таким ID не найден", "Player with this ID not found"));
 
+  // Если этот игрок уже отправил нам запрос - сразу принимаем дружбу!
+  const myIncoming = state.user.friendRequests && state.user.friendRequests[tid];
+  if (myIncoming) {
+    await acceptFriendRequest(tid);
+    return `${target.nick || `ID ${tid}`} (${tr("принят встречный запрос!", "mutual request accepted!")})`;
+  }
+  // Проверяем, не отправляли ли уже запрос
+  if (target.friendRequests && target.friendRequests[String(state.user.id)]) {
+    throw new Error(tr("Запрос этому игроку уже отправлен", "Friend request already sent"));
+  }
+
   await fbReq("PUT", `/users/${tid}/friendRequests/${state.user.id}.json`, {
     fromId: String(state.user.id),
     fromNick: state.user.nick,
@@ -625,6 +636,7 @@ export async function fetchPublicProfile(uid) {
       birthday: u.birthday || "",
       avatarType: u.avatarType || "default",
       avatarValue: u.avatarValue || MALE_AVATARS[0],
+      stats: u.stats || null,
     };
   } catch {
     return null;
@@ -684,9 +696,18 @@ function normalizeStats(raw) {
   };
 }
 
+async function loadFreshStats(uid) {
+  try {
+    const remote = await fbReq("GET", `/users/${uid}/stats.json`);
+    if (remote && typeof remote === "object") return normalizeStats(remote);
+  } catch {}
+  return normalizeStats(state.user?.stats);
+}
+
 export async function recordSpyResult(wasSpy, won) {
   if (!state.user) return;
-  const st = normalizeStats(state.user.stats);
+  const uid = String(state.user.id);
+  const st = await loadFreshStats(uid);
   if (wasSpy) {
     if (won) st.spy.spyWins += 1;
     else st.spy.spyLosses += 1;
@@ -696,13 +717,14 @@ export async function recordSpyResult(wasSpy, won) {
   }
   state.user.stats = st;
   try {
-    await fbReq("PUT", `/users/${state.user.id}/stats.json`, st);
+    await fbReq("PUT", `/users/${uid}/stats.json`, st);
   } catch {}
 }
 
 export async function recordMafiaResult(roleId, won, winner = "", playersList = []) {
   if (!state.user) return;
-  const st = normalizeStats(state.user.stats);
+  const uid = String(state.user.id);
+  const st = await loadFreshStats(uid);
   const key = st.mafia[roleId] ? roleId : "civilian";
   if (won) st.mafia[key].wins += 1;
   else st.mafia[key].losses += 1;
@@ -725,7 +747,7 @@ export async function recordMafiaResult(roleId, won, winner = "", playersList = 
   }
   state.user.stats = st;
   try {
-    await fbReq("PUT", `/users/${state.user.id}/stats.json`, st);
+    await fbReq("PUT", `/users/${uid}/stats.json`, st);
   } catch {}
 }
 
@@ -791,7 +813,8 @@ function bindMafiaHistoryClicks(containerEl, rawStats) {
 
 export async function recordBunkerResult(won, catastrophe = "", traits = []) {
   if (!state.user) return;
-  const st = normalizeStats(state.user.stats);
+  const uid = String(state.user.id);
+  const st = await loadFreshStats(uid);
   if (won) {
     st.bunker.wins += 1;
     if (traits && traits.length) {
@@ -806,7 +829,7 @@ export async function recordBunkerResult(won, catastrophe = "", traits = []) {
   }
   state.user.stats = st;
   try {
-    await fbReq("PUT", `/users/${state.user.id}/stats.json`, st);
+    await fbReq("PUT", `/users/${uid}/stats.json`, st);
   } catch {}
 }
 
@@ -910,7 +933,6 @@ export async function openPublicProfileModal(userId, fallbackName = "") {
       </div>
     `;
     modal.querySelector("#pub-prof-close").onclick = () => modal.remove();
-  bindMafiaHistoryClicks(modal, prof.stats);
     return;
   }
 
@@ -1151,10 +1173,10 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
             ${tab === "login" ? tr("Вход в аккаунт", "Sign In") : tab === "register" ? tr("Создание аккаунта", "Create Account") : tr("Восстановление пароля", "Recover Account")}
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
-            <input class="input" id="auth-nick" placeholder="${tr("Никнейм", "Nickname")}" maxlength="20" autocomplete="username" />
+            <input class="input" id="auth-nick" value="${esc(state.authNickDraft || "")}" placeholder="${tr("Никнейм", "Nickname")}" maxlength="20" autocomplete="username" />
             ${
               tab === "recover"
-                ? `<input class="input" id="auth-code" placeholder="${tr("Код восстановления (RC-XXXX-XXXX)", "Recovery code (RC-XXXX-XXXX)")}" />
+                ? `<input class="input" id="auth-code" value="${esc(state.authCodeDraft || "")}" placeholder="${tr("Код восстановления (RC-XXXX-XXXX)", "Recovery code (RC-XXXX-XXXX)")}" />
                    <input class="input" type="password" id="auth-pass" placeholder="${tr("Новый пароль (от 4 символов)", "New password (min 4 chars)")}" />`
                 : `<input class="input" type="password" id="auth-pass" placeholder="${tr("Пароль (от 4 символов)", "Password (min 4 chars)")}" autocomplete="${tab === "login" ? "current-password" : "new-password"}" />`
             }
@@ -1187,6 +1209,8 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
       const nick = document.getElementById("auth-nick").value;
       const pass = document.getElementById("auth-pass").value;
       const codeEl = document.getElementById("auth-code");
+      state.authNickDraft = nick;
+      if (codeEl) state.authCodeDraft = codeEl.value;
       state.authError = "";
       state.authSuccess = "";
       state.authLoading = true;
@@ -1194,7 +1218,9 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
       try {
         if (tab === "login") await loginAccount(nick, pass);
         else if (tab === "register") await registerAccount(nick, pass);
-        else await recoverAccount(nick, codeEl ? codeEl.value : "", pass);
+        else await recoverAccount(nick, state.authCodeDraft || "", pass);
+        state.authNickDraft = "";
+        state.authCodeDraft = "";
         state.authLoading = false;
         if (onAuthDone) onAuthDone();
         else renderProfileScreen(appEl, onBack, onAuthDone);

@@ -2776,10 +2776,16 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 
 .bunker-facilities-row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
   width: 100%;
   min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .bunker-facilities-row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 .bunker-fac-card {

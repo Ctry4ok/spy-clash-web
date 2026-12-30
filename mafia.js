@@ -1,4 +1,4 @@
-import { tr, isEn } from "./i18n.js?v=71";
+import { tr, isEn } from "./i18n.js?v=72";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -7,7 +7,7 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordMafiaResult,
-} from "./profile.js?v=71";
+} from "./profile.js?v=72";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -201,6 +201,7 @@ function resolveNight(room) {
   const manTarget = room.nightManiacTarget || "";
   const manActor = room.nightManiacActor || "";
   let doctorSaved = false;
+  let butterflySaved = false;
 
   if (room.nightCommissarTarget && room.nightCommissarActor) {
     const isMaf = players[room.nightCommissarTarget]?.role === "mafia";
@@ -235,6 +236,7 @@ function resolveNight(room) {
         color: "green",
       });
     } else if (butTarget && mafTarget === butTarget) {
+      butterflySaved = true;
       lines.push({
         text: `Но ночная бабочка (${pName(butActor)}) забрала игрока ${pNameRole(mafTarget)}, поэтому он остался жив`,
         color: "white",
@@ -270,6 +272,7 @@ function resolveNight(room) {
         color: "green",
       });
     } else if (protectedByBut) {
+      butterflySaved = true;
       lines.push({
         text: `Но ночная бабочка (${pName(butActor)}) забрала игрока ${pNameRole(manTarget)}, поэтому он остался жив`,
         color: "white",
@@ -298,7 +301,7 @@ function resolveNight(room) {
     });
   }
 
-  if (butTarget && butActor) {
+  if (butTarget && butActor && !butterflySaved) {
     lines.push({
       text: `Ночная бабочка (${pName(butActor)}) провела ночь с игроком ${pNameRole(butTarget)}`,
       color: "white",
@@ -369,6 +372,16 @@ function resolveDayVotes(room) {
   const maxVotes = Math.max(...entries.map((e) => e[1]));
   const leaders = entries.filter((e) => e[1] === maxVotes).map((e) => e[0]);
 
+  if (skipCount >= maxVotes) {
+    return {
+      ...room,
+      phase: "DAY_DONE",
+      exiledPlayerId: "",
+      tieCandidates: [],
+      dayBanner: `Большинство проголосовало «Пропустить» (${skipCount} против ${maxVotes}) - никто не изгнан.`,
+      updatedAt: Date.now(),
+    };
+  }
   if (leaders.length > 1) {
     const names = leaders.map((id) => room.players?.[id]?.name || "?").join(", ");
     return {
@@ -377,16 +390,6 @@ function resolveDayVotes(room) {
       exiledPlayerId: "",
       tieCandidates: leaders,
       dayBanner: `Ничья по голосам (${names} - по ${maxVotes}). Никто не выбывает, либо ведущий может провести переголосование.`,
-      updatedAt: Date.now(),
-    };
-  }
-  if (skipCount >= maxVotes) {
-    return {
-      ...room,
-      phase: "DAY_DONE",
-      exiledPlayerId: "",
-      tieCandidates: [],
-      dayBanner: `Большинство проголосовало «Пропустить» (${skipCount} против ${maxVotes}) - никто не изгнан.`,
       updatedAt: Date.now(),
     };
   }
@@ -452,6 +455,7 @@ export const mafiaState = {
   pollTimer: null,
   pollActive: false,
   inFlightWrites: 0,
+  writeEpoch: 0,
   manualMode: false,
   manualAssignments: {},
 };
@@ -500,7 +504,7 @@ function handleMafiaPhaseAudio(prevPhase, nextRoom) {
             ? myRole === "maniac"
             : nextRoom.winner === "civilians"
               ? myRole !== "mafia" && myRole !== "maniac"
-              : true;
+              : false;
     recordMafiaResult(
       iAmMod ? "host_mod" : myRole,
       iWon,
@@ -517,13 +521,31 @@ function handleMafiaPhaseAudio(prevPhase, nextRoom) {
 
 async function putMafiaRoom(room) {
   const prevPhase = mafiaState.room?.phase;
-  const stamped = { ...room, updatedAt: nextTs(mafiaState.room?.updatedAt) };
+  const maxPrev = Math.max(room.updatedAt || 0, mafiaState.room?.updatedAt || 0);
+  const stamped = { ...room, updatedAt: nextTs(maxPrev) };
+  mafiaState.writeEpoch += 1;
   mafiaState.inFlightWrites += 1;
   mafiaState.room = stamped;
   handleMafiaPhaseAudio(prevPhase, stamped);
   renderHostApp();
   try {
     await fbReq("PUT", `/rooms/mafia_${stamped.code}.json`, stamped);
+  } finally {
+    mafiaState.inFlightWrites = Math.max(0, mafiaState.inFlightWrites - 1);
+  }
+}
+
+async function patchMafiaRoom(patchObj) {
+  const cur = mafiaState.room;
+  if (!cur) return;
+  const ts = nextTs(cur.updatedAt);
+  const fullPatch = { ...patchObj, updatedAt: ts };
+  mafiaState.writeEpoch += 1;
+  mafiaState.inFlightWrites += 1;
+  mafiaState.room = { ...cur, ...fullPatch };
+  renderHostApp();
+  try {
+    await fbReq("PATCH", `/rooms/mafia_${cur.code}.json`, fullPatch);
   } finally {
     mafiaState.inFlightWrites = Math.max(0, mafiaState.inFlightWrites - 1);
   }
@@ -538,10 +560,10 @@ function startPoll(code) {
       return;
     }
     if (mafiaState.inFlightWrites === 0) {
-      const writeSeqAtStart = mafiaState.inFlightWrites;
+      const epochAtStart = mafiaState.writeEpoch;
       try {
         const latest = await fbReq("GET", `/rooms/mafia_${code}.json`);
-        if (!mafiaState.pollActive || mafiaState.inFlightWrites > 0 || writeSeqAtStart > 0) {
+        if (!mafiaState.pollActive || mafiaState.inFlightWrites > 0 || mafiaState.writeEpoch !== epochAtStart) {
           // Игнорируем ответ, если за время GET пошла наша запись - 0 откатов кадров!
         } else if (!latest) {
           stopPoll();
@@ -567,6 +589,10 @@ function startPoll(code) {
             }
             mafiaState.room = latest;
             if (changed) renderHostApp();
+          }
+          // Авто-возврат из ROLE_SETUP в LOBBY, если кто-то вышел и стало меньше 4 игроков
+          if (latest.phase === "ROLE_SETUP" && latest.moderatorId === mafiaState.myId && Object.keys(latest.players || {}).length < 4) {
+            putMafiaRoom({ ...latest, phase: "LOBBY", moderatorId: "", dayBanner: "Игроков стало меньше 4 - возврат в лобби." });
           }
         }
       } catch {}
@@ -687,8 +713,10 @@ async function mafiaJoinRoom() {
       alive: true,
     };
     await fbReq("PUT", `/rooms/mafia_${code}/players/${pid}.json`, me);
+    const ts = nextTs(existing.updatedAt);
+    await fbReq("PUT", `/rooms/mafia_${code}/updatedAt.json`, ts).catch(() => {});
     mafiaState.myId = pid;
-    mafiaState.room = { ...existing, players: { ...(existing.players || {}), [pid]: me } };
+    mafiaState.room = { ...existing, updatedAt: ts, players: { ...(existing.players || {}), [pid]: me } };
     deps.setRoute("mafia_room");
     startPoll(code);
   } catch (e) {
@@ -708,8 +736,54 @@ export async function mafiaLeaveRoom(goToStart = false) {
   renderHostApp();
   if (r && pid) {
     try {
-      if (r.hostId === pid) await fbReq("DELETE", `/rooms/mafia_${r.code}.json`);
-      else await fbReq("DELETE", `/rooms/mafia_${r.code}/players/${pid}.json`);
+      if (r.phase === "LOBBY" || r.phase === "FINISHED") {
+        if (r.hostId === pid) await fbReq("DELETE", `/rooms/mafia_${r.code}.json`);
+        else {
+          await fbReq("DELETE", `/rooms/mafia_${r.code}/players/${pid}.json`);
+          await fbReq("PUT", `/rooms/mafia_${r.code}/updatedAt.json`, nextTs(r.updatedAt)).catch(() => {});
+        }
+      } else {
+        // Во время активной партии не удаляем комнату, если хост != ведущий; отмечаем игрока выбывшим
+        const latest = (await fbReq("GET", `/rooms/mafia_${r.code}.json`).catch(() => r)) || r;
+        if (latest.moderatorId === pid) {
+          await fbReq("DELETE", `/rooms/mafia_${r.code}.json`);
+        } else {
+          const players = { ...(latest.players || {}) };
+          if (players[pid]) players[pid] = { ...players[pid], alive: false };
+          let nextHost = latest.hostId;
+          if (nextHost === pid) {
+            nextHost = latest.moderatorId || Object.keys(players).find((id) => id !== pid) || pid;
+          }
+          let updated = { ...latest, hostId: nextHost, players };
+          if (updated.phase === "NIGHT" && updated.activeNightRole === players[pid]?.role) {
+            const stillAliveRole = Object.values(players).some((p) => p.alive && p.role === updated.activeNightRole);
+            if (!stillAliveRole) {
+              const nr = nextAliveNightRole(updated, updated.activeNightRole);
+              updated = nr
+                ? { ...updated, activeNightRole: nr, pendingTargets: {}, confirmedTargets: {} }
+                : resolveNight(updated);
+            }
+          } else if (updated.phase === "NOMINATION" || updated.phase === "VOTING") {
+            const q = updated.turnQueue || [];
+            if (q[updated.turnIndex || 0] === pid) {
+              const nextIdx = (updated.turnIndex || 0) + 1;
+              if (nextIdx < q.length) {
+                updated = { ...updated, turnIndex: nextIdx };
+              } else if (updated.phase === "NOMINATION") {
+                const nom = updated.nominees || [];
+                updated = nom.length
+                  ? { ...updated, phase: "VOTING", turnIndex: 0, dayVotes: {} }
+                  : { ...updated, phase: "DAY_DONE", dayBanner: "Никто не был выставлен на голосование - город засыпает." };
+              } else {
+                updated = resolveDayVotes(updated);
+              }
+            }
+          }
+          updated = checkWinner(updated);
+          updated.updatedAt = nextTs(Math.max(latest.updatedAt || 0, r.updatedAt || 0));
+          await fbReq("PUT", `/rooms/mafia_${r.code}.json`, updated);
+        }
+      }
     } catch {}
   }
 }
@@ -722,61 +796,67 @@ async function mafiaConfirmNightChoice(targetId) {
   const target = r.players?.[targetId];
   if (!target) return;
 
-  const latest = (await fbReq("GET", `/rooms/mafia_${r.code}.json`).catch(() => r)) || r;
-  if (latest.phase !== "NIGHT" || latest.activeNightRole !== actor.role) return;
-
-  const newPending = { ...(latest.pendingTargets || {}), [me]: targetId };
-  const newConfirmed = { ...(latest.confirmedTargets || {}), [me]: targetId };
   const fb = actionFeedback(actor.role, target);
-  const newFeedback = { ...(latest.lastActionFeedback || {}), [me]: fb.text };
-  const newColors = { ...(latest.lastActionColor || {}), [me]: fb.color };
+  mafiaState.writeEpoch += 1;
+  mafiaState.inFlightWrites += 1;
+  try {
+    // Точечная запись подтверждения, чтобы 2 мафии не затирали друг друга!
+    await Promise.all([
+      fbReq("PUT", `/rooms/mafia_${r.code}/pendingTargets/${me}.json`, targetId),
+      fbReq("PUT", `/rooms/mafia_${r.code}/confirmedTargets/${me}.json`, targetId),
+      fbReq("PUT", `/rooms/mafia_${r.code}/lastActionFeedback/${me}.json`, fb.text),
+      fbReq("PUT", `/rooms/mafia_${r.code}/lastActionColor/${me}.json`, fb.color),
+    ]);
+    const latest = (await fbReq("GET", `/rooms/mafia_${r.code}.json`).catch(() => r)) || r;
+    if (latest.phase !== "NIGHT" || latest.activeNightRole !== actor.role) return;
+    const ts = nextTs(Math.max(latest.updatedAt || 0, mafiaState.room?.updatedAt || 0));
+    await fbReq("PUT", `/rooms/mafia_${r.code}/updatedAt.json`, ts).catch(() => {});
+    const merged = { ...latest, updatedAt: ts };
+    mafiaState.room = merged;
+    renderHostApp();
 
-  const aliveMafias = Object.values(latest.players || {}).filter((p) => p.alive && p.role === "mafia");
-  const stepDone = actor.role === "mafia" && aliveMafias.length > 1
-    ? aliveMafias.every((m) => newConfirmed[m.id] === targetId)
-    : true;
+    const aliveMafias = Object.values(merged.players || {}).filter((p) => p.alive && p.role === "mafia");
+    const stepDone = actor.role === "mafia" && aliveMafias.length > 1
+      ? aliveMafias.every((m) => merged.confirmedTargets?.[m.id] === targetId)
+      : true;
+    if (!stepDone) return;
 
-  const intermediate = {
-    ...latest,
-    pendingTargets: newPending,
-    confirmedTargets: newConfirmed,
-    lastActionFeedback: newFeedback,
-    lastActionColor: newColors,
-    updatedAt: Date.now(),
-  };
-  await putMafiaRoom(intermediate);
-  if (!stepDone) return;
-
-  setTimeout(async () => {
-    try {
-      const after = (await fbReq("GET", `/rooms/mafia_${r.code}.json`)) || intermediate;
-      if (after.phase !== "NIGHT" || after.activeNightRole !== actor.role) return;
-      const recorded = { ...after };
-      if (actor.role === "commissar") {
-        recorded.nightCommissarActor = me;
-        recorded.nightCommissarTarget = targetId;
-        recorded.nightCommissarIsMafia = target.role === "mafia";
-        recorded.commissarChecks = { ...(after.commissarChecks || {}), [targetId]: target.role === "mafia" };
-      } else if (actor.role === "mafia") {
-        recorded.nightMafiaActors = aliveMafias.map((m) => m.id);
-        recorded.nightMafiaTarget = targetId;
-      } else if (actor.role === "doctor") {
-        recorded.nightDoctorActor = me;
-        recorded.nightDoctorTarget = targetId;
-      } else if (actor.role === "butterfly") {
-        recorded.nightButterflyActor = me;
-        recorded.nightButterflyTarget = targetId;
-      } else if (actor.role === "maniac") {
-        recorded.nightManiacActor = me;
-        recorded.nightManiacTarget = targetId;
+    setTimeout(async () => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const after = (await fbReq("GET", `/rooms/mafia_${r.code}.json`)) || merged;
+          if (after.phase !== "NIGHT" || after.activeNightRole !== actor.role) return;
+          const recorded = { ...after };
+          if (actor.role === "commissar") {
+            recorded.nightCommissarActor = me;
+            recorded.nightCommissarTarget = targetId;
+            recorded.nightCommissarIsMafia = target.role === "mafia";
+            recorded.commissarChecks = { ...(after.commissarChecks || {}), [targetId]: target.role === "mafia" };
+          } else if (actor.role === "mafia") {
+            recorded.nightMafiaActors = aliveMafias.map((m) => m.id);
+            recorded.nightMafiaTarget = targetId;
+          } else if (actor.role === "doctor") {
+            recorded.nightDoctorActor = me;
+            recorded.nightDoctorTarget = targetId;
+          } else if (actor.role === "butterfly") {
+            recorded.nightButterflyActor = me;
+            recorded.nightButterflyTarget = targetId;
+          } else if (actor.role === "maniac") {
+            recorded.nightManiacActor = me;
+            recorded.nightManiacTarget = targetId;
+          }
+          const nextRole = nextAliveNightRole(recorded, actor.role);
+          const nextRoom = nextRole
+            ? { ...recorded, activeNightRole: nextRole, pendingTargets: {}, confirmedTargets: {}, updatedAt: Date.now() }
+            : resolveNight(recorded);
+          await putMafiaRoom(nextRoom);
+          return;
+        } catch {}
       }
-      const nextRole = nextAliveNightRole(recorded, actor.role);
-      const nextRoom = nextRole
-        ? { ...recorded, activeNightRole: nextRole, pendingTargets: {}, confirmedTargets: {}, updatedAt: Date.now() }
-        : resolveNight(recorded);
-      await putMafiaRoom(nextRoom);
-    } catch {}
-  }, 1000);
+    }, 1000);
+  } finally {
+    mafiaState.inFlightWrites = Math.max(0, mafiaState.inFlightWrites - 1);
+  }
 }
 
 function showSelfConfirmModal(title, message, onConfirm) {
@@ -1095,10 +1175,10 @@ export function renderMafiaCards(appEl) {
                   </div>`
                 : `<div style="font-size:74px;margin:14px 0 8px;">${ro.emoji}</div>`
             }
-            <div style="font-size:25px;font-weight:900;color:${ro.color};margin-top:10px;">${esc(ro.title)}</div>
+            <div style="font-size:25px;font-weight:900;color:${ro.color};margin-top:10px;">${esc(roleTitle(ro))}</div>
             <div style="font-size:13px;color:var(--gold);margin-top:3px;font-weight:800;">${esc(ro.minP)}</div>
-            <div style="font-size:14.5px;font-weight:600;color:var(--text);margin:10px 0 14px;line-height:1.45;">${esc(ro.desc)}</div>
-            <button class="btn-gold" id="mrole-close" style="height:44px;">Закрыть</button>
+            <div style="font-size:14.5px;font-weight:600;color:var(--text);margin:10px 0 14px;line-height:1.45;">${esc(roleDesc(ro))}</div>
+            <button class="btn-gold" id="mrole-close" style="height:44px;">${tr("Закрыть", "Close")}</button>
             <div class="preview-swipe-hint">${swipeHint}</div>
           </div>
         `;
@@ -1319,9 +1399,9 @@ export function renderMafiaRules(appEl) {
 
       <div class="glass-card gold">
         <div class="eyebrow">День и победа</div>
-        <div style="font-size:17px;font-weight:700;margin-bottom:6px;">Голосование и 3 исхода</div>
+        <div style="font-size:17px;font-weight:700;margin-bottom:6px;">Голосование и 4 исхода</div>
         <div style="color:var(--text-sec);line-height:1.45;font-size:14px;">
-          Игроки по очереди выставляют кандидатов (или пропускают), затем по очереди голосуют (или пропускают). При ничьей никто не выбывает, но Ведущий может запустить переголосование. Изгнанный сам решает, открывать свою карту всем или нет.<br/><br/>
+          Игроки по очереди выставляют кандидатов (или пропускают), затем по очереди голосуют (или пропускают). При ничьей никто не выбывает, но Ведущий может запустить переголосование. Раскрытие роли изгнанного зависит от настройки лобби (автоматически, по желанию или скрыто).<br/><br/>
           • <b>Мирные</b> побеждают, когда выбыли вся Мафия и Маньяк.<br/>
           • <b>Мафия</b> побеждает, когда живых Мафий ≥ остальных живых (Маньяк считается за мирного, кроме дуэли 1 на 1 с Мафией).<br/>
           • <b>Маньяк</b> побеждает, когда Мафия мертва, а он остался 1 на 1 с мирным (или последним выжившим).<br/>
@@ -1553,7 +1633,8 @@ export function renderMafiaRoom(appEl) {
                         const maxQ = roleQuotas[rid] || 0;
                         const used = usedCounts[rid] || 0;
                         const disabled = !sel && (maxQ <= 0 || used >= maxQ);
-                        return `<button class="filter-pill-btn ${sel ? "active" : ""}" ${disabled ? "disabled" : ""} data-massign="${esc(p.id)}:${rid}" style="${sel ? `background:${ro.color};border-color:${ro.color};color:#050507;` : disabled ? "background:#18181f;border-color:#262630;color:rgba(154,154,170,0.35);cursor:not-allowed;" : ""}font-size:11px;padding:7px 4px;">${ro.emoji} ${ro.title.split(" ")[0]}</button>`;
+                        const shortLabel = rid === "butterfly" ? "Бабочка" : ro.title.split(" ")[0];
+                        return `<button class="filter-pill-btn ${sel ? "active" : ""}" ${disabled ? "disabled" : ""} data-massign="${esc(p.id)}:${rid}" style="${sel ? `background:${ro.color};border-color:${ro.color};color:#050507;` : disabled ? "background:#18181f;border-color:#262630;color:rgba(154,154,170,0.35);cursor:not-allowed;" : ""}font-size:11px;padding:7px 4px;">${ro.emoji} ${shortLabel}</button>`;
                       }).join("")}
                     </div>
                   </div>
@@ -1689,9 +1770,13 @@ export function renderMafiaRoom(appEl) {
       `;
     } else {
       const myPending = r.pendingTargets?.[myId] || "";
-      const confirmed = Boolean(r.confirmedTargets?.[myId]);
+      const myConfirmed = r.confirmedTargets?.[myId] || "";
       const aliveMafias = players.filter((p) => p.alive && p.role === "mafia");
       const multiMafia = me.role === "mafia" && aliveMafias.length > 1;
+      const allMafiaAgreed = multiMafia && myConfirmed && aliveMafias.every((m) => r.confirmedTargets?.[m.id] === myConfirmed);
+      const locked = multiMafia ? allMafiaAgreed : Boolean(myConfirmed);
+      const confirmDisabled = !myPending || (multiMafia ? (myConfirmed === myPending && allMafiaAgreed) : Boolean(myConfirmed));
+      const waitingAllies = multiMafia && myConfirmed === myPending && !allMafiaAgreed;
       const prompts = {
         commissar: "Выберите игрока для проверки:",
         mafia: multiMafia ? "Согласуйте с напарниками и выберите жертву:" : "Выберите жертву на эту ночь:",
@@ -1727,13 +1812,14 @@ export function renderMafiaRoom(appEl) {
                 ? aliveMafias.filter((a) => a.id !== myId && r.pendingTargets?.[a.id] === cand.id)
                 : [];
               const hasAlly = allyPickers.length > 0;
+              const allAlliesMatch = multiMafia && allyPickers.length === aliveMafias.length - 1;
               const commMark = me.role === "commissar" && r.commissarChecks && Object.prototype.hasOwnProperty.call(r.commissarChecks, cand.id)
                 ? r.commissarChecks[cand.id]
                 : null;
-              const rowCls = sel && hasAlly ? "agreed" : sel ? "pending" : hasAlly ? "ally-pick" : "";
-              const nameCol = sel && hasAlly ? "#4ade80" : sel ? "#ffd60a" : hasAlly ? "#38bdf8" : reason ? "var(--text-muted)" : "var(--text)";
+              const rowCls = sel && allAlliesMatch ? "agreed" : sel ? "pending" : hasAlly ? "ally-pick" : "";
+              const nameCol = sel && allAlliesMatch ? "#4ade80" : sel ? "#ffd60a" : hasAlly ? "#38bdf8" : reason ? "var(--text-muted)" : "var(--text)";
               return `
-                <div class="mafia-player-row ${rowCls} ${reason || confirmed ? "disabled" : "clickable"}" data-mpick="${reason || confirmed ? "" : esc(cand.id)}">
+                <div class="mafia-player-row ${rowCls} ${reason || locked ? "disabled" : "clickable"}" data-mpick="${reason || locked ? "" : esc(cand.id)}">
                   <div>
                     <div style="font-weight:${sel || hasAlly ? "800" : "600"};color:${nameCol};">
                       ${esc(cand.name)}${cand.id === myId ? " (Вы)" : ""}
@@ -1753,7 +1839,7 @@ export function renderMafiaRoom(appEl) {
                     }
                     ${
                       sel
-                        ? `<span class="pill" style="color:${hasAlly ? "#4ade80" : "#ffd60a"};border-color:${hasAlly ? "#4ade80" : "#ffd60a"};">${hasAlly ? "СОГЛАСОВАНО" : "ВЫБРАНО"}</span>`
+                        ? `<span class="pill" style="color:${allAlliesMatch ? "#4ade80" : "#ffd60a"};border-color:${allAlliesMatch ? "#4ade80" : "#ffd60a"};">${allAlliesMatch ? "СОГЛАСОВАНО" : "ВЫБРАНО"}</span>`
                         : hasAlly
                           ? `<span class="pill" style="color:#38bdf8;border-color:#38bdf8;">🔫 ${esc(allyPickers[0].name)}</span>`
                           : ""
@@ -1764,8 +1850,8 @@ export function renderMafiaRoom(appEl) {
             })
             .join("")}
         </div>
-        <button class="btn-gold" id="m-confirm-night" ${!myPending || confirmed ? "disabled" : ""}>
-          ${confirmed ? "Выбор подтверждён..." : "Подтвердить выбор"}
+        <button class="btn-gold" id="m-confirm-night" ${confirmDisabled ? "disabled" : ""}>
+          ${locked ? "Выбор подтверждён..." : waitingAllies ? "Ждём согласия напарников (можно сменить цель)" : "Подтвердить выбор"}
         </button>
       `;
     }
@@ -1872,7 +1958,7 @@ export function renderMafiaRoom(appEl) {
       </div>
       ${
         !myTurn
-          ? `<div class="glass-card" style="text-align:center;color:var(--text-sec);">${myId === r.alibiPlayerId ? "У вас алиби от Ночной бабочки - вы пропускаете голосование." : "Ожидайте своей очереди..."}</div>`
+          ? `<div class="glass-card" style="text-align:center;color:var(--text-sec);">${isMod ? "🎩 Вы ведущий - наблюдайте за выставлением кандидатов." : me && !me.alive ? "👻 Вы - Призрак и не участвуете в выставлении." : myId === r.alibiPlayerId ? "У вас алиби от Ночной бабочки - вы пропускаете голосование." : "Ожидайте своей очереди..."}</div>`
           : `
             <div style="display:flex;flex-direction:column;gap:8px;">
               ${players
@@ -1899,10 +1985,11 @@ export function renderMafiaRoom(appEl) {
         <div style="font-size:20px;font-weight:800;color:${myTurn ? "#ffd60a" : "var(--text)"};margin-top:8px;">
           ${myTurn ? "Ваша очередь голосовать!" : `Сейчас голосует: ${esc(curName)}`}
         </div>
+        <div style="font-size:12.5px;color:var(--text-sec);margin-top:4px;">Проголосовало: ${Object.keys(r.dayVotes || {}).length} из ${queue.length}</div>
       </div>
       ${
         !myTurn
-          ? `<div class="glass-card" style="text-align:center;color:var(--text-sec);">${myId === r.alibiPlayerId ? "У вас алиби от Ночной бабочки - вы не голосуете." : "Ожидайте своей очереди..."}</div>`
+          ? `<div class="glass-card" style="text-align:center;color:var(--text-sec);">${isMod ? "🎩 Вы ведущий - идёт голосование города." : me && !me.alive ? "👻 Вы - Призрак и не участвуете в голосовании." : myId === r.alibiPlayerId ? "У вас алиби от Ночной бабочки - вы не голосуете." : "Ожидайте своей очереди..."}</div>`
           : `
             <div style="display:flex;flex-direction:column;gap:10px;">
               ${nominees.map((nid) => `<button class="btn-gold" data-mvote="${esc(nid)}">Изгнать: ${esc(r.players?.[nid]?.name || "?")}${nid === myId ? " (Вы)" : ""}</button>`).join("")}
@@ -2103,28 +2190,47 @@ export function renderMafiaRoom(appEl) {
       const tid = btn.dataset.mkick;
       const np = { ...(r.players || {}) };
       delete np[tid];
-      await fbReq("DELETE", `/rooms/mafia_${r.code}/players/${tid}.json`).catch(() => {});
-      await putMafiaRoom({ ...r, players: np, updatedAt: Date.now() });
+      const ts = nextTs(r.updatedAt);
+      mafiaState.writeEpoch += 1;
+      mafiaState.inFlightWrites += 1;
+      mafiaState.room = { ...r, players: np, updatedAt: ts };
+      renderHostApp();
+      try {
+        await fbReq("DELETE", `/rooms/mafia_${r.code}/players/${tid}.json`);
+        await fbReq("PUT", `/rooms/mafia_${r.code}/updatedAt.json`, ts);
+      } catch {} finally {
+        mafiaState.inFlightWrites = Math.max(0, mafiaState.inFlightWrites - 1);
+      }
     };
   });
   const togHost = document.getElementById("m-toggle-hostmod");
   if (togHost && isHost) {
-    togHost.onclick = () => putMafiaRoom({ ...r, hostIsModerator: !r.hostIsModerator, updatedAt: Date.now() });
+    togHost.onclick = () => patchMafiaRoom({ hostIsModerator: !r.hostIsModerator });
   }
   if (isHost) {
     appEl.querySelectorAll("[data-mreveal]").forEach((btn) => {
       btn.onclick = () => {
         const mode = btn.dataset.mreveal;
         if (!mode || mode === (r.revealOnElimination || "choice")) return;
-        putMafiaRoom({ ...r, revealOnElimination: mode, updatedAt: Date.now() });
+        patchMafiaRoom({ revealOnElimination: mode });
       };
     });
   }
   const ghostRevealBtn = document.getElementById("m-ghost-reveal");
   if (ghostRevealBtn && me && !me.alive) {
-    ghostRevealBtn.onclick = () => {
+    ghostRevealBtn.onclick = async () => {
+      const ts = nextTs(r.updatedAt);
       const rev = { ...(r.revealedRoles || {}), [me.id]: me.role };
-      putMafiaRoom({ ...r, revealedRoles: rev, updatedAt: Date.now() });
+      mafiaState.writeEpoch += 1;
+      mafiaState.inFlightWrites += 1;
+      mafiaState.room = { ...r, revealedRoles: rev, updatedAt: ts };
+      renderHostApp();
+      try {
+        await fbReq("PUT", `/rooms/mafia_${r.code}/revealedRoles/${me.id}.json`, me.role);
+        await fbReq("PUT", `/rooms/mafia_${r.code}/updatedAt.json`, ts);
+      } catch {} finally {
+        mafiaState.inFlightWrites = Math.max(0, mafiaState.inFlightWrites - 1);
+      }
     };
   }
   const startLobby = document.getElementById("m-start-lobby");
@@ -2147,6 +2253,29 @@ export function renderMafiaRoom(appEl) {
           players: up,
           nightNumber: 0,
           dayNumber: 0,
+          activeNightRole: "",
+          pendingTargets: {},
+          confirmedTargets: {},
+          lastActionFeedback: {},
+          lastActionColor: {},
+          turnQueue: [],
+          turnIndex: 0,
+          nominees: [],
+          dayVotes: {},
+          tieCandidates: [],
+          exiledPlayerId: "",
+          dayBanner: "",
+          nightCommissarActor: "",
+          nightCommissarTarget: "",
+          nightCommissarIsMafia: false,
+          nightMafiaActors: [],
+          nightMafiaTarget: "",
+          nightDoctorActor: "",
+          nightDoctorTarget: "",
+          nightButterflyActor: "",
+          nightButterflyTarget: "",
+          nightManiacActor: "",
+          nightManiacTarget: "",
           history: [],
           revealedRoles: {},
           winner: "",
@@ -2246,14 +2375,19 @@ export function renderMafiaRoom(appEl) {
     row.onclick = async () => {
       const ts = nextTs(r.updatedAt);
       const np = { ...(r.pendingTargets || {}), [myId]: tid };
+      const nc = { ...(r.confirmedTargets || {}) };
+      const clearedConfirm = nc[myId] && nc[myId] !== tid;
+      if (clearedConfirm) delete nc[myId];
+      mafiaState.writeEpoch += 1;
       mafiaState.inFlightWrites += 1;
-      mafiaState.room = { ...r, pendingTargets: np, updatedAt: ts };
+      mafiaState.room = { ...r, pendingTargets: np, confirmedTargets: nc, updatedAt: ts };
       renderHostApp();
       try {
-        await Promise.all([
-          fbReq("PUT", `/rooms/mafia_${r.code}/pendingTargets/${myId}.json`, tid),
-          fbReq("PUT", `/rooms/mafia_${r.code}/updatedAt.json`, ts),
-        ]);
+        await fbReq("PUT", `/rooms/mafia_${r.code}/pendingTargets/${myId}.json`, tid);
+        if (clearedConfirm) {
+          await fbReq("DELETE", `/rooms/mafia_${r.code}/confirmedTargets/${myId}.json`).catch(() => {});
+        }
+        await fbReq("PUT", `/rooms/mafia_${r.code}/updatedAt.json`, ts);
       } catch {} finally {
         mafiaState.inFlightWrites = Math.max(0, mafiaState.inFlightWrites - 1);
       }
@@ -2399,6 +2533,21 @@ export function renderMafiaRoom(appEl) {
         activeNightRole: "",
         pendingTargets: {},
         confirmedTargets: {},
+        lastActionFeedback: {},
+        lastActionColor: {},
+        turnQueue: [],
+        turnIndex: 0,
+        nightCommissarActor: "",
+        nightCommissarTarget: "",
+        nightCommissarIsMafia: false,
+        nightMafiaActors: [],
+        nightMafiaTarget: "",
+        nightDoctorActor: "",
+        nightDoctorTarget: "",
+        nightButterflyActor: "",
+        nightButterflyTarget: "",
+        nightManiacActor: "",
+        nightManiacTarget: "",
         lastDoctorTarget: "",
         lastButterflyTarget: "",
         alibiPlayerId: "",
