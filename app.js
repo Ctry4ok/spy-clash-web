@@ -1,8 +1,9 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=76";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=76";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=76";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=76";
-import { renderQrToDataUrl } from "./qr.js?v=76";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=77";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal } from "./public_rooms.js?v=77";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=77";
+import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=77";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=77";
+import { renderQrToDataUrl } from "./qr.js?v=77";
 import {
   initProfileModule,
   isLoggedIn,
@@ -16,7 +17,7 @@ import {
   bindLobbyFriendsInvite,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=76";
+} from "./profile.js?v=77";
 import {
   getAppLang,
   isEn,
@@ -48,7 +49,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=76";
+} from "./i18n.js?v=77";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -1125,7 +1126,7 @@ function startOnlineCountdownTick() {
   }, 500);
 }
 
-async function onlineCreateRoom() {
+async function onlineCreateRoom(isPublic = false) {
   const user = getCurrentUser();
   if (!user) {
     state.route = "profile";
@@ -1143,6 +1144,7 @@ async function onlineCreateRoom() {
     code,
     hostId: pid,
     roomName: `Комната ${name}`,
+    isPublic: Boolean(isPublic),
     category: state.category,
     phase: "LOBBY",
     spyCount: 1,
@@ -5750,6 +5752,10 @@ function renderOnlineHub() {
             ${state.onlineLoading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
           </button>
 
+          <button class="btn-outline" id="btn-spy-public-rooms" style="border-color:rgba(74,222,128,0.55);color:#4ade80;">
+            🌐 ${tr("Публичные комнаты", "Public Rooms")}
+          </button>
+
           <fieldset class="join-code-fieldset">
             <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
             <div class="code-input-row">
@@ -5784,7 +5790,16 @@ function renderOnlineHub() {
     state.route = "profile";
     render();
   };
-  document.getElementById("btn-create-room").onclick = () => onlineCreateRoom();
+  document.getElementById("btn-create-room").onclick = () =>
+    openRoomPrivacyChoiceModal((isPub) => onlineCreateRoom(isPub));
+  const spyPubBtn = document.getElementById("btn-spy-public-rooms");
+  if (spyPubBtn) {
+    spyPubBtn.onclick = () =>
+      openPublicRoomsModal("spy", (code) => {
+        state.joinCode = code;
+        onlineJoinRoom();
+      });
+  }
   const codeInp = document.getElementById("online-code");
   const joinBtn = document.getElementById("btn-join-room");
   const syncCodeUi = () => {
@@ -6787,15 +6802,15 @@ async function init() {
     }
   };
   const [loc, cr, bs, hs, bg, heroes, mc, dota, dotaItems] = await Promise.all([
-    safeFetchJson("assets/classic_spy.json?v=76"),
-    safeFetchJson("assets/cards.json?v=76"),
-    safeFetchJson("assets/brawlers.json?v=76"),
-    safeFetchJson("assets/hearthstone.json?v=76"),
-    safeFetchJson("assets/hs_bg.json?v=76"),
-    safeFetchJson("assets/hs_heroes.json?v=76"),
-    safeFetchJson("assets/minecraft.json?v=76"),
-    safeFetchJson("assets/dota2.json?v=76"),
-    safeFetchJson("assets/dota2_items.json?v=76"),
+    safeFetchJson("assets/classic_spy.json?v=77"),
+    safeFetchJson("assets/cards.json?v=77"),
+    safeFetchJson("assets/brawlers.json?v=77"),
+    safeFetchJson("assets/hearthstone.json?v=77"),
+    safeFetchJson("assets/hs_bg.json?v=77"),
+    safeFetchJson("assets/hs_heroes.json?v=77"),
+    safeFetchJson("assets/minecraft.json?v=77"),
+    safeFetchJson("assets/dota2.json?v=77"),
+    safeFetchJson("assets/dota2_items.json?v=77"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.clash_royale = cr.map((c) => ({ ...c, _folder: "cards" }));

@@ -1,4 +1,5 @@
-import { tr, isEn } from "./i18n.js?v=76";
+import { tr, isEn } from "./i18n.js?v=77";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal } from "./public_rooms.js?v=77";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -7,7 +8,18 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordMafiaResult,
-} from "./profile.js?v=76";
+  incrementAchievement,
+} from "./profile.js?v=77";
+
+const NOTEBOOK_STAMPS = [
+  { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
+  { id: "civilian", emoji: "✅", label: "Мирный", danger: false },
+  { id: "mafia", emoji: "🔫", label: "Мафия", danger: true },
+  { id: "commissar", emoji: "🕵️", label: "Ком", danger: false },
+  { id: "doctor", emoji: "🩺", label: "Док", danger: false },
+  { id: "butterfly", emoji: "🦋", label: "Бабочка", danger: false },
+  { id: "maniac", emoji: "🔪", label: "Маньяк", danger: true },
+];
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -313,7 +325,10 @@ function resolveNight(room) {
   }
 
   killedSet.forEach((kid) => {
-    if (players[kid]) players[kid].alive = false;
+    if (players[kid]) {
+      players[kid].alive = false;
+      players[kid].elimNote = `Ночь ${room.nightNumber || 1}`;
+    }
   });
 
   const revealMode = room.revealOnElimination || "choice";
@@ -395,7 +410,7 @@ function resolveDayVotes(room) {
   }
   const exiledId = leaders[0];
   const players = { ...(room.players || {}) };
-  if (players[exiledId]) players[exiledId] = { ...players[exiledId], alive: false };
+  if (players[exiledId]) players[exiledId] = { ...players[exiledId], alive: false, elimNote: `День ${room.dayNumber || 1}` };
   const exiledName = players[exiledId]?.name || "?";
   const revealMode = room.revealOnElimination || "choice";
   if (revealMode === "auto") {
@@ -458,6 +473,8 @@ export const mafiaState = {
   writeEpoch: 0,
   manualMode: false,
   manualAssignments: {},
+  notebookMarks: {},
+  awardedNights: {},
 };
 
 let deps = null;
@@ -484,7 +501,25 @@ function stopPoll() {
 function handleMafiaPhaseAudio(prevPhase, nextRoom) {
   if (!nextRoom || prevPhase === nextRoom.phase) return;
   if (nextRoom.phase === "ROLE_REVEAL") {
+    mafiaState.notebookMarks = {};
+    mafiaState.awardedNights = {};
     deps?.playGameStart?.();
+  } else if (nextRoom.phase === "NIGHT_SUMMARY") {
+    const myId = mafiaState.myId;
+    const nKey = `${nextRoom.code}_n${nextRoom.nightNumber}`;
+    if (!mafiaState.awardedNights[nKey]) {
+      mafiaState.awardedNights[nKey] = true;
+      if (nextRoom.nightNumber === 1 && nextRoom.nightCommissarActor === myId && nextRoom.nightCommissarIsMafia) {
+        incrementAchievement("commissar_n1", 1);
+      }
+      if (
+        nextRoom.nightDoctorActor === myId &&
+        nextRoom.nightDoctorTarget &&
+        (nextRoom.nightDoctorTarget === nextRoom.nightMafiaTarget || nextRoom.nightDoctorTarget === nextRoom.nightManiacTarget)
+      ) {
+        incrementAchievement("doctor_saves", 1);
+      }
+    }
   } else if (nextRoom.phase === "NIGHT" || nextRoom.phase === "DAY") {
     deps?.vibrateRoundStart?.();
     if (nextRoom.phase === "NIGHT" && nextRoom.nightNumber === 1) {
@@ -509,7 +544,7 @@ function handleMafiaPhaseAudio(prevPhase, nextRoom) {
       iAmMod ? "host_mod" : myRole,
       iWon,
       nextRoom.winner,
-      Object.values(nextRoom.players || {}).map((p) => ({ name: p.name, role: p.role, alive: p.alive }))
+      Object.values(nextRoom.players || {}).map((p) => ({ name: p.name, role: p.role, alive: p.alive, elimNote: p.elimNote || "" }))
     );
     if (iWon) {
       deps?.playVictory?.();
@@ -604,7 +639,7 @@ function startPoll(code) {
   mafiaState.pollTimer = setTimeout(tick, 900);
 }
 
-async function mafiaCreateRoom() {
+async function mafiaCreateRoom(isPublic = false) {
   const user = getCurrentUser();
   if (!user) {
     deps.setRoute("profile");
@@ -622,6 +657,7 @@ async function mafiaCreateRoom() {
     code,
     hostId: pid,
     roomName: `Мафия • ${name}`,
+    isPublic: Boolean(isPublic),
     phase: "LOBBY",
     hostIsModerator: false,
     revealOnElimination: "choice",
@@ -920,6 +956,58 @@ function showMafiaHistoryModal(room, showFull = false) {
   modal.querySelector("#mh-close").onclick = () => modal.remove();
 }
 
+function showMafiaNotebookModal(r) {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot || !r) return;
+  const players = sortedPlayers(r).filter((p) => p.id !== r.moderatorId);
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+
+  const draw = () => {
+    modal.innerHTML = `
+      <div class="mafia-notebook-paper">
+        <div class="row-between" style="margin-bottom:6px;">
+          <div class="mafia-nb-title">📓 Заметки детектива</div>
+          <button id="m-nb-close" style="background:none;border:none;font-size:20px;font-weight:900;color:#991b1b;cursor:pointer;">✕</button>
+        </div>
+        <div style="font-size:12px;color:#475569;margin-bottom:8px;">Нажимай на роль, чтобы обвести ручкой (видно только тебе):</div>
+        ${players
+          .map((p) => {
+            const picked = mafiaState.notebookMarks[p.id] || "";
+            return `
+              <div class="mafia-nb-row">
+                <div class="mafia-nb-name ${p.alive ? "" : "dead"}">${esc(p.name)}${p.id === mafiaState.myId ? " (я)" : ""}</div>
+                <div class="mafia-nb-stamps">
+                  ${NOTEBOOK_STAMPS.map(
+                    (st) => `
+                    <button class="mafia-nb-stamp ${picked === st.id ? `picked ${st.danger ? "danger" : ""}` : ""}" data-nb-mark="${esc(p.id)}:${st.id}">
+                      ${st.emoji} ${st.label}
+                    </button>
+                  `
+                  ).join("")}
+                </div>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+    modal.querySelector("#m-nb-close").onclick = () => modal.remove();
+    modal.querySelectorAll("[data-nb-mark]").forEach((btn) => {
+      btn.onclick = () => {
+        const [pid, markId] = btn.dataset.nbMark.split(":");
+        if (mafiaState.notebookMarks[pid] === markId) delete mafiaState.notebookMarks[pid];
+        else mafiaState.notebookMarks[pid] = markId;
+        deps?.playUiDrop?.();
+        draw();
+      };
+    });
+  };
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  overlayRoot.appendChild(modal);
+  draw();
+}
+
 function showMafiaRolesModal(room) {
   const overlayRoot = deps.overlayRoot;
   const players = sortedPlayersOf(room);
@@ -994,6 +1082,10 @@ export function renderMafiaHub(appEl) {
             ${mafiaState.loading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
           </button>
 
+          <button class="btn-outline" id="mhub-public-rooms" style="margin-top:10px;border-color:rgba(74,222,128,0.55);color:#4ade80;">
+            🌐 ${tr("Публичные комнаты", "Public Rooms")}
+          </button>
+
           <fieldset class="join-code-fieldset">
             <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
             <div class="code-input-row">
@@ -1039,7 +1131,13 @@ export function renderMafiaHub(appEl) {
     deps.setRoute("profile");
     renderHostApp();
   };
-  document.getElementById("mhub-create").onclick = () => mafiaCreateRoom();
+  document.getElementById("mhub-create").onclick = () =>
+    openRoomPrivacyChoiceModal((isPub) => mafiaCreateRoom(isPub));
+  const mPubBtn = document.getElementById("mhub-public-rooms");
+  if (mPubBtn) {
+    mPubBtn.onclick = () =>
+      openPublicRoomsModal("mafia", (code) => mafiaJoinByCode(code));
+  }
   const codeInp = document.getElementById("mhub-code");
   const jb = document.getElementById("mhub-join");
   const syncMCode = () => {
@@ -2109,9 +2207,12 @@ export function renderMafiaRoom(appEl) {
     const isGhost = !me.alive && !isMod;
     const col = isGhost ? "#b388ff" : myRo.color;
     return `
-      <div class="row-between" style="padding:8px 12px;border-radius:12px;margin-bottom:10px;background:${col}1f;border:1px solid ${col}77;">
+      <div class="row-between" style="padding:8px 12px;border-radius:12px;margin-bottom:10px;background:${col}1f;border:1px solid ${col}77;gap:8px;">
         <span style="font-weight:700;font-size:13.5px;color:${col};">${isGhost ? "👻" : myRo.emoji} ${esc(me.name)} (${myRo.title})</span>
-        ${isGhost ? `<span class="pill" style="color:#b388ff;border-color:#b388ff88;">👻 ПРИЗРАК</span>` : ""}
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${isGhost ? `<span class="pill" style="color:#b388ff;border-color:#b388ff88;">👻 ПРИЗРАК</span>` : ""}
+          ${r.phase !== "FINISHED" ? `<button class="chip" id="m-open-notebook" style="padding:4px 9px;font-size:12px;border-color:var(--gold-border);color:var(--gold);">📓 Блокнот</button>` : ""}
+        </div>
       </div>
     `;
   })();
@@ -2158,6 +2259,8 @@ export function renderMafiaRoom(appEl) {
   document.getElementById("m-leave").onclick = () => {
     deps.showExitConfirmModal(() => mafiaLeaveRoom(r.phase !== "LOBBY"));
   };
+  const openNb = document.getElementById("m-open-notebook");
+  if (openNb) openNb.onclick = () => showMafiaNotebookModal(r);
   const topRoles = document.getElementById("m-top-roles");
   if (topRoles) topRoles.onclick = () => showMafiaRolesModal(r);
   const topHist = document.getElementById("m-top-history");

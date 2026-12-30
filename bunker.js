@@ -1,16 +1,21 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=76";
+import { tr } from "./i18n.js?v=77";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal } from "./public_rooms.js?v=77";
 import {
   isLoggedIn,
   getCurrentUser,
   avatarImgSrc,
+  frameClassFor,
   openLobbyPlayerActionsModal,
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordBunkerResult,
+  incrementAchievement,
   showTopToast,
-} from "./profile.js?v=76";
+} from "./profile.js?v=77";
+
+const BUNKER_REACTIONS = ["💩", "🔥", "😂", "🤔", "👎", "❤️", "😱", "👏"];
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -68,7 +73,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=76");
+  const res = await fetch("assets/bunker_cards.json?v=77");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -295,7 +300,17 @@ function handleBunkerPhaseFx(prevRoom, nextRoom) {
     const iAmSpec = Boolean(me && me.isSpectatorMod);
     if (!iAmSpec && me) {
       const traits = (me.cards || []).map((c) => `${c.emoji} ${c.title}`);
-      recordBunkerResult(iSurvived, nextRoom.catastrophe?.title || "", iSurvived ? traits : []);
+      const allPlaying = Object.values(nextRoom.players || {}).filter((p) => !p.isSpectatorMod);
+      recordBunkerResult(iSurvived, nextRoom.catastrophe?.title || "", iSurvived ? traits : [], {
+        survived: Boolean(nextRoom.survived),
+        seats: Number(nextRoom.seatsInBunker || 0),
+        players: allPlaying.map((p) => ({
+          name: p.name,
+          alive: Boolean(p.alive),
+          exiledRound: Number(p.exiledRound || 0),
+          cards: (p.cards || []).map((c) => `${c.emoji || ""} ${c.title}`),
+        })),
+      });
     }
     if (iSurvived || (iAmSpec && nextRoom.survived)) {
       deps?.playVictory?.();
@@ -383,7 +398,7 @@ export function stopBunkerPoll() {
   }
 }
 
-export async function bunkerCreateRoom() {
+export async function bunkerCreateRoom(isPublic = false) {
   const user = getCurrentUser();
   if (!user) return;
   bunkerState.loading = true;
@@ -397,6 +412,7 @@ export async function bunkerCreateRoom() {
       code,
       hostId: pid,
       roomName: `Бункер • ${user.nick}`,
+      isPublic: Boolean(isPublic),
       phase: "LOBBY",
       moderatorPlays: true,
       reproductionMode: false,
@@ -410,6 +426,7 @@ export async function bunkerCreateRoom() {
       catastrophe: null,
       catastropheRevealed: false,
       bunkerCards: [],
+      reactions: {},
       players: {
         [pid]: {
           id: pid,
@@ -418,8 +435,10 @@ export async function bunkerCreateRoom() {
           userId: user.id,
           avatarType: user.avatarType || "default",
           avatarValue: user.avatarValue || "av_m01.png",
+          selectedFrame: user.selectedFrame || "default",
           isSpectatorMod: false,
           alive: true,
+          exiledRound: 0,
           revealedThisRound: false,
           cards: [],
           specials: [],
@@ -485,8 +504,10 @@ export async function bunkerJoinByCode(rawCode) {
       userId: user.id,
       avatarType: user.avatarType || "default",
       avatarValue: user.avatarValue || "av_m01.png",
+      selectedFrame: user.selectedFrame || "default",
       isSpectatorMod: false,
       alive: true,
+      exiledRound: 0,
       revealedThisRound: false,
       cards: [],
       specials: [],
@@ -927,7 +948,7 @@ async function resolveBunkerVotes(r) {
   const exiled = r.players[exiledId];
   const nextPlayers = {
     ...r.players,
-    [exiledId]: { ...exiled, alive: false },
+    [exiledId]: { ...exiled, alive: false, exiledRound: Number(r.roundNumber || 1) },
   };
   const exDone = (r.exilesDoneThisRound || 0) + 1;
   await putBunkerRoom({
@@ -1132,7 +1153,7 @@ async function bunkerRollTieDice() {
     if (!exiled) return;
     const nextPlayers = {
       ...cur.players,
-      [exiledId]: { ...exiled, alive: false },
+      [exiledId]: { ...exiled, alive: false, exiledRound: Number(cur.roundNumber || 1) },
     };
     await putBunkerRoom({
       ...cur,
@@ -1427,6 +1448,7 @@ async function bunkerUseSpecial(specialIdx) {
   }
 
   nextPlayers[me.id] = { ...me, cards: myCards, specials: mySpecials };
+  incrementAchievement("bunker_specials", 1);
   await putBunkerRoom({
     ...r,
     players: nextPlayers,
@@ -1443,6 +1465,23 @@ async function bunkerUseSpecial(specialIdx) {
     },
     banner,
   });
+}
+
+async function bunkerSendReaction(emoji) {
+  const r = bunkerState.room;
+  const pid = bunkerState.myPlayerId;
+  if (!r || !pid || !emoji) return;
+  const now = Date.now();
+  if (bunkerState.lastReactSent && now - bunkerState.lastReactSent < 800) return;
+  bunkerState.lastReactSent = now;
+  const payload = { emoji, ts: now };
+  bunkerState.room = { ...r, reactions: { ...(r.reactions || {}), [pid]: payload } };
+  deps?.playUiDrop?.();
+  deps?.render?.();
+  incrementAchievement("bunker_reactions", 1);
+  try {
+    await fbReq("PUT", `/rooms/bunker_${r.code}/reactions/${pid}.json`, payload);
+  } catch {}
 }
 
 // ===== Модалка просмотра карт игрока за столом =====
@@ -1557,6 +1596,10 @@ export function renderBunkerHub(appEl) {
               ${bunkerState.loading ? "Загрузка..." : "➕ Создать комнату Бункера"}
             </button>
 
+            <button class="btn-outline" id="bk-public-rooms" style="border-color:rgba(74,222,128,0.55);color:#4ade80;">
+              🌐 Публичные комнаты Бункера
+            </button>
+
             <fieldset class="code-fieldset">
               <legend>Вход по коду</legend>
               <div style="display:flex;gap:8px;align-items:center;">
@@ -1581,7 +1624,9 @@ export function renderBunkerHub(appEl) {
   if (profBtn) profBtn.onclick = () => { deps?.setRoute?.("profile"); deps?.render?.(); };
 
   const createBtn = document.getElementById("bk-create");
-  if (createBtn) createBtn.onclick = () => bunkerCreateRoom();
+  if (createBtn) createBtn.onclick = () => openRoomPrivacyChoiceModal((isPub) => bunkerCreateRoom(isPub));
+  const bkPubBtn = document.getElementById("bk-public-rooms");
+  if (bkPubBtn) bkPubBtn.onclick = () => openPublicRoomsModal("bunker", (code) => bunkerJoinByCode(code));
 
   const codeInp = document.getElementById("bk-join-code");
   if (codeInp) codeInp.oninput = (e) => { bunkerState.joinCode = e.target.value.toUpperCase(); };
@@ -1911,17 +1956,26 @@ export function renderBunkerRoom(appEl) {
   const leftSeats = playingList.slice(0, half);
   const rightSeats = playingList.slice(half);
 
+  const nowTs = Date.now();
+  const activeReactionFor = (pid) => {
+    const rec = r.reactions?.[pid];
+    if (!rec || !rec.emoji) return null;
+    return nowTs - Number(rec.ts || 0) < 4600 ? rec : null;
+  };
+
   const renderCompactSeatHtml = (p) => {
     const isTurn = activeTurnId === p.id;
     const isWinner = r.phase === "FINISHED" && r.survived && p.alive;
     const isExiled = !p.alive;
     const revealedCards = (p.cards || []).filter((c) => c.revealed);
+    const react = activeReactionFor(p.id);
     return `
       <div class="bunker-cseat ${isTurn ? "active-turn" : ""} ${isExiled ? "exiled" : ""}" data-seat-id="${esc(p.id)}">
         <div class="bunker-cseat-head">
           <div class="bunker-cseat-av-wrap">
+            ${react ? `<div class="bunker-react-bubble">${react.emoji}</div>` : ""}
             ${isWinner ? `<div class="bunker-crown sm">👑</div>` : ""}
-            <img src="${avatarImgSrc(p)}" class="bunker-cseat-av" alt="" />
+            <img src="${avatarImgSrc(p)}" class="bunker-cseat-av ${frameClassFor(p)}" alt="" />
             ${isExiled ? `<div class="bunker-red-x sm">✕</div>` : ""}
           </div>
           <div style="min-width:0;flex:1;">
@@ -1950,11 +2004,13 @@ export function renderBunkerRoom(appEl) {
     const isWinner = r.phase === "FINISHED" && r.survived && p.alive;
     const isExiled = !p.alive;
     const revealedCards = (p.cards || []).filter((c) => c.revealed);
+    const react = activeReactionFor(p.id);
     return `
       <div class="bunker-seat ${isTurn ? "active-turn" : ""} ${isExiled ? "exiled" : ""}" data-seat-id="${esc(p.id)}">
         <div class="bunker-seat-av-wrap">
+          ${react ? `<div class="bunker-react-bubble">${react.emoji}</div>` : ""}
           ${isWinner ? `<div class="bunker-crown">👑</div>` : ""}
-          <img src="${avatarImgSrc(p)}" class="bunker-seat-av" alt="" />
+          <img src="${avatarImgSrc(p)}" class="bunker-seat-av ${frameClassFor(p)}" alt="" />
           ${isExiled ? `<div class="bunker-red-x">✕</div>` : ""}
         </div>
         <div class="bunker-seat-name">${esc(p.name)}</div>
@@ -2341,6 +2397,10 @@ export function renderBunkerRoom(appEl) {
           `
       }
 
+      <div class="bunker-react-bar">
+        ${BUNKER_REACTIONS.map((em) => `<button class="bunker-react-btn" data-bk-react="${em}" title="Реакция ${em}">${em}</button>`).join("")}
+      </div>
+
       <div class="glass-card" style="padding:12px 14px;">${actionPanelHtml}</div>
 
       ${handHtml}
@@ -2455,6 +2515,11 @@ export function renderBunkerRoom(appEl) {
       deps?.render?.();
     };
   }
+
+  // Реакции за столом Бункера
+  appEl.querySelectorAll("[data-bk-react]").forEach((btn) => {
+    btn.onclick = () => bunkerSendReaction(btn.dataset.bkReact);
+  });
 
   // Клик по аватарке игрока за столом -> просмотр его открытых карт
   appEl.querySelectorAll("[data-seat-id]").forEach((el) => {

@@ -1,6 +1,26 @@
 // User Profile, Accounts (Firebase RTDB with SHA-256 + admin recoveryCode),
-// 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites
-import { tr } from "./i18n.js?v=76";
+// 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites,
+// XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
+import { tr } from "./i18n.js?v=77";
+import { playAchievementUnlock } from "./sfx.js?v=77";
+import {
+  AVATAR_FRAMES,
+  PLAYER_TITLES,
+  ACHIEVEMENTS,
+  TIER_META,
+  levelInfoFromXp,
+  getFrameById,
+  getTitleById,
+  frameClassFor,
+  titleTextFor,
+  computeSpyXp,
+  computeMafiaXp,
+  computeBunkerXp,
+  getAchievementTier,
+  findNewlyUnlockedTiers,
+} from "./progression.js?v=77";
+
+export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com/rooms/_accounts";
 const SESSION_KEY = "spy_profile_session_v1";
@@ -207,6 +227,36 @@ export function showTopToast(text, accent = "emerald") {
   }, 2400);
 }
 
+export function showAchievementBanner(ach, tierMeta) {
+  playAchievementUnlock();
+  const el = document.createElement("div");
+  el.className = "top-notif-banner ach-unlock";
+  el.innerHTML = `
+    <div style="font-size:28px;line-height:1;">${ach.emoji}</div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:10.5px;font-weight:900;color:${tierMeta.color};letter-spacing:0.8px;text-transform:uppercase;">
+        ${tierMeta.icon} ДОСТИЖЕНИЕ (${tierMeta.label}) • +${tierMeta.xpBonus} XP
+      </div>
+      <div style="font-size:14px;font-weight:900;color:var(--text);margin-top:2px;">${esc(ach.title)}</div>
+      <div style="font-size:11.5px;color:var(--text-sec);">${esc(ach.desc)}</div>
+    </div>
+  `;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => {
+    el.classList.remove("show");
+    setTimeout(() => el.remove(), 360);
+  }, 4200);
+}
+
+export function showXpRewardToast(xpEarned, leveledUpTo = 0) {
+  if (!xpEarned) return;
+  const msg = leveledUpTo > 0
+    ? `🎉 +${xpEarned} XP! НОВЫЙ УРОВЕНЬ: ${leveledUpTo}!`
+    : `⭐ +${xpEarned} XP получено!`;
+  showTopToast(msg, "gold");
+}
+
 function showFriendRequestBanner(req) {
   const existing = document.getElementById("ny-req-banner");
   if (existing) existing.remove();
@@ -387,6 +437,8 @@ function syncDraftFromUser() {
     birthday: state.user.birthday || "",
     avatarType: state.user.avatarType || "default",
     avatarValue: state.user.avatarValue || MALE_AVATARS[0],
+    selectedFrame: state.user.selectedFrame || "default",
+    selectedTitle: state.user.selectedTitle || "t_look",
   };
   state.draftDirty = false;
 }
@@ -430,6 +482,10 @@ export async function registerAccount(nick, password) {
     birthday: "",
     avatarType: "default",
     avatarValue: MALE_AVATARS[Math.floor(Math.random() * MALE_AVATARS.length)],
+    xp: 0,
+    selectedFrame: "default",
+    selectedTitle: "t_look",
+    achievements: {},
     createdAt: Date.now(),
     friends: {},
     friendRequests: {},
@@ -539,6 +595,8 @@ export async function saveProfileDraft() {
     birthday: state.draft.birthday || "",
     avatarType: state.draft.avatarType || "default",
     avatarValue: state.draft.avatarValue || MALE_AVATARS[0],
+    selectedFrame: state.draft.selectedFrame || "default",
+    selectedTitle: state.draft.selectedTitle || "t_look",
   };
   await fbReq("PATCH", `/users/${uid}.json`, patch);
   state.user = { ...state.user, ...patch };
@@ -636,6 +694,10 @@ export async function fetchPublicProfile(uid) {
       birthday: u.birthday || "",
       avatarType: u.avatarType || "default",
       avatarValue: u.avatarValue || MALE_AVATARS[0],
+      xp: Number(u.xp || 0),
+      selectedFrame: u.selectedFrame || "default",
+      selectedTitle: u.selectedTitle || "t_look",
+      achievements: u.achievements || {},
       stats: u.stats || null,
     };
   } catch {
@@ -692,8 +754,58 @@ function normalizeStats(raw) {
       wins: Number(bunker.wins || 0),
       losses: Number(bunker.losses || 0),
       winBuilds: Array.isArray(bunker.winBuilds) ? bunker.winBuilds : [],
+      history: Array.isArray(bunker.history) ? bunker.history : [],
     },
   };
+}
+
+export async function grantXpAndAchievements(xpDelta = 0, counterDeltas = {}, showXpToastFlag = true) {
+  if (!state.user) return { xpEarned: 0, leveledUpTo: 0, unlocked: [] };
+  const uid = String(state.user.id);
+  let curXp = Number(state.user.xp || 0);
+  let curAch = { ...(state.user.achievements || {}) };
+  try {
+    const [rXp, rAch] = await Promise.all([
+      fbReq("GET", `/users/${uid}/xp.json`).catch(() => null),
+      fbReq("GET", `/users/${uid}/achievements.json`).catch(() => null),
+    ]);
+    if (typeof rXp === "number") curXp = rXp;
+    if (rAch && typeof rAch === "object") curAch = { ...rAch };
+  } catch {}
+
+  const prevLvl = levelInfoFromXp(curXp).level;
+  const nextAch = { ...curAch };
+  Object.entries(counterDeltas || {}).forEach(([k, v]) => {
+    if (v > 0) nextAch[k] = Number(nextAch[k] || 0) + Number(v);
+  });
+
+  const unlocked = findNewlyUnlockedTiers(curAch, nextAch);
+  let bonusXp = 0;
+  unlocked.forEach((u) => { bonusXp += u.tierMeta.xpBonus; });
+  const totalAdd = Math.max(0, Math.floor(xpDelta)) + bonusXp;
+  const nextXp = curXp + totalAdd;
+  const nextLvl = levelInfoFromXp(nextXp).level;
+  const leveledUpTo = nextLvl > prevLvl ? nextLvl : 0;
+
+  state.user.xp = nextXp;
+  state.user.achievements = nextAch;
+  try {
+    await fbReq("PATCH", `/users/${uid}.json`, { xp: nextXp, achievements: nextAch });
+  } catch {}
+
+  if (showXpToastFlag && totalAdd > 0) {
+    showXpRewardToast(totalAdd, leveledUpTo);
+  }
+  unlocked.forEach((u, idx) => {
+    setTimeout(() => showAchievementBanner(u.ach, u.tierMeta), idx * 1100);
+  });
+  notifyProfileChanged();
+  return { xpEarned: totalAdd, leveledUpTo, unlocked };
+}
+
+export async function incrementAchievement(key, delta = 1) {
+  if (!state.user || !key) return;
+  return grantXpAndAchievements(0, { [key]: delta }, false);
 }
 
 async function loadFreshStats(uid) {
@@ -705,7 +817,7 @@ async function loadFreshStats(uid) {
 }
 
 export async function recordSpyResult(wasSpy, won) {
-  if (!state.user) return;
+  if (!state.user) return { xpEarned: 0, leveledUpTo: 0 };
   const uid = String(state.user.id);
   const st = await loadFreshStats(uid);
   if (wasSpy) {
@@ -719,10 +831,15 @@ export async function recordSpyResult(wasSpy, won) {
   try {
     await fbReq("PUT", `/users/${uid}/stats.json`, st);
   } catch {}
+  const xp = computeSpyXp(wasSpy, won);
+  const counters = { total_games: 1 };
+  if (won && wasSpy) counters.spy_wins = 1;
+  if (won && !wasSpy) counters.sherlock_wins = 1;
+  return grantXpAndAchievements(xp, counters, true);
 }
 
 export async function recordMafiaResult(roleId, won, winner = "", playersList = []) {
-  if (!state.user) return;
+  if (!state.user) return { xpEarned: 0, leveledUpTo: 0 };
   const uid = String(state.user.id);
   const st = await loadFreshStats(uid);
   const key = st.mafia[roleId] ? roleId : "civilian";
@@ -740,15 +857,20 @@ export async function recordMafiaResult(roleId, won, winner = "", playersList = 
           name: String(p.name || "?"),
           role: String(p.role || "civilian"),
           alive: Boolean(p.alive),
+          elimNote: String(p.elimNote || ""),
         })),
       },
       ...(st.mafiaHistory || []),
-    ].slice(0, 15);
+    ].slice(0, 20);
   }
   state.user.stats = st;
   try {
     await fbReq("PUT", `/users/${uid}/stats.json`, st);
   } catch {}
+  const xp = computeMafiaXp(key, won);
+  const counters = { total_games: 1 };
+  if (won && key === "mafia") counters.mafia_wins = 1;
+  return grantXpAndAchievements(xp, counters, true);
 }
 
 const MAFIA_ROLE_LABELS = {
@@ -783,10 +905,14 @@ function openMafiaHistoryDetailModal(match) {
         ${(match.players || [])
           .map((p) => {
             const [em, title, col] = MAFIA_ROLE_LABELS[p.role] || MAFIA_ROLE_LABELS.civilian;
+            const statusTxt = p.alive ? "Выжил" : (p.elimNote ? `Выбыл: ${p.elimNote}` : "Выбыл");
             return `
-              <div class="row-between" style="padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);">
-                <span style="font-weight:700;color:${p.alive ? "var(--text)" : "var(--text-muted)"};">${p.alive ? "" : "☠️ "}${esc(p.name)}</span>
-                <span class="pill" style="color:${col};border-color:${col}66;font-size:11px;padding:3px 8px;">${em} ${title}</span>
+              <div class="row-between" style="padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);gap:8px;">
+                <div style="min-width:0;">
+                  <div style="font-weight:700;color:${p.alive ? "var(--text)" : "var(--text-muted)"};">${p.alive ? "" : "☠️ "}${esc(p.name)}</div>
+                  <div style="font-size:10.5px;color:${p.alive ? "#4ade80" : "#ff8a80"};font-weight:700;">${esc(statusTxt)}</div>
+                </div>
+                <span class="pill" style="color:${col};border-color:${col}66;font-size:11px;padding:3px 8px;flex-shrink:0;">${em} ${title}</span>
               </div>
             `;
           })
@@ -800,6 +926,47 @@ function openMafiaHistoryDetailModal(match) {
   overlayRoot.appendChild(modal);
 }
 
+function openBunkerHistoryDetailModal(match) {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot || !match) return;
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  modal.innerHTML = `
+    <div class="modal-card" style="max-height:84vh;overflow-y:auto;">
+      <div style="text-align:center;margin-bottom:12px;">
+        <span class="pill ${match.survived ? "emerald" : "crimson"}">${match.survived ? "👑 БУНКЕР ВЫЖИЛ" : "☠️ БУНКЕР НЕ ВЫЖИЛ"}</span>
+        <div style="font-size:16px;font-weight:900;color:var(--gold);margin-top:8px;">☄️ ${esc(match.catastrophe || "Бункер")}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+          ${esc(match.date || "")} • ${match.mySurvived ? "✅ Вы попали в бункер" : "❌ Вы не прошли"} • Мест: ${match.seats || "?"}
+        </div>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:8px;letter-spacing:0.6px;">ИГРОКИ, КАРТЫ И ВЫЛЕТЫ</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${(match.players || [])
+          .map((p) => {
+            const stTxt = p.alive ? "👑 Попал в бункер" : (p.exiledRound > 0 ? `❌ Изгнан в раунде ${p.exiledRound}` : "❌ Изгнан");
+            return `
+              <div style="padding:8px 10px;border-radius:11px;background:rgba(255,255,255,0.03);border:1px solid ${p.alive ? "rgba(74,222,128,0.4)" : "var(--subtle-border)"};">
+                <div class="row-between" style="margin-bottom:5px;">
+                  <span style="font-weight:800;font-size:13.5px;color:${p.alive ? "var(--text)" : "var(--text-muted)"};">${esc(p.name)}</span>
+                  <span style="font-size:11px;font-weight:800;color:${p.alive ? "#4ade80" : "#ff8a80"};">${stTxt}</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                  ${(p.cards || []).map((c) => `<span style="font-size:10.5px;padding:2px 6px;border-radius:7px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--text-sec);">${esc(c)}</span>`).join("")}
+                </div>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+      <button class="btn-outline" id="bh-detail-close" style="margin-top:14px;">Закрыть</button>
+    </div>
+  `;
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  modal.querySelector("#bh-detail-close").onclick = () => modal.remove();
+  overlayRoot.appendChild(modal);
+}
+
 function bindMafiaHistoryClicks(containerEl, rawStats) {
   const st = normalizeStats(rawStats);
   const hist = st.mafiaHistory || [];
@@ -809,16 +976,23 @@ function bindMafiaHistoryClicks(containerEl, rawStats) {
       if (hist[idx]) openMafiaHistoryDetailModal(hist[idx]);
     };
   });
+  const bHist = st.bunker?.history || [];
+  containerEl.querySelectorAll("[data-bunker-hist-idx]").forEach((btn) => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.bunkerHistIdx);
+      if (bHist[idx]) openBunkerHistoryDetailModal(bHist[idx]);
+    };
+  });
 }
 
-export async function recordBunkerResult(won, catastrophe = "", traits = []) {
-  if (!state.user) return;
+export async function recordBunkerResult(won, catastrophe = "", traits = [], matchDetails = null) {
+  if (!state.user) return { xpEarned: 0, leveledUpTo: 0 };
   const uid = String(state.user.id);
   const st = await loadFreshStats(uid);
+  const today = new Date().toISOString().slice(0, 10);
   if (won) {
     st.bunker.wins += 1;
     if (traits && traits.length) {
-      const today = new Date().toISOString().slice(0, 10);
       st.bunker.winBuilds = [
         { catastrophe: String(catastrophe || ""), date: today, traits: traits.map((x) => String(x)) },
         ...(st.bunker.winBuilds || []),
@@ -827,10 +1001,32 @@ export async function recordBunkerResult(won, catastrophe = "", traits = []) {
   } else {
     st.bunker.losses += 1;
   }
+  if (matchDetails && Array.isArray(matchDetails.players) && matchDetails.players.length) {
+    st.bunker.history = [
+      {
+        date: today,
+        catastrophe: String(catastrophe || ""),
+        survived: Boolean(matchDetails.survived),
+        mySurvived: Boolean(won),
+        seats: Number(matchDetails.seats || 0),
+        players: matchDetails.players.map((p) => ({
+          name: String(p.name || "?"),
+          alive: Boolean(p.alive),
+          exiledRound: Number(p.exiledRound || 0),
+          cards: Array.isArray(p.cards) ? p.cards.map((x) => String(x)) : [],
+        })),
+      },
+      ...(st.bunker.history || []),
+    ].slice(0, 20);
+  }
   state.user.stats = st;
   try {
     await fbReq("PUT", `/users/${uid}/stats.json`, st);
   } catch {}
+  const xp = computeBunkerXp(won);
+  const counters = { total_games: 1 };
+  if (won) counters.bunker_wins = 1;
+  return grantXpAndAchievements(xp, counters, true);
 }
 
 function renderProfileStatsHtml(rawStats) {
@@ -890,8 +1086,26 @@ function renderProfileStatsHtml(rawStats) {
           <div><b style="color:#4ade80;">${st.bunker.wins}В</b> / <b style="color:#ff8a80;">${st.bunker.losses}П</b></div>
         </div>
         ${
+          (st.bunker.history || []).length > 0
+            ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--subtle-border);display:flex;flex-direction:column;gap:6px;">
+                <div style="font-size:11.5px;font-weight:800;color:var(--gold);">📜 ${tr("История игр Бункера", "Bunker Match History")} (${st.bunker.history.length})</div>
+                ${st.bunker.history
+                  .slice(0, 6)
+                  .map(
+                    (bm, idx) => `
+                  <button class="row-between" data-bunker-hist-idx="${idx}" style="width:100%;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:var(--text);cursor:pointer;text-align:left;gap:8px;">
+                    <span style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${bm.mySurvived ? "✅" : "❌"} ☄️ ${esc(bm.catastrophe || "Бункер")} • ${(bm.players || []).length} игр.</span>
+                    <span style="font-size:11px;color:var(--gold);font-weight:800;flex-shrink:0;">${esc(bm.date || "")} ›</span>
+                  </button>
+                `
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
+        ${
           builds.length === 0
-            ? `<div style="font-size:12px;color:var(--text-muted);">${tr("Победных наборов пока нет", "No winning builds yet")}</div>`
+            ? `<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${tr("Победных наборов пока нет", "No winning builds yet")}</div>`
             : `<div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
                 ${builds
                   .slice(0, 5)
@@ -939,12 +1153,22 @@ export async function openPublicProfileModal(userId, fallbackName = "") {
   const genderText = prof.gender === "male" ? `♂ ${tr("Мужской", "Male")}` : prof.gender === "female" ? `♀ ${tr("Женский", "Female")}` : tr("Не указан", "Not set");
   const isMe = state.user && String(state.user.id) === String(prof.id);
   const alreadyFriend = isFriend(prof.id);
+  const lvl = levelInfoFromXp(prof.xp || 0);
+  const pTitle = titleTextFor(prof);
 
   modal.innerHTML = `
     <div class="modal-card" style="text-align:center;">
-      <img src="${avatarImgSrc(prof)}" class="profile-avatar-lg" alt="${esc(prof.nick)}" />
+      <div class="level-bar-card" style="margin-bottom:10px;">
+        <div class="row-between" style="font-size:11.5px;font-weight:900;">
+          <span style="color:var(--gold);">⭐ Уровень ${lvl.level}</span>
+          <span style="color:var(--text-sec);">${lvl.currentXp}/${lvl.nextXp} XP</span>
+        </div>
+        <div class="level-bar-track"><div class="level-bar-fill" style="width:${lvl.pct}%;"></div></div>
+      </div>
+      <img src="${avatarImgSrc(prof)}" class="profile-avatar-lg ${frameClassFor(prof)}" alt="${esc(prof.nick)}" />
       <div style="font-size:22px;font-weight:900;color:var(--gold);margin-top:10px;">${esc(prof.nick)}</div>
-      <div style="font-size:12.5px;color:var(--text-sec);margin-top:2px;">ID: ${esc(prof.id)}</div>
+      ${pTitle ? `<div class="player-title-pill" style="margin-top:4px;">«${esc(pTitle)}»</div>` : ""}
+      <div style="font-size:12.5px;color:var(--text-sec);margin-top:4px;">ID: ${esc(prof.id)}</div>
       <div style="display:flex;flex-direction:column;gap:7px;margin-top:14px;text-align:left;">
         <div class="hs-meta-row"><span>${tr("Пол", "Gender")}</span><span style="color:var(--text);font-weight:700;">${genderText}</span></div>
         ${prof.birthday ? `<div class="hs-meta-row"><span>${tr("День рождения", "Birthday")}</span><span style="color:var(--text);font-weight:700;">🎂 ${esc(prof.birthday)}</span></div>` : ""}
@@ -1311,13 +1535,60 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
         }
       </div>
     `;
+  } else if (sub === "achievements") {
+    const achCounts = u.achievements || {};
+    const totalUnlocked = ACHIEVEMENTS.reduce((acc, a) => acc + getAchievementTier(a, achCounts[a.id] || 0), 0);
+    bodyHtml = `
+      <div class="glass-card gold">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div style="font-size:18px;font-weight:900;color:var(--gold);">🏅 ${tr("Достижения", "Achievements")}</div>
+          <span class="pill" style="color:var(--gold);border-color:var(--gold);">${totalUnlocked}/${ACHIEVEMENTS.length * 3}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${ACHIEVEMENTS.map((a) => {
+            const cnt = Number(achCounts[a.id] || 0);
+            const tier = getAchievementTier(a, cnt);
+            const nextGoal = tier >= 3 ? a.tiers[2] : a.tiers[tier];
+            const pct = Math.min(100, Math.round((cnt / Math.max(1, nextGoal)) * 100));
+            const tierBadges = TIER_META.map((tm, i) => {
+              const done = tier >= tm.tier;
+              return `<span class="ach-tier-chip ${done ? "done" : ""}" style="${done ? `border-color:${tm.color};color:${tm.color};` : ""}">${tm.icon} ${a.tiers[i]}</span>`;
+            }).join("");
+            return `
+              <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid ${tier > 0 ? TIER_META[tier - 1].color + "88" : "var(--subtle-border)"};">
+                <div class="row-between" style="gap:8px;">
+                  <div style="font-weight:900;font-size:14.5px;color:var(--text);">${a.emoji} ${esc(a.title)}</div>
+                  <span style="font-size:12px;font-weight:800;color:${tier > 0 ? TIER_META[tier - 1].color : "var(--text-muted)"};">${tier > 0 ? TIER_META[tier - 1].icon + " " + TIER_META[tier - 1].label : "Не получено"}</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-sec);margin-top:3px;">${esc(a.desc)} (${cnt}/${nextGoal})</div>
+                <div class="level-bar-track" style="margin-top:6px;"><div class="level-bar-fill" style="width:${pct}%;background:${tier > 0 ? TIER_META[tier - 1].color : "var(--gold)"};"></div></div>
+                <div style="display:flex;gap:6px;margin-top:7px;">${tierBadges}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
   } else {
+    const lvlInfo = levelInfoFromXp(u.xp || 0);
+    const curTitleObj = getTitleById(d.selectedTitle);
+    const achCounts = u.achievements || {};
+    const totalUnlocked = ACHIEVEMENTS.reduce((acc, a) => acc + getAchievementTier(a, achCounts[a.id] || 0), 0);
     bodyHtml = `
       <div class="glass-card gold" style="text-align:center;">
+        <div class="level-bar-card" style="margin-bottom:12px;">
+          <div class="row-between" style="font-size:12.5px;font-weight:900;">
+            <span style="color:var(--gold);">⭐ Уровень ${lvlInfo.level}</span>
+            <span style="color:var(--text-sec);">${lvlInfo.currentXp} / ${lvlInfo.nextXp} XP</span>
+          </div>
+          <div class="level-bar-track"><div class="level-bar-fill" style="width:${lvlInfo.pct}%;"></div></div>
+        </div>
+
         <div style="position:relative;display:inline-block;cursor:pointer;" id="prof-avatar-trigger">
-          <img src="${avatarImgSrc(d)}" class="profile-avatar-lg" alt="${esc(d.nick)}" />
+          <img src="${avatarImgSrc(d)}" class="profile-avatar-lg ${frameClassFor(d)}" alt="${esc(d.nick)}" />
           <div class="profile-avatar-edit-pill">📷</div>
         </div>
+        ${curTitleObj ? `<div style="margin-top:8px;"><span class="player-title-pill">«${esc(curTitleObj.text)}»</span></div>` : ""}
         <div style="margin-top:8px;">
           <button class="chip" id="prof-copy-id">ID: ${esc(u.id)} 📋</button>
         </div>
@@ -1338,6 +1609,28 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
               <button class="gender-btn ${d.gender === "female" ? "active-female" : ""}" id="prof-gender-f">♀ ${tr("Женский", "Female")}</button>
             </div>
           </div>
+
+          <div>
+            <div style="font-size:12px;color:var(--text-sec);margin-bottom:6px;font-weight:700;">🖼️ Рамка аватара (открываются с уровнем)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${AVATAR_FRAMES.map((fr) => {
+                const unlocked = lvlInfo.level >= fr.minLevel;
+                const active = d.selectedFrame === fr.id;
+                return `<button class="chip ${active ? "active" : ""}" data-pick-frame="${fr.id}" ${unlocked ? "" : "disabled"} style="font-size:11.5px;padding:5px 9px;${unlocked ? "" : "opacity:0.42;"}">${fr.emoji} ${esc(fr.name)}${unlocked ? "" : ` (Ур.${fr.minLevel})`}</button>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:12px;color:var(--text-sec);margin-bottom:6px;font-weight:700;">🏷️ Подпись профиля (открываются с уровнем)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${PLAYER_TITLES.map((tl) => {
+                const unlocked = lvlInfo.level >= tl.minLevel;
+                const active = d.selectedTitle === tl.id;
+                return `<button class="chip ${active ? "active" : ""}" data-pick-title="${tl.id}" ${unlocked ? "" : "disabled"} style="font-size:11.5px;padding:5px 9px;${unlocked ? "" : "opacity:0.42;"}">${unlocked ? "🏷️" : "🔒"} ${esc(tl.text)}${unlocked ? "" : ` (Ур.${tl.minLevel})`}</button>`;
+              }).join("")}
+            </div>
+          </div>
         </div>
 
         ${state.saveMsg ? `<div style="margin-top:10px;color:#4ade80;font-weight:700;font-size:13px;">✓ ${esc(state.saveMsg)}</div>` : ""}
@@ -1345,6 +1638,8 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
           ✓ ${tr("Сохранить", "Save")}
         </button>
       </div>
+
+      <button class="btn-gold" id="prof-open-ach">🏅 ${tr("Достижения", "Achievements")} (${totalUnlocked}/${ACHIEVEMENTS.length * 3})</button>
 
       ${renderProfileStatsHtml(u.stats)}
 
@@ -1432,6 +1727,31 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
       state.saveMsg = "";
       renderProfileScreen(appEl, onBack, onAuthDone);
     };
+    appEl.querySelectorAll("[data-pick-frame]").forEach((btn) => {
+      btn.onclick = () => {
+        if (btn.disabled) return;
+        state.draft.selectedFrame = btn.dataset.pickFrame;
+        state.draftDirty = true;
+        state.saveMsg = "";
+        renderProfileScreen(appEl, onBack, onAuthDone);
+      };
+    });
+    appEl.querySelectorAll("[data-pick-title]").forEach((btn) => {
+      btn.onclick = () => {
+        if (btn.disabled) return;
+        state.draft.selectedTitle = btn.dataset.pickTitle;
+        state.draftDirty = true;
+        state.saveMsg = "";
+        renderProfileScreen(appEl, onBack, onAuthDone);
+      };
+    });
+    const achBtn = document.getElementById("prof-open-ach");
+    if (achBtn) {
+      achBtn.onclick = () => {
+        state.profileSubView = "achievements";
+        renderProfileScreen(appEl, onBack, onAuthDone);
+      };
+    }
     document.getElementById("prof-save-btn").onclick = async () => {
       try {
         await saveProfileDraft();
