@@ -1,6 +1,6 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=70";
+import { tr } from "./i18n.js?v=71";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -9,7 +9,7 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordBunkerResult,
-} from "./profile.js?v=70";
+} from "./profile.js?v=71";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -66,7 +66,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=70");
+  const res = await fetch("assets/bunker_cards.json?v=71");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -878,6 +878,44 @@ async function resolveBunkerVotes(r) {
   });
 }
 
+function getTieDiceConfig(cands) {
+  const n = (cands || []).length;
+  const sides = n === 2 || n === 3 || n === 6 ? 6 : 20;
+  const per = Math.max(1, Math.floor(sides / Math.max(1, n)));
+  const maxRoll = Math.min(sides, per * n);
+  const ranges = (cands || []).map((id, i) => {
+    const from = i * per + 1;
+    const to = (i + 1) * per;
+    const label = from === to ? `${from}` : `${from}-${to}`;
+    return { id, from, to, label };
+  });
+  return { sides, per, maxRoll, ranges };
+}
+
+function d20SvgHtml(val) {
+  return `
+    <svg viewBox="0 0 100 100" class="bk-d20-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="d20Bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#3a1220"/>
+          <stop offset="50%" stop-color="#1b0c16"/>
+          <stop offset="100%" stop-color="#0e0810"/>
+        </linearGradient>
+      </defs>
+      <polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="url(#d20Bg)" stroke="#e8c872" stroke-width="3.2" stroke-linejoin="round"/>
+      <polygon points="50,18 80,68 20,68" fill="rgba(232,200,114,0.12)" stroke="#e8c872" stroke-width="1.6" stroke-linejoin="round"/>
+      <line x1="50" y1="3" x2="50" y2="18" stroke="#e8c872" stroke-width="1.4" opacity="0.75"/>
+      <line x1="93" y1="27" x2="50" y2="18" stroke="#e8c872" stroke-width="1.2" opacity="0.5"/>
+      <line x1="7" y1="27" x2="50" y2="18" stroke="#e8c872" stroke-width="1.2" opacity="0.5"/>
+      <line x1="93" y1="73" x2="80" y2="68" stroke="#e8c872" stroke-width="1.4" opacity="0.75"/>
+      <line x1="7" y1="73" x2="20" y2="68" stroke="#e8c872" stroke-width="1.4" opacity="0.75"/>
+      <line x1="50" y1="97" x2="80" y2="68" stroke="#e8c872" stroke-width="1.2" opacity="0.55"/>
+      <line x1="50" y1="97" x2="20" y2="68" stroke="#e8c872" stroke-width="1.2" opacity="0.55"/>
+      <text x="50" y="59" text-anchor="middle" fill="#f5df99" font-size="25" font-weight="900" font-family="system-ui,sans-serif">${val}</text>
+    </svg>
+  `;
+}
+
 function diePipsHtml(val) {
   const layouts = {
     1: [4],
@@ -896,15 +934,19 @@ function triggerBunkerDiceAnimation(ev) {
   const old = document.getElementById("bunker-dice-overlay");
   if (old) old.remove();
 
+  const sides = Number(ev.sides || 6);
+  const isD20 = sides === 20;
+  const renderFace = (v) => (isD20 ? d20SvgHtml(v) : diePipsHtml(v));
+
   const overlay = document.createElement("div");
   overlay.id = "bunker-dice-overlay";
   overlay.className = "bunker-dice-overlay";
   overlay.innerHTML = `
     <div class="bunker-dice-stage">
       <div class="bunker-dice-shadow" id="bk-dice-shadow"></div>
-      <div class="bunker-dice-cube" id="bk-dice-cube">${diePipsHtml(1)}</div>
+      <div class="${isD20 ? "bunker-dice-d20" : "bunker-dice-cube"}" id="bk-dice-cube">${renderFace(1)}</div>
       <div class="bunker-dice-result" id="bk-dice-result">
-        <div style="font-size:11px;font-weight:900;color:var(--gold);letter-spacing:1.2px;">КУБИК РЕШАЕТ НИЧЬЮ</div>
+        <div style="font-size:11px;font-weight:900;color:var(--gold);letter-spacing:1.2px;">КУБИК D${sides} РЕШАЕТ НИЧЬЮ</div>
         <div style="font-size:20px;font-weight:900;color:#fff;margin-top:4px;">Выпало: ${ev.result}</div>
         <div style="font-size:14px;font-weight:800;color:#ff8a80;margin-top:2px;">❌ Выбывает: ${esc(ev.exiledName || "?")}</div>
       </div>
@@ -918,7 +960,7 @@ function triggerBunkerDiceAnimation(ev) {
   const resBox = overlay.querySelector("#bk-dice-result");
 
   // Real 2D + spin rigid-body physics: drop from sky, 3 damped bounces, slide, settle on exact result
-  let y = -280; // px above table center
+  let y = -280;
   let x = -75 + (Math.random() * 50 - 25);
   let vy = 120;
   let vx = 115 + Math.random() * 45;
@@ -956,7 +998,6 @@ function triggerBunkerDiceAnimation(ev) {
           omega *= 0.82;
         }
       }
-      // Keep gently drifting toward center
       x *= 0.985;
       if (y === 0 && Math.abs(vx) < 8 && Math.abs(omega) < 28) {
         settled = true;
@@ -964,14 +1005,14 @@ function triggerBunkerDiceAnimation(ev) {
         y = 0;
         rot = 0;
         tilt = 0;
-        cube.innerHTML = diePipsHtml(ev.result);
+        cube.innerHTML = renderFace(ev.result);
         cube.classList.add("settled");
         resBox.classList.add("show");
       } else {
         faceTick += dt;
         if (faceTick > 0.085) {
           faceTick = 0;
-          cube.innerHTML = diePipsHtml(1 + Math.floor(Math.random() * 6));
+          cube.innerHTML = renderFace(1 + Math.floor(Math.random() * sides));
         }
       }
     }
@@ -996,11 +1037,14 @@ async function bunkerRollTieDice() {
   if (!r || r.moderatorId !== bunkerState.myPlayerId || r.phase !== "VOTE_TIE") return;
   const cands = (r.tieCandidates || []).filter((id) => r.players?.[id]?.alive);
   if (cands.length < 2) return;
-  const result = 1 + Math.floor(Math.random() * 6);
-  const exiledId = cands[(result - 1) % cands.length];
+  const cfg = getTieDiceConfig(cands);
+  const result = 1 + Math.floor(Math.random() * cfg.maxRoll);
+  const matched = cfg.ranges.find((rng) => result >= rng.from && result <= rng.to) || cfg.ranges[0];
+  const exiledId = matched.id;
   const exiledName = r.players?.[exiledId]?.name || "?";
   const diceEvent = {
     ts: Date.now(),
+    sides: cfg.sides,
     result,
     exiledId,
     exiledName,
@@ -1009,9 +1053,9 @@ async function bunkerRollTieDice() {
   await putBunkerRoom({
     ...r,
     diceEvent,
-    banner: `🎲 Ведущий бросает кубик на стол...`,
+    banner: `🎲 Ведущий бросает кубик D${cfg.sides} на стол...`,
   });
-  // После завершения анимации физики (~2.8с) переходим к выбору изгнанного (показать/скрыть карты)
+  // После завершения анимации физики (~2.9с) переходим к выбору изгнанного (показать/скрыть карты)
   setTimeout(async () => {
     const cur = bunkerState.room;
     if (!cur || cur.code !== r.code || cur.phase !== "VOTE_TIE") return;
@@ -1030,7 +1074,7 @@ async function bunkerRollTieDice() {
       exiledPlayerId: exiledId,
       votes: {},
       tieCandidates: [],
-      banner: `🎲 На кубике выпало ${result} - изгнан(а) ${exiledName}!`,
+      banner: `🎲 На кубике D${cfg.sides} выпало ${result} - изгнан(а) ${exiledName}!`,
     });
   }, 2900);
 }
@@ -1807,16 +1851,39 @@ export function renderBunkerRoom(appEl) {
     `;
   } else if (r.phase === "VOTE_TIE") {
     const mustExileNow = r.roundNumber >= r.maxRounds && aliveList.length > r.seatsInBunker;
+    const tieCands = (r.tieCandidates || []).filter((id) => r.players?.[id]?.alive);
+    const diceCfg = getTieDiceConfig(tieCands);
+    const diceRangesHtml = `
+      <div style="margin:6px 0 10px;padding:8px 10px;border-radius:12px;background:rgba(232,200,114,0.08);border:1px solid rgba(232,200,114,0.35);">
+        <div style="font-size:11px;font-weight:900;color:var(--gold);letter-spacing:0.8px;margin-bottom:6px;text-align:center;">
+          🎲 ЧИСЛА НА ИЗГНАНИЕ (КУБИК D${diceCfg.sides})
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${diceCfg.ranges
+            .map((rng) => {
+              const nm = r.players?.[rng.id]?.name || "?";
+              const votesCnt = (r.lastVoteTally || {})[rng.id] || 0;
+              return `
+                <div class="row-between" style="padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.04);">
+                  <span style="font-weight:800;font-size:13px;">${esc(nm)} <span style="color:var(--text-muted);font-weight:600;">(👍 ${votesCnt})</span></span>
+                  <span class="pill" style="color:var(--gold);border-color:var(--gold);font-size:11.5px;padding:2px 8px;">🎲 ${rng.label}</span>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      </div>
+    `;
     actionPanelHtml = `
-      ${renderVoteTallyHtml(r.lastVoteTally)}
+      ${diceRangesHtml}
       ${
         isMod
           ? `
-            <button class="btn-gold" id="bk-dice-roll">🎲 Кинуть кубик на стол (жребий)</button>
+            <button class="btn-gold" id="bk-dice-roll">🎲 Кинуть кубик D${diceCfg.sides} на стол (жребий)</button>
             <button class="btn-outline" id="bk-revote" style="margin-top:8px;">🔄 Запустить переголосование</button>
             ${!mustExileNow ? `<button class="btn-outline" id="bk-skip-tie" style="margin-top:8px;">Пропустить и перейти к след. раунду</button>` : ""}
           `
-          : `<div style="text-align:center;color:var(--gold);font-size:13px;">Ведущий решает: бросить кубик или переголосовать...</div>`
+          : `<div style="text-align:center;color:var(--gold);font-size:13px;">Ведущий решает: бросить кубик D${diceCfg.sides} или переголосовать...</div>`
       }
     `;
   } else if (r.phase === "EXILE_CHOICE") {
