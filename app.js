@@ -1,7 +1,7 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=64";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra } from "./sfx.js?v=64";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=64";
-import { renderQrToDataUrl } from "./qr.js?v=64";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=65";
+import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra } from "./sfx.js?v=65";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=65";
+import { renderQrToDataUrl } from "./qr.js?v=65";
 import {
   initProfileModule,
   isLoggedIn,
@@ -13,7 +13,7 @@ import {
   openLobbyPlayerActionsModal,
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
-} from "./profile.js?v=64";
+} from "./profile.js?v=65";
 import {
   getAppLang,
   isEn,
@@ -45,7 +45,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=64";
+} from "./i18n.js?v=65";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 

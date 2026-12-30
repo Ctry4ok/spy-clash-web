@@ -1,8 +1,8 @@
 // User Profile, Accounts (Firebase RTDB with SHA-256 + admin recoveryCode),
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites
-import { tr } from "./i18n.js?v=64";
+import { tr } from "./i18n.js?v=65";
 
-const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
+const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com/rooms/_accounts";
 const SESSION_KEY = "spy_profile_session_v1";
 
 export const MALE_AVATARS = Array.from({ length: 10 }, (_, i) => `av_m${String(i + 1).padStart(2, "0")}.png`);
