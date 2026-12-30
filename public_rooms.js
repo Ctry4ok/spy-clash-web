@@ -1,6 +1,6 @@
 // Public Rooms browser & Room Privacy Choice modal (Spy, Mafia, Bunker)
 // Uses /rooms/_public/{mode}_{code}.json (readable with HTTP 200 under /rooms/$roomId rules)
-import { tr } from "./i18n.js?v=78";
+import { tr } from "./i18n.js?v=79";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 
@@ -82,7 +82,7 @@ export function openRoomPrivacyChoiceModal(onChoose) {
   overlayRoot.appendChild(modal);
 }
 
-export async function fetchPublicRooms(mode) {
+export async function fetchPublicRooms(mode, category = "") {
   const res = await fetch(`${FIREBASE_DB_URL}/rooms/_public.json`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
@@ -94,6 +94,7 @@ export async function fetchPublicRooms(mode) {
   for (const [key, item] of Object.entries(data)) {
     if (!item || typeof item !== "object") continue;
     if (item.mode !== mode) continue;
+    if (mode === "spy" && category && item.category && item.category !== category) continue;
     const upd = Number(item.updatedAt || 0);
     if (upd > 0 && now - upd > maxAgeMs) {
       unregisterPublicRoom(mode, item.code);
@@ -114,12 +115,14 @@ export async function fetchPublicRooms(mode) {
           unregisterPublicRoom(mode, it.code);
           return null;
         }
+        const liveCat = room.category || it.category || "";
+        if (mode === "spy" && category && liveCat !== category) return null;
         const pCount = Object.keys(room.players || {}).length;
         if (pCount <= 0) {
           unregisterPublicRoom(mode, it.code);
           return null;
         }
-        const catLbl = SPY_CAT_NAMES[room.category || it.category] || "Шпион";
+        const catLbl = SPY_CAT_NAMES[liveCat] || "Шпион";
         const subtitle =
           mode === "bunker"
             ? `☢️ Бункер • ${pCount} игр.`
@@ -142,10 +145,17 @@ export async function fetchPublicRooms(mode) {
   return verified.filter(Boolean).sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-export function openPublicRoomsModal(mode, onJoinCode) {
+export function openPublicRoomsModal(mode, onJoinCode, category = "") {
   const overlayRoot = document.getElementById("overlay-root");
   if (!overlayRoot) return;
-  const modeTitle = mode === "mafia" ? "Мафия" : mode === "bunker" ? "Бункер" : "Шпион";
+  const modeTitle =
+    mode === "mafia"
+      ? "Мафия"
+      : mode === "bunker"
+        ? "Бункер"
+        : category && SPY_CAT_NAMES[category]
+          ? SPY_CAT_NAMES[category]
+          : "Шпион";
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
 
@@ -165,7 +175,7 @@ export function openPublicRoomsModal(mode, onJoinCode) {
 
     const bodyEl = modal.querySelector("#pr-body");
     try {
-      const list = await fetchPublicRooms(mode);
+      const list = await fetchPublicRooms(mode, category);
       if (!list.length) {
         bodyEl.innerHTML = `<div style="padding:18px 0;color:var(--text-muted);font-size:13.5px;">Открытых комнат пока нет.<br/>Создайте публичную комнату, чтобы другие могли войти!</div>`;
       } else {

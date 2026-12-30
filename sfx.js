@@ -1,5 +1,5 @@
 // Web Audio API procedural SFX + Modular New Year festive audio
-import { isNewYearEnabled, isNewYearMusicEnabled } from "./newyear.js?v=78";
+import { isNewYearEnabled, isNewYearMusicEnabled } from "./newyear.js?v=79";
 
 let ctx = null;
 let sfxEnabled = (() => {
@@ -331,7 +331,7 @@ export function playNewYearUra() {
 export function playBunkerDrum() {
   if (!sfxEnabled) return;
   try {
-    const a = new Audio("assets/sfx/bunker_drum.m4a?v=78");
+    const a = new Audio("assets/sfx/bunker_drum.m4a?v=79");
     a.volume = 0.95;
     a.play().catch(() => {});
   } catch {}
