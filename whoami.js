@@ -1,0 +1,859 @@
+// Игра «Кто я?» (Стикер на лоб) - На одном устройстве + Онлайн (Firebase /rooms/whoami_<CODE>.json)
+import { tr } from "./i18n.js?v=80";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=80";
+import {
+  getCurrentUser,
+  avatarImgSrc,
+  frameClassFor,
+  grantXpAndAchievements,
+  showTopToast,
+} from "./profile.js?v=80";
+
+const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+export const whoAmIState = {
+  db: null,
+  room: null,
+  myId: "",
+  error: "",
+  loading: false,
+  joinCode: "",
+  copiedCode: false,
+  pollTimer: null,
+  inFlightWrites: 0,
+  writeEpoch: 0,
+  awardedRoundKey: "",
+  // Offline state
+  offlinePhase: "setup", // setup | writing | playing
+  offlinePlayers: ["Игрок 1", "Игрок 2", "Игрок 3"],
+  offlineCategory: "all",
+  offlineManual: false,
+  offlineWriteIdx: 0,
+  offlineWords: [], // [{ name, word, guessed }]
+  offlineForeheadIdx: -1,
+};
+
+let deps = null;
+export function initWhoAmIModule(d) {
+  deps = d;
+}
+
+function esc(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function genCode() {
+  let out = "";
+  for (let i = 0; i < 6; i++) out += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+  return out;
+}
+
+function genId() {
+  return "w_" + Math.random().toString(36).slice(2, 10);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+async function fbReq(method, path, body = null) {
+  const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
+    method,
+    headers: body !== null ? { "Content-Type": "application/json" } : undefined,
+    body: body !== null ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export async function loadWhoAmIDb() {
+  if (whoAmIState.db) return whoAmIState.db;
+  const res = await fetch("assets/whoami_words.json?v=80");
+  if (!res.ok) throw new Error("Не удалось загрузить базу слов");
+  whoAmIState.db = await res.json();
+  return whoAmIState.db;
+}
+
+function getPoolWords(db, catId) {
+  const cats = db?.categories || [];
+  if (!catId || catId === "all") {
+    return cats.flatMap((c) => c.words || []);
+  }
+  const found = cats.find((c) => c.id === catId);
+  return found ? found.words || [] : cats.flatMap((c) => c.words || []);
+}
+
+export function stopWhoAmIPoll() {
+  if (whoAmIState.pollTimer) {
+    clearInterval(whoAmIState.pollTimer);
+    whoAmIState.pollTimer = null;
+  }
+}
+
+async function putRoom(room) {
+  const ts = Math.max(Date.now(), Number(whoAmIState.room?.updatedAt || 0) + 1);
+  const stamped = { ...room, updatedAt: ts };
+  whoAmIState.writeEpoch += 1;
+  whoAmIState.inFlightWrites += 1;
+  whoAmIState.room = stamped;
+  deps?.render?.();
+  try {
+    await fbReq("PUT", `/rooms/whoami_${stamped.code}.json`, stamped);
+  } finally {
+    whoAmIState.inFlightWrites = Math.max(0, whoAmIState.inFlightWrites - 1);
+  }
+}
+
+function startPoll(code) {
+  stopWhoAmIPoll();
+  whoAmIState.pollTimer = setInterval(async () => {
+    if (whoAmIState.inFlightWrites > 0) return;
+    try {
+      const ep = whoAmIState.writeEpoch;
+      const latest = await fbReq("GET", `/rooms/whoami_${code}.json`);
+      if (whoAmIState.inFlightWrites > 0 || whoAmIState.writeEpoch !== ep) return;
+      if (!latest) {
+        stopWhoAmIPoll();
+        whoAmIState.room = null;
+        whoAmIState.error = "Организатор закрыл комнату.";
+        deps?.setRoute?.("whoami_hub");
+        deps?.render?.();
+        return;
+      }
+      const prevStr = JSON.stringify(whoAmIState.room);
+      whoAmIState.room = latest;
+      if (prevStr !== JSON.stringify(latest)) {
+        deps?.render?.();
+      }
+    } catch {}
+  }, 1000);
+}
+
+export async function whoAmICreateRoom(isPublic = false) {
+  const user = getCurrentUser();
+  if (!user) {
+    deps?.setRoute?.("profile");
+    deps?.render?.();
+    return;
+  }
+  whoAmIState.loading = true;
+  whoAmIState.error = "";
+  deps?.render?.();
+  try {
+    await loadWhoAmIDb();
+    const pid = genId();
+    const code = genCode();
+    const room = {
+      code,
+      hostId: pid,
+      roomName: `Кто я? • ${user.nick}`,
+      isPublic: Boolean(isPublic),
+      phase: "LOBBY", // LOBBY | WRITING | PLAYING | FINISHED
+      manualWords: false,
+      category: "all",
+      order: [],
+      players: {
+        [pid]: {
+          id: pid,
+          name: user.nick,
+          isHost: true,
+          userId: String(user.id),
+          avatarType: user.avatarType || "default",
+          avatarValue: user.avatarValue || "av_m01.png",
+          selectedFrame: user.selectedFrame || "default",
+          word: "",
+          guessed: false,
+          submitted: false,
+        },
+      },
+      updatedAt: Date.now(),
+    };
+    whoAmIState.myId = pid;
+    whoAmIState.awardedRoundKey = "";
+    await putRoom(room);
+    if (isPublic) {
+      registerPublicRoom({ mode: "whoami", code, name: room.roomName, players: 1 });
+    }
+    startPoll(code);
+    deps?.setRoute?.("whoami_room");
+    deps?.render?.();
+  } catch (e) {
+    whoAmIState.error = `Ошибка создания: ${e.message}`;
+  } finally {
+    whoAmIState.loading = false;
+    deps?.render?.();
+  }
+}
+
+export async function whoAmIJoinByCode(rawCode) {
+  const user = getCurrentUser();
+  if (!user) {
+    deps?.setRoute?.("profile");
+    deps?.render?.();
+    return;
+  }
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (code.length < 4) return;
+  whoAmIState.loading = true;
+  whoAmIState.error = "";
+  deps?.render?.();
+  try {
+    await loadWhoAmIDb();
+    const existing = await fbReq("GET", `/rooms/whoami_${code}.json`);
+    if (!existing) {
+      whoAmIState.error = `Комната ${code} не найдена.`;
+      showTopToast(whoAmIState.error, "crimson");
+      return;
+    }
+    if (existing.phase !== "LOBBY") {
+      whoAmIState.error = `В комнате ${code} партия уже началась.`;
+      showTopToast(whoAmIState.error, "crimson");
+      return;
+    }
+    const pid = genId();
+    const me = {
+      id: pid,
+      name: user.nick,
+      isHost: false,
+      userId: String(user.id),
+      avatarType: user.avatarType || "default",
+      avatarValue: user.avatarValue || "av_m01.png",
+      selectedFrame: user.selectedFrame || "default",
+      word: "",
+      guessed: false,
+      submitted: false,
+    };
+    const ts = Math.max(Date.now(), Number(existing.updatedAt || 0) + 1);
+    await fbReq("PUT", `/rooms/whoami_${code}/players/${pid}.json`, me);
+    await fbReq("PUT", `/rooms/whoami_${code}/updatedAt.json`, ts).catch(() => {});
+    whoAmIState.myId = pid;
+    whoAmIState.awardedRoundKey = "";
+    whoAmIState.room = { ...existing, updatedAt: ts, players: { ...(existing.players || {}), [pid]: me } };
+    startPoll(code);
+    deps?.setRoute?.("whoami_room");
+    deps?.render?.();
+  } catch (e) {
+    whoAmIState.error = `Ошибка входа: ${e.message}`;
+    showTopToast(whoAmIState.error, "crimson");
+  } finally {
+    whoAmIState.loading = false;
+    deps?.render?.();
+  }
+}
+
+export async function whoAmILeaveRoom() {
+  stopWhoAmIPoll();
+  const r = whoAmIState.room;
+  const pid = whoAmIState.myId;
+  whoAmIState.room = null;
+  if (r && pid) {
+    try {
+      if (r.hostId === pid) {
+        await fbReq("DELETE", `/rooms/whoami_${r.code}.json`);
+        if (r.isPublic) unregisterPublicRoom("whoami", r.code);
+      } else {
+        await fbReq("DELETE", `/rooms/whoami_${r.code}/players/${pid}.json`);
+      }
+    } catch {}
+  }
+}
+
+function sortedRoomPlayers(r) {
+  return Object.values(r?.players || {}).sort((a, b) => {
+    if (a.isHost !== b.isHost) return a.isHost ? -1 : 1;
+    return String(a.name || "").localeCompare(String(b.name || ""));
+  });
+}
+
+async function startOnlineGame() {
+  const r = whoAmIState.room;
+  if (!r || r.hostId !== whoAmIState.myId) return;
+  const plist = sortedRoomPlayers(r);
+  if (plist.length < 2) return;
+  const db = await loadWhoAmIDb();
+  const order = shuffle(plist.map((p) => p.id));
+  const nextPlayers = {};
+
+  if (r.manualWords) {
+    plist.forEach((p) => {
+      nextPlayers[p.id] = { ...p, word: "", guessed: false, submitted: false };
+    });
+    await putRoom({ ...r, phase: "WRITING", order, players: nextPlayers });
+  } else {
+    const pool = shuffle(getPoolWords(db, r.category));
+    plist.forEach((p, idx) => {
+      nextPlayers[p.id] = { ...p, word: pool[idx % pool.length] || "Загадка", guessed: false, submitted: true };
+    });
+    deps?.playGameStart?.();
+    await putRoom({ ...r, phase: "PLAYING", order, players: nextPlayers });
+  }
+  if (r.isPublic) unregisterPublicRoom("whoami", r.code);
+}
+
+async function submitManualWord(targetId, wordText) {
+  const r = whoAmIState.room;
+  const myId = whoAmIState.myId;
+  const clean = String(wordText || "").trim();
+  if (!r || !myId || !targetId || !clean) return;
+  whoAmIState.writeEpoch += 1;
+  whoAmIState.inFlightWrites += 1;
+  try {
+    await Promise.all([
+      fbReq("PUT", `/rooms/whoami_${r.code}/players/${targetId}/word.json`, clean),
+      fbReq("PUT", `/rooms/whoami_${r.code}/players/${myId}/submitted.json`, true),
+    ]);
+    const latest = await fbReq("GET", `/rooms/whoami_${r.code}.json`);
+    if (latest) {
+      const allReady = Object.values(latest.players || {}).every((p) => p.submitted && p.word);
+      if (allReady) {
+        const nextRoom = { ...latest, phase: "PLAYING", updatedAt: Math.max(Date.now(), Number(latest.updatedAt || 0) + 1) };
+        await fbReq("PUT", `/rooms/whoami_${r.code}.json`, nextRoom);
+        whoAmIState.room = nextRoom;
+        deps?.playGameStart?.();
+      } else {
+        whoAmIState.room = latest;
+      }
+      deps?.render?.();
+    }
+  } finally {
+    whoAmIState.inFlightWrites = Math.max(0, whoAmIState.inFlightWrites - 1);
+  }
+}
+
+async function markMyWordGuessed() {
+  const r = whoAmIState.room;
+  const myId = whoAmIState.myId;
+  const me = r?.players?.[myId];
+  if (!r || !me || me.guessed || r.phase !== "PLAYING") return;
+  const nextPlayers = { ...r.players, [myId]: { ...me, guessed: true } };
+  const allDone = Object.values(nextPlayers).every((p) => p.guessed);
+  deps?.playVictory?.();
+  deps?.triggerVictoryConfetti?.();
+  const roundKey = `${r.code}_${r.updatedAt}`;
+  if (whoAmIState.awardedRoundKey !== roundKey) {
+    whoAmIState.awardedRoundKey = roundKey;
+    grantXpAndAchievements(45, { total_games: 1 }, true);
+  }
+  await putRoom({ ...r, phase: allDone ? "FINISHED" : "PLAYING", players: nextPlayers });
+}
+
+// ===== ЭКРАН 1: ХАБ «КТО Я?» =====
+export function renderWhoAmIHub(appEl) {
+  const user = getCurrentUser();
+  appEl.innerHTML = `
+    <div class="screen">
+      <div class="topbar">
+        <button class="back-btn" id="wa-hub-back">←</button>
+        <div>
+          <div class="topbar-sub">Стикер на лоб • 230 слов</div>
+          <div class="topbar-title">🎭 Кто я?</div>
+        </div>
+      </div>
+
+      ${whoAmIState.error ? `<div class="glass-card" style="border-color:rgba(229,57,53,0.6);color:#ff8a80;font-weight:700;">${esc(whoAmIState.error)}</div>` : ""}
+
+      <div class="glass-card gold" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-weight:900;font-size:16px;color:var(--gold);">📱 На одном устройстве</div>
+        <div style="font-size:13px;color:var(--text-sec);">
+          Для компании вживую: приложи телефон ко лбу или передавай по кругу. Автовыдача слов или вписывание друг другу!
+        </div>
+        <button class="btn-gold" id="wa-open-offline">📱 Играть на одном устройстве</button>
+      </div>
+
+      <div class="glass-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-weight:900;font-size:16px;color:var(--gold);">🌐 Онлайн по коду</div>
+        <div style="font-size:13px;color:var(--text-sec);">
+          Каждый видит слова всех остальных на своём экране, но не видит своё. Задавай вопросы «да/нет» и угадай, кто ты!
+        </div>
+        ${
+          !user
+            ? `<button class="btn-outline" id="wa-go-profile">👤 Войти в аккаунт для онлайна</button>`
+            : `
+              <button class="btn-gold" id="wa-create" ${whoAmIState.loading ? "disabled" : ""}>
+                ${whoAmIState.loading ? "Загрузка..." : "➕ Создать онлайн-комнату"}
+              </button>
+              <button class="btn-outline" id="wa-public" style="border-color:rgba(74,222,128,0.55);color:#4ade80;">
+                🌐 Публичные комнаты «Кто я?»
+              </button>
+              <fieldset class="code-fieldset" style="margin-top:4px;">
+                <legend>Вход по коду</legend>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <input class="input" id="wa-join-code" maxlength="6" placeholder="КОД" value="${esc(whoAmIState.joinCode)}" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center;flex:1;" />
+                  <button class="chip" id="wa-paste-code" style="height:46px;padding:0 12px;">📋</button>
+                </div>
+                <button class="btn-outline" id="wa-join-btn" style="margin-top:10px;" ${whoAmIState.loading ? "disabled" : ""}>Войти в комнату</button>
+              </fieldset>
+            `
+        }
+      </div>
+    </div>
+  `;
+
+  document.getElementById("wa-hub-back").onclick = () => { whoAmIState.error = ""; deps?.setRoute?.("games"); deps?.render?.(); };
+  document.getElementById("wa-open-offline").onclick = async () => {
+    await loadWhoAmIDb();
+    whoAmIState.offlinePhase = "setup";
+    whoAmIState.offlineForeheadIdx = -1;
+    deps?.setRoute?.("whoami_offline");
+    deps?.render?.();
+  };
+  const gp = document.getElementById("wa-go-profile");
+  if (gp) gp.onclick = () => { deps?.setRoute?.("profile"); deps?.render?.(); };
+  const cr = document.getElementById("wa-create");
+  if (cr) cr.onclick = () => openRoomPrivacyChoiceModal((isPub) => whoAmICreateRoom(isPub));
+  const pb = document.getElementById("wa-public");
+  if (pb) pb.onclick = () => openPublicRoomsModal("whoami", (code) => whoAmIJoinByCode(code));
+  const inp = document.getElementById("wa-join-code");
+  if (inp) inp.oninput = (e) => { whoAmIState.joinCode = e.target.value.toUpperCase(); };
+  const pasteBtn = document.getElementById("wa-paste-code");
+  if (pasteBtn) {
+    pasteBtn.onclick = async () => {
+      try {
+        const txt = (await navigator.clipboard.readText()).trim().toUpperCase().slice(0, 6);
+        whoAmIState.joinCode = txt;
+        if (inp) inp.value = txt;
+      } catch {}
+    };
+  }
+  const jb = document.getElementById("wa-join-btn");
+  if (jb) jb.onclick = () => whoAmIJoinByCode(whoAmIState.joinCode);
+}
+
+// ===== ЭКРАН 2: ОФЛАЙН (НА ОДНОМ УСТРОЙСТВЕ) =====
+export function renderWhoAmIOffline(appEl) {
+  const db = whoAmIState.db;
+  if (!db) {
+    loadWhoAmIDb().then(() => deps?.render?.());
+    appEl.innerHTML = `<div class="screen"><div style="text-align:center;padding:40px;">Загрузка слов...</div></div>`;
+    return;
+  }
+
+  // Полноэкранный режим «На лоб»
+  if (whoAmIState.offlineForeheadIdx >= 0) {
+    const item = whoAmIState.offlineWords[whoAmIState.offlineForeheadIdx];
+    appEl.innerHTML = `
+      <div class="screen" style="justify-content:center;align-items:center;text-align:center;gap:18px;">
+        <div style="font-size:13px;font-weight:800;color:var(--gold);letter-spacing:1.2px;text-transform:uppercase;">
+          📱 ДЕРЖИ ТЕЛЕФОН У ЛБА • ${esc(item?.name || "")}
+        </div>
+        <div class="glass-card gold" style="width:100%;padding:42px 18px;text-align:center;">
+          <div style="font-size:36px;font-weight:900;color:var(--text);line-height:1.2;">${esc(item?.word || "?")}</div>
+        </div>
+        <button class="btn-save-green" id="wa-fh-guessed" style="width:100%;">🎉 Угадал(а)!</button>
+        <button class="btn-outline" id="wa-fh-close" style="width:100%;">← Вернуться к списку</button>
+      </div>
+    `;
+    document.getElementById("wa-fh-guessed").onclick = () => {
+      if (item) item.guessed = true;
+      whoAmIState.offlineForeheadIdx = -1;
+      deps?.playVictory?.();
+      deps?.render?.();
+    };
+    document.getElementById("wa-fh-close").onclick = () => {
+      whoAmIState.offlineForeheadIdx = -1;
+      deps?.render?.();
+    };
+    return;
+  }
+
+  if (whoAmIState.offlinePhase === "setup") {
+    const cats = [{ id: "all", emoji: "🎲", title: "Все темы" }, ...(db.categories || [])];
+    appEl.innerHTML = `
+      <div class="screen">
+        <div class="topbar">
+          <button class="back-btn" id="wa-off-back">←</button>
+          <div>
+            <div class="topbar-sub">Кто я? • На одном устройстве</div>
+            <div class="topbar-title">Настройка партии</div>
+          </div>
+        </div>
+
+        <div class="glass-card gold" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row-between">
+            <div style="font-weight:800;">👥 Игроки (${whoAmIState.offlinePlayers.length})</div>
+            <div style="display:flex;gap:6px;">
+              <button class="chip" id="wa-pl-minus" ${whoAmIState.offlinePlayers.length <= 2 ? "disabled" : ""}>−</button>
+              <button class="chip" id="wa-pl-plus" ${whoAmIState.offlinePlayers.length >= 12 ? "disabled" : ""}>+</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${whoAmIState.offlinePlayers
+              .map(
+                (nm, i) => `<input class="input" data-wa-pname="${i}" value="${esc(nm)}" maxlength="18" placeholder="Игрок ${i + 1}" style="height:40px;" />`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="glass-card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row-between">
+            <div>
+              <div style="font-weight:800;font-size:14.5px;">✍️ Вписывать слова друг другу</div>
+              <div style="font-size:12px;color:var(--text-sec);">${whoAmIState.offlineManual ? "ON: каждый придумывает слово соседу" : "OFF: автоматические слова из базы"}</div>
+            </div>
+            <button class="toggle-switch ${whoAmIState.offlineManual ? "on" : ""}" id="wa-off-manual"><span class="toggle-knob"></span></button>
+          </div>
+          ${
+            !whoAmIState.offlineManual
+              ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+                  ${cats
+                    .map(
+                      (c) => `<button class="chip ${whoAmIState.offlineCategory === c.id ? "active" : ""}" data-wa-cat="${c.id}">${c.emoji} ${esc(c.title)}</button>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
+        </div>
+
+        <button class="btn-gold" id="wa-off-start">▶ Начать игру</button>
+      </div>
+    `;
+
+    document.getElementById("wa-off-back").onclick = () => { deps?.setRoute?.("whoami_hub"); deps?.render?.(); };
+    document.getElementById("wa-pl-minus").onclick = () => {
+      if (whoAmIState.offlinePlayers.length > 2) { whoAmIState.offlinePlayers.pop(); deps?.render?.(); }
+    };
+    document.getElementById("wa-pl-plus").onclick = () => {
+      if (whoAmIState.offlinePlayers.length < 12) {
+        whoAmIState.offlinePlayers.push(`Игрок ${whoAmIState.offlinePlayers.length + 1}`);
+        deps?.render?.();
+      }
+    };
+    appEl.querySelectorAll("[data-wa-pname]").forEach((inp) => {
+      inp.oninput = (e) => { whoAmIState.offlinePlayers[Number(inp.dataset.waPname)] = e.target.value; };
+    });
+    document.getElementById("wa-off-manual").onclick = () => {
+      whoAmIState.offlineManual = !whoAmIState.offlineManual;
+      deps?.render?.();
+    };
+    appEl.querySelectorAll("[data-wa-cat]").forEach((btn) => {
+      btn.onclick = () => { whoAmIState.offlineCategory = btn.dataset.waCat; deps?.render?.(); };
+    });
+    document.getElementById("wa-off-start").onclick = () => {
+      const names = whoAmIState.offlinePlayers.map((n, i) => String(n || "").trim() || `Игрок ${i + 1}`);
+      if (whoAmIState.offlineManual) {
+        whoAmIState.offlineWords = names.map((name) => ({ name, word: "", guessed: false }));
+        whoAmIState.offlineWriteIdx = 0;
+        whoAmIState.offlinePhase = "writing";
+      } else {
+        const pool = shuffle(getPoolWords(db, whoAmIState.offlineCategory));
+        whoAmIState.offlineWords = names.map((name, i) => ({ name, word: pool[i % pool.length] || "Загадка", guessed: false }));
+        whoAmIState.offlinePhase = "playing";
+        deps?.playGameStart?.();
+      }
+      deps?.render?.();
+    };
+    return;
+  }
+
+  if (whoAmIState.offlinePhase === "writing") {
+    const idx = whoAmIState.offlineWriteIdx;
+    const total = whoAmIState.offlineWords.length;
+    const writer = whoAmIState.offlineWords[idx];
+    const targetIdx = (idx + 1) % total;
+    const target = whoAmIState.offlineWords[targetIdx];
+    appEl.innerHTML = `
+      <div class="screen">
+        <div class="topbar">
+          <button class="back-btn" id="wa-off-wback">←</button>
+          <div>
+            <div class="topbar-sub">Загадываем слова (${idx + 1}/${total})</div>
+            <div class="topbar-title">✍️ Слово соседу</div>
+          </div>
+        </div>
+        <div class="glass-card gold" style="text-align:center;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:14px;color:var(--text-sec);">Передайте телефон игроку:</div>
+          <div style="font-size:22px;font-weight:900;color:var(--gold);">${esc(writer.name)}</div>
+          <div style="font-size:14px;color:var(--text);">
+            Придумай слово (персонажа / предмет) для игрока <b style="color:var(--gold);">${esc(target.name)}</b>:
+          </div>
+          <input class="input" id="wa-manual-word-inp" maxlength="32" placeholder="Например: Шрек или Пингвин" />
+          <button class="btn-gold" id="wa-manual-next">${idx + 1 < total ? "✓ Сохранить и передать дальше" : "▶ Сохранить и начать!"}</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("wa-off-wback").onclick = () => { whoAmIState.offlinePhase = "setup"; deps?.render?.(); };
+    document.getElementById("wa-manual-next").onclick = () => {
+      const val = document.getElementById("wa-manual-word-inp").value.trim();
+      if (!val) { showTopToast("Введите слово!", "crimson"); return; }
+      whoAmIState.offlineWords[targetIdx].word = val;
+      if (idx + 1 < total) {
+        whoAmIState.offlineWriteIdx += 1;
+      } else {
+        whoAmIState.offlinePhase = "playing";
+        deps?.playGameStart?.();
+      }
+      deps?.render?.();
+    };
+    return;
+  }
+
+  // Playing offline
+  const allGuessed = whoAmIState.offlineWords.every((w) => w.guessed);
+  appEl.innerHTML = `
+    <div class="screen">
+      <div class="topbar">
+        <button class="back-btn" id="wa-off-pback">←</button>
+        <div>
+          <div class="topbar-sub">Кто я? • На одном устройстве</div>
+          <div class="topbar-title">🎭 Игроки</div>
+        </div>
+      </div>
+
+      ${allGuessed ? `<div class="glass-card gold" style="text-align:center;color:#4ade80;font-weight:900;">🎉 Все игроки угадали свои слова!</div>` : ""}
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${whoAmIState.offlineWords
+          .map(
+            (item, i) => `
+          <div class="glass-card ${item.guessed ? "" : "gold"}" style="display:flex;flex-direction:column;gap:8px;${item.guessed ? "opacity:0.75;border-color:rgba(74,222,128,0.5);" : ""}">
+            <div class="row-between">
+              <div style="font-weight:900;font-size:16px;">${item.guessed ? "✅ " : "🎭 "}${esc(item.name)}</div>
+              <span class="pill" style="font-size:11px;${item.guessed ? "color:#4ade80;border-color:#4ade80;" : ""}">${item.guessed ? "УГАДАЛ(А)" : "В ИГРЕ"}</span>
+            </div>
+            ${
+              item.guessed
+                ? `<div style="font-size:15px;font-weight:800;color:var(--gold);">Слово: ${esc(item.word)}</div>`
+                : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button class="btn-outline" data-wa-fh="${i}" style="height:40px;font-size:13px;">📱 На лоб</button>
+                    <button class="btn-save-green" data-wa-done="${i}" style="height:40px;font-size:13px;">✓ Угадал</button>
+                  </div>`
+            }
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+
+      <button class="btn-gold" id="wa-off-restart" style="margin-top:8px;">🔄 Новый раунд</button>
+    </div>
+  `;
+  document.getElementById("wa-off-pback").onclick = () => { whoAmIState.offlinePhase = "setup"; deps?.render?.(); };
+  document.getElementById("wa-off-restart").onclick = () => { whoAmIState.offlinePhase = "setup"; deps?.render?.(); };
+  appEl.querySelectorAll("[data-wa-fh]").forEach((btn) => {
+    btn.onclick = () => { whoAmIState.offlineForeheadIdx = Number(btn.dataset.waFh); deps?.render?.(); };
+  });
+  appEl.querySelectorAll("[data-wa-done]").forEach((btn) => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.waDone);
+      whoAmIState.offlineWords[idx].guessed = true;
+      deps?.playVictory?.();
+      deps?.render?.();
+    };
+  });
+}
+
+// ===== ЭКРАН 3: ОНЛАЙН КОМНАТА «КТО Я?» =====
+export function renderWhoAmIRoom(appEl) {
+  const r = whoAmIState.room;
+  if (!r) {
+    deps?.setRoute?.("whoami_hub");
+    deps?.render?.();
+    return;
+  }
+  const myId = whoAmIState.myId;
+  const isHost = r.hostId === myId;
+  const me = r.players?.[myId];
+  const players = sortedRoomPlayers(r);
+  const db = whoAmIState.db;
+  const cats = [{ id: "all", emoji: "🎲", title: "Все темы" }, ...(db?.categories || [])];
+
+  let bodyHtml = "";
+  if (r.phase === "LOBBY") {
+    const ready = players.length >= 2;
+    bodyHtml = `
+      <div class="glass-card gold clickable" id="wa-copy-code" style="text-align:center;">
+        <div class="eyebrow">Код комнаты</div>
+        <div class="code-banner">${esc(r.code)}</div>
+        <div style="font-size:13px;color:${whoAmIState.copiedCode ? "var(--emerald)" : "var(--gold)"};">
+          ${whoAmIState.copiedCode ? "✓ Код скопирован!" : "📋 Нажмите, чтобы скопировать код"}
+        </div>
+      </div>
+
+      <button class="btn-outline" id="wa-show-qr" style="height:44px;">📱 Показать QR-код для входа</button>
+
+      <div class="glass-card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <div style="font-weight:800;">Игроки</div>
+          <span class="pill ${ready ? "emerald" : ""}">${players.length}/2 ${ready ? "✓ Готово" : "мин."}</span>
+        </div>
+        ${players
+          .map(
+            (p, i) => `
+          <div class="row-between" style="padding:5px 0;">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <img src="${avatarImgSrc(p)}" class="profile-avatar-xs ${frameClassFor(p)}" alt="" />
+              <span style="font-weight:700;">${i + 1}. ${esc(p.name)}</span>
+            </div>
+            ${p.isHost ? `<span class="pill">ХОСТ</span>` : ""}
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+
+      <div class="glass-card gold ${isHost ? "" : "readonly-host-box"}">
+        <div class="${isHost ? "" : "readonly-host-controls"}" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row-between">
+            <div>
+              <div style="font-weight:800;font-size:14.5px;">✍️ Вписывать слова друг другу</div>
+              <div style="font-size:12px;color:var(--text-sec);">${r.manualWords ? "ON: каждый придумывает слово соседу" : "OFF: автоматические слова из базы"}</div>
+            </div>
+            <button class="toggle-switch ${r.manualWords ? "on" : ""}" id="wa-toggle-manual" ${isHost ? "" : "disabled"}><span class="toggle-knob"></span></button>
+          </div>
+          ${
+            !r.manualWords
+              ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${cats
+                    .map(
+                      (c) => `<button class="chip ${r.category === c.id ? "active" : ""}" data-wa-rcat="${c.id}" ${isHost ? "" : "disabled"}>${c.emoji} ${esc(c.title)}</button>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
+        </div>
+      </div>
+
+      ${
+        isHost
+          ? `<button class="btn-gold" id="wa-start-online" ${ready ? "" : "disabled"}>${ready ? "▶ Начать игру «Кто я?»" : "Нужно минимум 2 игрока"}</button>`
+          : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ожидаем старт от организатора...</div>`
+      }
+    `;
+  } else if (r.phase === "WRITING") {
+    const ord = r.order || players.map((p) => p.id);
+    const myIdx = ord.indexOf(myId);
+    const targetId = ord[(myIdx + 1) % ord.length];
+    const target = r.players?.[targetId];
+    const doneCnt = players.filter((p) => p.submitted).length;
+    bodyHtml = me?.submitted
+      ? `
+        <div class="glass-card gold" style="text-align:center;">
+          <div style="font-size:32px;margin-bottom:6px;">⏳</div>
+          <div style="font-size:17px;font-weight:900;color:var(--gold);">Слово загадано!</div>
+          <div style="font-size:13px;color:var(--text-sec);margin-top:6px;">Ждём остальных игроков (${doneCnt}/${players.length})...</div>
+        </div>
+      `
+      : `
+        <div class="glass-card gold" style="text-align:center;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:12px;font-weight:900;color:var(--gold);letter-spacing:1px;">ЗАГАДАЙ СЛОВО СОСЕДУ (${doneCnt}/${players.length})</div>
+          <div style="font-size:15px;">Придумай слово (персонажа, животное, предмет) для игрока:</div>
+          <div style="font-size:22px;font-weight:900;color:var(--gold);">${esc(target?.name || "?")}</div>
+          <input class="input" id="wa-on-word-inp" maxlength="32" placeholder="Например: Капибара или Шрек" />
+          <button class="btn-gold" id="wa-on-word-send" data-target="${esc(targetId)}">✓ Отправить слово</button>
+        </div>
+      `;
+  } else {
+    const finished = r.phase === "FINISHED";
+    bodyHtml = `
+      ${
+        finished
+          ? `<div class="glass-card gold" style="text-align:center;color:#4ade80;font-weight:900;font-size:16px;">🏆 Раунд завершён! Все слова открыты.</div>`
+          : `<div class="glass-card" style="text-align:center;font-size:13px;color:var(--text-sec);">Задавай вопросы «да/нет»! Ты видишь слова всех остальных, кроме своего.</div>`
+      }
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        ${players
+          .map((p) => {
+            const isMe = p.id === myId;
+            const showWord = !isMe || p.guessed || finished;
+            return `
+              <div class="glass-card ${isMe ? "gold" : ""}" style="display:flex;flex-direction:column;gap:6px;${p.guessed ? "border-color:rgba(74,222,128,0.6);" : ""}">
+                <div class="row-between">
+                  <div style="display:flex;align-items:center;gap:9px;">
+                    <img src="${avatarImgSrc(p)}" class="profile-avatar-xs ${frameClassFor(p)}" alt="" />
+                    <span style="font-weight:800;">${esc(p.name)}${isMe ? " (Вы)" : ""}</span>
+                  </div>
+                  <span class="pill" style="font-size:10.5px;${p.guessed ? "color:#4ade80;border-color:#4ade80;" : ""}">${p.guessed ? "✅ УГАДАЛ(А)" : "🎭 В ИГРЕ"}</span>
+                </div>
+                <div style="padding:10px 12px;border-radius:11px;background:rgba(232,200,114,0.1);border:1px solid var(--gold-border);text-align:center;font-size:17px;font-weight:900;color:${showWord ? "var(--gold)" : "var(--text-muted)"};">
+                  ${showWord ? esc(p.word || "?") : "❓ Твоё слово скрыто"}
+                </div>
+                ${isMe && !p.guessed && !finished ? `<button class="btn-save-green" id="wa-i-guessed" style="width:100%;">🎉 Я угадал(а) своё слово!</button>` : ""}
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+      ${
+        isHost
+          ? finished
+            ? `<button class="btn-gold" id="wa-back-lobby">🔄 Новая партия (в лобби)</button>`
+            : `<button class="btn-outline" id="wa-finish-now" style="margin-top:6px;">Завершить раунд</button>`
+          : ""
+      }
+    `;
+  }
+
+  appEl.innerHTML = `
+    <div class="screen">
+      <div class="topbar">
+        <button class="back-btn" id="wa-leave">←</button>
+        <div>
+          <div class="topbar-sub">Кто я? • ${r.phase === "LOBBY" ? "Лобби" : r.phase === "WRITING" ? "Загадываем слова" : "В игре"}</div>
+          <div class="topbar-title">Код: ${esc(r.code)}</div>
+        </div>
+      </div>
+      ${bodyHtml}
+    </div>
+  `;
+
+  document.getElementById("wa-leave").onclick = () => {
+    deps?.showExitConfirmModal?.(async () => {
+      await whoAmILeaveRoom();
+      deps?.setRoute?.("whoami_hub");
+      deps?.render?.();
+    });
+  };
+  const copyEl = document.getElementById("wa-copy-code");
+  if (copyEl) {
+    copyEl.onclick = async () => {
+      try { await navigator.clipboard.writeText(r.code); } catch {}
+      whoAmIState.copiedCode = true;
+      deps?.render?.();
+    };
+  }
+  const qrBtn = document.getElementById("wa-show-qr");
+  if (qrBtn) qrBtn.onclick = () => deps?.openQrRoomModal?.(r.code, "whoami");
+  const tm = document.getElementById("wa-toggle-manual");
+  if (tm && isHost) tm.onclick = () => putRoom({ ...r, manualWords: !r.manualWords });
+  appEl.querySelectorAll("[data-wa-rcat]").forEach((btn) => {
+    btn.onclick = () => { if (isHost) putRoom({ ...r, category: btn.dataset.waRcat }); };
+  });
+  const startBtn = document.getElementById("wa-start-online");
+  if (startBtn) startBtn.onclick = () => startOnlineGame();
+  const sendBtn = document.getElementById("wa-on-word-send");
+  if (sendBtn) {
+    sendBtn.onclick = () => {
+      const val = document.getElementById("wa-on-word-inp")?.value || "";
+      if (!val.trim()) { showTopToast("Введите слово!", "crimson"); return; }
+      submitManualWord(sendBtn.dataset.target, val);
+    };
+  }
+  const gBtn = document.getElementById("wa-i-guessed");
+  if (gBtn) gBtn.onclick = () => markMyWordGuessed();
+  const finBtn = document.getElementById("wa-finish-now");
+  if (finBtn) finBtn.onclick = () => putRoom({ ...r, phase: "FINISHED" });
+  const blBtn = document.getElementById("wa-back-lobby");
+  if (blBtn) {
+    blBtn.onclick = () => {
+      const resetP = {};
+      Object.entries(r.players || {}).forEach(([id, p]) => {
+        resetP[id] = { ...p, word: "", guessed: false, submitted: false };
+      });
+      putRoom({ ...r, phase: "LOBBY", order: [], players: resetP });
+      if (r.isPublic) registerPublicRoom({ mode: "whoami", code: r.code, name: r.roomName, players: Object.keys(resetP).length });
+    };
+  }
+}

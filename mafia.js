@@ -1,5 +1,5 @@
-import { tr, isEn } from "./i18n.js?v=79";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=79";
+import { tr, isEn } from "./i18n.js?v=80";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=80";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -9,7 +9,7 @@ import {
   bindLobbyFriendsInvite,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=79";
+} from "./profile.js?v=80";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -528,6 +528,7 @@ function handleMafiaPhaseAudio(prevPhase, nextRoom) {
   } else if (nextRoom.phase === "FINISHED") {
     deps?.vibrateRoundEnd?.();
     const myId = mafiaState.myId;
+    if (String(myId || "").startsWith("spec_")) return;
     const myRole = nextRoom.players?.[myId]?.role;
     const iAmMod = nextRoom.moderatorId === myId;
     const iWon =
@@ -737,7 +738,15 @@ async function mafiaJoinRoom() {
       return;
     }
     if (existing.phase !== "LOBBY") {
-      mafiaState.error = `В комнате ${code} партия уже началась.`;
+      if (existing.phase === "FINISHED") {
+        mafiaState.error = `В комнате ${code} партия уже завершилась.`;
+        return;
+      }
+      // Вход в идущую партию в режиме Наблюдателя (видит все роли!)
+      mafiaState.myId = "spec_" + genId();
+      mafiaState.room = existing;
+      deps.setRoute("mafia_room");
+      startPoll(code);
       return;
     }
     const pid = genId();
@@ -773,7 +782,7 @@ export async function mafiaLeaveRoom(goToStart = false) {
   mafiaState.room = null;
   deps.setRoute(goToStart ? "start" : "mafia_hub");
   renderHostApp();
-  if (r && pid) {
+  if (r && pid && !String(pid).startsWith("spec_")) {
     try {
       if (r.phase === "LOBBY" || r.phase === "FINISHED") {
         if (r.hostId === pid) {
@@ -2249,14 +2258,24 @@ export function renderMafiaRoom(appEl) {
       </div>
       ${myHeaderHtml}
       ${
-        isMod && r.phase !== "LOBBY" && r.phase !== "ROLE_SETUP" && r.phase !== "FINISHED"
+        String(myId || "").startsWith("spec_") && r.phase !== "LOBBY"
           ? `
+          <div class="glass-card gold" style="padding:8px 12px;margin-bottom:8px;text-align:center;font-size:12.5px;font-weight:800;color:var(--gold);">
+            👁 РЕЖИМ НАБЛЮДАТЕЛЯ - вы видите все роли и хронику
+          </div>
           <div class="grid-2" style="margin-bottom:12px;">
-            <button class="btn-outline" id="m-top-roles" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">🎩 Список ролей</button>
-            <button class="btn-outline" id="m-top-history" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">📜 История (${(r.history || []).length})</button>
+            <button class="btn-outline" id="m-top-roles" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">🎩 Все роли</button>
+            <button class="btn-outline" id="m-top-history" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">📜 Хроника (${(r.history || []).length})</button>
           </div>
         `
-          : ""
+          : isMod && r.phase !== "LOBBY" && r.phase !== "ROLE_SETUP" && r.phase !== "FINISHED"
+            ? `
+            <div class="grid-2" style="margin-bottom:12px;">
+              <button class="btn-outline" id="m-top-roles" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">🎩 Список ролей</button>
+              <button class="btn-outline" id="m-top-history" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">📜 История (${(r.history || []).length})</button>
+            </div>
+          `
+            : ""
       }
       ${bodyHtml}
     </div>

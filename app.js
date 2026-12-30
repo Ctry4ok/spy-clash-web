@@ -1,9 +1,10 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=79";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=79";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=79";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=79";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=79";
-import { renderQrToDataUrl } from "./qr.js?v=79";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=80";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=80";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=80";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=80";
+import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum } from "./sfx.js?v=80";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=80";
+import { renderQrToDataUrl } from "./qr.js?v=80";
 import {
   initProfileModule,
   isLoggedIn,
@@ -17,7 +18,7 @@ import {
   bindLobbyFriendsInvite,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=79";
+} from "./profile.js?v=80";
 import {
   getAppLang,
   isEn,
@@ -49,7 +50,7 @@ import {
   locHeroPowerText,
   matchesSearch,
   sortLocale,
-} from "./i18n.js?v=79";
+} from "./i18n.js?v=80";
 
 const ELIXIR_ICON_HTML = `<svg class="elixir-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="elxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472ff"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><path d="M12 2.2C12 2.2 5.2 10.1 5.2 14.9C5.2 18.8 8.2 21.8 12 21.8C15.8 21.8 18.8 18.8 18.8 14.9C18.8 10.1 12 2.2 12 2.2Z" fill="url(#elxG)" stroke="#f5d0fe" stroke-width="1.3"/><ellipse cx="9.6" cy="14.2" rx="1.6" ry="2.7" transform="rotate(-14 9.6 14.2)" fill="rgba(255,255,255,0.52)"/></svg>`;
 
@@ -4681,6 +4682,15 @@ function renderImmediate() {
     case "bunker_room":
       renderBunkerRoom(appEl);
       break;
+    case "whoami_hub":
+      renderWhoAmIHub(appEl);
+      break;
+    case "whoami_offline":
+      renderWhoAmIOffline(appEl);
+      break;
+    case "whoami_room":
+      renderWhoAmIRoom(appEl);
+      break;
   }
 }
 
@@ -4817,6 +4827,19 @@ function renderGamesMenu() {
             <span style="color:var(--gold);font-size:24px;">›</span>
           </div>
         </div>
+
+        <div class="glass-card gold clickable" id="btn-start-whoami" style="margin:0;padding:20px;text-align:left;">
+          <div class="row-between">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <span style="font-size:30px;">🎭</span>
+              <div>
+                <div style="font-weight:800;font-size:20px;color:var(--gold);">${tr("Кто я?", "Who Am I?")}</div>
+                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Стикер на лоб • 1 устройство и онлайн • 230 слов", "Forehead sticker • Pass & Play + Online • 230 words")}</div>
+              </div>
+            </div>
+            <span style="color:var(--gold);font-size:24px;">›</span>
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -4837,6 +4860,11 @@ function renderGamesMenu() {
   document.getElementById("btn-start-bunker").onclick = () => {
     bunkerState.error = "";
     state.route = "bunker_hub";
+    render();
+  };
+  document.getElementById("btn-start-whoami").onclick = () => {
+    whoAmIState.error = "";
+    state.route = "whoami_hub";
     render();
   };
 }
@@ -4968,9 +4996,20 @@ function renderCategories() {
   };
 }
 
+function getAppTheme() {
+  return localStorage.getItem("variety_theme") || "light";
+}
+function setAppTheme(theme) {
+  const clean = theme === "dark" ? "dark" : "light";
+  localStorage.setItem("variety_theme", clean);
+  document.body.classList.toggle("theme-light", clean === "light");
+}
+setAppTheme(getAppTheme());
+
 function renderSettings() {
   const sndOn = isSoundEnabled();
   const lang = getAppLang();
+  const theme = getAppTheme();
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -4978,6 +5017,17 @@ function renderSettings() {
         <div>
           <div class="topbar-sub">${tr("Параметры игры", "App Preferences")}</div>
           <div class="topbar-title">${tr("Настройки", "Settings")}</div>
+        </div>
+      </div>
+
+      <div class="glass-card gold">
+        <div style="font-size:17px;font-weight:700;margin-bottom:4px;">🎨 ${tr("Тема оформления", "App Theme")}</div>
+        <div style="font-size:13px;color:var(--text-sec);margin-bottom:10px;">
+          ${tr("Светлая тема стоит по умолчанию, можно переключить на тёмную", "Light theme is default; switch to dark anytime")}
+        </div>
+        <div class="segmented" style="grid-template-columns:1fr 1fr;" id="theme-switch-bar">
+          <button class="seg-btn ${theme === "light" ? "active" : ""}" data-theme="light">☀️ ${tr("Светлая", "Light")}</button>
+          <button class="seg-btn ${theme === "dark" ? "active" : ""}" data-theme="dark">🌙 ${tr("Тёмная", "Dark")}</button>
         </div>
       </div>
 
@@ -5026,6 +5076,13 @@ function renderSettings() {
     state.route = "start";
     render();
   };
+  appEl.querySelectorAll("#theme-switch-bar .seg-btn").forEach((btn) => {
+    btn.onclick = () => {
+      setAppTheme(btn.dataset.theme);
+      playUiDrop();
+      render();
+    };
+  });
   document.getElementById("lang-switch-bar").onclick = (e) => {
     const btn = e.target.closest("[data-lang]");
     if (!btn) return;
@@ -6806,6 +6863,21 @@ async function init() {
     openQrRoomModal,
     showExitConfirmModal,
   });
+  initWhoAmIModule({
+    render,
+    setRoute: (r) => {
+      if (r === "profile" && state.route !== "profile") {
+        state.prevRouteBeforeProfile = state.route;
+      }
+      state.route = r;
+    },
+    playGameStart,
+    playVictory,
+    playUiDrop,
+    triggerVictoryConfetti,
+    openQrRoomModal,
+    showExitConfirmModal,
+  });
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
@@ -6820,15 +6892,15 @@ async function init() {
     }
   };
   const [loc, cr, bs, hs, bg, heroes, mc, dota, dotaItems] = await Promise.all([
-    safeFetchJson("assets/classic_spy.json?v=79"),
-    safeFetchJson("assets/cards.json?v=79"),
-    safeFetchJson("assets/brawlers.json?v=79"),
-    safeFetchJson("assets/hearthstone.json?v=79"),
-    safeFetchJson("assets/hs_bg.json?v=79"),
-    safeFetchJson("assets/hs_heroes.json?v=79"),
-    safeFetchJson("assets/minecraft.json?v=79"),
-    safeFetchJson("assets/dota2.json?v=79"),
-    safeFetchJson("assets/dota2_items.json?v=79"),
+    safeFetchJson("assets/classic_spy.json?v=80"),
+    safeFetchJson("assets/cards.json?v=80"),
+    safeFetchJson("assets/brawlers.json?v=80"),
+    safeFetchJson("assets/hearthstone.json?v=80"),
+    safeFetchJson("assets/hs_bg.json?v=80"),
+    safeFetchJson("assets/hs_heroes.json?v=80"),
+    safeFetchJson("assets/minecraft.json?v=80"),
+    safeFetchJson("assets/dota2.json?v=80"),
+    safeFetchJson("assets/dota2_items.json?v=80"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.clash_royale = cr.map((c) => ({ ...c, _folder: "cards" }));

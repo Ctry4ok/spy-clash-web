@@ -1,6 +1,6 @@
 // Public Rooms browser & Room Privacy Choice modal (Spy, Mafia, Bunker)
 // Uses /rooms/_public/{mode}_{code}.json (readable with HTTP 200 under /rooms/$roomId rules)
-import { tr } from "./i18n.js?v=79";
+import { tr } from "./i18n.js?v=80";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 
@@ -106,15 +106,24 @@ export async function fetchPublicRooms(mode, category = "") {
   // Verify live room state & player count directly per room (all under /rooms/$roomId => HTTP 200)
   const verified = await Promise.all(
     candidates.map(async (it) => {
-      const roomPath = mode === "bunker" ? `bunker_${it.code}` : mode === "mafia" ? `mafia_${it.code}` : it.code;
+      const roomPath =
+        mode === "bunker"
+          ? `bunker_${it.code}`
+          : mode === "mafia"
+            ? `mafia_${it.code}`
+            : mode === "whoami"
+              ? `whoami_${it.code}`
+              : it.code;
       try {
         const rr = await fetch(`${FIREBASE_DB_URL}/rooms/${roomPath}.json`);
         if (!rr.ok) return null;
         const room = await rr.json();
-        if (!room || room.phase !== "LOBBY") {
+        const allowSpectate = mode === "mafia" || mode === "bunker";
+        if (!room || room.phase === "FINISHED" || (!allowSpectate && room.phase !== "LOBBY")) {
           unregisterPublicRoom(mode, it.code);
           return null;
         }
+        const inProgress = room.phase !== "LOBBY";
         const liveCat = room.category || it.category || "";
         if (mode === "spy" && category && liveCat !== category) return null;
         const pCount = Object.keys(room.players || {}).length;
@@ -125,15 +134,18 @@ export async function fetchPublicRooms(mode, category = "") {
         const catLbl = SPY_CAT_NAMES[liveCat] || "Шпион";
         const subtitle =
           mode === "bunker"
-            ? `☢️ Бункер • ${pCount} игр.`
+            ? `☢️ Бункер • ${pCount} игр.${inProgress ? " • Идёт игра" : ""}`
             : mode === "mafia"
-              ? `🎩 Мафия • ${pCount} игр.`
-              : `🕵️ ${catLbl} • ${pCount} игр.`;
+              ? `🎩 Мафия • ${pCount} игр.${inProgress ? " • Идёт игра" : ""}`
+              : mode === "whoami"
+                ? `🎭 Кто я? • ${pCount} игр.`
+                : `🕵️ ${catLbl} • ${pCount} игр.`;
         return {
           code: it.code,
           name: room.roomName || it.name || it.code,
           subtitle,
           players: pCount,
+          inProgress,
           updatedAt: Number(room.updatedAt || it.updatedAt || 0),
         };
       } catch {
@@ -153,9 +165,11 @@ export function openPublicRoomsModal(mode, onJoinCode, category = "") {
       ? "Мафия"
       : mode === "bunker"
         ? "Бункер"
-        : category && SPY_CAT_NAMES[category]
-          ? SPY_CAT_NAMES[category]
-          : "Шпион";
+        : mode === "whoami"
+          ? "Кто я?"
+          : category && SPY_CAT_NAMES[category]
+            ? SPY_CAT_NAMES[category]
+            : "Шпион";
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
 
@@ -190,7 +204,7 @@ export function openPublicRoomsModal(mode, onJoinCode, category = "") {
                   <div style="font-weight:800;font-size:14px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(rm.name)}</div>
                   <div style="font-size:11.5px;color:var(--gold);font-weight:700;margin-top:2px;">${esc(rm.subtitle)} • Код: ${esc(rm.code)}</div>
                 </div>
-                <button class="btn-save-green" data-pr-join="${esc(rm.code)}" style="padding:7px 14px;font-size:13px;border-radius:10px;">Войти</button>
+                <button class="${rm.inProgress ? "btn-gold" : "btn-save-green"}" data-pr-join="${esc(rm.code)}" style="padding:7px 14px;font-size:13px;border-radius:10px;width:auto;height:auto;">${rm.inProgress ? "👁 Смотреть" : "Войти"}</button>
               </div>
             `
               )

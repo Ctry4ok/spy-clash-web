@@ -3478,3 +3478,106 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   font-size: 14px;
   cursor: pointer;
 }
+
+/* ===== v4.3.0: Light Theme (default) ===== */
+body.theme-light {
+  --bg: #f6f3eb;
+  --surface: #fbf9f3;
+  --card: #ffffff;
+  --card-elevated: #efe9dc;
+  --gold-light: #c8961e;
+  --gold: #9e7312;
+  --gold-pure: #b08218;
+  --gold-deep: #7f5a0c;
+  --gold-border: rgba(168, 125, 24, 0.36);
+  --subtle-border: rgba(22, 22, 30, 0.12);
+  --text: #16161e;
+  --text-sec: #4e4e5c;
+  --text-muted: #767686;
+}
+body.theme-light .app-shell {
+  background: linear-gradient(180deg, #f3ecdc 0%, #f8f5ee 34%, #f6f3eb 100%);
+}
+body.theme-light .glass-card {
+  background: linear-gradient(160deg, #ffffff 0%, #faf6ec 100%);
+  box-shadow: 0 6px 20px rgba(90, 72, 30, 0.08);
+}
+body.theme-light .modal-card {
+  background: #ffffff;
+  color: var(--text);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24);
+}
+body.theme-light .input {
+  background: #f5f1e6;
+  color: #16161e;
+  border-color: rgba(168, 125, 24, 0.35);
+}
+body.theme-light .segmented {
+  background: #ede7d8;
+}
+body.theme-light .seg-btn {
+  color: #4e4e5c;
+}
+body.theme-light .seg-btn.active {
+  color: #141006;
+}
+body.theme-light .chip {
+  background: rgba(22, 22, 30, 0.05);
+  color: #16161e;
+  border-color: rgba(22, 22, 30, 0.14);
+}
+body.theme-light .chip.active {
+  background: rgba(212, 175, 55, 0.22);
+  border-color: #b08218;
+  color: #7f5a0c;
+}
+body.theme-light .btn-outline {
+  background: rgba(255, 255, 255, 0.75);
+  color: #16161e;
+  border-color: rgba(168, 125, 24, 0.45);
+}
+body.theme-light .back-btn {
+  background: #ffffff;
+  color: #16161e;
+  border-color: rgba(168, 125, 24, 0.38);
+}
+body.theme-light .top-notif-banner {
+  background: rgba(255, 253, 248, 0.96);
+  color: #16161e;
+}
+body.theme-light .bunker-table-wrap {
+  background: radial-gradient(ellipse at center, #e6ebe0, #d8dfd2 80%);
+  box-shadow: inset 0 0 24px rgba(40, 56, 36, 0.14);
+}
+body.theme-light .bunker-cseat {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(22, 22, 30, 0.14);
+}
+body.theme-light .bunker-mini-trait,
+body.theme-light .bunker-ctrait {
+  background: rgba(255, 255, 255, 0.94);
+}
+body.theme-light .bunker-fac-card {
+  background: rgba(255, 255, 255, 0.92);
+}
+body.theme-light .bunker-cat-card {
+  background: linear-gradient(155deg, #fde8e8, #f8d4d4);
+}
+body.theme-light .bunker-react-btn {
+  background: #ffffff;
+  border-color: rgba(22, 22, 30, 0.14);
+}
+body.theme-light .player-title-pill,
+body.theme-light .player-title-hint-btn.has-title {
+  color: #855e0d;
+}
+body.theme-light .level-bar-card {
+  background: rgba(168, 125, 24, 0.08);
+}
+body.theme-light .level-bar-track {
+  background: rgba(22, 22, 30, 0.12);
+}
+body.theme-light .mode-card,
+body.theme-light .game-mode-card {
+  background: linear-gradient(160deg, #ffffff 0%, #f8f2e4 100%);
+}

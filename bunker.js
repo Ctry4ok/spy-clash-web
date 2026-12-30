@@ -1,7 +1,7 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=79";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=79";
+import { tr } from "./i18n.js?v=80";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=80";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -13,7 +13,7 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=79";
+} from "./profile.js?v=80";
 
 const BUNKER_REACTIONS = ["💩", "🔥", "😂", "🤔", "👎", "❤️", "😱", "👏"];
 
@@ -73,7 +73,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=79");
+  const res = await fetch("assets/bunker_cards.json?v=80");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -370,7 +370,8 @@ function startBunkerPoll(code) {
         return;
       }
       const me = bunkerState.myPlayerId;
-      if (me && me !== latest.hostId && !(latest.players && latest.players[me])) {
+      const isSpec = String(me || "").startsWith("spec_");
+      if (me && !isSpec && me !== latest.hostId && !(latest.players && latest.players[me])) {
         stopBunkerPoll();
         bunkerState.room = null;
         bunkerState.error = "Вы были исключены из комнаты организатором.";
@@ -495,8 +496,20 @@ export async function bunkerJoinByCode(rawCode) {
       return;
     }
     if (existing.phase !== "LOBBY") {
-      bunkerState.error = `В комнате ${code} партия уже началась.`;
-      showTopToast(bunkerState.error, "crimson");
+      if (existing.phase === "FINISHED") {
+        bunkerState.error = `В комнате ${code} партия уже завершилась.`;
+        showTopToast(bunkerState.error, "crimson");
+        return;
+      }
+      // Вход в идущую партию в режиме Наблюдателя!
+      bunkerState.myPlayerId = "spec_" + genId();
+      bunkerState.lastAnimatedRound = existing.roundNumber || 0;
+      bunkerState.lastFinishedStamp = 0;
+      bunkerState.localFlipped = {};
+      bunkerState.room = existing;
+      startBunkerPoll(code);
+      showTopToast("👁 Вы вошли как наблюдатель!", "emerald");
+      deps?.setRoute?.("bunker_room");
       return;
     }
     const pid = genId();
@@ -540,7 +553,7 @@ export async function bunkerLeaveRoom() {
   const pid = bunkerState.myPlayerId;
   bunkerState.room = null;
   bunkerState.localFlipped = {};
-  if (r && pid) {
+  if (r && pid && !String(pid).startsWith("spec_")) {
     try {
       if (r.hostId === pid) {
         await fbReq("DELETE", `/rooms/bunker_${r.code}.json`);
@@ -1491,7 +1504,7 @@ async function bunkerSendReaction(emoji) {
 }
 
 // ===== Модалка просмотра карт игрока за столом =====
-function openPlayerCardsModal(player) {
+function openPlayerCardsModal(player, revealAllForSpectator = false) {
   const overlayRoot = document.getElementById("overlay-root");
   if (!overlayRoot || !player) return;
   const modal = document.createElement("div");
@@ -1512,14 +1525,15 @@ function openPlayerCardsModal(player) {
         ${cards
           .map((c) => {
             const meta = BUNKER_SLOT_META.find((m) => m.key === c.slot) || BUNKER_SLOT_META[0];
-            if (!c.revealed) {
+            if (!c.revealed && !revealAllForSpectator) {
               return `<div style="padding:9px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);color:var(--text-muted);font-size:13px;">🔒 ${meta.emoji} ${meta.label} - скрыто</div>`;
             }
+            const hiddenTag = !c.revealed ? `<span style="font-size:10px;color:var(--text-muted);margin-left:6px;">(скрыто от игроков)</span>` : "";
             return `
-              <div style="padding:10px 12px;border-radius:12px;background:${meta.bg};border:1.5px solid ${meta.color}88;">
-                <div style="font-size:11px;font-weight:800;color:${meta.color};text-transform:uppercase;">${meta.emoji} ${meta.label}</div>
-                <div style="font-size:15px;font-weight:800;color:var(--text);margin-top:2px;">${c.emoji || ""} ${esc(c.title)}</div>
-                <div style="font-size:12.5px;color:var(--text-sec);margin-top:4px;line-height:1.4;">${esc(c.desc)}</div>
+              <div style="padding:10px 12px;border-radius:12px;background:${meta.bg};border:1.5px solid ${meta.color}88;${!c.revealed ? "opacity:0.86;" : ""}">
+                <div style="font-size:11px;font-weight:800;color:${meta.color};text-transform:uppercase;">${meta.emoji} ${meta.label}${hiddenTag}</div>
+                <div style="font-size:15px;font-weight:800;color:#f6f6f9;margin-top:2px;">${c.emoji || ""} ${esc(c.title)}</div>
+                <div style="font-size:12.5px;color:#cbd5e1;margin-top:4px;line-height:1.4;">${esc(c.desc)}</div>
               </div>
             `;
           })
@@ -2299,6 +2313,7 @@ export function renderBunkerRoom(appEl) {
         <div class="bunker-round-pill">РАУНД ${r.roundNumber}/${r.maxRounds}</div>
       </div>
 
+      ${String(bunkerState.myPlayerId || "").startsWith("spec_") ? `<div class="glass-card gold" style="padding:8px 12px;font-size:12.5px;font-weight:800;color:var(--gold);text-align:center;">👁 РЕЖИМ НАБЛЮДАТЕЛЯ - нажмите на любого игрока, чтобы увидеть все его 8 карт</div>` : ""}
       ${r.banner ? `<div class="glass-card" style="padding:10px 12px;font-size:13px;font-weight:700;color:var(--gold);text-align:center;">${esc(r.banner)}</div>` : ""}
 
       ${
@@ -2527,11 +2542,12 @@ export function renderBunkerRoom(appEl) {
     btn.onclick = () => bunkerSendReaction(btn.dataset.bkReact);
   });
 
-  // Клик по аватарке игрока за столом -> просмотр его открытых карт
+  // Клик по аватарке игрока за столом -> просмотр его открытых карт (наблюдатель видит все 8!)
+  const isSpecViewer = String(bunkerState.myPlayerId || "").startsWith("spec_");
   appEl.querySelectorAll("[data-seat-id]").forEach((el) => {
     el.onclick = () => {
       const p = r.players?.[el.dataset.seatId];
-      if (p) openPlayerCardsModal(p);
+      if (p) openPlayerCardsModal(p, isSpecViewer);
     };
   });
 
