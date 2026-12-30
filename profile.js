@@ -1,6 +1,6 @@
 // User Profile, Accounts (Firebase RTDB with SHA-256 + admin recoveryCode),
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites
-import { tr } from "./i18n.js?v=66";
+import { tr } from "./i18n.js?v=67";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com/rooms/_accounts";
 const SESSION_KEY = "spy_profile_session_v1";
@@ -675,6 +675,7 @@ function normalizeStats(raw) {
       civLosses: Number(spy.civLosses || 0),
     },
     mafia: mafiaNorm,
+    mafiaHistory: Array.isArray(s.mafiaHistory) ? s.mafiaHistory : [],
     bunker: {
       wins: Number(bunker.wins || 0),
       losses: Number(bunker.losses || 0),
@@ -699,16 +700,93 @@ export async function recordSpyResult(wasSpy, won) {
   } catch {}
 }
 
-export async function recordMafiaResult(roleId, won) {
+export async function recordMafiaResult(roleId, won, winner = "", playersList = []) {
   if (!state.user) return;
   const st = normalizeStats(state.user.stats);
   const key = st.mafia[roleId] ? roleId : "civilian";
   if (won) st.mafia[key].wins += 1;
   else st.mafia[key].losses += 1;
+  if (Array.isArray(playersList) && playersList.length) {
+    const today = new Date().toISOString().slice(0, 10);
+    st.mafiaHistory = [
+      {
+        date: today,
+        winner: String(winner || ""),
+        myRole: key,
+        won: Boolean(won),
+        players: playersList.map((p) => ({
+          name: String(p.name || "?"),
+          role: String(p.role || "civilian"),
+          alive: Boolean(p.alive),
+        })),
+      },
+      ...(st.mafiaHistory || []),
+    ].slice(0, 15);
+  }
   state.user.stats = st;
   try {
     await fbReq("PUT", `/users/${state.user.id}/stats.json`, st);
   } catch {}
+}
+
+const MAFIA_ROLE_LABELS = {
+  mafia: ["🔫", "Мафия", "#e53935"],
+  commissar: ["🕵️", "Комиссар", "#42a5f5"],
+  doctor: ["🩺", "Доктор", "#2ecc71"],
+  butterfly: ["🦋", "Ночная бабочка", "#e066ff"],
+  maniac: ["🔪", "Маньяк", "#ff9800"],
+  civilian: ["🧑", "Мирный", "#90a4ae"],
+  host_mod: ["🎩", "Ведущий", "#e8c872"],
+};
+
+function openMafiaHistoryDetailModal(match) {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot || !match) return;
+  const winTitle =
+    match.winner === "mafia" ? "ПОБЕДА МАФИИ" : match.winner === "maniac" ? "ПОБЕДА МАНЬЯКА" : "ПОБЕДА МИРНЫХ";
+  const winColor =
+    match.winner === "mafia" ? "#e53935" : match.winner === "maniac" ? "#ff9800" : "#2ecc71";
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  modal.innerHTML = `
+    <div class="modal-card" style="max-height:82vh;overflow-y:auto;">
+      <div style="text-align:center;margin-bottom:12px;">
+        <span class="pill" style="color:${winColor};border-color:${winColor};">${winTitle}</span>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">
+          ${esc(match.date || "")} • ${match.won ? "✅ Вы победили" : "❌ Вы проиграли"}
+        </div>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:8px;letter-spacing:0.6px;">РОЛИ ИГРОКОВ В НАЧАЛЕ ИГРЫ</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${(match.players || [])
+          .map((p) => {
+            const [em, title, col] = MAFIA_ROLE_LABELS[p.role] || MAFIA_ROLE_LABELS.civilian;
+            return `
+              <div class="row-between" style="padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);">
+                <span style="font-weight:700;color:${p.alive ? "var(--text)" : "var(--text-muted)"};">${p.alive ? "" : "☠️ "}${esc(p.name)}</span>
+                <span class="pill" style="color:${col};border-color:${col}66;font-size:11px;padding:3px 8px;">${em} ${title}</span>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+      <button class="btn-outline" id="mh-detail-close" style="margin-top:14px;">Закрыть</button>
+    </div>
+  `;
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  modal.querySelector("#mh-detail-close").onclick = () => modal.remove();
+  overlayRoot.appendChild(modal);
+}
+
+function bindMafiaHistoryClicks(containerEl, rawStats) {
+  const st = normalizeStats(rawStats);
+  const hist = st.mafiaHistory || [];
+  containerEl.querySelectorAll("[data-mafia-hist-idx]").forEach((btn) => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.mafiaHistIdx);
+      if (hist[idx]) openMafiaHistoryDetailModal(hist[idx]);
+    };
+  });
 }
 
 export async function recordBunkerResult(won, catastrophe = "", traits = []) {
@@ -762,6 +840,25 @@ function renderProfileStatsHtml(rawStats) {
             return `<div class="hs-meta-row"><span>${em} ${esc(label)}</span><span><b style="color:#4ade80;">${r.wins}В</b> / <b style="color:#ff8a80;">${r.losses}П</b></span></div>`;
           })
           .join("")}
+        ${
+          (st.mafiaHistory || []).length > 0
+            ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--subtle-border);display:flex;flex-direction:column;gap:6px;">
+                <div style="font-size:11.5px;font-weight:800;color:var(--gold);">📜 ${tr("История игр", "Match History")} (${st.mafiaHistory.length})</div>
+                ${st.mafiaHistory
+                  .slice(0, 6)
+                  .map((m, idx) => {
+                    const [em, rTitle] = MAFIA_ROLE_LABELS[m.myRole] || MAFIA_ROLE_LABELS.civilian;
+                    return `
+                      <button class="row-between" data-mafia-hist-idx="${idx}" style="width:100%;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:var(--text);cursor:pointer;text-align:left;">
+                        <span style="font-size:12px;font-weight:700;">${m.won ? "✅" : "❌"} ${em} ${esc(rTitle)} • ${(m.players || []).length} игр.</span>
+                        <span style="font-size:11px;color:var(--gold);font-weight:800;">${esc(m.date || "")} ›</span>
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>`
+            : ""
+        }
       </div>
 
       <div style="background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);border-radius:12px;padding:10px 12px;">
@@ -813,6 +910,7 @@ export async function openPublicProfileModal(userId, fallbackName = "") {
       </div>
     `;
     modal.querySelector("#pub-prof-close").onclick = () => modal.remove();
+  bindMafiaHistoryClicks(modal, prof.stats);
     return;
   }
 
@@ -841,6 +939,7 @@ export async function openPublicProfileModal(userId, fallbackName = "") {
     </div>
   `;
   modal.querySelector("#pub-prof-close").onclick = () => modal.remove();
+  bindMafiaHistoryClicks(modal, prof.stats);
   const addBtn = modal.querySelector("#pub-add-friend");
   if (addBtn) {
     addBtn.onclick = async () => {
@@ -1267,6 +1366,7 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
   }
 
   if (sub === "main") {
+    bindMafiaHistoryClicks(appEl, u.stats);
     document.getElementById("prof-avatar-trigger").onclick = () => {
       openAvatarPickerModal((type, val) => {
         state.draft.avatarType = type;

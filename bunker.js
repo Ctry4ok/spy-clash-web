@@ -1,6 +1,6 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=66";
+import { tr } from "./i18n.js?v=67";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -9,7 +9,7 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordBunkerResult,
-} from "./profile.js?v=66";
+} from "./profile.js?v=67";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -53,6 +53,7 @@ export const bunkerState = {
   deckSearch: "",
   lastAnimatedRound: 0,
   lastFinishedStamp: 0,
+  lastSpecialStamp: 0,
   localFlipped: {}, // { [slot]: true }
 };
 
@@ -64,7 +65,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=66");
+  const res = await fetch("assets/bunker_cards.json?v=67");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -267,6 +268,11 @@ function handleBunkerPhaseFx(prevRoom, nextRoom) {
     triggerRoundSplash(nextRoom.roundNumber);
     deps?.vibrateRoundStart?.();
     if (nextRoom.roundNumber === 1) deps?.playGameStart?.();
+  }
+  const spTs = Number(nextRoom.lastSpecialEvent?.ts || 0);
+  if (spTs > 0 && spTs !== bunkerState.lastSpecialStamp) {
+    bunkerState.lastSpecialStamp = spTs;
+    deps?.playBunkerDrum?.();
   }
   if (prevPhase !== "FINISHED" && nextRoom.phase === "FINISHED" && nextRoom.updatedAt !== bunkerState.lastFinishedStamp) {
     bunkerState.lastFinishedStamp = nextRoom.updatedAt;
@@ -589,6 +595,9 @@ async function bunkerRevealMyCard(slot) {
 async function bunkerNextTurn() {
   const r = bunkerState.room;
   if (!r || r.moderatorId !== bunkerState.myPlayerId || r.phase !== "TURNS") return;
+  const curId = (r.turnOrder || [])[r.turnIndex];
+  const curPlayer = curId ? r.players?.[curId] : null;
+  if (curPlayer && curPlayer.alive && !curPlayer.revealedThisRound) return;
   const nextIdx = (r.turnIndex || 0) + 1;
   if (nextIdx < (r.turnOrder || []).length) {
     await putBunkerRoom({ ...r, turnIndex: nextIdx });
@@ -779,13 +788,11 @@ async function resolveBunkerVotes(r) {
   }
 }
 
-function isSpecialUsableNow(room, sp) {
+function isSpecialUsableNow(room, sp, myId = bunkerState.myPlayerId) {
   if (!room || !sp || sp.used) return false;
-  if (room.phase === "LOBBY" || room.phase === "FINISHED" || room.phase === "FINALE_CHECK") return false;
-  if (sp.timing === "before_vote") {
-    return room.phase === "TURNS" || room.phase === "BUNKER_REVEAL";
-  }
-  return room.phase === "TURNS" || room.phase === "BUNKER_REVEAL";
+  if (room.phase !== "TURNS") return false;
+  const activeId = (room.turnOrder || [])[room.turnIndex];
+  return Boolean(activeId && activeId === myId);
 }
 
 async function bunkerUseSpecial(specialIdx) {
@@ -816,7 +823,7 @@ async function bunkerUseSpecial(specialIdx) {
     case "immunity":
     case "cancel_vote":
     case "tie_survives":
-      nextEffects.push({ effectKey: sp.effectKey, actorId: me.id, actorName: me.name, title: sp.title, round: r.roundNumber });
+      nextEffects.push({ effectKey: sp.effectKey, actorId: me.id, actorName: me.name, title: sp.title, emoji: sp.emoji, desc: sp.desc, round: r.roundNumber });
       break;
     case "heal_self":
       myCards = myCards.map((c) =>
@@ -911,6 +918,14 @@ async function bunkerUseSpecial(specialIdx) {
     activeEffects: nextEffects,
     seatsInBunker: nextSeats,
     bunkerCards: nextBunkerCards,
+    lastSpecialEvent: {
+      id: sp.id,
+      actorName: me.name,
+      title: sp.title,
+      emoji: sp.emoji,
+      desc: sp.desc,
+      ts: Date.now(),
+    },
     banner,
   });
 }
@@ -1366,7 +1381,7 @@ export function renderBunkerRoom(appEl) {
     const isTurn = activeTurnId === p.id;
     const isWinner = r.phase === "FINISHED" && r.survived && p.alive;
     const isExiled = !p.alive;
-    const revealedCount = (p.cards || []).filter((c) => c.revealed).length;
+    const revealedCards = (p.cards || []).filter((c) => c.revealed);
     return `
       <div class="bunker-seat ${isTurn ? "active-turn" : ""} ${isExiled ? "exiled" : ""}" data-seat-id="${esc(p.id)}">
         <div class="bunker-seat-av-wrap">
@@ -1375,7 +1390,18 @@ export function renderBunkerRoom(appEl) {
           ${isExiled ? `<div class="bunker-red-x">✕</div>` : ""}
         </div>
         <div class="bunker-seat-name">${esc(p.name)}</div>
-        <div class="bunker-seat-sub">${isExiled ? "Изгнан" : `${revealedCount}/8 карт`}</div>
+        <div class="bunker-seat-cards">
+          ${
+            revealedCards.length === 0
+              ? `<span class="bunker-seat-sub">${isExiled ? "Изгнан" : "0/8 карт"}</span>`
+              : revealedCards
+                  .map((c) => {
+                    const m = BUNKER_SLOT_META.find((x) => x.key === c.slot) || BUNKER_SLOT_META[0];
+                    return `<span class="bunker-mini-trait" style="border-color:${m.color}88;color:${m.color};" title="${esc(c.title)}">${c.emoji || m.emoji} ${esc(c.title)}</span>`;
+                  })
+                  .join("")
+          }
+        </div>
       </div>
     `;
   };
@@ -1387,12 +1413,19 @@ export function renderBunkerRoom(appEl) {
       ? `<button class="btn-gold" id="bk-open-round-card">🏛️ Открыть карту Бункера #${r.roundNumber} и начать раунд</button>`
       : `<div style="text-align:center;color:var(--gold);font-weight:700;font-size:13.5px;">Ведущий открывает карту Бункера #${r.roundNumber}...</div>`;
   } else if (r.phase === "TURNS") {
+    const curRevealed = Boolean(activeTurnPlayer?.revealedThisRound);
     actionPanelHtml = `
       <div style="text-align:center;font-size:13.5px;color:var(--text-sec);">
         Сейчас ходит: <b style="color:var(--gold);">${esc(activeTurnPlayer?.name || "?")}</b>
         ${isMyTurn && !me?.revealedThisRound ? `<div style="color:#4ade80;font-weight:800;margin-top:4px;">${r.roundNumber === 1 ? "Нажми на карту «Профессия» в руке, чтобы открыть её!" : "Нажми на 1 закрытую карту в руке, чтобы открыть её!"}</div>` : ""}
       </div>
-      ${isMod ? `<button class="btn-gold" id="bk-next-turn" style="margin-top:10px;">▶ Следующий игрок (${(r.turnIndex || 0) + 1}/${(r.turnOrder || []).length})</button>` : ""}
+      ${
+        isMod
+          ? `<button class="${curRevealed ? "btn-gold" : "btn-friend-gray"}" id="bk-next-turn" ${curRevealed ? "" : "disabled"} style="margin-top:10px;width:100%;">
+              ${curRevealed ? `▶ Следующий игрок (${(r.turnIndex || 0) + 1}/${(r.turnOrder || []).length})` : `⏳ Ждём, пока ${esc(activeTurnPlayer?.name || "игрок")} откроет карту`}
+            </button>`
+          : ""
+      }
     `;
   } else if (r.phase === "VOTING") {
     const canVote = canPlayerVoteNow(r, me);
@@ -1473,43 +1506,43 @@ export function renderBunkerRoom(appEl) {
               usable: isSpecialUsableNow(r, sp),
             })),
           ];
-          const total = allHand.length;
+          const renderHandCard = (item, i, rowLen) => {
+            const spread = rowLen > 1 ? (i - (rowLen - 1) / 2) / ((rowLen - 1) / 2) : 0;
+            const angle = spread * 7;
+            const liftY = Math.abs(spread) * 6;
+            const isSp = item.type === "special";
+            const dimmed = isSp && !item.usable;
+            const isRevealed = !isSp && item.card.revealed;
+            const flipped = isRevealed || Boolean(bunkerState.localFlipped[item.card.slot]) || isSp;
+            return `
+              <div class="bunker-fan-card ${flipped ? "face-up" : "face-down"} ${item.canFlipNow ? "pulse-playable" : ""} ${dimmed ? "dimmed" : ""} ${isRevealed ? "revealed-public" : ""}"
+                   data-hand-type="${item.type}"
+                   data-hand-slot="${esc(isSp ? String(item.idx) : item.card.slot)}"
+                   style="--ang:${angle.toFixed(1)}deg;--ly:${liftY.toFixed(1)}px;border-color:${item.meta.color};background:${item.meta.bg};">
+                <div class="bunker-fan-cap" style="background:${item.meta.color};color:#08080c;">${item.meta.label}</div>
+                <div class="bunker-fan-body">
+                  ${
+                    flipped
+                      ? `<div class="bunker-fan-em">${item.card.emoji || item.meta.emoji}</div>
+                         <div class="bunker-fan-title">${esc(item.card.title)}</div>
+                         ${isRevealed ? `<div class="bunker-fan-badge">ОТКРЫТА</div>` : isSp && item.card.used ? `<div class="bunker-fan-badge">ИСПОЛЬЗ.</div>` : ""}`
+                      : `<div class="bunker-fan-em" style="opacity:0.85;">${item.meta.emoji}</div>
+                         <div class="bunker-fan-title" style="color:${item.meta.color};">${item.meta.label}</div>`
+                  }
+                </div>
+              </div>
+            `;
+          };
+          const row1 = allHand.slice(0, 5);
+          const row2 = allHand.slice(5);
           return `
             <div class="bunker-hand-section">
-              <div style="font-size:11px;font-weight:800;color:var(--text-muted);text-align:center;margin-bottom:4px;">
-                ТВОЯ РУКА • Удерживай и води пальцем для просмотра • Нажми, чтобы открыть
+              <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);text-align:center;margin-bottom:4px;">
+                Нажми, чтобы открыть
               </div>
               <div class="bunker-hand-fan" id="bk-hand-fan">
-                ${allHand
-                  .map((item, i) => {
-                    const spread = total > 1 ? (i - (total - 1) / 2) / ((total - 1) / 2) : 0;
-                    const angle = spread * 14;
-                    const liftY = Math.abs(spread) * 14;
-                    const isSp = item.type === "special";
-                    const dimmed = isSp && !item.usable;
-                    const isRevealed = !isSp && item.card.revealed;
-                    const flipped = isRevealed || Boolean(bunkerState.localFlipped[item.card.slot]) || isSp;
-                    return `
-                      <div class="bunker-fan-card ${flipped ? "face-up" : "face-down"} ${item.canFlipNow ? "pulse-playable" : ""} ${dimmed ? "dimmed" : ""} ${isRevealed ? "revealed-public" : ""}"
-                           data-hand-idx="${i}"
-                           data-hand-type="${item.type}"
-                           data-hand-slot="${esc(isSp ? String(item.idx) : item.card.slot)}"
-                           style="--ang:${angle.toFixed(1)}deg;--ly:${liftY.toFixed(1)}px;border-color:${item.meta.color};background:${item.meta.bg};">
-                        <div class="bunker-fan-cap" style="background:${item.meta.color};color:#08080c;">${item.meta.label}</div>
-                        <div class="bunker-fan-body">
-                          ${
-                            flipped
-                              ? `<div class="bunker-fan-em">${item.card.emoji || item.meta.emoji}</div>
-                                 <div class="bunker-fan-title">${esc(item.card.title)}</div>
-                                 ${isRevealed ? `<div class="bunker-fan-badge">ОТКРЫТА</div>` : isSp && item.card.used ? `<div class="bunker-fan-badge">ИСПОЛЬЗ.</div>` : ""}`
-                              : `<div class="bunker-fan-em" style="opacity:0.85;">${item.meta.emoji}</div>
-                                 <div class="bunker-fan-title" style="color:${item.meta.color};">${item.meta.label}</div>`
-                          }
-                        </div>
-                      </div>
-                    `;
-                  })
-                  .join("")}
+                <div class="bunker-hand-row">${row1.map((it, idx) => renderHandCard(it, idx, row1.length)).join("")}</div>
+                <div class="bunker-hand-row">${row2.map((it, idx) => renderHandCard(it, idx, row2.length)).join("")}</div>
               </div>
             </div>
           `;
@@ -1530,9 +1563,18 @@ export function renderBunkerRoom(appEl) {
       ${r.banner ? `<div class="glass-card" style="padding:10px 12px;font-size:13px;font-weight:700;color:var(--gold);text-align:center;">${esc(r.banner)}</div>` : ""}
 
       ${
+        r.lastSpecialEvent
+          ? `<div class="bunker-special-banner" id="bk-special-banner">
+              <div style="font-size:10.5px;font-weight:900;color:#fbbf24;letter-spacing:1px;">⚡ ОСОБОЕ УСЛОВИЕ ПРИМЕНЕНО (НАЖМИ ДЛЯ ОПИСАНИЯ)</div>
+              <div style="font-size:14px;font-weight:900;color:var(--text);margin-top:2px;">${r.lastSpecialEvent.emoji || "⚡"} ${esc(r.lastSpecialEvent.actorName)}: «${esc(r.lastSpecialEvent.title)}»</div>
+            </div>`
+          : ""
+      }
+
+      ${
         (r.activeEffects || []).length
           ? `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
-              ${r.activeEffects.map((e) => `<span class="pill" style="color:#f59e0b;border-color:#f59e0b;font-size:11px;">⚡ ${esc(e.title)} (${esc(e.actorName)})</span>`).join("")}
+              ${r.activeEffects.map((e, i) => `<button class="pill" data-fx-idx="${i}" style="color:#f59e0b;border-color:#f59e0b;font-size:11px;background:rgba(245,158,11,0.12);cursor:pointer;">⚡ ${esc(e.title)} (${esc(e.actorName)})</button>`).join("")}
             </div>`
           : ""
       }
@@ -1581,6 +1623,30 @@ export function renderBunkerRoom(appEl) {
       deps?.render?.();
     });
   };
+
+  // Клик по баннеру или плашке Особого условия -> описание эффекта
+  const spBannerEl = document.getElementById("bk-special-banner");
+  if (spBannerEl && r.lastSpecialEvent) {
+    spBannerEl.onclick = () => {
+      showFullCardPreview(r.lastSpecialEvent, "#f59e0b", `ОСОБОЕ УСЛОВИЕ • ${r.lastSpecialEvent.actorName}`, `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`, (ov) => {
+        ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
+      });
+    };
+  }
+  appEl.querySelectorAll("[data-fx-idx]").forEach((btn) => {
+    btn.onclick = () => {
+      const fx = (r.activeEffects || [])[Number(btn.dataset.fxIdx)];
+      if (!fx) return;
+      const fallback = (bunkerState.cardsDb?.specials || []).find((s) => s.effectKey === fx.effectKey);
+      showFullCardPreview(
+        { emoji: fx.emoji || fallback?.emoji || "⚡", title: fx.title, desc: fx.desc || fallback?.desc || "" },
+        "#f59e0b",
+        `ОСОБОЕ УСЛОВИЕ • ${fx.actorName}`,
+        `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`,
+        (ov) => { ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview; }
+      );
+    };
+  });
 
   // Клик по Катастрофе -> полное описание
   const catEl = document.getElementById("bk-cat-card");

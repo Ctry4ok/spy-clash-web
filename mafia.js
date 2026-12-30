@@ -1,4 +1,4 @@
-import { tr, isEn } from "./i18n.js?v=66";
+import { tr, isEn } from "./i18n.js?v=67";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -7,7 +7,7 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordMafiaResult,
-} from "./profile.js?v=66";
+} from "./profile.js?v=67";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -501,7 +501,12 @@ function handleMafiaPhaseAudio(prevPhase, nextRoom) {
             : nextRoom.winner === "civilians"
               ? myRole !== "mafia" && myRole !== "maniac"
               : true;
-    recordMafiaResult(iAmMod ? "host_mod" : myRole, iWon);
+    recordMafiaResult(
+      iAmMod ? "host_mod" : myRole,
+      iWon,
+      nextRoom.winner,
+      Object.values(nextRoom.players || {}).map((p) => ({ name: p.name, role: p.role, alive: p.alive }))
+    );
     if (iWon) {
       deps?.playVictory?.();
       deps?.triggerVictoryConfetti?.();

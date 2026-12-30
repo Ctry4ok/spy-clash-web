@@ -328,6 +328,15 @@ export function playNewYearUra() {
   playNyClip("ura", 1.0, playClassicVictory);
 }
 
+export function playBunkerDrum() {
+  if (!sfxEnabled) return;
+  try {
+    const a = new Audio("assets/sfx/bunker_drum.m4a?v=67");
+    a.volume = 0.95;
+    a.play().catch(() => {});
+  } catch {}
+}
+
 export function playDefeat() {
   if (!sfxEnabled) return;
   if (isNewYearEnabled()) {
