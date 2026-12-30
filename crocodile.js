@@ -1,0 +1,1054 @@
+// Игра «Крокодил» (жесты) - На одном устройстве + Онлайн (Firebase /rooms/crocodile_<CODE>.json)
+import { tr } from "./i18n.js?v=81";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=81";
+import {
+  getCurrentUser,
+  avatarImgSrc,
+  frameClassFor,
+  grantXpAndAchievements,
+  showTopToast,
+} from "./profile.js?v=81";
+
+const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+export const crocodileState = {
+  db: null,
+  room: null,
+  myId: "",
+  error: "",
+  loading: false,
+  joinCode: "",
+  copiedCode: false,
+  pollTimer: null,
+  tickTimer: null,
+  inFlightWrites: 0,
+  writeEpoch: 0,
+  awardedRoundKey: "",
+  // Offline state
+  offlinePhase: "setup", // setup | pick | ready | acting | round_end | finished
+  offlinePlayers: [
+    { name: "Игрок 1", score: 0 },
+    { name: "Игрок 2", score: 0 },
+    { name: "Игрок 3", score: 0 },
+  ],
+  offlineDifficulty: "all", // all | easy | medium | hard
+  offlineManual: false,
+  offlineTimerSec: 60,
+  offlineTurnIdx: 0,
+  offlineWord: "",
+  offlineWordHidden: false,
+  offlineUsedWords: [],
+  offlineTimerStartedAt: 0,
+  offlineLastGuessed: false,
+  offlineLastGuesser: "",
+};
+
+let deps = null;
+export function initCrocodileModule(d) {
+  deps = d;
+}
+
+function esc(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function genCode() {
+  let out = "";
+  for (let i = 0; i < 6; i++) out += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+  return out;
+}
+
+function genId() {
+  return "c_" + Math.random().toString(36).slice(2, 10);
+}
+
+async function fbReq(method, path, body = null) {
+  const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
+    method,
+    headers: body !== null ? { "Content-Type": "application/json" } : undefined,
+    body: body !== null ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export async function loadCrocodileDb() {
+  if (crocodileState.db) return crocodileState.db;
+  const res = await fetch("assets/crocodile_words.json?v=81");
+  if (!res.ok) throw new Error("Не удалось загрузить базу слов Крокодила");
+  crocodileState.db = await res.json();
+  return crocodileState.db;
+}
+
+function drawWord(db, difficulty, used = []) {
+  const cats = db?.categories || [];
+  let pool = [];
+  if (!difficulty || difficulty === "all") {
+    pool = cats.flatMap((c) => c.words || []);
+  } else {
+    const found = cats.find((c) => c.id === difficulty);
+    pool = found ? found.words || [] : cats.flatMap((c) => c.words || []);
+  }
+  const usedSet = new Set(used || []);
+  const fresh = pool.filter((w) => !usedSet.has(w));
+  const src = fresh.length ? fresh : pool;
+  if (!src.length) return "Крокодил";
+  return src[Math.floor(Math.random() * src.length)];
+}
+
+export function stopCrocodilePoll() {
+  if (crocodileState.pollTimer) {
+    clearInterval(crocodileState.pollTimer);
+    crocodileState.pollTimer = null;
+  }
+  if (crocodileState.tickTimer) {
+    clearInterval(crocodileState.tickTimer);
+    crocodileState.tickTimer = null;
+  }
+}
+
+function ensureTickTimer() {
+  if (crocodileState.tickTimer) return;
+  crocodileState.tickTimer = setInterval(() => {
+    const remEl = document.getElementById("croc-timer-val");
+    if (!remEl) return;
+    const endAt = Number(remEl.dataset.endAt || 0);
+    if (!endAt) return;
+    const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    const m = Math.floor(left / 60);
+    const s = left % 60;
+    remEl.textContent = `${m}:${String(s).padStart(2, "0")}`;
+    if (left <= 10) remEl.style.color = "#ff6b6b";
+    if (left === 0 && remEl.dataset.expired !== "1") {
+      remEl.dataset.expired = "1";
+      deps?.playSfx?.("lose");
+      const badge = document.getElementById("croc-timeup-badge");
+      if (badge) badge.style.display = "block";
+    }
+  }, 250);
+}
+
+async function putRoom(room) {
+  const ts = Math.max(Date.now(), Number(crocodileState.room?.updatedAt || 0) + 1);
+  const stamped = { ...room, updatedAt: ts };
+  crocodileState.writeEpoch += 1;
+  crocodileState.inFlightWrites += 1;
+  crocodileState.room = stamped;
+  deps?.render?.();
+  try {
+    await fbReq("PUT", `/rooms/crocodile_${stamped.code}.json`, stamped);
+  } finally {
+    crocodileState.inFlightWrites = Math.max(0, crocodileState.inFlightWrites - 1);
+  }
+}
+
+function startPoll(code) {
+  stopCrocodilePoll();
+  ensureTickTimer();
+  crocodileState.pollTimer = setInterval(async () => {
+    if (crocodileState.inFlightWrites > 0) return;
+    const startEpoch = crocodileState.writeEpoch;
+    try {
+      const data = await fbReq("GET", `/rooms/crocodile_${code}.json`);
+      if (crocodileState.inFlightWrites > 0 || crocodileState.writeEpoch !== startEpoch) return;
+      if (!data) {
+        crocodileState.error = tr("Комната была закрыта", "Room was closed");
+        stopCrocodilePoll();
+        crocodileState.room = null;
+        deps?.goTo?.("crocodile_hub");
+        return;
+      }
+      if (JSON.stringify(data) !== JSON.stringify(crocodileState.room)) {
+        crocodileState.room = data;
+        if (data.phase === "FINISHED") {
+          const key = `croc_${data.code}_${data.updatedAt}`;
+          if (crocodileState.awardedRoundKey !== key) {
+            crocodileState.awardedRoundKey = key;
+            const list = Object.values(data.players || {});
+            const maxScore = Math.max(0, ...list.map((p) => Number(p.score || 0)));
+            const me = data.players?.[crocodileState.myId];
+            const won = me && maxScore > 0 && Number(me.score || 0) === maxScore;
+            grantXpAndAchievements({
+              xp: won ? 45 : 15,
+              reason: won ? "Победа в Крокодиле" : "Игра в Крокодила",
+              counters: { total_games: 1 },
+            });
+          }
+        }
+        deps?.render?.();
+      }
+    } catch {}
+  }, 1400);
+}
+
+async function createRoom(isPublic) {
+  crocodileState.loading = true;
+  crocodileState.error = "";
+  deps?.render?.();
+  try {
+    await loadCrocodileDb();
+    const user = getCurrentUser();
+    const name = user?.nickname || deps?.getPlayerName?.() || "Ведущий";
+    const code = genCode();
+    const myId = genId();
+    const room = {
+      code,
+      hostId: myId,
+      roomName: `Крокодил - ${name}`,
+      isPublic: !!isPublic,
+      phase: "LOBBY", // LOBBY | PICK_WORD | READY | ACTING | ROUND_END | FINISHED
+      manualWords: false,
+      difficulty: "all",
+      timerSec: 60,
+      round: 0,
+      order: [myId],
+      turnIdx: 0,
+      activePlayerId: myId,
+      setterPlayerId: myId,
+      currentWord: "",
+      usedWords: [],
+      timerStartedAt: 0,
+      lastGuessed: false,
+      lastGuesserName: "",
+      players: {
+        [myId]: {
+          id: myId,
+          name,
+          isHost: true,
+          score: 0,
+          userId: user?.id || "",
+          avatarType: user?.avatarType || "default",
+          avatarValue: user?.avatarValue || "av_m01.png",
+          selectedFrame: user?.selectedFrame || "default",
+        },
+      },
+      updatedAt: Date.now(),
+    };
+    crocodileState.myId = myId;
+    await putRoom(room);
+    if (isPublic) {
+      registerPublicRoom({ mode: "crocodile", code, name: room.roomName, players: 1 });
+    }
+    startPoll(code);
+    deps?.goTo?.("crocodile_room");
+  } catch (e) {
+    crocodileState.error = e.message || "Ошибка создания комнаты";
+  } finally {
+    crocodileState.loading = false;
+    deps?.render?.();
+  }
+}
+
+export async function joinCrocodileByCode(rawCode) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (code.length < 4) {
+    crocodileState.error = tr("Введите код комнаты", "Enter room code");
+    deps?.render?.();
+    return;
+  }
+  crocodileState.loading = true;
+  crocodileState.error = "";
+  deps?.render?.();
+  try {
+    await loadCrocodileDb();
+    const data = await fbReq("GET", `/rooms/crocodile_${code}.json`);
+    if (!data) throw new Error(tr("Комната не найдена", "Room not found"));
+    if (data.phase !== "LOBBY") throw new Error(tr("Игра уже началась", "Game already started"));
+    const user = getCurrentUser();
+    const name = user?.nickname || deps?.getPlayerName?.() || "Игрок";
+    const myId = genId();
+    const players = { ...(data.players || {}) };
+    players[myId] = {
+      id: myId,
+      name,
+      isHost: false,
+      score: 0,
+      userId: user?.id || "",
+      avatarType: user?.avatarType || "default",
+      avatarValue: user?.avatarValue || "av_m01.png",
+      selectedFrame: user?.selectedFrame || "default",
+    };
+    const order = [...(data.order || Object.keys(data.players || {})), myId];
+    crocodileState.myId = myId;
+    await putRoom({ ...data, players, order });
+    if (data.isPublic) {
+      registerPublicRoom({ mode: "crocodile", code, name: data.roomName || code, players: Object.keys(players).length });
+    }
+    startPoll(code);
+    deps?.goTo?.("crocodile_room");
+  } catch (e) {
+    crocodileState.error = e.message || "Ошибка входа";
+  } finally {
+    crocodileState.loading = false;
+    deps?.render?.();
+  }
+}
+
+export async function leaveCrocodileRoom() {
+  stopCrocodilePoll();
+  const room = crocodileState.room;
+  const myId = crocodileState.myId;
+  crocodileState.room = null;
+  crocodileState.myId = "";
+  if (room && myId) {
+    try {
+      const players = { ...(room.players || {}) };
+      delete players[myId];
+      const rem = Object.keys(players);
+      if (rem.length === 0) {
+        await fbReq("DELETE", `/rooms/crocodile_${room.code}.json`);
+        if (room.isPublic) unregisterPublicRoom("crocodile", room.code);
+      } else {
+        let hostId = room.hostId;
+        if (hostId === myId) {
+          hostId = rem[0];
+          players[hostId] = { ...players[hostId], isHost: true };
+        }
+        const order = (room.order || []).filter((id) => id !== myId);
+        await fbReq("PUT", `/rooms/crocodile_${room.code}.json`, {
+          ...room,
+          hostId,
+          players,
+          order,
+          updatedAt: Date.now(),
+        });
+      }
+    } catch {}
+  }
+  deps?.goTo?.("crocodile_hub");
+}
+
+function nextTurnRoom(room, nextTurnIdx, playersOverride = null) {
+  const order = (room.order || Object.keys(room.players || {})).filter((id) => room.players?.[id]);
+  if (!order.length) return room;
+  const idx = ((nextTurnIdx % order.length) + order.length) % order.length;
+  const activeId = order[idx];
+  const setterIdx = (idx - 1 + order.length) % order.length;
+  const setterId = order[setterIdx];
+  const players = playersOverride || room.players;
+  if (room.manualWords) {
+    return {
+      ...room,
+      players,
+      order,
+      round: (room.round || 0) + 1,
+      turnIdx: idx,
+      activePlayerId: activeId,
+      setterPlayerId: setterId,
+      currentWord: "",
+      timerStartedAt: 0,
+      phase: "PICK_WORD",
+    };
+  }
+  const word = drawWord(crocodileState.db, room.difficulty, room.usedWords || []);
+  return {
+    ...room,
+    players,
+    order,
+    round: (room.round || 0) + 1,
+    turnIdx: idx,
+    activePlayerId: activeId,
+    setterPlayerId: setterId,
+    currentWord: word,
+    usedWords: [...(room.usedWords || []), word].slice(-180),
+    timerStartedAt: 0,
+    phase: "READY",
+  };
+}
+
+// ---------- RENDER: HUB ----------
+export function renderCrocodileHub(app) {
+  const codeVal = esc(crocodileState.joinCode);
+  app.innerHTML = `
+    <div class="screen">
+      <div class="top-bar">
+        <button class="back-btn" id="croc-back">←</button>
+        <div class="top-bar-title">🐊 ${tr("Крокодил", "Crocodile")}</div>
+        <div style="width:38px"></div>
+      </div>
+
+      <div class="lux-card" style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:44px;margin-bottom:6px;">🐊</div>
+        <div style="font-size:19px;font-weight:900;color:var(--gold);">${tr("Крокодил - только жесты!", "Crocodile - gestures only!")}</div>
+        <div style="font-size:13px;color:var(--text-sec);margin-top:6px;line-height:1.45;">
+          ${tr("Показывайте загаданное слово или фразу без слов и звуков. Таймер запускается в момент нажатия кнопки у показывающего!", "Act out the secret word or phrase using only gestures. The timer starts when the actor taps Start!")}
+        </div>
+      </div>
+
+      ${crocodileState.error ? `<div class="error-banner" style="margin-bottom:12px;">${esc(crocodileState.error)}</div>` : ""}
+
+      <div class="lux-card" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+        <button class="btn-gold" id="croc-offline-btn">📱 ${tr("На одном устройстве", "Pass & Play (1 device)")}</button>
+        <button class="btn-outline" id="croc-create-btn" style="border-color:rgba(74,222,128,0.65);color:#4ade80;">
+          ➕ ${tr("Создать онлайн-комнату", "Create Online Room")}
+        </button>
+        <button class="btn-outline" id="croc-public-btn">
+          🌐 ${tr("Публичные комнаты", "Public Rooms")}
+        </button>
+      </div>
+
+      <div class="join-code-fieldset">
+        <span class="join-code-legend">${tr("Вход по коду", "Join by Code")}</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="lux-input" id="croc-code-input" maxlength="6" placeholder="ABCDEF" value="${codeVal}" style="text-transform:uppercase;letter-spacing:3px;font-weight:800;text-align:center;flex:1;" />
+          <button class="btn-outline" id="croc-paste-btn" title="Вставить" style="width:46px;height:46px;padding:0;font-size:18px;">📋</button>
+          <button class="btn-gold" id="croc-join-btn" style="width:auto;padding:0 18px;height:46px;">${tr("Войти", "Join")}</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  app.querySelector("#croc-back").onclick = () => deps?.goTo?.("games_menu");
+  app.querySelector("#croc-offline-btn").onclick = async () => {
+    try { await loadCrocodileDb(); } catch {}
+    crocodileState.offlinePhase = "setup";
+    ensureTickTimer();
+    deps?.goTo?.("crocodile_offline");
+  };
+  app.querySelector("#croc-create-btn").onclick = () => {
+    openRoomPrivacyChoiceModal((isPub) => createRoom(isPub));
+  };
+  app.querySelector("#croc-public-btn").onclick = () => {
+    openPublicRoomsModal("crocodile", (code) => joinCrocodileByCode(code));
+  };
+  const codeInp = app.querySelector("#croc-code-input");
+  codeInp.oninput = (e) => { crocodileState.joinCode = e.target.value.toUpperCase(); };
+  app.querySelector("#croc-paste-btn").onclick = async () => {
+    try {
+      const txt = (await navigator.clipboard.readText()).trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      if (txt) {
+        crocodileState.joinCode = txt;
+        codeInp.value = txt;
+      }
+    } catch {}
+  };
+  app.querySelector("#croc-join-btn").onclick = () => joinCrocodileByCode(codeInp.value);
+}
+
+// ---------- RENDER: OFFLINE PASS & PLAY ----------
+export function renderCrocodileOffline(app) {
+  ensureTickTimer();
+  const st = crocodileState;
+  const phase = st.offlinePhase;
+
+  if (phase === "setup") {
+    const diffOpts = [
+      { id: "all", label: "Все (200)" },
+      { id: "easy", label: "🟢 Лёгкие" },
+      { id: "medium", label: "🟡 Средние" },
+      { id: "hard", label: "🔴 Сложные" },
+    ];
+    app.innerHTML = `
+      <div class="screen">
+        <div class="top-bar">
+          <button class="back-btn" id="co-back">←</button>
+          <div class="top-bar-title">🐊 ${tr("Крокодил - 1 устройство", "Crocodile - Pass & Play")}</div>
+          <div style="width:38px"></div>
+        </div>
+
+        <div class="lux-card" style="margin-bottom:12px;">
+          <div class="section-label">${tr("Игроки", "Players")} (${st.offlinePlayers.length})</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+            ${st.offlinePlayers
+              .map(
+                (p, i) => `
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input class="lux-input co-pname" data-idx="${i}" value="${esc(p.name)}" style="flex:1;" />
+                ${st.offlinePlayers.length > 2 ? `<button class="btn-outline crimson co-del" data-idx="${i}" style="width:42px;height:42px;padding:0;">✕</button>` : ""}
+              </div>`
+              )
+              .join("")}
+          </div>
+          <button class="btn-outline" id="co-add-p" style="height:40px;">➕ ${tr("Добавить игрока", "Add player")}</button>
+        </div>
+
+        <div class="lux-card" style="margin-bottom:12px;">
+          <div class="section-label">${tr("Источник слов", "Word source")}</div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button class="chip ${!st.offlineManual ? "active" : ""}" id="co-src-db" style="flex:1;padding:10px;">📚 Готовая база</button>
+            <button class="chip ${st.offlineManual ? "active" : ""}" id="co-src-man" style="flex:1;padding:10px;">✍️ Свои слова</button>
+          </div>
+          ${
+            !st.offlineManual
+              ? `
+            <div class="section-label" style="margin-top:8px;">${tr("Сложность", "Difficulty")}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${diffOpts
+                .map(
+                  (d) => `<button class="chip ${st.offlineDifficulty === d.id ? "active" : ""} co-diff" data-diff="${d.id}">${d.label}</button>`
+                )
+                .join("")}
+            </div>`
+              : `<div style="font-size:12.5px;color:var(--text-sec);">Перед каждым ходом другой игрок будет вводить слово или фразу для показывающего.</div>`
+          }
+        </div>
+
+        <div class="lux-card" style="margin-bottom:14px;">
+          <div class="section-label">${tr("Таймер (сек.)", "Timer (sec)")}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            ${[45, 60, 90]
+              .map(
+                (sec) => `<button class="chip ${st.offlineTimerSec === sec ? "active" : ""} co-tsec" data-sec="${sec}">${sec} сек</button>`
+              )
+              .join("")}
+            <input class="lux-input" id="co-custom-sec" type="number" min="15" max="300" value="${st.offlineTimerSec}" style="width:90px;text-align:center;height:38px;" />
+          </div>
+        </div>
+
+        <button class="btn-gold" id="co-start">🎬 ${tr("Начать игру", "Start Game")}</button>
+      </div>
+    `;
+
+    app.querySelector("#co-back").onclick = () => deps?.goTo?.("crocodile_hub");
+    app.querySelectorAll(".co-pname").forEach((inp) => {
+      inp.oninput = (e) => { st.offlinePlayers[Number(inp.dataset.idx)].name = e.target.value; };
+    });
+    app.querySelectorAll(".co-del").forEach((btn) => {
+      btn.onclick = () => {
+        st.offlinePlayers.splice(Number(btn.dataset.idx), 1);
+        deps?.render?.();
+      };
+    });
+    app.querySelector("#co-add-p").onclick = () => {
+      st.offlinePlayers.push({ name: `Игрок ${st.offlinePlayers.length + 1}`, score: 0 });
+      deps?.render?.();
+    };
+    app.querySelector("#co-src-db").onclick = () => { st.offlineManual = false; deps?.render?.(); };
+    app.querySelector("#co-src-man").onclick = () => { st.offlineManual = true; deps?.render?.(); };
+    app.querySelectorAll(".co-diff").forEach((btn) => {
+      btn.onclick = () => { st.offlineDifficulty = btn.dataset.diff; deps?.render?.(); };
+    });
+    app.querySelectorAll(".co-tsec").forEach((btn) => {
+      btn.onclick = () => { st.offlineTimerSec = Number(btn.dataset.sec); deps?.render?.(); };
+    });
+    app.querySelector("#co-custom-sec").onchange = (e) => {
+      const v = Math.max(15, Math.min(300, Number(e.target.value) || 60));
+      st.offlineTimerSec = v;
+      deps?.render?.();
+    };
+    app.querySelector("#co-start").onclick = async () => {
+      await loadCrocodileDb();
+      st.offlinePlayers.forEach((p, idx) => {
+        p.name = (p.name || "").trim() || `Игрок ${idx + 1}`;
+        p.score = 0;
+      });
+      st.offlineTurnIdx = 0;
+      st.offlineUsedWords = [];
+      deps?.playSfx?.("start");
+      if (st.offlineManual) {
+        st.offlineWord = "";
+        st.offlinePhase = "pick";
+      } else {
+        st.offlineWord = drawWord(st.db, st.offlineDifficulty, st.offlineUsedWords);
+        st.offlineUsedWords.push(st.offlineWord);
+        st.offlineWordHidden = true;
+        st.offlinePhase = "ready";
+      }
+      deps?.render?.();
+    };
+    return;
+  }
+
+  const activePlayer = st.offlinePlayers[st.offlineTurnIdx % st.offlinePlayers.length];
+  const setterPlayer = st.offlinePlayers[(st.offlineTurnIdx - 1 + st.offlinePlayers.length) % st.offlinePlayers.length];
+
+  if (phase === "pick") {
+    app.innerHTML = `
+      <div class="screen">
+        <div class="top-bar">
+          <button class="back-btn" id="co-exit">←</button>
+          <div class="top-bar-title">🐊 Загадайте слово</div>
+          <div style="width:38px"></div>
+        </div>
+        <div class="lux-card" style="text-align:center;">
+          <div style="font-size:13px;color:var(--text-sec);">Загадывает: <b style="color:var(--gold);">${esc(setterPlayer.name)}</b></div>
+          <div style="font-size:16px;font-weight:800;margin:8px 0 12px;">Слово или фраза для: <span style="color:#4ade80;">${esc(activePlayer.name)}</span></div>
+          <input class="lux-input" id="co-man-word" placeholder="Введите слово или фразу..." autocomplete="off" style="margin-bottom:12px;text-align:center;font-size:16px;" />
+          <button class="btn-gold" id="co-man-ok">✅ Готово - передать ${esc(activePlayer.name)}</button>
+        </div>
+      </div>
+    `;
+    app.querySelector("#co-exit").onclick = () => { st.offlinePhase = "setup"; deps?.render?.(); };
+    app.querySelector("#co-man-ok").onclick = () => {
+      const w = app.querySelector("#co-man-word").value.trim();
+      if (!w) { showTopToast("Введите слово или фразу!", "error"); return; }
+      st.offlineWord = w;
+      st.offlineWordHidden = true;
+      st.offlinePhase = "ready";
+      deps?.render?.();
+    };
+    return;
+  }
+
+  if (phase === "ready") {
+    app.innerHTML = `
+      <div class="screen">
+        <div class="top-bar">
+          <button class="back-btn" id="co-exit">←</button>
+          <div class="top-bar-title">🐊 Ход: ${esc(activePlayer.name)}</div>
+          <div style="width:38px"></div>
+        </div>
+        <div class="lux-card" style="text-align:center;">
+          <div style="font-size:13px;color:var(--text-sec);margin-bottom:8px;">Передайте экран игроку <b style="color:var(--gold);">${esc(activePlayer.name)}</b></div>
+          <div style="padding:22px 14px;border-radius:14px;background:rgba(212,175,55,0.08);border:1.5px dashed var(--gold-border);margin-bottom:14px;">
+            ${
+              st.offlineWordHidden
+                ? `<div style="font-size:15px;color:var(--text-sec);margin-bottom:10px;">Нажмите, чтобы увидеть ваше слово</div>
+                   <button class="btn-outline" id="co-reveal">👀 Показать слово</button>`
+                : `<div style="font-size:26px;font-weight:900;color:var(--gold);margin-bottom:8px;">${esc(st.offlineWord)}</div>
+                   <div style="font-size:12px;color:var(--text-sec);">Только жесты! Без слов и звуков.</div>
+                   ${!st.offlineManual ? `<button class="chip" id="co-reroll" style="margin-top:10px;">🔄 Другое слово</button>` : ""}`
+            }
+          </div>
+          <button class="btn-gold" id="co-go" ${st.offlineWordHidden ? "disabled style='opacity:0.45'" : ""}>▶ Начать показ (${st.offlineTimerSec} сек)</button>
+        </div>
+      </div>
+    `;
+    app.querySelector("#co-exit").onclick = () => { st.offlinePhase = "setup"; deps?.render?.(); };
+    const revBtn = app.querySelector("#co-reveal");
+    if (revBtn) revBtn.onclick = () => { st.offlineWordHidden = false; deps?.render?.(); };
+    const rrBtn = app.querySelector("#co-reroll");
+    if (rrBtn) rrBtn.onclick = () => {
+      st.offlineWord = drawWord(st.db, st.offlineDifficulty, st.offlineUsedWords);
+      st.offlineUsedWords.push(st.offlineWord);
+      deps?.render?.();
+    };
+    app.querySelector("#co-go").onclick = () => {
+      if (st.offlineWordHidden) return;
+      st.offlineTimerStartedAt = Date.now();
+      st.offlinePhase = "acting";
+      deps?.render?.();
+    };
+    return;
+  }
+
+  if (phase === "acting") {
+    const endAt = st.offlineTimerStartedAt + st.offlineTimerSec * 1000;
+    const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    const m = Math.floor(left / 60);
+    const s = left % 60;
+    app.innerHTML = `
+      <div class="screen">
+        <div class="top-bar">
+          <button class="back-btn" id="co-exit">←</button>
+          <div class="top-bar-title">🐊 Показывает: ${esc(activePlayer.name)}</div>
+          <div style="width:38px"></div>
+        </div>
+        <div class="lux-card" style="text-align:center;">
+          <div id="croc-timer-val" data-end-at="${endAt}" style="font-size:48px;font-weight:900;color:var(--gold);letter-spacing:2px;margin:6px 0;">${m}:${String(s).padStart(2, "0")}</div>
+          <div id="croc-timeup-badge" style="display:${left === 0 ? "block" : "none"};color:#ff6b6b;font-weight:800;margin-bottom:8px;">⏰ Время вышло!</div>
+          <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--gold-border);margin:10px 0 16px;">
+            ${st.offlineWordHidden ? `<div style="color:var(--text-muted);">Слово скрыто</div>` : `<div style="font-size:22px;font-weight:900;color:var(--text);">${esc(st.offlineWord)}</div>`}
+            <button class="chip" id="co-toggle-vis" style="margin-top:8px;font-size:12px;">${st.offlineWordHidden ? "👁 Показать" : "🙈 Скрыть"}</button>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn-save-green" id="co-win" style="flex:1;height:52px;font-size:15px;">✅ Угадали (+1)</button>
+            <button class="btn-outline crimson" id="co-fail" style="flex:1;height:52px;font-size:15px;">❌ Не угадали</button>
+          </div>
+        </div>
+      </div>
+    `;
+    app.querySelector("#co-exit").onclick = () => { st.offlinePhase = "setup"; deps?.render?.(); };
+    app.querySelector("#co-toggle-vis").onclick = () => { st.offlineWordHidden = !st.offlineWordHidden; deps?.render?.(); };
+    app.querySelector("#co-win").onclick = () => {
+      activePlayer.score += 1;
+      st.offlineLastGuessed = true;
+      st.offlinePhase = "round_end";
+      deps?.playSfx?.("win");
+      deps?.render?.();
+    };
+    app.querySelector("#co-fail").onclick = () => {
+      st.offlineLastGuessed = false;
+      st.offlinePhase = "round_end";
+      deps?.render?.();
+    };
+    return;
+  }
+
+  if (phase === "round_end" || phase === "finished") {
+    const sorted = [...st.offlinePlayers].sort((a, b) => b.score - a.score);
+    app.innerHTML = `
+      <div class="screen">
+        <div class="top-bar">
+          <button class="back-btn" id="co-exit">←</button>
+          <div class="top-bar-title">🐊 ${phase === "finished" ? "Итоги игры" : "Раунд завершён"}</div>
+          <div style="width:38px"></div>
+        </div>
+        ${
+          phase === "round_end"
+            ? `<div class="lux-card" style="text-align:center;margin-bottom:12px;">
+                <div style="font-size:14px;color:${st.offlineLastGuessed ? "#4ade80" : "#ff8a80"};font-weight:800;">${st.offlineLastGuessed ? "✅ Слово угадано!" : "❌ Слово не угадано"}</div>
+                <div style="font-size:24px;font-weight:900;color:var(--gold);margin-top:6px;">${esc(st.offlineWord)}</div>
+              </div>`
+            : `<div class="lux-card" style="text-align:center;margin-bottom:12px;">
+                <div style="font-size:36px;">🏆</div>
+                <div style="font-size:20px;font-weight:900;color:var(--gold);">Победитель: ${esc(sorted[0]?.name || "")}</div>
+              </div>`
+        }
+        <div class="lux-card" style="margin-bottom:14px;">
+          <div class="section-label">Счёт</div>
+          ${sorted
+            .map(
+              (p, i) => `
+            <div class="row-between" style="padding:8px 4px;border-bottom:1px solid rgba(255,255,255,0.06);">
+              <span style="font-weight:800;">${i === 0 ? "👑 " : `${i + 1}. `}${esc(p.name)}</span>
+              <span style="font-weight:900;color:var(--gold);">${p.score} очк.</span>
+            </div>`
+            )
+            .join("")}
+        </div>
+        ${
+          phase === "round_end"
+            ? `<div style="display:flex;flex-direction:column;gap:8px;">
+                <button class="btn-gold" id="co-next">➡️ Следующий игрок</button>
+                <button class="btn-outline" id="co-finish">🏁 Завершить игру</button>
+              </div>`
+            : `<button class="btn-gold" id="co-again">🔄 Новая игра</button>`
+        }
+      </div>
+    `;
+    app.querySelector("#co-exit").onclick = () => { st.offlinePhase = "setup"; deps?.render?.(); };
+    const nextBtn = app.querySelector("#co-next");
+    if (nextBtn) nextBtn.onclick = () => {
+      st.offlineTurnIdx += 1;
+      if (st.offlineManual) {
+        st.offlineWord = "";
+        st.offlinePhase = "pick";
+      } else {
+        st.offlineWord = drawWord(st.db, st.offlineDifficulty, st.offlineUsedWords);
+        st.offlineUsedWords.push(st.offlineWord);
+        st.offlineWordHidden = true;
+        st.offlinePhase = "ready";
+      }
+      deps?.render?.();
+    };
+    const finBtn = app.querySelector("#co-finish");
+    if (finBtn) finBtn.onclick = () => {
+      st.offlinePhase = "finished";
+      grantXpAndAchievements({ xp: 25, reason: "Крокодил (1 устройство)", counters: { total_games: 1 } });
+      deps?.render?.();
+    };
+    const agBtn = app.querySelector("#co-again");
+    if (agBtn) agBtn.onclick = () => { st.offlinePhase = "setup"; deps?.render?.(); };
+  }
+}
+
+// ---------- RENDER: ONLINE ROOM ----------
+export function renderCrocodileRoom(app) {
+  const room = crocodileState.room;
+  if (!room) {
+    deps?.goTo?.("crocodile_hub");
+    return;
+  }
+  ensureTickTimer();
+  const myId = crocodileState.myId;
+  const isHost = room.hostId === myId;
+  const players = Object.values(room.players || {});
+  const order = (room.order || Object.keys(room.players || {})).filter((id) => room.players?.[id]);
+  const activePlayer = room.players?.[room.activePlayerId];
+  const setterPlayer = room.players?.[room.setterPlayerId];
+
+  if (room.phase === "LOBBY") {
+    const minOk = players.length >= 2;
+    const diffOpts = [
+      { id: "all", label: "Все" },
+      { id: "easy", label: "🟢 Лёгкие" },
+      { id: "medium", label: "🟡 Средние" },
+      { id: "hard", label: "🔴 Сложные" },
+    ];
+    app.innerHTML = `
+      <div class="screen">
+        <div class="top-bar">
+          <button class="back-btn" id="cr-leave">←</button>
+          <div class="top-bar-title">🐊 Крокодил - Лобби</div>
+          <div style="width:38px"></div>
+        </div>
+
+        <div class="lux-card" style="text-align:center;margin-bottom:12px;">
+          <div style="font-size:12px;color:var(--text-sec);">${room.isPublic ? "🌐 Публичная комната" : "🔒 Закрытая комната"}</div>
+          <div style="font-size:30px;font-weight:900;letter-spacing:5px;color:var(--gold);margin:4px 0;">${esc(room.code)}</div>
+          <button class="chip" id="cr-copy">${crocodileState.copiedCode ? "✅ Скопировано!" : "📋 Скопировать код"}</button>
+        </div>
+
+        <div class="lux-card" style="margin-bottom:12px;">
+          <div class="row-between" style="margin-bottom:8px;">
+            <span class="section-label" style="margin:0;">Игроки</span>
+            <span style="font-weight:900;color:${minOk ? "#4ade80" : "var(--gold)"};">${players.length}/2</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${order
+              .map((pid) => {
+                const p = room.players[pid];
+                return `
+                  <div class="row-between" style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <img src="${avatarImgSrc(p.avatarType, p.avatarValue)}" class="avatar-mini ${frameClassFor(p.selectedFrame)}" style="width:34px;height:34px;" />
+                      <span style="font-weight:800;">${esc(p.name)}${p.id === myId ? " (Вы)" : ""}</span>
+                    </div>
+                    ${p.isHost ? `<span class="chip active" style="font-size:11px;padding:3px 8px;">👑 Хост</span>` : ""}
+                  </div>`;
+              })
+              .join("")}
+          </div>
+        </div>
+
+        <div class="lux-card" style="margin-bottom:14px;${!isHost ? "opacity:0.72;" : ""}">
+          <div class="row-between" style="margin-bottom:8px;">
+            <span class="section-label" style="margin:0;">Настройки комнаты</span>
+            ${!isHost ? `<span style="font-size:11px;color:var(--text-muted);">🔒 Только хост</span>` : ""}
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button class="chip ${!room.manualWords ? "active" : ""}" id="cr-src-db" ${!isHost ? "disabled" : ""} style="flex:1;">📚 База слов</button>
+            <button class="chip ${room.manualWords ? "active" : ""}" id="cr-src-man" ${!isHost ? "disabled" : ""} style="flex:1;">✍️ Свои слова</button>
+          </div>
+          ${
+            !room.manualWords
+              ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                  ${diffOpts
+                    .map(
+                      (d) => `<button class="chip ${room.difficulty === d.id ? "active" : ""} cr-diff" data-diff="${d.id}" ${!isHost ? "disabled" : ""}>${d.label}</button>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
+          <div style="font-size:12px;color:var(--text-sec);margin-bottom:6px;">Таймер (сек.):</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            ${[45, 60, 90]
+              .map(
+                (sec) => `<button class="chip ${room.timerSec === sec ? "active" : ""} cr-tsec" data-sec="${sec}" ${!isHost ? "disabled" : ""}>${sec} сек</button>`
+              )
+              .join("")}
+            <input class="lux-input" id="cr-custom-sec" type="number" min="15" max="300" value="${room.timerSec || 60}" ${!isHost ? "disabled" : ""} style="width:86px;height:36px;text-align:center;" />
+          </div>
+        </div>
+
+        ${
+          isHost
+            ? `<button class="btn-gold" id="cr-start" ${!minOk ? "disabled style='opacity:0.45'" : ""}>🎬 Начать игру</button>`
+            : `<div style="text-align:center;color:var(--text-sec);font-weight:700;padding:12px;">⏳ Ожидание запуска от хоста...</div>`
+        }
+      </div>
+    `;
+
+    app.querySelector("#cr-leave").onclick = () => {
+      if (confirm("Выйти из лобби Крокодила?")) leaveCrocodileRoom();
+    };
+    app.querySelector("#cr-copy").onclick = async () => {
+      try { await navigator.clipboard.writeText(room.code); } catch {}
+      crocodileState.copiedCode = true;
+      deps?.render?.();
+      setTimeout(() => { crocodileState.copiedCode = false; deps?.render?.(); }, 1800);
+    };
+    if (isHost) {
+      app.querySelector("#cr-src-db").onclick = () => putRoom({ ...room, manualWords: false });
+      app.querySelector("#cr-src-man").onclick = () => putRoom({ ...room, manualWords: true });
+      app.querySelectorAll(".cr-diff").forEach((b) => {
+        b.onclick = () => putRoom({ ...room, difficulty: b.dataset.diff });
+      });
+      app.querySelectorAll(".cr-tsec").forEach((b) => {
+        b.onclick = () => putRoom({ ...room, timerSec: Number(b.dataset.sec) });
+      });
+      app.querySelector("#cr-custom-sec").onchange = (e) => {
+        const v = Math.max(15, Math.min(300, Number(e.target.value) || 60));
+        putRoom({ ...room, timerSec: v });
+      };
+      app.querySelector("#cr-start").onclick = async () => {
+        if (!minOk) return;
+        await loadCrocodileDb();
+        if (room.isPublic) unregisterPublicRoom("crocodile", room.code);
+        deps?.playSfx?.("start");
+        const next = nextTurnRoom({ ...room, round: 0, usedWords: [] }, 0);
+        await putRoom(next);
+      };
+    }
+    return;
+  }
+
+  if (room.phase === "PICK_WORD") {
+    const isSetter = room.setterPlayerId === myId;
+    app.innerHTML = `
+      <div class="screen">
+        <div class="top-bar">
+          <button class="back-btn" id="cr-leave">←</button>
+          <div class="top-bar-title">🐊 Раунд ${room.round || 1}</div>
+          <div style="width:38px"></div>
+        </div>
+        <div class="lux-card" style="text-align:center;">
+          ${
+            isSetter
+              ? `<div style="font-size:16px;font-weight:900;color:var(--gold);margin-bottom:6px;">✍️ Загадайте слово для ${esc(activePlayer?.name || "")}</div>
+                 <div style="font-size:12.5px;color:var(--text-sec);margin-bottom:12px;">Только вы и показывающий увидите это слово!</div>
+                 <input class="lux-input" id="cr-word-inp" placeholder="Слово или фраза..." style="margin-bottom:12px;text-align:center;" />
+                 <button class="btn-gold" id="cr-word-send">✅ Отправить слово</button>`
+              : `<div style="font-size:36px;margin-bottom:8px;">✍️</div>
+                 <div style="font-size:16px;font-weight:800;">${esc(setterPlayer?.name || "Игрок")} придумывает слово для <span style="color:var(--gold);">${esc(activePlayer?.name || "")}</span>...</div>`
+          }
+        </div>
+      </div>
+    `;
+    app.querySelector("#cr-leave").onclick = () => { if (confirm("Выйти из игры?")) leaveCrocodileRoom(); };
+    if (isSetter) {
+      app.querySelector("#cr-word-send").onclick = () => {
+        const w = app.querySelector("#cr-word-inp").value.trim();
+        if (!w) { showTopToast("Введите слово!", "error"); return; }
+        putRoom({ ...room, currentWord: w, phase: "READY", timerStartedAt: 0 });
+      };
+    }
+    return;
+  }
+
+  if (room.phase === "READY") {
+    const isActor = room.activePlayerId === myId;
+    app.innerHTML = `
+      <div class="screen">
+        <div class="top-bar">
+          <button class="back-btn" id="cr-leave">←</button>
+          <div class="top-bar-title">🐊 Раунд ${room.round || 1}</div>
+          <div style="width:38px"></div>
+        </div>
+        <div class="lux-card" style="text-align:center;">
+          ${
+            isActor
+              ? `<div style="font-size:13px;color:var(--text-sec);margin-bottom:6px;">Ваша очередь показывать жестами!</div>
+                 <div style="padding:20px;border-radius:14px;background:rgba(212,175,55,0.1);border:1.5px solid var(--gold-border);margin-bottom:14px;">
+                   <div style="font-size:26px;font-weight:900;color:var(--gold);">${esc(room.currentWord)}</div>
+                   <div style="font-size:12px;color:var(--text-sec);margin-top:6px;">Без слов и звуков!</div>
+                 </div>
+                 ${!room.manualWords ? `<button class="chip" id="cr-reroll" style="margin-bottom:12px;">🔄 Другое слово</button>` : ""}
+                 <button class="btn-gold" id="cr-start-timer">▶ Начать показ (${room.timerSec || 60} сек)</button>`
+              : `<div style="font-size:40px;margin-bottom:8px;">🐊</div>
+                 <div style="font-size:17px;font-weight:900;color:var(--gold);">Показывает: ${esc(activePlayer?.name || "")}</div>
+                 <div style="font-size:13px;color:var(--text-sec);margin-top:6px;">Ждём, пока игрок нажмёт «Начать показ» на своём телефоне...</div>`
+          }
+        </div>
+      </div>
+    `;
+    app.querySelector("#cr-leave").onclick = () => { if (confirm("Выйти из игры?")) leaveCrocodileRoom(); };
+    if (isActor) {
+      const rr = app.querySelector("#cr-reroll");
+      if (rr) rr.onclick = async () => {
+        await loadCrocodileDb();
+        const w = drawWord(crocodileState.db, room.difficulty, room.usedWords || []);
+        putRoom({ ...room, currentWord: w, usedWords: [...(room.usedWords || []), w].slice(-180) });
+      };
+      app.querySelector("#cr-start-timer").onclick = () => {
+        putRoom({ ...room, phase: "ACTING", timerStartedAt: Date.now() });
+      };
+    }
+    return;
+  }
+
+  if (room.phase === "ACTING") {
+    const isActor = room.activePlayerId === myId;
+    const endAt = (room.timerStartedAt || Date.now()) + (room.timerSec || 60) * 1000;
+    const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    const m = Math.floor(left / 60);
+    const s = left % 60;
+    app.innerHTML = `
+      <div class="screen">
+        <div class="top-bar">
+          <button class="back-btn" id="cr-leave">←</button>
+          <div class="top-bar-title">🐊 Показывает: ${esc(activePlayer?.name || "")}</div>
+          <div style="width:38px"></div>
+        </div>
+        <div class="lux-card" style="text-align:center;">
+          <div id="croc-timer-val" data-end-at="${endAt}" style="font-size:50px;font-weight:900;color:var(--gold);letter-spacing:2px;margin:6px 0;">${m}:${String(s).padStart(2, "0")}</div>
+          <div id="croc-timeup-badge" style="display:${left === 0 ? "block" : "none"};color:#ff6b6b;font-weight:800;margin-bottom:8px;">⏰ Время вышло!</div>
+          ${
+            isActor
+              ? `<div style="padding:16px;border-radius:14px;background:rgba(212,175,55,0.08);border:1px solid var(--gold-border);margin:10px 0 16px;">
+                   <div style="font-size:24px;font-weight:900;color:var(--text);">${esc(room.currentWord)}</div>
+                 </div>
+                 <div style="display:flex;gap:10px;">
+                   <button class="btn-save-green" id="cr-win" style="flex:1;height:52px;">✅ Угадали (+1)</button>
+                   <button class="btn-outline crimson" id="cr-fail" style="flex:1;height:52px;">❌ Не угадали</button>
+                 </div>`
+              : `<div style="font-size:16px;font-weight:800;margin-top:8px;">🤫 ${esc(activePlayer?.name || "")} показывает жестами!</div>
+                 <div style="font-size:13px;color:var(--text-sec);margin-top:4px;">Угадывайте слово вслух!</div>`
+          }
+        </div>
+      </div>
+    `;
+    app.querySelector("#cr-leave").onclick = () => { if (confirm("Выйти из игры?")) leaveCrocodileRoom(); };
+    if (isActor) {
+      app.querySelector("#cr-win").onclick = () => {
+        const nextPlayers = { ...(room.players || {}) };
+        if (nextPlayers[myId]) {
+          nextPlayers[myId] = { ...nextPlayers[myId], score: Number(nextPlayers[myId].score || 0) + 1 };
+        }
+        deps?.playSfx?.("win");
+        putRoom({ ...room, players: nextPlayers, lastGuessed: true, phase: "ROUND_END" });
+      };
+      app.querySelector("#cr-fail").onclick = () => {
+        putRoom({ ...room, lastGuessed: false, phase: "ROUND_END" });
+      };
+    }
+    return;
+  }
+
+  // ROUND_END or FINISHED
+  const sorted = [...players].sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+  const isFinished = room.phase === "FINISHED";
+  app.innerHTML = `
+    <div class="screen">
+      <div class="top-bar">
+        <button class="back-btn" id="cr-leave">←</button>
+        <div class="top-bar-title">🐊 ${isFinished ? "Итоги игры" : "Раунд завершён"}</div>
+        <div style="width:38px"></div>
+      </div>
+      <div class="lux-card" style="text-align:center;margin-bottom:12px;">
+        ${
+          isFinished
+            ? `<div style="font-size:40px;">🏆</div>
+               <div style="font-size:20px;font-weight:900;color:var(--gold);">Победитель: ${esc(sorted[0]?.name || "")}</div>`
+            : `<div style="font-size:14px;font-weight:800;color:${room.lastGuessed ? "#4ade80" : "#ff8a80"};">${room.lastGuessed ? "✅ Угадали!" : "❌ Не угадали"}</div>
+               <div style="font-size:24px;font-weight:900;color:var(--gold);margin-top:6px;">${esc(room.currentWord)}</div>`
+        }
+      </div>
+      <div class="lux-card" style="margin-bottom:14px;">
+        <div class="section-label">Таблица очков</div>
+        ${sorted
+          .map(
+            (p, i) => `
+          <div class="row-between" style="padding:8px 4px;border-bottom:1px solid rgba(255,255,255,0.06);">
+            <span style="font-weight:800;">${i === 0 ? "👑 " : `${i + 1}. `}${esc(p.name)}</span>
+            <span style="font-weight:900;color:var(--gold);">${p.score || 0} очк.</span>
+          </div>`
+          )
+          .join("")}
+      </div>
+      ${
+        !isFinished
+          ? (isHost || room.activePlayerId === myId
+              ? `<div style="display:flex;flex-direction:column;gap:8px;">
+                   <button class="btn-gold" id="cr-next">➡️ Следующий раунд</button>
+                   ${isHost ? `<button class="btn-outline" id="cr-finish">🏁 Завершить игру</button>` : ""}
+                 </div>`
+              : `<div style="text-align:center;color:var(--text-sec);">⏳ Ожидание следующего раунда...</div>`)
+          : (isHost ? `<button class="btn-gold" id="cr-lobby">🔄 Вернуться в лобби</button>` : `<div style="text-align:center;color:var(--text-sec);">Ожидание хоста...</div>`)
+      }
+    </div>
+  `;
+  app.querySelector("#cr-leave").onclick = () => leaveCrocodileRoom();
+  const nextBtn = app.querySelector("#cr-next");
+  if (nextBtn) nextBtn.onclick = async () => {
+    await loadCrocodileDb();
+    await putRoom(nextTurnRoom(room, (room.turnIdx || 0) + 1));
+  };
+  const finBtn = app.querySelector("#cr-finish");
+  if (finBtn) finBtn.onclick = () => putRoom({ ...room, phase: "FINISHED" });
+  const lobBtn = app.querySelector("#cr-lobby");
+  if (lobBtn) lobBtn.onclick = () => {
+    const resetPlayers = {};
+    for (const [k, v] of Object.entries(room.players || {})) {
+      resetPlayers[k] = { ...v, score: 0 };
+    }
+    putRoom({ ...room, players: resetPlayers, phase: "LOBBY", round: 0, currentWord: "", timerStartedAt: 0 });
+  };
+}

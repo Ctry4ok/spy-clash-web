@@ -1,0 +1,5050 @@
+{
+  "decks": {
+    "3": [
+      {
+        "id": "act_3_01",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Футбол",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Балалайка",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Фильтр",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Яблоко",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Холодильник",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Прыжок",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_3_02",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Домик",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Будильник",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Бег",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Солнце",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Подушка",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Плавание",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_03",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Машина",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Одеяло",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Танец",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Кот",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Зеркало",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Сон",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_04",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Собака",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Расчёска",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Зевота",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Рыба",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Мыло",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Чихание",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_3_05",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Цветок",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Полотенце",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Кашель",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Дерево",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Зубная паста",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Смех",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_06",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Зонтик",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Школа",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Плач",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Очки",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Университет",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Испуг",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_07",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Часы",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Больница",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Удивление",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Ключ",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Аптека",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Злость",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_08",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Звезда",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Магазин",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Усталость",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Луна",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Ресторан",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Голод",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_09",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Облако",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Кинотеатр",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Жажда",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Мороженое",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Парк",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Холод",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_3_10",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Торт",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Пляж",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Жара",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Пицца",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Зоопарк",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Боль",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_11",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Самолёт",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Повар",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Рыбалка",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Корабль",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Врач",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Охота",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_3_12",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Поезд",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Учитель",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Бокс",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Ракета",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Полицейский",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Борьба",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_3_13",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Гитара",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Пожарный",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Теннис",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Барабан",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Водитель",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Баскетбол",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_14",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Книга",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Пилот",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Волейбол",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Карандаш",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Моряк",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Хоккей",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_15",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Ножницы",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Строитель",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Лыжи",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Лампочка",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Фермер",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Коньки",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_16",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Снеговик",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Лето",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Дирижёр",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Ёлка",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Зима",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Фокусник",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_17",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Подарок",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Весна",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Клоун",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Корона",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Осень",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Актёр",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_18",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Сердце",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Утро",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Певец",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Молния",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Вечер",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Танцор",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_19",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Радуга",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Ночь",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Фотограф",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Гора",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Праздник",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Художник",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_20",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Мост",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Каникулы",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Парикмахер",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Лодка",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Отпуск",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Официант",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_21",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Защитный шлем",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Вилы",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Землетрясение",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Чайник",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Лопата",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Ветер",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_22",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Кружка",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Молоток",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Дождь",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Стул",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Пила",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Снегопад",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_23",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Стол",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Отвёртка",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Гроза",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Кровать",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Гвоздь",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Пожар",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_24",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Диван",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Верёвка",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Наводнение",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Телевизор",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Лестница",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Волна",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_25",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Телефон",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Ведро",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Пляж",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Рюкзак",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Метла",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Загар",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_26",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Кепка",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Суп",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Обезьяна",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Ботинок",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Каша",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Кенгуру",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_27",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Носок",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Салат",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Пингвин",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Перчатка",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Бутерброд",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Лягушка",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_3_28",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Шарф",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Шоколад",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Курица",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Бабочка",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Конфета",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Лошадь",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_3_29",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Пчела",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Печенье",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Кошка",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Паук",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Сок",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Собака",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_3_30",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Улитка",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Чай",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Медведь",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Черепаха",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Кофе",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Заяц",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_31",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Слон",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Билет",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Глажка",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Жираф",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Паспорт",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Стирка",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_32",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Пингвин",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Кошелёк",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Уборка",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Свинья",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Монета",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Готовка",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_33",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Корова",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Чемодан",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Мытьё посуды",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Утка",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Карта",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Чтение",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_34",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Сова",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Компас",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Письмо",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Змея",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Фонарик",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Рисование",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_35",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Краб",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Батарейка",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Вязание",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Медуза",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Зарядка",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Шитьё",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_36",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Арбуз",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Светофор",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Селфи",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Банан",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Перекрёсток",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Звонок",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_37",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Вишня",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Остановка",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Переписка",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Морковь",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Вокзал",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Вождение",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_38",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Гриб",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Аэропорт",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Парковка",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Кактус",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Стадион",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Заправка",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_3_39",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Пальма",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Бассейн",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Лифт",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Костёр",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Спортзал",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Эскалатор",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_3_40",
+        "points": 3,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Палатка",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Цирк",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Качели",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Якорь",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Театр",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Горка",
+            "openRound": false
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "id": "act_4_01",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Акваланг",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Алиби",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Жонглирование",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Песочные часы",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Компромисс",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Канатоходец",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_02",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Ветряная мельница",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Азарт",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Шпагоглотатель",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Маяк",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Интрига",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Чревовещатель",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_03",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Телескоп",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Сплетня",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Иллюзионист",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Микроскоп",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Комплимент",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Гипнотизёр",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_04",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Стетоскоп",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Тост",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Эквилибрист",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Камертон",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Анекдот",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Акробат",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_05",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Метроном",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Загадка",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Каскадёр",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Сейф",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Кроссворд",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Паркур",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_06",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Скейтборд",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Аукцион",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Дайвинг",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Самокат",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Лотерея",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Сёрфинг",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_07",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Квадрокоптер",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Ипотека",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Сноуборд",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Дирижабль",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Депозит",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Фехтование",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_08",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Подводная лодка",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Кэшбэк",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Стрельба из лука",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Ледокол",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Распродажа",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Бильярд",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_09",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Трамвай",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Гарантия",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Боулинг",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Троллейбус",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Страховка",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Гольф",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_10",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Фуникулёр",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Штраф",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Кёрлинг",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Катамаран",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Налог",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Гребля",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_11",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Вулкан",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Репетиция",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Стоматолог",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Водопад",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Премьера",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Хирург",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_12",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Айсберг",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Антракт",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Окулист",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Оазис",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Овация",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Массажист",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_13",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Каньон",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Автограф",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Татуировщик",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Пещера",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Кастинг",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Бармен",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_14",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Лабиринт",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Дублёр",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Бариста",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Пирамида",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Сценарий",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Сомелье",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_4_15",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Колизей",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Трейлер",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Диджей",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Эйфелева башня",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Спойлер",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Стендапер",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_16",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Скорпион",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Аллергия",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Пробка на дороге",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Хамелеон",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Иммунитет",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Очередь в банке",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_17",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Утконос",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Витамин",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Досмотр в аэропорту",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Фламинго",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Антибиотик",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Опоздание на самолёт",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_18",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Павлин",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Рецепт",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Застрять в лифте",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Пеликан",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Диагноз",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Сломался каблук",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_19",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Тукан",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Карантин",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Порвались штаны",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Носорог",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Прививка",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Укусила оса",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_20",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Бегемот",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Наркоз",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Наступить на лего",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Дикобраз",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Гипс",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Обжечься чаем",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_21",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Блендер",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Орбита",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Йога",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Тостер",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Спутник",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Медитация",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_22",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Кофеварка",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Астероид",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Лунатизм",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Мясорубка",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Комета",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Храп",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_4_23",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Соковыжималка",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Галактика",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Икота",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Миксер",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Затмение",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Судорога",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_24",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Фен",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Горизонт",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Головокружение",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Плойка",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Экватор",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Обморок",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_25",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Отпариватель",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Полюс",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Морская болезнь",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Робот-пылесос",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Атмосфера",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Клаустрофобия",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_26",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Арбалет",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Дипломат",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Сборка мебели",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Катапульта",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Прокурор",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Ремонт крана",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_27",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Бумеранг",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Нотариус",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Замена колеса",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Рогатка",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Аудитор",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Разжигание костра",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_4_28",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Щит",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Логист",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Установка палатки",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Рыцарь",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Маркетолог",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Колка дров",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_29",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Дракон",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Копирайтер",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Дойка коровы",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Единорог",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Аналитик",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Стрижка овец",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_30",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Русалка",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Архитектор",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Сбор грибов",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Кентавр",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Реставратор",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Прополка грядок",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_4_31",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Скрипка",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Шаурма",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Робот",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Саксофон",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Тирамису",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Зомби",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_32",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Аккордеон",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Ризотто",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Вампир",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Арфа",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Фондю",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Оборотень",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_33",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Труба",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Рататуй",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Мумия",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Флейта",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Карпаччо",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Призрак",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_34",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Ксилофон",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Круассан",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Ниндзя",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Синтезатор",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Эклер",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Самурай",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_35",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Микрофон",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Чизкейк",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Ковбой",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Колонка",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Смузи",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Викинг",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_36",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Гиря",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Навигатор",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Свадьба",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Гантель",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Антивирус",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Выпускной",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_37",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Штанга",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Пароль",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Корпоратив",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Боксёрская груша",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Спам",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Собеседование",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_38",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Батут",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Хэштег",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Экзамен",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Турник",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Подкаст",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Переезд",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_4_39",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Обруч",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Стрим",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Свидание",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Скакалка",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Мем",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Караоке",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_4_40",
+        "points": 4,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Дартс",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Аватар",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Дискотека",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Шахматы",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Смайлик",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Квест",
+            "openRound": false
+          }
+        ]
+      }
+    ],
+    "5": [
+      {
+        "id": "act_5_01",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Гравитация",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Прокрастинация",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Закон подлости",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Электричество",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Перфекционизм",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Эффект бабочки",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_02",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Магнетизм",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Альтруизм",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Кот Шрёдингера",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Эволюция",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Эгоцентризм",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Сизифов труд",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_03",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Фотосинтез",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Цинизм",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Белая ворона",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Эхо",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Скептицизм",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Слон в посудной лавке",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_04",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Мираж",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Фатализм",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Крокодиловы слёзы",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Иллюзия",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Оптимизм",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Медвежья услуга",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_05",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Симметрия",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Максимализм",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Волк в овечьей шкуре",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Перспектива",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Конформизм",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Бить баклуши",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_5_06",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Чёрная дыра",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Дежавю",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Вешать лапшу на уши",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Машина времени",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Ностальгия",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Делать из мухи слона",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_07",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Телепортация",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Меланхолия",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Зарубить на носу",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Голограмма",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Эйфория",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Водить за нос",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_5_08",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Клонирование",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Апатия",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Сесть в калошу",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Киборг",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Эмпатия",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Попасть впросак",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_5_09",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Наноробот",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Харизма",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Витать в облаках",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Терраформирование",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Интуиция",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Тянуть кота за хвост",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_5_10",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Антигравитация",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Амбиция",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Плясать под чужую дудку",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Портал",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Репутация",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Выйти сухим из воды",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_11",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Лабиринт Минотавра",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Парадокс",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Остаться с носом",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Троянский конь",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Дилемма",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Спать без задних ног",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_12",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Бермудский треугольник",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Гипотеза",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Как рыба в воде",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Атлантида",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Аксиома",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Как белка в колесе",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_5_13",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Эльдорадо",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Теорема",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Как с гуся вода",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Вавилонская башня",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Метафора",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Держать камень за пазухой",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_14",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Стоунхендж",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Аллегория",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Толочь воду в ступе",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Александрийский маяк",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Сарказм",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Считать ворон",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_15",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Великая стена",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Ирония",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Строить воздушные замки",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Тадж-Махал",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Оксюморон",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Ловить журавля в небе",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_5_16",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Конвейер",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Прецедент",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Тайный агент под прикрытием",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Небоскрёб",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Юрисдикция",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Шпион в тылу врага",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_17",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Гидроэлектростанция",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Апелляция",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Ограбление века",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Ветрогенератор",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Амнистия",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Побег из тюрьмы",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_18",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Космодром",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Конфискация",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Разминирование бомбы",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Обсерватория",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Экстрадиция",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Выживание на необитаемом острове",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_19",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Планетарий",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Мораторий",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Контакт с пришельцами",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Оранжерея",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Вето",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Восстание машин",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_20",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Аквариум",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Кворум",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Зомби-апокалипсис",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Террариум",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Референдум",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Конец света",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_21",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Эффект домино",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Анархия",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Сдача экзамена без подготовки",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Цепная реакция",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Утопия",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Ремонт у соседей в 7 утра",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_5_22",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Колесо фортуны",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Антиутопия",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Попытка уснуть перед важным днём",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Ящик Пандоры",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Идеология",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Свидание вслепую",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_5_23",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Дамоклов меч",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Цензура",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Потеряться в чужом городе",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Гордиев узел",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Пропаганда",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Выиграть в лотерею",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_24",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Ахиллесова пята",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Манипуляция",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Сломать телефон в первый день",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Философский камень",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Дезинформация",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Забыть имя собеседника",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_25",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Святой Грааль",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Конспирология",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Перепутать близнецов",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Рог изобилия",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Провокация",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Разговор с автоответчиком",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_5_26",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Инфляция",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Энтропия",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Паническая атака",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Монополия",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Резонанс",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Синдром самозванца",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_27",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Бюрократия",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Диффузия",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Творческий кризис",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Коррупция",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Катализатор",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Эмоциональное выгорание",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_28",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Дипломатия",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Изотоп",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Кризис среднего возраста",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Конкуренция",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Антиматерия",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Звёздная болезнь",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_29",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Инвестиция",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Сингулярность",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Раздовоение личности",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Банкротство",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Квантовая запутанность",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Амнезия",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_30",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Кризис",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Тёмная материя",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Галлюцинация",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Реформа",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Сверхновая",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Телепатия",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_31",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Нейросеть",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Меценат",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Битва экстрасенсов",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Блокчейн",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Филантроп",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Тайное общество",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_32",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Криптография",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Авантюрист",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Масонский заговор",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Кибербезопасность",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Космополит",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Суд присяжных",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_33",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Облачное хранилище",
+            "openRound": true
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Полиглот",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Дебаты политиков",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Виртуальная реальность",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Эрудит",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Вручение Оскара",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_34",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Дополненная реальность",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Дилетант",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Красная дорожка",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Квантовый компьютер",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Сноб",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Папарацци",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_35",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Спутниковая связь",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Мизантроп",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Флешмоб",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Оптоволокно",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Интроверт",
+            "openRound": true
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Бойкот",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_36",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Аромотерапия",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Синергия",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Первый шаг на Луне",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Акупунктура",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Оптимизация",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Открытие Америки",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_5_37",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Криотерапия",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Делегирование",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Изобретение колеса",
+            "openRound": true
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Реанимация",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Масштабирование",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Падение яблока на Ньютона",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_38",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Трансплантация",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Диверсификация",
+            "openRound": true
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Эврика Архимеда",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Симуляция",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Амортизация",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Полёт Икара",
+            "openRound": false
+          }
+        ]
+      },
+      {
+        "id": "act_5_39",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Импровизация",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Ликвидность",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Сотворение мира",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Реконструкция",
+            "openRound": false
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Волатильность",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Великий потоп",
+            "openRound": true
+          }
+        ]
+      },
+      {
+        "id": "act_5_40",
+        "points": 5,
+        "slots": [
+          {
+            "color": "yellow",
+            "type": "draw",
+            "word": "Экспроприация",
+            "openRound": false
+          },
+          {
+            "color": "cyan",
+            "type": "explain",
+            "word": "Стагнация",
+            "openRound": false
+          },
+          {
+            "color": "pink",
+            "type": "mime",
+            "word": "Ледниковый период",
+            "openRound": false
+          },
+          {
+            "color": "green",
+            "type": "draw",
+            "word": "Метаморфоза",
+            "openRound": true
+          },
+          {
+            "color": "blue",
+            "type": "explain",
+            "word": "Рецессия",
+            "openRound": false
+          },
+          {
+            "color": "orange",
+            "type": "mime",
+            "word": "Большой взрыв",
+            "openRound": false
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 // Public Rooms browser & Room Privacy Choice modal (Spy, Mafia, Bunker)
 // Uses /rooms/_public/{mode}_{code}.json (readable with HTTP 200 under /rooms/$roomId rules)
-import { tr } from "./i18n.js?v=80";
+import { tr } from "./i18n.js?v=81";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 
@@ -113,12 +113,16 @@ export async function fetchPublicRooms(mode, category = "") {
             ? `mafia_${it.code}`
             : mode === "whoami"
               ? `whoami_${it.code}`
-              : it.code;
+              : mode === "crocodile"
+                ? `crocodile_${it.code}`
+                : mode === "activity"
+                  ? `activity_${it.code}`
+                  : it.code;
       try {
         const rr = await fetch(`${FIREBASE_DB_URL}/rooms/${roomPath}.json`);
         if (!rr.ok) return null;
         const room = await rr.json();
-        const allowSpectate = mode === "mafia" || mode === "bunker";
+        const allowSpectate = mode === "mafia" || mode === "bunker" || mode === "activity";
         if (!room || room.phase === "FINISHED" || (!allowSpectate && room.phase !== "LOBBY")) {
           unregisterPublicRoom(mode, it.code);
           return null;
@@ -139,7 +143,11 @@ export async function fetchPublicRooms(mode, category = "") {
               ? `🎩 Мафия • ${pCount} игр.${inProgress ? " • Идёт игра" : ""}`
               : mode === "whoami"
                 ? `🎭 Кто я? • ${pCount} игр.`
-                : `🕵️ ${catLbl} • ${pCount} игр.`;
+                : mode === "crocodile"
+                  ? `🐊 Крокодил • ${pCount} игр.`
+                  : mode === "activity"
+                    ? `🎨 Активити • ${pCount} игр.${inProgress ? " • Идёт игра" : ""}`
+                    : `🕵️ ${catLbl} • ${pCount} игр.`;
         return {
           code: it.code,
           name: room.roomName || it.name || it.code,
@@ -167,9 +175,13 @@ export function openPublicRoomsModal(mode, onJoinCode, category = "") {
         ? "Бункер"
         : mode === "whoami"
           ? "Кто я?"
-          : category && SPY_CAT_NAMES[category]
-            ? SPY_CAT_NAMES[category]
-            : "Шпион";
+          : mode === "crocodile"
+            ? "Крокодил"
+            : mode === "activity"
+              ? "Активити"
+              : category && SPY_CAT_NAMES[category]
+                ? SPY_CAT_NAMES[category]
+                : "Шпион";
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
 
