@@ -1,4 +1,4 @@
-import { tr, isEn } from "./i18n.js?v=74";
+import { tr, isEn } from "./i18n.js?v=75";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -7,7 +7,7 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordMafiaResult,
-} from "./profile.js?v=74";
+} from "./profile.js?v=75";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
