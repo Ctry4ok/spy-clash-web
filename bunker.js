@@ -1,0 +1,1765 @@
+// Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
+// Полная синхронизация между Веб/iPhone PWA и Android APK!
+import { tr } from "./i18n.js?v=66";
+import {
+  isLoggedIn,
+  getCurrentUser,
+  avatarImgSrc,
+  openLobbyPlayerActionsModal,
+  renderLobbyFriendsInviteHtml,
+  bindLobbyFriendsInvite,
+  recordBunkerResult,
+} from "./profile.js?v=66";
+
+const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+export const BUNKER_SLOT_META = [
+  { key: "profession", label: "Профессия", emoji: "💼", color: "#38bdf8", bg: "linear-gradient(155deg,#132a3e,#0b1724)" },
+  { key: "race", label: "Раса и пол", emoji: "🧬", color: "#c084fc", bg: "linear-gradient(155deg,#2a163e,#150b22)" },
+  { key: "health", label: "Здоровье", emoji: "❤️", color: "#4ade80", bg: "linear-gradient(155deg,#113320,#091b11)" },
+  { key: "character", label: "Характер", emoji: "🎭", color: "#fbbf24", bg: "linear-gradient(155deg,#382a0e,#1c1507)" },
+  { key: "hobby", label: "Хобби", emoji: "🎯", color: "#fb923c", bg: "linear-gradient(155deg,#3b200d,#1d1007)" },
+  { key: "phobia", label: "Фобия", emoji: "😱", color: "#f87171", bg: "linear-gradient(155deg,#3c1418,#1f0a0c)" },
+  { key: "luggage", label: "Багаж", emoji: "🎒", color: "#2dd4bf", bg: "linear-gradient(155deg,#0f3330,#081b1a)" },
+  { key: "fact", label: "Факт", emoji: "📌", color: "#818cf8", bg: "linear-gradient(155deg,#1c1f42,#0d0f22)" },
+];
+
+export const BUNKER_DECK_TABS = [
+  { key: "catastrophes", label: "Катастрофы", emoji: "☄️", color: "#ef4444" },
+  { key: "bunkerCards", label: "Бункер", emoji: "🏛️", color: "#e8c872" },
+  { key: "professions", label: "Профессии", emoji: "💼", color: "#38bdf8" },
+  { key: "races", label: "Раса и пол", emoji: "🧬", color: "#c084fc" },
+  { key: "health", label: "Здоровье", emoji: "❤️", color: "#4ade80" },
+  { key: "characters", label: "Характер", emoji: "🎭", color: "#fbbf24" },
+  { key: "hobbies", label: "Хобби", emoji: "🎯", color: "#fb923c" },
+  { key: "phobias", label: "Фобии", emoji: "😱", color: "#f87171" },
+  { key: "luggage", label: "Багаж", emoji: "🎒", color: "#2dd4bf" },
+  { key: "facts", label: "Факты", emoji: "📌", color: "#818cf8" },
+  { key: "specials", label: "Особые условия", emoji: "⚡", color: "#f59e0b" },
+];
+
+export const bunkerState = {
+  cardsDb: null,
+  room: null,
+  myPlayerId: "",
+  error: "",
+  loading: false,
+  pollTimer: null,
+  joinCode: "",
+  copiedCode: false,
+  inFlightWrites: 0,
+  deckTab: "catastrophes",
+  deckSearch: "",
+  lastAnimatedRound: 0,
+  lastFinishedStamp: 0,
+  localFlipped: {}, // { [slot]: true }
+};
+
+let deps = null;
+
+export function initBunkerModule(d) {
+  deps = d;
+}
+
+export async function loadBunkerCardsDb() {
+  if (bunkerState.cardsDb) return bunkerState.cardsDb;
+  const res = await fetch("assets/bunker_cards.json?v=66");
+  if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
+  bunkerState.cardsDb = await res.json();
+  return bunkerState.cardsDb;
+}
+
+function esc(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function nextTs(prev) {
+  return Math.max(Date.now(), Number(prev || 0) + 1);
+}
+
+function genCode() {
+  let out = "";
+  for (let i = 0; i < 6; i++) out += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+  return out;
+}
+
+function genId() {
+  return "b_" + Math.random().toString(36).slice(2, 10);
+}
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+async function fbReq(method, path, body = null) {
+  const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body !== null ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export function getBunkerPlayers(room) {
+  return Object.values(room?.players || {}).sort((a, b) => {
+    if (Boolean(a.isHost) !== Boolean(b.isHost)) return a.isHost ? -1 : 1;
+    return String(a.name || "").localeCompare(String(b.name || ""), "ru");
+  });
+}
+
+export function getMinPlayersForRoom(room) {
+  const base = room?.reproductionMode ? 8 : 6;
+  return room?.moderatorPlays === false ? base + 1 : base;
+}
+
+export function getDefaultSeats(playingCount) {
+  return Math.max(2, Math.floor(playingCount / 2));
+}
+
+// Официальная таблица изгнаний по раундам (всего 5 раундов, в 1-м раунде изгнания нет)
+export function exilesScheduleFor(playingCount, seatsInBunker) {
+  const toExile = Math.max(1, playingCount - seatsInBunker);
+  const sched = [0, 0, 0, 0, 0]; // индекс 0 = Раунд 1 .. индекс 4 = Раунд 5
+  if (toExile === 3) {
+    sched[2] = 1; sched[3] = 1; sched[4] = 1;
+    return sched;
+  }
+  // Распределяем по раундам 2..5 с конца вперёд (как в официальной таблице)
+  let left = toExile;
+  // Сначала по 1 в раунды 2, 3, 4, 5
+  for (let r = 1; r <= 4 && left > 0; r++) {
+    sched[r] += 1;
+    left -= 1;
+  }
+  // Оставшиеся добавляем с 5-го раунда назад ко 2-му
+  while (left > 0) {
+    for (let r = 4; r >= 1 && left > 0; r--) {
+      sched[r] += 1;
+      left -= 1;
+    }
+  }
+  return sched;
+}
+
+function buildPlayerHand(db, usedIds) {
+  const takeUnique = (list, key) => {
+    const pool = list.filter((c) => !usedIds[key].has(c.id));
+    const chosen = pickRandom(pool.length ? pool : list);
+    usedIds[key].add(chosen.id);
+    return chosen;
+  };
+
+  const prof = takeUnique(db.professions, "professions");
+  const race = takeUnique(db.races, "races");
+  const hl = takeUnique(db.health, "health");
+  const ch = takeUnique(db.characters, "characters");
+  const hb = takeUnique(db.hobbies, "hobbies");
+  const ph = takeUnique(db.phobias, "phobias");
+  const lg = takeUnique(db.luggage, "luggage");
+  const fc = takeUnique(db.facts, "facts");
+
+  // Пол по правилам расы
+  const gPick = pickRandom(race.allowedGenders || ["male", "female"]);
+  const genderLabel =
+    gPick === "male" ? "Мужской" : gPick === "female" ? "Женский" : gPick === "both" ? "Оба пола (гермафродит)" : "Бесполый";
+
+  // Возраст по продолжительности жизни расы
+  const minAge = Number(race.lifespanMin || 18);
+  const maxAge = Number(race.lifespanMax || 80);
+  const age = Math.floor(minAge + Math.random() * Math.max(1, maxAge - minAge));
+  const tooOld = gPick !== "none" && age > maxAge * 0.82;
+  const fertile = Boolean(hl.fertile) && gPick !== "none" && !tooOld;
+
+  const sp1 = takeUnique(db.specials, "specials");
+  const sp2 = takeUnique(db.specials, "specials");
+
+  const cards = [
+    { slot: "profession", emoji: prof.emoji, title: prof.title, desc: prof.desc, revealed: false },
+    { slot: "race", emoji: race.emoji, title: `${race.title} (${genderLabel})`, desc: race.desc, gender: gPick, reproType: gPick, revealed: false },
+    {
+      slot: "health",
+      emoji: hl.emoji,
+      title: `${age} лет - ${hl.title}`,
+      desc: `${hl.desc}${tooOld ? " (Пожилой возраст для этой расы снижает шанс продолжения рода.)" : ""}`,
+      age,
+      fertile,
+      kind: hl.kind || "neutral",
+      revealed: false,
+    },
+    { slot: "character", emoji: ch.emoji, title: ch.title, desc: ch.desc, revealed: false },
+    { slot: "hobby", emoji: hb.emoji, title: hb.title, desc: hb.desc, revealed: false },
+    { slot: "phobia", emoji: ph.emoji, title: ph.title, desc: ph.desc, revealed: false },
+    { slot: "luggage", emoji: lg.emoji, title: lg.title, desc: lg.desc, revealed: false },
+    { slot: "fact", emoji: fc.emoji, title: fc.title, desc: fc.desc, revealed: false },
+  ];
+
+  const specials = [
+    { id: sp1.id, emoji: sp1.emoji, title: sp1.title, timing: sp1.timing, effectKey: sp1.effectKey, desc: sp1.desc, used: false },
+    { id: sp2.id, emoji: sp2.emoji, title: sp2.title, timing: sp2.timing, effectKey: sp2.effectKey, desc: sp2.desc, used: false },
+  ];
+
+  return { cards, specials };
+}
+
+function checkReproduction(survivors) {
+  let fertileMales = 0;
+  let fertileFemales = 0;
+  let fertileBoth = 0;
+  for (const p of survivors) {
+    const raceCard = (p.cards || []).find((c) => c.slot === "race");
+    const healthCard = (p.cards || []).find((c) => c.slot === "health");
+    if (!healthCard || healthCard.fertile === false) continue;
+    const g = raceCard?.reproType || raceCard?.gender || "none";
+    if (g === "male") fertileMales += 1;
+    else if (g === "female") fertileFemales += 1;
+    else if (g === "both") fertileBoth += 1;
+  }
+  const ok = (fertileMales >= 1 && fertileFemales >= 1) || fertileBoth >= 1;
+  if (ok) {
+    return {
+      passed: true,
+      msg: `Условие продолжения рода выполнено (М: ${fertileMales}, Ж: ${fertileFemales}${fertileBoth ? `, Гермафродитов: ${fertileBoth}` : ""})!`,
+    };
+  }
+  return {
+    passed: false,
+    msg: `Продолжение рода невозможно (плодовитых М: ${fertileMales}, Ж: ${fertileFemales}, Гермафродитов: ${fertileBoth}) - автоматическое поражение!`,
+  };
+}
+
+function triggerRoundSplash(roundNum) {
+  if (!roundNum || roundNum === bunkerState.lastAnimatedRound) return;
+  bunkerState.lastAnimatedRound = roundNum;
+  const existing = document.getElementById("bunker-round-splash");
+  if (existing) existing.remove();
+  const el = document.createElement("div");
+  el.id = "bunker-round-splash";
+  el.className = "bunker-round-splash";
+  el.innerHTML = `<div class="bunker-round-splash-text">РАУНД ${roundNum}</div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => {
+    el.classList.add("fly-top");
+    setTimeout(() => el.remove(), 750);
+  }, 1500);
+}
+
+function handleBunkerPhaseFx(prevRoom, nextRoom) {
+  if (!nextRoom) return;
+  const prevPhase = prevRoom?.phase;
+  const prevRound = Number(prevRoom?.roundNumber || 0);
+  if (nextRoom.phase !== "LOBBY" && nextRoom.roundNumber && nextRoom.roundNumber !== prevRound) {
+    triggerRoundSplash(nextRoom.roundNumber);
+    deps?.vibrateRoundStart?.();
+    if (nextRoom.roundNumber === 1) deps?.playGameStart?.();
+  }
+  if (prevPhase !== "FINISHED" && nextRoom.phase === "FINISHED" && nextRoom.updatedAt !== bunkerState.lastFinishedStamp) {
+    bunkerState.lastFinishedStamp = nextRoom.updatedAt;
+    deps?.vibrateRoundEnd?.();
+    const me = nextRoom.players?.[bunkerState.myPlayerId];
+    const iSurvived = Boolean(me && !me.isSpectatorMod && me.alive && nextRoom.survived);
+    const iAmSpec = Boolean(me && me.isSpectatorMod);
+    if (!iAmSpec && me) {
+      const traits = (me.cards || []).map((c) => `${c.emoji} ${c.title}`);
+      recordBunkerResult(iSurvived, nextRoom.catastrophe?.title || "", iSurvived ? traits : []);
+    }
+    if (iSurvived || (iAmSpec && nextRoom.survived)) {
+      deps?.playVictory?.();
+      deps?.triggerVictoryConfetti?.();
+    } else {
+      deps?.playDefeat?.();
+    }
+  }
+}
+
+async function putBunkerRoom(room) {
+  const prev = bunkerState.room;
+  const stamped = { ...room, updatedAt: nextTs(bunkerState.room?.updatedAt) };
+  bunkerState.inFlightWrites += 1;
+  bunkerState.room = stamped;
+  handleBunkerPhaseFx(prev, stamped);
+  deps?.render?.();
+  try {
+    await fbReq("PUT", `/rooms/bunker_${stamped.code}.json`, stamped);
+  } finally {
+    bunkerState.inFlightWrites = Math.max(0, bunkerState.inFlightWrites - 1);
+  }
+}
+
+function startBunkerPoll(code) {
+  stopBunkerPoll();
+  bunkerState.pollTimer = setInterval(async () => {
+    if (bunkerState.inFlightWrites > 0) return;
+    try {
+      const started = bunkerState.inFlightWrites;
+      const latest = await fbReq("GET", `/rooms/bunker_${code}.json`);
+      if (bunkerState.inFlightWrites > 0 || started > 0) return;
+      if (!latest) {
+        stopBunkerPoll();
+        bunkerState.room = null;
+        bunkerState.error = "Организатор закрыл комнату.";
+        deps?.setRoute?.("bunker_hub");
+        deps?.render?.();
+        return;
+      }
+      const me = bunkerState.myPlayerId;
+      if (me && me !== latest.hostId && !(latest.players && latest.players[me])) {
+        stopBunkerPoll();
+        bunkerState.room = null;
+        bunkerState.error = "Вы были исключены из комнаты организатором.";
+        deps?.setRoute?.("bunker_hub");
+        deps?.render?.();
+        return;
+      }
+      const cur = bunkerState.room;
+      if (cur && Number(latest.updatedAt || 0) < Number(cur.updatedAt || 0)) return;
+      const prev = bunkerState.room;
+      const changed = JSON.stringify(prev) !== JSON.stringify(latest);
+      bunkerState.room = latest;
+      if (changed) {
+        handleBunkerPhaseFx(prev, latest);
+        deps?.render?.();
+      }
+    } catch {}
+  }, 1000);
+}
+
+export function stopBunkerPoll() {
+  if (bunkerState.pollTimer) {
+    clearInterval(bunkerState.pollTimer);
+    bunkerState.pollTimer = null;
+  }
+}
+
+export async function bunkerCreateRoom() {
+  const user = getCurrentUser();
+  if (!user) return;
+  bunkerState.loading = true;
+  bunkerState.error = "";
+  deps?.render?.();
+  try {
+    await loadBunkerCardsDb();
+    const pid = genId();
+    const code = genCode();
+    const room = {
+      code,
+      hostId: pid,
+      roomName: `Бункер • ${user.nick}`,
+      phase: "LOBBY",
+      moderatorPlays: true,
+      reproductionMode: false,
+      seatsOverride: 0,
+      seatsInBunker: 3,
+      moderatorId: pid,
+      roundNumber: 0,
+      maxRounds: 5,
+      exilesThisRound: 0,
+      exilesDoneThisRound: 0,
+      catastrophe: null,
+      bunkerCards: [],
+      players: {
+        [pid]: {
+          id: pid,
+          name: user.nick,
+          isHost: true,
+          userId: user.id,
+          avatarType: user.avatarType || "default",
+          avatarValue: user.avatarValue || "av_m01.png",
+          isSpectatorMod: false,
+          alive: true,
+          revealedThisRound: false,
+          cards: [],
+          specials: [],
+        },
+      },
+      turnOrder: [],
+      turnIndex: 0,
+      activeEffects: [],
+      votes: {},
+      tieCandidates: [],
+      banner: "",
+      reproductionCheckPassed: true,
+      reproductionCheckMsg: "",
+      survived: false,
+      winnerReason: "",
+      updatedAt: Date.now(),
+    };
+    bunkerState.myPlayerId = pid;
+    bunkerState.lastAnimatedRound = 0;
+    bunkerState.lastFinishedStamp = 0;
+    bunkerState.localFlipped = {};
+    await putBunkerRoom(room);
+    startBunkerPoll(code);
+    deps?.setRoute?.("bunker_room");
+  } catch (e) {
+    bunkerState.error = `Не удалось создать комнату: ${e.message}`;
+  } finally {
+    bunkerState.loading = false;
+    deps?.render?.();
+  }
+}
+
+export async function bunkerJoinByCode(rawCode) {
+  const user = getCurrentUser();
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!user || code.length < 4) return;
+  bunkerState.loading = true;
+  bunkerState.error = "";
+  deps?.render?.();
+  try {
+    await loadBunkerCardsDb();
+    const existing = await fbReq("GET", `/rooms/bunker_${code}.json`);
+    if (!existing) {
+      bunkerState.error = `Комната ${code} не найдена.`;
+      return;
+    }
+    if (existing.phase !== "LOBBY") {
+      bunkerState.error = `В комнате ${code} партия уже началась.`;
+      return;
+    }
+    const pid = genId();
+    const me = {
+      id: pid,
+      name: user.nick,
+      isHost: false,
+      userId: user.id,
+      avatarType: user.avatarType || "default",
+      avatarValue: user.avatarValue || "av_m01.png",
+      isSpectatorMod: false,
+      alive: true,
+      revealedThisRound: false,
+      cards: [],
+      specials: [],
+    };
+    await fbReq("PUT", `/rooms/bunker_${code}/players/${pid}.json`, me);
+    bunkerState.myPlayerId = pid;
+    bunkerState.lastAnimatedRound = 0;
+    bunkerState.lastFinishedStamp = 0;
+    bunkerState.localFlipped = {};
+    bunkerState.room = { ...existing, players: { ...(existing.players || {}), [pid]: me } };
+    startBunkerPoll(code);
+    deps?.setRoute?.("bunker_room");
+  } catch (e) {
+    bunkerState.error = `Ошибка входа: ${e.message}`;
+  } finally {
+    bunkerState.loading = false;
+    deps?.render?.();
+  }
+}
+
+export async function bunkerLeaveRoom() {
+  stopBunkerPoll();
+  const r = bunkerState.room;
+  const pid = bunkerState.myPlayerId;
+  bunkerState.room = null;
+  bunkerState.localFlipped = {};
+  if (r && pid) {
+    try {
+      if (r.hostId === pid) await fbReq("DELETE", `/rooms/bunker_${r.code}.json`);
+      else await fbReq("DELETE", `/rooms/bunker_${r.code}/players/${pid}.json`);
+    } catch {}
+  }
+}
+
+async function bunkerStartGame() {
+  const r = bunkerState.room;
+  if (!r || r.hostId !== bunkerState.myPlayerId) return;
+  const all = getBunkerPlayers(r);
+  const minP = getMinPlayersForRoom(r);
+  if (all.length < minP) return;
+  const db = await loadBunkerCardsDb();
+
+  const usedIds = {
+    professions: new Set(),
+    races: new Set(),
+    health: new Set(),
+    characters: new Set(),
+    hobbies: new Set(),
+    phobias: new Set(),
+    luggage: new Set(),
+    facts: new Set(),
+    specials: new Set(),
+  };
+
+  const catastrophe = pickRandom(db.catastrophes);
+  const goods = shuffle(db.bunkerCards.filter((c) => c.kind === "good")).slice(0, 3);
+  const bads = shuffle(db.bunkerCards.filter((c) => c.kind === "bad")).slice(0, 2);
+  const bunkerCards = shuffle([...goods, ...bads]).map((c, idx) => ({
+    ...c,
+    revealed: false,
+    roundUnlock: idx + 1,
+  }));
+
+  const players = {};
+  const playingIds = [];
+  all.forEach((p) => {
+    const isSpec = !r.moderatorPlays && p.id === r.hostId;
+    if (isSpec) {
+      players[p.id] = { ...p, isSpectatorMod: true, alive: false, revealedThisRound: false, cards: [], specials: [] };
+    } else {
+      const hand = buildPlayerHand(db, usedIds);
+      players[p.id] = { ...p, isSpectatorMod: false, alive: true, revealedThisRound: false, cards: hand.cards, specials: hand.specials };
+      playingIds.push(p.id);
+    }
+  });
+
+  const seats = r.seatsOverride > 0 ? Math.min(playingIds.length - 1, Math.max(2, r.seatsOverride)) : getDefaultSeats(playingIds.length);
+  const sched = exilesScheduleFor(playingIds.length, seats);
+
+  await putBunkerRoom({
+    ...r,
+    phase: "BUNKER_REVEAL",
+    moderatorId: r.hostId,
+    seatsInBunker: seats,
+    roundNumber: 1,
+    maxRounds: 5,
+    exilesThisRound: sched[0],
+    exilesDoneThisRound: 0,
+    catastrophe,
+    bunkerCards,
+    players,
+    turnOrder: shuffle(playingIds),
+    turnIndex: 0,
+    activeEffects: [],
+    votes: {},
+    tieCandidates: [],
+    banner: "Ведущий открывает 1-ю карту Бункера!",
+    reproductionCheckPassed: true,
+    reproductionCheckMsg: "",
+    survived: false,
+    winnerReason: "",
+  });
+}
+
+async function bunkerOpenRoundCard() {
+  const r = bunkerState.room;
+  if (!r || r.moderatorId !== bunkerState.myPlayerId || r.phase !== "BUNKER_REVEAL") return;
+  const idx = r.roundNumber - 1;
+  const nextBunker = (r.bunkerCards || []).map((c, i) => (i === idx ? { ...c, revealed: true } : c));
+  const aliveIds = Object.values(r.players || {})
+    .filter((p) => !p.isSpectatorMod && p.alive)
+    .map((p) => p.id);
+  const resetPlayers = {};
+  Object.entries(r.players || {}).forEach(([id, p]) => {
+    resetPlayers[id] = { ...p, revealedThisRound: false };
+  });
+  await putBunkerRoom({
+    ...r,
+    phase: "TURNS",
+    bunkerCards: nextBunker,
+    players: resetPlayers,
+    turnOrder: aliveIds,
+    turnIndex: 0,
+    banner:
+      r.roundNumber === 1
+        ? "Раунд 1: каждый игрок по очереди открывает свою Профессию и представляется!"
+        : `Раунд ${r.roundNumber}: каждый игрок по очереди открывает 1 любую карту и защищается!`,
+  });
+}
+
+async function bunkerRevealMyCard(slot) {
+  const r = bunkerState.room;
+  const me = r?.players?.[bunkerState.myPlayerId];
+  if (!r || !me || !me.alive || r.phase !== "TURNS") return;
+  const activeId = (r.turnOrder || [])[r.turnIndex];
+  if (activeId !== me.id) return;
+  if (me.revealedThisRound) return;
+  if (r.roundNumber === 1 && slot !== "profession") return;
+  const cards = (me.cards || []).map((c) => (c.slot === slot ? { ...c, revealed: true } : c));
+  const nextPlayers = { ...r.players, [me.id]: { ...me, cards, revealedThisRound: true } };
+  deps?.playCardFlip?.();
+  await putBunkerRoom({ ...r, players: nextPlayers });
+}
+
+async function bunkerNextTurn() {
+  const r = bunkerState.room;
+  if (!r || r.moderatorId !== bunkerState.myPlayerId || r.phase !== "TURNS") return;
+  const nextIdx = (r.turnIndex || 0) + 1;
+  if (nextIdx < (r.turnOrder || []).length) {
+    await putBunkerRoom({ ...r, turnIndex: nextIdx });
+    return;
+  }
+  // Все игроки высказались в этом раунде!
+  const aliveCount = Object.values(r.players || {}).filter((p) => !p.isSpectatorMod && p.alive).length;
+  const cancelFx = (r.activeEffects || []).some((e) => e.effectKey === "cancel_vote");
+  if (r.exilesThisRound > 0 && !cancelFx && aliveCount > r.seatsInBunker) {
+    await putBunkerRoom({
+      ...r,
+      phase: "VOTING",
+      votes: {},
+      tieCandidates: [],
+      banner: `Голосование! Выберите, кто покинет очередь в бункер (изгнаний в раунде: ${r.exilesThisRound - r.exilesDoneThisRound}).`,
+    });
+  } else {
+    await advanceToNextRoundOrFinale(r);
+  }
+}
+
+async function advanceToNextRoundOrFinale(r) {
+  const alivePlayers = Object.values(r.players || {}).filter((p) => !p.isSpectatorMod && p.alive);
+  if (alivePlayers.length <= r.seatsInBunker || r.roundNumber >= r.maxRounds) {
+    // Финал! Проверяем условие продолжения рода, если включено
+    let repro = { passed: true, msg: "" };
+    if (r.reproductionMode) {
+      repro = checkReproduction(alivePlayers);
+    }
+    // Открываем все оставшиеся карты у выживших для финального разбора
+    const finalPlayers = {};
+    Object.entries(r.players || {}).forEach(([id, p]) => {
+      if (!p.isSpectatorMod && p.alive) {
+        finalPlayers[id] = { ...p, cards: (p.cards || []).map((c) => ({ ...c, revealed: true })) };
+      } else {
+        finalPlayers[id] = p;
+      }
+    });
+    if (r.reproductionMode && !repro.passed) {
+      await putBunkerRoom({
+        ...r,
+        phase: "FINISHED",
+        players: finalPlayers,
+        reproductionCheckPassed: false,
+        reproductionCheckMsg: repro.msg,
+        survived: false,
+        winnerReason: repro.msg,
+      });
+    } else {
+      await putBunkerRoom({
+        ...r,
+        phase: "FINALE_CHECK",
+        players: finalPlayers,
+        reproductionCheckPassed: repro.passed,
+        reproductionCheckMsg: repro.msg,
+        banner: "Финал! Оцените состав бункера против катастрофы и примите решение.",
+      });
+    }
+    return;
+  }
+
+  const nextRound = r.roundNumber + 1;
+  const totalPlaying = Object.values(r.players || {}).filter((p) => !p.isSpectatorMod).length;
+  const sched = exilesScheduleFor(totalPlaying, r.seatsInBunker);
+  await putBunkerRoom({
+    ...r,
+    phase: "BUNKER_REVEAL",
+    roundNumber: nextRound,
+    exilesThisRound: sched[nextRound - 1] || 0,
+    exilesDoneThisRound: 0,
+    activeEffects: [],
+    votes: {},
+    tieCandidates: [],
+    banner: `Раунд ${nextRound}: ведущий открывает следующую карту Бункера!`,
+  });
+}
+
+function canPlayerVoteNow(room, player) {
+  if (!player || player.isSpectatorMod || !player.alive) return false;
+  const fx = room.activeEffects || [];
+  const raceCard = (player.cards || []).find((c) => c.slot === "race");
+  const g = raceCard?.reproType || raceCard?.gender || "none";
+  if (fx.some((e) => e.effectKey === "only_males_vote")) {
+    if (g !== "male" && g !== "both") return false;
+  }
+  if (fx.some((e) => e.effectKey === "only_females_vote")) {
+    if (g !== "female" && g !== "both") return false;
+  }
+  return true;
+}
+
+function voteWeightFor(room, player) {
+  let w = 1;
+  const fx = room.activeEffects || [];
+  const raceCard = (player.cards || []).find((c) => c.slot === "race");
+  const g = raceCard?.reproType || raceCard?.gender || "none";
+  if (fx.some((e) => e.effectKey === "double_my_vote" && e.actorId === player.id)) w *= 2;
+  if (fx.some((e) => e.effectKey === "female_double_vote") && (g === "female" || g === "both")) w *= 2;
+  if (fx.some((e) => e.effectKey === "male_double_vote") && (g === "male" || g === "both")) w *= 2;
+  return w;
+}
+
+async function bunkerCastVote(targetId) {
+  const r = bunkerState.room;
+  const me = r?.players?.[bunkerState.myPlayerId];
+  if (!r || !me || r.phase !== "VOTING") return;
+  if (!canPlayerVoteNow(r, me)) return;
+  if ((r.votes || {})[me.id]) return;
+  const nextVotes = { ...(r.votes || {}), [me.id]: targetId };
+  const eligible = Object.values(r.players || {}).filter((p) => canPlayerVoteNow(r, p));
+  const updated = { ...r, votes: nextVotes };
+  if (Object.keys(nextVotes).length >= eligible.length) {
+    await resolveBunkerVotes(updated);
+  } else {
+    await putBunkerRoom(updated);
+  }
+}
+
+async function resolveBunkerVotes(r) {
+  const fx = r.activeEffects || [];
+  const immuneIds = new Set(fx.filter((e) => e.effectKey === "immunity").map((e) => e.actorId));
+  const retaliators = new Set(fx.filter((e) => e.effectKey === "retaliation").map((e) => e.actorId));
+  const counts = {};
+
+  Object.entries(r.votes || {}).forEach(([voterId, targetId]) => {
+    const voter = r.players?.[voterId];
+    if (!voter || !canPlayerVoteNow(r, voter)) return;
+    if (immuneIds.has(targetId)) return;
+    const w = voteWeightFor(r, voter);
+    counts[targetId] = (counts[targetId] || 0) + w;
+    // Ответный удар!
+    if (retaliators.has(targetId) && !immuneIds.has(voterId)) {
+      counts[voterId] = (counts[voterId] || 0) + 1;
+    }
+  });
+
+  const entries = Object.entries(counts);
+  if (!entries.length) {
+    await advanceToNextRoundOrFinale(r);
+    return;
+  }
+  const maxV = Math.max(...entries.map(([, v]) => v));
+  const leaders = entries.filter(([, v]) => v === maxV).map(([id]) => id);
+
+  if (leaders.length > 1) {
+    const tieSurvives = fx.some((e) => e.effectKey === "tie_survives");
+    if (tieSurvives) {
+      await advanceToNextRoundOrFinale({ ...r, banner: "Ничья + карта «Тихий час» - никто не выбывает!" });
+      return;
+    }
+    const names = leaders.map((id) => r.players?.[id]?.name || "?").join(", ");
+    await putBunkerRoom({
+      ...r,
+      phase: "VOTE_TIE",
+      tieCandidates: leaders,
+      banner: `Ничья по голосам (${names} - по ${maxV}). Ведущий может запустить переголосование или пропустить.`,
+    });
+    return;
+  }
+
+  const exiledId = leaders[0];
+  const exiled = r.players[exiledId];
+  const nextPlayers = {
+    ...r.players,
+    [exiledId]: {
+      ...exiled,
+      alive: false,
+      cards: (exiled.cards || []).map((c) => ({ ...c, revealed: true })),
+    },
+  };
+  const exDone = (r.exilesDoneThisRound || 0) + 1;
+  const aliveLeft = Object.values(nextPlayers).filter((p) => !p.isSpectatorMod && p.alive).length;
+  const nextRoom = {
+    ...r,
+    players: nextPlayers,
+    exilesDoneThisRound: exDone,
+    votes: {},
+    tieCandidates: [],
+    banner: `❌ Игрок ${exiled.name} изгнан из очереди в бункер (${maxV} гол.)!`,
+  };
+
+  if (aliveLeft <= r.seatsInBunker) {
+    await advanceToNextRoundOrFinale(nextRoom);
+  } else if (exDone < r.exilesThisRound) {
+    await putBunkerRoom({ ...nextRoom, phase: "VOTING" });
+  } else {
+    await advanceToNextRoundOrFinale(nextRoom);
+  }
+}
+
+function isSpecialUsableNow(room, sp) {
+  if (!room || !sp || sp.used) return false;
+  if (room.phase === "LOBBY" || room.phase === "FINISHED" || room.phase === "FINALE_CHECK") return false;
+  if (sp.timing === "before_vote") {
+    return room.phase === "TURNS" || room.phase === "BUNKER_REVEAL";
+  }
+  return room.phase === "TURNS" || room.phase === "BUNKER_REVEAL";
+}
+
+async function bunkerUseSpecial(specialIdx) {
+  const r = bunkerState.room;
+  const me = r?.players?.[bunkerState.myPlayerId];
+  if (!r || !me || !me.alive) return;
+  const sp = (me.specials || [])[specialIdx];
+  if (!isSpecialUsableNow(r, sp)) return;
+
+  const db = await loadBunkerCardsDb();
+  let nextPlayers = { ...r.players };
+  let nextEffects = [...(r.activeEffects || [])];
+  let nextSeats = r.seatsInBunker;
+  let nextBunkerCards = [...(r.bunkerCards || [])];
+  let banner = `⚡ ${me.name} применил(а) Особое условие: «${sp.title}»!`;
+
+  const mySpecials = (me.specials || []).map((s, i) => (i === specialIdx ? { ...s, used: true } : s));
+  let myCards = [...(me.cards || [])];
+  const aliveOthers = Object.values(nextPlayers).filter((p) => !p.isSpectatorMod && p.alive && p.id !== me.id);
+
+  switch (sp.effectKey) {
+    case "retaliation":
+    case "only_males_vote":
+    case "only_females_vote":
+    case "female_double_vote":
+    case "male_double_vote":
+    case "double_my_vote":
+    case "immunity":
+    case "cancel_vote":
+    case "tie_survives":
+      nextEffects.push({ effectKey: sp.effectKey, actorId: me.id, actorName: me.name, title: sp.title, round: r.roundNumber });
+      break;
+    case "heal_self":
+      myCards = myCards.map((c) =>
+        c.slot === "health" ? { ...c, emoji: "💚", title: `${c.age || 28} лет - Идеально здоров`, desc: "Вылечено Чудо-сывороткой!", fertile: true, kind: "good" } : c
+      );
+      break;
+    case "cure_phobia":
+      myCards = myCards.map((c) =>
+        c.slot === "phobia" ? { ...c, emoji: "😎", title: "Нет фобий", desc: "Страхи сняты сеансом гипноза!" } : c
+      );
+      break;
+    case "rejuvenate":
+      myCards = myCards.map((c) => {
+        if (c.slot !== "health") return c;
+        const newAge = Math.max(18, Math.floor((c.age || 36) / 2));
+        const suffix = String(c.title || "").split(" - ").slice(1).join(" - ") || "Здоров";
+        return { ...c, age: newAge, fertile: true, title: `${newAge} лет - ${suffix}` };
+      });
+      break;
+    case "reroll_profession": {
+      const np = pickRandom(db.professions);
+      myCards = myCards.map((c) => (c.slot === "profession" ? { ...c, emoji: np.emoji, title: np.title, desc: np.desc } : c));
+      break;
+    }
+    case "reroll_character": {
+      const nc = pickRandom(db.characters);
+      myCards = myCards.map((c) => (c.slot === "character" ? { ...c, emoji: nc.emoji, title: nc.title, desc: nc.desc } : c));
+      break;
+    }
+    case "swap_luggage":
+    case "swap_health":
+    case "swap_profession": {
+      const slot = sp.effectKey.replace("swap_", "");
+      if (aliveOthers.length) {
+        const target = pickRandom(aliveOthers);
+        const myC = myCards.find((c) => c.slot === slot);
+        const tgC = (target.cards || []).find((c) => c.slot === slot);
+        if (myC && tgC) {
+          myCards = myCards.map((c) => (c.slot === slot ? { ...tgC, revealed: myC.revealed } : c));
+          nextPlayers[target.id] = {
+            ...target,
+            cards: (target.cards || []).map((c) => (c.slot === slot ? { ...myC, revealed: tgC.revealed } : c)),
+          };
+          banner = `⚡ ${me.name} обменялся картой с игроком ${target.name} («${sp.title}»)!`;
+        }
+      }
+      break;
+    }
+    case "force_reveal": {
+      if (aliveOthers.length) {
+        const target = pickRandom(aliveOthers);
+        const hidden = (target.cards || []).filter((c) => !c.revealed);
+        if (hidden.length) {
+          const pick = pickRandom(hidden);
+          nextPlayers[target.id] = {
+            ...target,
+            cards: (target.cards || []).map((c) => (c.slot === pick.slot ? { ...c, revealed: true } : c)),
+          };
+          banner = `⚡ Допрос! ${target.name} вынужден(а) открыть карту: ${pick.emoji} ${pick.title}!`;
+        }
+      }
+      break;
+    }
+    case "reveal_all_luggage":
+      Object.entries(nextPlayers).forEach(([id, p]) => {
+        if (!p.isSpectatorMod && p.alive) {
+          nextPlayers[id] = { ...p, cards: (p.cards || []).map((c) => (c.slot === "luggage" ? { ...c, revealed: true } : c)) };
+        }
+      });
+      break;
+    case "extra_seat":
+      nextSeats += 1;
+      break;
+    case "reduce_seat":
+      nextSeats = Math.max(2, nextSeats - 1);
+      break;
+    case "add_good_bunker": {
+      const existingIds = new Set(nextBunkerCards.map((c) => c.id));
+      const pool = db.bunkerCards.filter((c) => c.kind === "good" && !existingIds.has(c.id));
+      if (pool.length) {
+        const bonus = pickRandom(pool);
+        nextBunkerCards.push({ ...bonus, revealed: true, roundUnlock: r.roundNumber });
+      }
+      break;
+    }
+  }
+
+  nextPlayers[me.id] = { ...me, cards: myCards, specials: mySpecials };
+  await putBunkerRoom({
+    ...r,
+    players: nextPlayers,
+    activeEffects: nextEffects,
+    seatsInBunker: nextSeats,
+    bunkerCards: nextBunkerCards,
+    banner,
+  });
+}
+
+// ===== Модалка просмотра карт игрока за столом =====
+function openPlayerCardsModal(player) {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot || !player) return;
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  const cards = player.cards || [];
+  modal.innerHTML = `
+    <div class="modal-card" style="max-height:84vh;overflow-y:auto;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <img src="${avatarImgSrc(player)}" class="profile-avatar-sm" style="width:46px;height:46px;${player.alive ? "" : "filter:grayscale(1);opacity:0.6;"}" alt="" />
+        <div>
+          <div style="font-size:18px;font-weight:900;color:var(--gold);">${esc(player.name)}</div>
+          <div style="font-size:12px;color:${player.alive ? "#4ade80" : "#ff8a80"};font-weight:700;">
+            ${player.isSpectatorMod ? "🎩 Ведущий" : player.alive ? "✓ В очереди в бункер" : "✕ Изгнан"}
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${cards
+          .map((c) => {
+            const meta = BUNKER_SLOT_META.find((m) => m.key === c.slot) || BUNKER_SLOT_META[0];
+            if (!c.revealed) {
+              return `<div style="padding:9px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);color:var(--text-muted);font-size:13px;">🔒 ${meta.emoji} ${meta.label} - скрыто</div>`;
+            }
+            return `
+              <div style="padding:10px 12px;border-radius:12px;background:${meta.bg};border:1.5px solid ${meta.color}88;">
+                <div style="font-size:11px;font-weight:800;color:${meta.color};text-transform:uppercase;">${meta.emoji} ${meta.label}</div>
+                <div style="font-size:15px;font-weight:800;color:var(--text);margin-top:2px;">${c.emoji || ""} ${esc(c.title)}</div>
+                <div style="font-size:12.5px;color:var(--text-sec);margin-top:4px;line-height:1.4;">${esc(c.desc)}</div>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+      <button class="btn-outline" id="bk-pmodal-close" style="margin-top:14px;">Закрыть</button>
+    </div>
+  `;
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  modal.querySelector("#bk-pmodal-close").onclick = () => modal.remove();
+  overlayRoot.appendChild(modal);
+}
+
+// ===== Полноэкранный просмотр карты (при удержании пальца / клике на катастрофу/бункер) =====
+function showFullCardPreview(card, accentColor, subtitle, actionHtml = "", onAction = null) {
+  let el = document.getElementById("bunker-card-preview-overlay");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "bunker-card-preview-overlay";
+    el.className = "bunker-preview-backdrop";
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `
+    <div class="bunker-preview-card" style="border-color:${accentColor};">
+      <div style="font-size:11.5px;font-weight:900;letter-spacing:1.2px;color:${accentColor};text-transform:uppercase;">${esc(subtitle)}</div>
+      <div style="font-size:52px;margin:14px 0 8px;">${card.emoji || "🃏"}</div>
+      <div style="font-size:21px;font-weight:900;color:var(--text);">${esc(card.title)}</div>
+      ${card.duration ? `<div style="margin-top:6px;"><span class="pill" style="color:${accentColor};border-color:${accentColor};">${esc(card.duration)}</span></div>` : ""}
+      <div style="font-size:14px;color:var(--text-sec);line-height:1.5;margin-top:12px;">${esc(card.desc)}</div>
+      ${actionHtml}
+    </div>
+  `;
+  if (onAction) {
+    el.onclick = (e) => { if (e.target === el) hideFullCardPreview(); };
+    onAction(el);
+  }
+}
+
+function hideFullCardPreview() {
+  const el = document.getElementById("bunker-card-preview-overlay");
+  if (el) el.remove();
+}
+
+// ===== ЭКРАН 1: ХАБ БУНКЕРА =====
+export function renderBunkerHub(appEl) {
+  const user = getCurrentUser();
+  appEl.innerHTML = `
+    <div class="screen">
+      <div class="topbar">
+        <button class="back-btn" id="bk-hub-back">←</button>
+        <div>
+          <div class="topbar-sub">Онлайн по коду • от 6 игроков</div>
+          <div class="topbar-title">☢️ Бункер</div>
+        </div>
+      </div>
+
+      ${bunkerState.error ? `<div class="glass-card" style="border-color:rgba(229,57,53,0.6);color:#ff8a80;font-weight:700;">${esc(bunkerState.error)}</div>` : ""}
+
+      ${
+        !user
+          ? `
+            <div class="glass-card gold" style="text-align:center;">
+              <div style="font-size:17px;font-weight:900;color:var(--gold);">👤 Войдите в аккаунт</div>
+              <div style="font-size:13.5px;color:var(--text-sec);margin:8px 0 14px;">Для игры в Бункер, аватарок за столом, статистики и приглашений нужен профиль.</div>
+              <button class="btn-gold" id="bk-open-profile">👤 Войти / Создать аккаунт</button>
+            </div>
+          `
+          : `
+            <div class="glass-card gold" id="bk-profile-card" style="cursor:pointer;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img src="${avatarImgSrc(user)}" class="profile-avatar-sm" style="width:44px;height:44px;" alt="" />
+                <div>
+                  <div style="font-weight:900;color:var(--gold);font-size:16px;">${esc(user.nick)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">ID: ${esc(user.id)} • Ник подставится автоматически</div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-gold" id="bk-create" ${bunkerState.loading ? "disabled" : ""}>
+              ${bunkerState.loading ? "Загрузка..." : "➕ Создать комнату Бункера"}
+            </button>
+
+            <fieldset class="code-fieldset">
+              <legend>Вход по коду</legend>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input class="input" id="bk-join-code" maxlength="6" placeholder="КОД" value="${esc(bunkerState.joinCode)}" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center;flex:1;" />
+                <button class="chip" id="bk-paste-code" style="height:46px;padding:0 12px;">📋</button>
+              </div>
+              <button class="btn-outline" id="bk-join-btn" style="margin-top:10px;" ${bunkerState.loading ? "disabled" : ""}>Войти в комнату</button>
+            </fieldset>
+          `
+      }
+
+      <button class="btn-outline" id="bk-open-cards">🃏 Список всех карточек Бункера (322)</button>
+      <button class="btn-outline" id="bk-open-rules">📖 Правила Бункера</button>
+    </div>
+  `;
+
+  document.getElementById("bk-hub-back").onclick = () => { bunkerState.error = ""; deps?.setRoute?.("games"); deps?.render?.(); };
+  document.getElementById("bk-open-cards").onclick = async () => { await loadBunkerCardsDb(); deps?.setRoute?.("bunker_cards"); deps?.render?.(); };
+  document.getElementById("bk-open-rules").onclick = () => { deps?.setRoute?.("bunker_rules"); deps?.render?.(); };
+
+  const profBtn = document.getElementById("bk-open-profile") || document.getElementById("bk-profile-card");
+  if (profBtn) profBtn.onclick = () => { deps?.setRoute?.("profile"); deps?.render?.(); };
+
+  const createBtn = document.getElementById("bk-create");
+  if (createBtn) createBtn.onclick = () => bunkerCreateRoom();
+
+  const codeInp = document.getElementById("bk-join-code");
+  if (codeInp) codeInp.oninput = (e) => { bunkerState.joinCode = e.target.value.toUpperCase(); };
+  const pasteBtn = document.getElementById("bk-paste-code");
+  if (pasteBtn) {
+    pasteBtn.onclick = async () => {
+      try {
+        const txt = (await navigator.clipboard.readText()).trim().toUpperCase().slice(0, 6);
+        bunkerState.joinCode = txt;
+        if (codeInp) codeInp.value = txt;
+      } catch {}
+    };
+  }
+  const joinBtn = document.getElementById("bk-join-btn");
+  if (joinBtn) joinBtn.onclick = () => bunkerJoinByCode(bunkerState.joinCode);
+}
+
+// ===== ЭКРАН 2: СПИСОК КАРТОЧЕК БУНКЕРА (СОРТИРОВКА ПО КАТЕГОРИЯМ) =====
+export function renderBunkerCards(appEl) {
+  const db = bunkerState.cardsDb;
+  if (!db) {
+    loadBunkerCardsDb().then(() => deps?.render?.());
+    appEl.innerHTML = `<div class="screen"><div style="text-align:center;padding:40px;color:var(--text-sec);">Загрузка колоды Бункера...</div></div>`;
+    return;
+  }
+  const activeTab = BUNKER_DECK_TABS.find((t) => t.key === bunkerState.deckTab) || BUNKER_DECK_TABS[0];
+  const rawList = db[activeTab.key] || [];
+  const q = bunkerState.deckSearch.trim().toLowerCase();
+  const list = q ? rawList.filter((c) => `${c.title} ${c.desc}`.toLowerCase().includes(q)) : rawList;
+
+  appEl.innerHTML = `
+    <div class="screen">
+      <div class="topbar">
+        <button class="back-btn" id="bk-cards-back">←</button>
+        <div>
+          <div class="topbar-sub">Бункер • ${rawList.length} карточек</div>
+          <div class="topbar-title">🃏 Список карточек</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+        ${BUNKER_DECK_TABS.map(
+          (t) => `
+          <button class="chip ${t.key === activeTab.key ? "active" : ""}" data-bk-tab="${t.key}" style="${t.key === activeTab.key ? `border-color:${t.color};color:${t.color};` : ""}">
+            ${t.emoji} ${t.label} (${(db[t.key] || []).length})
+          </button>
+        `
+        ).join("")}
+      </div>
+
+      <input class="input" id="bk-cards-search" placeholder="Поиск по названию или описанию..." value="${esc(bunkerState.deckSearch)}" />
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${
+          list.length === 0
+            ? `<div style="text-align:center;color:var(--text-muted);padding:24px;">Ничего не найдено</div>`
+            : list
+                .map((c) => {
+                  const badge =
+                    c.kind === "good"
+                      ? `<span class="pill emerald" style="font-size:10px;padding:2px 7px;">ПЛЮС</span>`
+                      : c.kind === "bad"
+                        ? `<span class="pill crimson" style="font-size:10px;padding:2px 7px;">МИНУС</span>`
+                        : c.duration
+                          ? `<span class="pill" style="font-size:10px;padding:2px 7px;">${esc(c.duration)}</span>`
+                          : "";
+                  const extra = c.lifespanMax
+                    ? `<div style="font-size:11.5px;color:${activeTab.color};font-weight:700;margin-top:4px;">⏳ Возраст: ${c.lifespanMin}-${c.lifespanMax} лет • Пол: ${
+                        (c.allowedGenders || []).includes("both")
+                          ? "Оба пола (гермафродит)"
+                          : (c.allowedGenders || []).includes("none")
+                            ? "Бесполый"
+                            : "Мужской / Женский"
+                      }</div>`
+                    : "";
+                  return `
+                    <div class="glass-card" style="border-color:${activeTab.color}55;padding:13px 14px;">
+                      <div class="row-between" style="gap:8px;">
+                        <div style="font-weight:900;font-size:15.5px;color:${activeTab.color};">${c.emoji || ""} ${esc(c.title)}</div>
+                        ${badge}
+                      </div>
+                      ${extra}
+                      <div style="font-size:13px;color:var(--text-sec);margin-top:6px;line-height:1.45;">${esc(c.desc)}</div>
+                    </div>
+                  `;
+                })
+                .join("")
+        }
+      </div>
+    </div>
+  `;
+
+  document.getElementById("bk-cards-back").onclick = () => { deps?.setRoute?.("bunker_hub"); deps?.render?.(); };
+  appEl.querySelectorAll("[data-bk-tab]").forEach((btn) => {
+    btn.onclick = () => { bunkerState.deckTab = btn.dataset.bkTab; deps?.render?.(); };
+  });
+  const sInp = document.getElementById("bk-cards-search");
+  if (sInp) {
+    sInp.oninput = (e) => {
+      bunkerState.deckSearch = e.target.value;
+      const pos = e.target.selectionStart;
+      deps?.render?.();
+      const next = document.getElementById("bk-cards-search");
+      if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+    };
+  }
+}
+
+// ===== ЭКРАН 3: ПРАВИЛА БУНКЕРА =====
+export function renderBunkerRules(appEl) {
+  appEl.innerHTML = `
+    <div class="screen">
+      <div class="topbar">
+        <button class="back-btn" id="bk-rules-back">←</button>
+        <div>
+          <div class="topbar-sub">Как играть</div>
+          <div class="topbar-title">📖 Правила Бункера</div>
+        </div>
+      </div>
+      <div class="glass-card gold">
+        <div style="font-weight:800;color:var(--gold);margin-bottom:6px;">☄️ Цель игры</div>
+        <div style="font-size:13.5px;color:var(--text-sec);line-height:1.5;">
+          Наступила глобальная катастрофа, и мест в бункере хватит лишь половине игроков. Убеди остальных в своей полезности, переживи 5 раундов голосований и попади в бункер!
+        </div>
+      </div>
+      <div class="glass-card">
+        <div style="font-weight:800;color:var(--gold);margin-bottom:6px;">🃏 Карты в руке</div>
+        <div style="font-size:13.5px;color:var(--text-sec);line-height:1.5;">
+          У каждого игрока 8 карт характеристик (Профессия, Раса и пол, Здоровье и возраст, Характер, Хобби, Фобия, Багаж, Факт) и 2 карты «Особые условия». Удерживай палец на карте в руке, чтобы развернуть её на весь экран, и води пальцем влево-вправо, чтобы быстро просматривать карты!
+        </div>
+      </div>
+      <div class="glass-card">
+        <div style="font-weight:800;color:var(--gold);margin-bottom:6px;">🔄 Ход раунда</div>
+        <div style="font-size:13.5px;color:var(--text-sec);line-height:1.5;">
+          1. Ведущий открывает подсвеченную карту Бункера на столе - без неё раунд не начинается.<br/>
+          2. Игроки по очереди открывают по 1 карте (в 1-м раунде обязательно Профессию) и аргументируют свою пользу.<br/>
+          3. Ведущий нажимает «Следующий игрок», когда участник закончил речь.<br/>
+          4. По официальной таблице раундов проходит голосование на изгнание. Изгнанные игроки больше не голосуют.
+        </div>
+      </div>
+      <div class="glass-card">
+        <div style="font-weight:800;color:var(--gold);margin-bottom:6px;">👶 Режим «С продолжением рода»</div>
+        <div style="font-size:13.5px;color:var(--text-sec);line-height:1.5;">
+          Требует минимум 8 игроков. Если в финале среди выживших нет плодовитой пары (мужчина + женщина) и нет плодовитой расы-гермафродита (Слизь, Дриада, Симбионт, Перевёртыш) - игра автоматически проиграна!
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById("bk-rules-back").onclick = () => { deps?.setRoute?.("bunker_hub"); deps?.render?.(); };
+}
+
+// ===== ЭКРАН 4: КОМНАТА И СТОЛ БУНКЕРА =====
+export function renderBunkerRoom(appEl) {
+  const r = bunkerState.room;
+  if (!r) {
+    renderBunkerHub(appEl);
+    return;
+  }
+  const players = getBunkerPlayers(r);
+  const isHost = r.hostId === bunkerState.myPlayerId;
+  const isMod = r.moderatorId === bunkerState.myPlayerId;
+  const me = r.players?.[bunkerState.myPlayerId];
+
+  // ===== ЛОББИ =====
+  if (r.phase === "LOBBY") {
+    const minP = getMinPlayersForRoom(r);
+    const ready = players.length >= minP;
+    const playingCount = r.moderatorPlays ? players.length : Math.max(0, players.length - 1);
+    const seatsPreview = r.seatsOverride > 0 ? r.seatsOverride : getDefaultSeats(Math.max(minP, playingCount));
+    const lockStyle = isHost ? "" : "opacity:0.55;pointer-events:none;";
+
+    appEl.innerHTML = `
+      <div class="screen">
+        <div class="topbar">
+          <button class="back-btn" id="bk-leave">←</button>
+          <div>
+            <div class="topbar-sub">Бункер • Лобби</div>
+            <div class="topbar-title">Код: ${esc(r.code)}</div>
+          </div>
+        </div>
+
+        <div class="glass-card gold" id="bk-copy-code" style="text-align:center;cursor:pointer;">
+          <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:1.5px;">КОД КОМНАТЫ</div>
+          <div style="font-size:32px;font-weight:900;color:var(--gold);letter-spacing:6px;margin:4px 0;">${esc(r.code)}</div>
+          <div style="font-size:13px;color:${bunkerState.copiedCode ? "#4ade80" : "var(--gold)"};">
+            ${bunkerState.copiedCode ? "✓ Код скопирован!" : "Нажмите, чтобы скопировать код"}
+          </div>
+        </div>
+
+        <button class="btn-outline" id="bk-qr-btn">📱 Показать QR-код для входа</button>
+
+        <div class="glass-card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <div style="font-weight:800;">Игроки</div>
+            <span class="pill ${ready ? "emerald" : ""}">${players.length}/${minP} ${ready ? "✓ Готово" : "мин."}</span>
+          </div>
+          ${players
+            .map(
+              (p, i) => `
+            <div class="row-between" data-bk-player="${esc(p.id)}" style="padding:7px 4px;cursor:pointer;border-bottom:1px solid var(--subtle-border);">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img src="${avatarImgSrc(p)}" class="profile-avatar-sm" alt="" />
+                <span style="font-weight:700;">${i + 1}. ${esc(p.name)}</span>
+              </div>
+              ${
+                p.isHost
+                  ? `<span class="pill">ХОСТ</span>`
+                  : isHost
+                    ? `<button class="chip" data-bk-kick="${esc(p.id)}" style="color:var(--crimson);border-color:rgba(229,57,53,0.45);">✕</button>`
+                    : ""
+              }
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+
+        ${renderLobbyFriendsInviteHtml({ code: r.code, mode: "bunker" })}
+
+        <div class="glass-card" style="${lockStyle}">
+          <div style="font-weight:800;color:var(--gold);margin-bottom:10px;">⚙ Настройки Бункера ${isHost ? "" : "(только хост)"}</div>
+          <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--subtle-border);">
+            <div style="padding-right:10px;">
+              <div style="font-weight:800;font-size:14px;">🎩 Ведущий играет как участник</div>
+              <div style="font-size:12px;color:var(--text-sec);">${r.moderatorPlays ? "ON: хост получает карты и играет со всеми" : "OFF: хост только ведёт игру без карт"}</div>
+            </div>
+            <button class="chip ${r.moderatorPlays ? "active" : ""}" id="bk-toggle-modplays">${r.moderatorPlays ? "ON" : "OFF"}</button>
+          </div>
+          <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--subtle-border);">
+            <div style="padding-right:10px;">
+              <div style="font-weight:800;font-size:14px;">👶 Игра с продолжением рода</div>
+              <div style="font-size:12px;color:var(--text-sec);">${r.reproductionMode ? "ON: мин. 8 игроков, нужна плодовитая пара или гермафродит" : "OFF: мин. 6 игроков, без проверки пола"}</div>
+            </div>
+            <button class="chip ${r.reproductionMode ? "active" : ""}" id="bk-toggle-repro">${r.reproductionMode ? "ON" : "OFF"}</button>
+          </div>
+          <div class="row-between" style="padding-top:10px;">
+            <div>
+              <div style="font-weight:800;font-size:14px;">🏛️ Мест в бункере</div>
+              <div style="font-size:12px;color:var(--text-sec);">По умолчанию половина игроков (${seatsPreview})</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="chip" id="bk-seats-minus">−</button>
+              <span style="font-weight:900;min-width:28px;text-align:center;color:var(--gold);">${r.seatsOverride > 0 ? r.seatsOverride : "Авто"}</span>
+              <button class="chip" id="bk-seats-plus">+</button>
+            </div>
+          </div>
+        </div>
+
+        ${
+          isHost
+            ? `<button class="btn-gold" id="bk-start" ${ready ? "" : "disabled"}>${ready ? "▶ Начать игру Бункер" : `Нужно минимум ${minP} игроков (${players.length}/${minP})`}</button>`
+            : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ожидаем старт от организатора (${players.length}/${minP})...</div>`
+        }
+      </div>
+    `;
+
+    document.getElementById("bk-leave").onclick = async () => { await bunkerLeaveRoom(); deps?.setRoute?.("bunker_hub"); deps?.render?.(); };
+    document.getElementById("bk-copy-code").onclick = async () => {
+      try { await navigator.clipboard.writeText(r.code); } catch {}
+      bunkerState.copiedCode = true;
+      deps?.render?.();
+    };
+    document.getElementById("bk-qr-btn").onclick = () => deps?.openQrRoomModal?.(r.code, "bunker");
+    appEl.querySelectorAll("[data-bk-player]").forEach((row) => {
+      row.onclick = (e) => {
+        if (e.target.closest("[data-bk-kick]")) return;
+        const p = players.find((pl) => pl.id === row.dataset.bkPlayer);
+        if (p) openLobbyPlayerActionsModal(p);
+      };
+    });
+    appEl.querySelectorAll("[data-bk-kick]").forEach((btn) => {
+      btn.onclick = async () => {
+        const tid = btn.dataset.bkKick;
+        const nextP = { ...(r.players || {}) };
+        delete nextP[tid];
+        await putBunkerRoom({ ...r, players: nextP });
+      };
+    });
+    bindLobbyFriendsInvite(appEl, { code: r.code, mode: "bunker" });
+
+    if (isHost) {
+      document.getElementById("bk-toggle-modplays").onclick = () => putBunkerRoom({ ...r, moderatorPlays: !r.moderatorPlays });
+      document.getElementById("bk-toggle-repro").onclick = () => putBunkerRoom({ ...r, reproductionMode: !r.reproductionMode });
+      document.getElementById("bk-seats-minus").onclick = () => {
+        const cur = r.seatsOverride > 0 ? r.seatsOverride : seatsPreview;
+        putBunkerRoom({ ...r, seatsOverride: cur <= 2 ? 0 : cur - 1 });
+      };
+      document.getElementById("bk-seats-plus").onclick = () => {
+        const cur = r.seatsOverride > 0 ? r.seatsOverride : seatsPreview;
+        putBunkerRoom({ ...r, seatsOverride: Math.min(12, cur + 1) });
+      };
+      const stBtn = document.getElementById("bk-start");
+      if (stBtn) stBtn.onclick = () => bunkerStartGame();
+    }
+    return;
+  }
+
+  // ===== ИГРОВОЙ СТОЛ БУНКЕРА =====
+  const playingList = players.filter((p) => !p.isSpectatorMod);
+  const aliveList = playingList.filter((p) => p.alive);
+  const activeTurnId = r.phase === "TURNS" ? (r.turnOrder || [])[r.turnIndex] : null;
+  const activeTurnPlayer = activeTurnId ? r.players?.[activeTurnId] : null;
+  const isMyTurn = Boolean(me && me.alive && activeTurnId === me.id);
+  const currentRoundCardIdx = Math.max(0, (r.roundNumber || 1) - 1);
+
+  // Рассадка вокруг стола: левый столбец + правый столбец
+  const half = Math.ceil(playingList.length / 2);
+  const leftSeats = playingList.slice(0, half);
+  const rightSeats = playingList.slice(half);
+
+  const renderSeatHtml = (p) => {
+    const isTurn = activeTurnId === p.id;
+    const isWinner = r.phase === "FINISHED" && r.survived && p.alive;
+    const isExiled = !p.alive;
+    const revealedCount = (p.cards || []).filter((c) => c.revealed).length;
+    return `
+      <div class="bunker-seat ${isTurn ? "active-turn" : ""} ${isExiled ? "exiled" : ""}" data-seat-id="${esc(p.id)}">
+        <div class="bunker-seat-av-wrap">
+          ${isWinner ? `<div class="bunker-crown">👑</div>` : ""}
+          <img src="${avatarImgSrc(p)}" class="bunker-seat-av" alt="" />
+          ${isExiled ? `<div class="bunker-red-x">✕</div>` : ""}
+        </div>
+        <div class="bunker-seat-name">${esc(p.name)}</div>
+        <div class="bunker-seat-sub">${isExiled ? "Изгнан" : `${revealedCount}/8 карт`}</div>
+      </div>
+    `;
+  };
+
+  // Центральная зона действий
+  let actionPanelHtml = "";
+  if (r.phase === "BUNKER_REVEAL") {
+    actionPanelHtml = isMod
+      ? `<button class="btn-gold" id="bk-open-round-card">🏛️ Открыть карту Бункера #${r.roundNumber} и начать раунд</button>`
+      : `<div style="text-align:center;color:var(--gold);font-weight:700;font-size:13.5px;">Ведущий открывает карту Бункера #${r.roundNumber}...</div>`;
+  } else if (r.phase === "TURNS") {
+    actionPanelHtml = `
+      <div style="text-align:center;font-size:13.5px;color:var(--text-sec);">
+        Сейчас ходит: <b style="color:var(--gold);">${esc(activeTurnPlayer?.name || "?")}</b>
+        ${isMyTurn && !me?.revealedThisRound ? `<div style="color:#4ade80;font-weight:800;margin-top:4px;">${r.roundNumber === 1 ? "Нажми на карту «Профессия» в руке, чтобы открыть её!" : "Нажми на 1 закрытую карту в руке, чтобы открыть её!"}</div>` : ""}
+      </div>
+      ${isMod ? `<button class="btn-gold" id="bk-next-turn" style="margin-top:10px;">▶ Следующий игрок (${(r.turnIndex || 0) + 1}/${(r.turnOrder || []).length})</button>` : ""}
+    `;
+  } else if (r.phase === "VOTING") {
+    const canVote = canPlayerVoteNow(r, me);
+    const alreadyVoted = Boolean(me && (r.votes || {})[me.id]);
+    const immuneIds = new Set((r.activeEffects || []).filter((e) => e.effectKey === "immunity").map((e) => e.actorId));
+    const candidates = (r.tieCandidates && r.tieCandidates.length ? r.tieCandidates : aliveList.map((p) => p.id))
+      .map((id) => r.players?.[id])
+      .filter((p) => p && p.alive);
+    const eligibleCount = aliveList.filter((p) => canPlayerVoteNow(r, p)).length;
+    actionPanelHtml = `
+      <div style="text-align:center;margin-bottom:8px;">
+        <span class="pill crimson">🗳 ГОЛОСОВАНИЕ (${Object.keys(r.votes || {}).length}/${eligibleCount})</span>
+      </div>
+      ${
+        !canVote
+          ? `<div style="text-align:center;color:var(--text-muted);font-size:13px;">${!me?.alive ? "Вы изгнаны и не можете голосовать." : "Вы не можете голосовать в этом раунде из-за Особого условия."}</div>`
+          : alreadyVoted
+            ? `<div style="text-align:center;color:#4ade80;font-weight:700;font-size:13.5px;">✓ Ваш голос учтён! Ждём остальных...</div>`
+            : `<div style="display:flex;flex-direction:column;gap:7px;">
+                ${candidates
+                  .map((c) => {
+                    const imm = immuneIds.has(c.id);
+                    return `<button class="btn-outline" data-bk-vote="${esc(c.id)}" ${imm ? "disabled" : ""} style="height:42px;font-size:13.5px;">${imm ? "🛡️ " : ""}${esc(c.name)}${imm ? " (Иммунитет)" : ""}</button>`;
+                  })
+                  .join("")}
+              </div>`
+      }
+      ${isMod ? `<button class="btn-gold" id="bk-force-vote" style="margin-top:10px;">Подвести итог голосования</button>` : ""}
+    `;
+  } else if (r.phase === "VOTE_TIE") {
+    actionPanelHtml = isMod
+      ? `
+        <button class="btn-gold" id="bk-revote">🔄 Запустить переголосование</button>
+        <button class="btn-outline" id="bk-skip-tie" style="margin-top:8px;">Пропустить и перейти к след. раунду</button>
+      `
+      : `<div style="text-align:center;color:var(--gold);font-size:13px;">Ведущий решает: переголосование или пропуск...</div>`;
+  } else if (r.phase === "FINALE_CHECK") {
+    actionPanelHtml = `
+      <div style="text-align:center;">
+        <div style="font-size:16px;font-weight:900;color:var(--gold);">🏛️ ФИНАЛЬНЫЙ СОСТАВ БУНКЕРА (${aliveList.length})</div>
+        ${r.reproductionMode ? `<div style="color:#4ade80;font-size:12.5px;font-weight:700;margin-top:4px;">✓ ${esc(r.reproductionCheckMsg)}</div>` : ""}
+        <div style="font-size:13px;color:var(--text-sec);margin:8px 0;">Обсудите, справятся ли оставшиеся игроки с катастрофой «${esc(r.catastrophe?.title)}»!</div>
+        ${
+          isMod
+            ? `
+              <button class="btn-save-green" id="bk-final-win" style="width:100%;">👑 Справились с катастрофой (ПОБЕДА)</button>
+              <button class="btn-outline crimson" id="bk-final-lose" style="margin-top:8px;">☠️ Не выжили (ПОРАЖЕНИЕ)</button>
+            `
+            : `<div style="color:var(--gold);font-weight:700;">Ожидаем финальное решение ведущего...</div>`
+        }
+      </div>
+    `;
+  } else if (r.phase === "FINISHED") {
+    actionPanelHtml = `
+      <div style="text-align:center;">
+        <span class="pill ${r.survived ? "emerald" : "crimson"}">${r.survived ? "👑 БУНКЕР ВЫЖИЛ - ПОБЕДА!" : "☠️ БУНКЕР НЕ СПРАВИЛСЯ - ПОРАЖЕНИЕ"}</span>
+        <div style="font-size:13.5px;color:var(--text);margin:10px 0;">${esc(r.winnerReason)}</div>
+        ${isMod ? `<button class="btn-gold" id="bk-back-lobby">🔄 Вернуться в лобби</button>` : ""}
+      </div>
+    `;
+  }
+
+  // Веерная рука игрока (как в Дураке)
+  const handHtml =
+    me && !me.isSpectatorMod
+      ? (() => {
+          const allHand = [
+            ...(me.cards || []).map((c, idx) => {
+              const meta = BUNKER_SLOT_META.find((m) => m.key === c.slot) || BUNKER_SLOT_META[0];
+              const canFlipNow = isMyTurn && !me.revealedThisRound && !c.revealed && (r.roundNumber > 1 || c.slot === "profession");
+              return { type: "trait", idx, card: c, meta, canFlipNow };
+            }),
+            ...(me.specials || []).map((sp, idx) => ({
+              type: "special",
+              idx,
+              card: sp,
+              meta: { label: "Особое", emoji: "⚡", color: "#f59e0b", bg: "linear-gradient(155deg,#3b2408,#1d1104)" },
+              usable: isSpecialUsableNow(r, sp),
+            })),
+          ];
+          const total = allHand.length;
+          return `
+            <div class="bunker-hand-section">
+              <div style="font-size:11px;font-weight:800;color:var(--text-muted);text-align:center;margin-bottom:4px;">
+                ТВОЯ РУКА • Удерживай и води пальцем для просмотра • Нажми, чтобы открыть
+              </div>
+              <div class="bunker-hand-fan" id="bk-hand-fan">
+                ${allHand
+                  .map((item, i) => {
+                    const spread = total > 1 ? (i - (total - 1) / 2) / ((total - 1) / 2) : 0;
+                    const angle = spread * 14;
+                    const liftY = Math.abs(spread) * 14;
+                    const isSp = item.type === "special";
+                    const dimmed = isSp && !item.usable;
+                    const isRevealed = !isSp && item.card.revealed;
+                    const flipped = isRevealed || Boolean(bunkerState.localFlipped[item.card.slot]) || isSp;
+                    return `
+                      <div class="bunker-fan-card ${flipped ? "face-up" : "face-down"} ${item.canFlipNow ? "pulse-playable" : ""} ${dimmed ? "dimmed" : ""} ${isRevealed ? "revealed-public" : ""}"
+                           data-hand-idx="${i}"
+                           data-hand-type="${item.type}"
+                           data-hand-slot="${esc(isSp ? String(item.idx) : item.card.slot)}"
+                           style="--ang:${angle.toFixed(1)}deg;--ly:${liftY.toFixed(1)}px;border-color:${item.meta.color};background:${item.meta.bg};">
+                        <div class="bunker-fan-cap" style="background:${item.meta.color};color:#08080c;">${item.meta.label}</div>
+                        <div class="bunker-fan-body">
+                          ${
+                            flipped
+                              ? `<div class="bunker-fan-em">${item.card.emoji || item.meta.emoji}</div>
+                                 <div class="bunker-fan-title">${esc(item.card.title)}</div>
+                                 ${isRevealed ? `<div class="bunker-fan-badge">ОТКРЫТА</div>` : isSp && item.card.used ? `<div class="bunker-fan-badge">ИСПОЛЬЗ.</div>` : ""}`
+                              : `<div class="bunker-fan-em" style="opacity:0.85;">${item.meta.emoji}</div>
+                                 <div class="bunker-fan-title" style="color:${item.meta.color};">${item.meta.label}</div>`
+                          }
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          `;
+        })()
+      : "";
+
+  appEl.innerHTML = `
+    <div class="screen bunker-screen">
+      <div class="topbar">
+        <button class="back-btn" id="bk-exit-btn">←</button>
+        <div style="flex:1;">
+          <div class="topbar-sub">Код: ${esc(r.code)} • Мест: ${r.seatsInBunker} • Живых: ${aliveList.length}</div>
+          <div class="topbar-title">☢️ Бункер</div>
+        </div>
+        <div class="bunker-round-pill">РАУНД ${r.roundNumber}/${r.maxRounds}</div>
+      </div>
+
+      ${r.banner ? `<div class="glass-card" style="padding:10px 12px;font-size:13px;font-weight:700;color:var(--gold);text-align:center;">${esc(r.banner)}</div>` : ""}
+
+      ${
+        (r.activeEffects || []).length
+          ? `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
+              ${r.activeEffects.map((e) => `<span class="pill" style="color:#f59e0b;border-color:#f59e0b;font-size:11px;">⚡ ${esc(e.title)} (${esc(e.actorName)})</span>`).join("")}
+            </div>`
+          : ""
+      }
+
+      <div class="bunker-table-wrap">
+        <div class="bunker-seats-col">${leftSeats.map(renderSeatHtml).join("")}</div>
+
+        <div class="bunker-table-center">
+          <div class="bunker-cat-card" id="bk-cat-card">
+            <div style="font-size:10px;font-weight:900;color:#ff8a80;letter-spacing:1px;">КАТАСТРОФА</div>
+            <div style="font-size:26px;margin:2px 0;">${r.catastrophe?.emoji || "☄️"}</div>
+            <div style="font-size:13px;font-weight:900;color:var(--text);">${esc(r.catastrophe?.title || "")}</div>
+            <div style="font-size:10.5px;color:var(--gold);margin-top:2px;">${esc(r.catastrophe?.duration || "")}</div>
+          </div>
+
+          <div class="bunker-facilities-row">
+            ${(r.bunkerCards || [])
+              .map((bc, idx) => {
+                const isReadyToOpen = r.phase === "BUNKER_REVEAL" && idx === currentRoundCardIdx && !bc.revealed;
+                const border = bc.revealed ? (bc.kind === "good" ? "#4ade80" : "#f87171") : isReadyToOpen ? "#e8c872" : "rgba(255,255,255,0.14)";
+                return `
+                  <div class="bunker-fac-card ${bc.revealed ? "open" : "closed"} ${isReadyToOpen ? "glow-ready" : ""}" data-fac-idx="${idx}" style="border-color:${border};">
+                    <div style="font-size:18px;">${bc.revealed ? bc.emoji : "🏛️"}</div>
+                    <div class="bunker-fac-lbl">${bc.revealed ? esc(bc.title) : `Р${idx + 1}`}</div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+
+        <div class="bunker-seats-col">${rightSeats.map(renderSeatHtml).join("")}</div>
+      </div>
+
+      <div class="glass-card" style="padding:12px 14px;">${actionPanelHtml}</div>
+
+      ${handHtml}
+    </div>
+  `;
+
+  // Навигация / выход
+  document.getElementById("bk-exit-btn").onclick = () => {
+    deps?.showExitConfirmModal?.(async () => {
+      await bunkerLeaveRoom();
+      deps?.setRoute?.("start");
+      deps?.render?.();
+    });
+  };
+
+  // Клик по Катастрофе -> полное описание
+  const catEl = document.getElementById("bk-cat-card");
+  if (catEl && r.catastrophe) {
+    catEl.onclick = () => {
+      showFullCardPreview(r.catastrophe, "#ef4444", "КАТАСТРОФА", `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`, (ov) => {
+        ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
+      });
+    };
+  }
+
+  // Клик по картам Бункера на столе
+  appEl.querySelectorAll("[data-fac-idx]").forEach((el) => {
+    el.onclick = () => {
+      const idx = Number(el.dataset.facIdx);
+      const bc = (r.bunkerCards || [])[idx];
+      if (!bc) return;
+      if (r.phase === "BUNKER_REVEAL" && idx === currentRoundCardIdx && !bc.revealed && isMod) {
+        bunkerOpenRoundCard();
+        return;
+      }
+      if (bc.revealed) {
+        showFullCardPreview(bc, bc.kind === "good" ? "#4ade80" : "#f87171", bc.kind === "good" ? "БУНКЕР • ПЛЮС" : "БУНКЕР • ПРОБЛЕМА", `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`, (ov) => {
+          ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
+        });
+      }
+    };
+  });
+
+  // Клик по аватарке игрока за столом -> просмотр его открытых карт
+  appEl.querySelectorAll("[data-seat-id]").forEach((el) => {
+    el.onclick = () => {
+      const p = r.players?.[el.dataset.seatId];
+      if (p) openPlayerCardsModal(p);
+    };
+  });
+
+  // Кнопки ведущего и голосования
+  const openCardBtn = document.getElementById("bk-open-round-card");
+  if (openCardBtn) openCardBtn.onclick = () => bunkerOpenRoundCard();
+  const nextTurnBtn = document.getElementById("bk-next-turn");
+  if (nextTurnBtn) nextTurnBtn.onclick = () => bunkerNextTurn();
+  appEl.querySelectorAll("[data-bk-vote]").forEach((btn) => {
+    btn.onclick = () => bunkerCastVote(btn.dataset.bkVote);
+  });
+  const forceVoteBtn = document.getElementById("bk-force-vote");
+  if (forceVoteBtn) forceVoteBtn.onclick = () => resolveBunkerVotes(r);
+  const revoteBtn = document.getElementById("bk-revote");
+  if (revoteBtn) revoteBtn.onclick = () => putBunkerRoom({ ...r, phase: "VOTING", votes: {}, banner: "Переголосование между лидерами!" });
+  const skipTieBtn = document.getElementById("bk-skip-tie");
+  if (skipTieBtn) skipTieBtn.onclick = () => advanceToNextRoundOrFinale({ ...r, tieCandidates: [], banner: "Ничья - никто не выбыл." });
+  const winBtn = document.getElementById("bk-final-win");
+  if (winBtn) {
+    winBtn.onclick = () => putBunkerRoom({
+      ...r,
+      phase: "FINISHED",
+      survived: true,
+      winnerReason: `Выжившие (${aliveList.map((p) => p.name).join(", ")}) успешно справились с катастрофой «${r.catastrophe?.title}»!`,
+    });
+  }
+  const loseBtn = document.getElementById("bk-final-lose");
+  if (loseBtn) {
+    loseBtn.onclick = () => putBunkerRoom({
+      ...r,
+      phase: "FINISHED",
+      survived: false,
+      winnerReason: `Команда бункера не смогла пережить катастрофу «${r.catastrophe?.title}».`,
+    });
+  }
+  const backLobbyBtn = document.getElementById("bk-back-lobby");
+  if (backLobbyBtn) {
+    backLobbyBtn.onclick = () => {
+      const resetP = {};
+      Object.entries(r.players || {}).forEach(([id, p]) => {
+        resetP[id] = { ...p, isSpectatorMod: false, alive: true, revealedThisRound: false, cards: [], specials: [] };
+      });
+      putBunkerRoom({ ...r, phase: "LOBBY", roundNumber: 0, players: resetP, votes: {}, activeEffects: [], tieCandidates: [], banner: "" });
+    };
+  }
+
+  // Интерактивный веер карт: удержание + перетаскивание пальцем (scrubbing) + клик для переворота/применения
+  const fan = document.getElementById("bk-hand-fan");
+  if (fan && me && !me.isSpectatorMod) {
+    let holdTimer = null;
+    let scrubbing = false;
+    let activeCardEl = null;
+
+    const previewEl = (cardEl) => {
+      if (!cardEl || cardEl === activeCardEl) return;
+      if (activeCardEl) activeCardEl.classList.remove("scrub-lifted");
+      activeCardEl = cardEl;
+      cardEl.classList.add("scrub-lifted");
+      const type = cardEl.dataset.handType;
+      const slot = cardEl.dataset.handSlot;
+      if (type === "special") {
+        const sp = (me.specials || [])[Number(slot)];
+        if (sp) showFullCardPreview(sp, "#f59e0b", "ОСОБОЕ УСЛОВИЕ");
+      } else {
+        const c = (me.cards || []).find((x) => x.slot === slot);
+        const meta = BUNKER_SLOT_META.find((m) => m.key === slot) || BUNKER_SLOT_META[0];
+        if (c) showFullCardPreview(c, meta.color, meta.label);
+      }
+    };
+
+    const endScrub = () => {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      if (activeCardEl) { activeCardEl.classList.remove("scrub-lifted"); activeCardEl = null; }
+      if (scrubbing) {
+        scrubbing = false;
+        hideFullCardPreview();
+      }
+    };
+
+    fan.addEventListener("pointerdown", (e) => {
+      const cardEl = e.target.closest(".bunker-fan-card");
+      if (!cardEl) return;
+      holdTimer = setTimeout(() => {
+        scrubbing = true;
+        previewEl(cardEl);
+      }, 240);
+    });
+
+    fan.addEventListener("pointermove", (e) => {
+      if (!scrubbing) return;
+      const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".bunker-fan-card");
+      if (hit) previewEl(hit);
+    });
+
+    window.addEventListener("pointerup", endScrub, { once: false });
+    fan.addEventListener("pointercancel", endScrub);
+
+    fan.querySelectorAll(".bunker-fan-card").forEach((cardEl) => {
+      cardEl.onclick = () => {
+        if (scrubbing) return;
+        const type = cardEl.dataset.handType;
+        const slot = cardEl.dataset.handSlot;
+        if (type === "special") {
+          const spIdx = Number(slot);
+          const sp = (me.specials || [])[spIdx];
+          if (!sp) return;
+          const usable = isSpecialUsableNow(r, sp);
+          showFullCardPreview(
+            sp,
+            "#f59e0b",
+            "ОСОБОЕ УСЛОВИЕ",
+            `${usable ? `<button class="btn-gold" id="bk-use-sp" style="margin-top:14px;">⚡ Применить карту</button>` : `<div style="margin-top:12px;color:var(--text-muted);font-size:12.5px;">${sp.used ? "Уже использована" : "Сейчас нельзя применить"}</div>`}
+             <button class="btn-outline" id="bk-prev-close" style="margin-top:8px;">Закрыть</button>`,
+            (ov) => {
+              ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
+              const useBtn = ov.querySelector("#bk-use-sp");
+              if (useBtn) useBtn.onclick = async () => { hideFullCardPreview(); await bunkerUseSpecial(spIdx); };
+            }
+          );
+        } else {
+          // Плавный локальный переворот, а если сейчас мой ход - можно открыть карту всем!
+          if (!bunkerState.localFlipped[slot]) {
+            bunkerState.localFlipped[slot] = true;
+            deps?.playCardFlip?.();
+            deps?.render?.();
+            return;
+          }
+          const c = (me.cards || []).find((x) => x.slot === slot);
+          const meta = BUNKER_SLOT_META.find((m) => m.key === slot) || BUNKER_SLOT_META[0];
+          if (!c) return;
+          const canPublicReveal = isMyTurn && !me.revealedThisRound && !c.revealed && (r.roundNumber > 1 || slot === "profession");
+          showFullCardPreview(
+            c,
+            meta.color,
+            meta.label,
+            `${canPublicReveal ? `<button class="btn-gold" id="bk-reveal-pub" style="margin-top:14px;">👁 Открыть эту карту всем</button>` : ""}
+             <button class="btn-outline" id="bk-prev-close" style="margin-top:8px;">Закрыть</button>`,
+            (ov) => {
+              ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
+              const revBtn = ov.querySelector("#bk-reveal-pub");
+              if (revBtn) revBtn.onclick = async () => { hideFullCardPreview(); await bunkerRevealMyCard(slot); };
+            }
+          );
+        }
+      };
+    });
+  }
+}

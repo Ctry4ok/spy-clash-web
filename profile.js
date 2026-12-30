@@ -1,6 +1,6 @@
 // User Profile, Accounts (Firebase RTDB with SHA-256 + admin recoveryCode),
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites
-import { tr } from "./i18n.js?v=65";
+import { tr } from "./i18n.js?v=66";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com/rooms/_accounts";
 const SESSION_KEY = "spy_profile_session_v1";
@@ -239,7 +239,7 @@ function showFriendRequestBanner(req) {
 function showLobbyInviteBanner(inv) {
   const existing = document.getElementById("ny-invite-banner");
   if (existing) existing.remove();
-  const modeLabel = inv.mode === "mafia" ? tr("Мафия", "Mafia") : tr("Шпион", "Spy");
+  const modeLabel = inv.mode === "mafia" ? tr("Мафия", "Mafia") : inv.mode === "bunker" ? tr("Бункер", "Bunker") : tr("Шпион", "Spy");
   const el = document.createElement("div");
   el.id = "ny-invite-banner";
   el.className = "top-notif-banner invite";
@@ -656,6 +656,143 @@ function compressGalleryFile(file) {
   });
 }
 
+function normalizeStats(raw) {
+  const s = raw && typeof raw === "object" ? raw : {};
+  const spy = s.spy || {};
+  const mafia = s.mafia || {};
+  const bunker = s.bunker || {};
+  const roleKeys = ["mafia", "commissar", "doctor", "butterfly", "maniac", "civilian", "host_mod"];
+  const mafiaNorm = {};
+  roleKeys.forEach((k) => {
+    const r = mafia[k] || {};
+    mafiaNorm[k] = { wins: Number(r.wins || 0), losses: Number(r.losses || 0) };
+  });
+  return {
+    spy: {
+      spyWins: Number(spy.spyWins || 0),
+      spyLosses: Number(spy.spyLosses || 0),
+      civWins: Number(spy.civWins || 0),
+      civLosses: Number(spy.civLosses || 0),
+    },
+    mafia: mafiaNorm,
+    bunker: {
+      wins: Number(bunker.wins || 0),
+      losses: Number(bunker.losses || 0),
+      winBuilds: Array.isArray(bunker.winBuilds) ? bunker.winBuilds : [],
+    },
+  };
+}
+
+export async function recordSpyResult(wasSpy, won) {
+  if (!state.user) return;
+  const st = normalizeStats(state.user.stats);
+  if (wasSpy) {
+    if (won) st.spy.spyWins += 1;
+    else st.spy.spyLosses += 1;
+  } else {
+    if (won) st.spy.civWins += 1;
+    else st.spy.civLosses += 1;
+  }
+  state.user.stats = st;
+  try {
+    await fbReq("PUT", `/users/${state.user.id}/stats.json`, st);
+  } catch {}
+}
+
+export async function recordMafiaResult(roleId, won) {
+  if (!state.user) return;
+  const st = normalizeStats(state.user.stats);
+  const key = st.mafia[roleId] ? roleId : "civilian";
+  if (won) st.mafia[key].wins += 1;
+  else st.mafia[key].losses += 1;
+  state.user.stats = st;
+  try {
+    await fbReq("PUT", `/users/${state.user.id}/stats.json`, st);
+  } catch {}
+}
+
+export async function recordBunkerResult(won, catastrophe = "", traits = []) {
+  if (!state.user) return;
+  const st = normalizeStats(state.user.stats);
+  if (won) {
+    st.bunker.wins += 1;
+    if (traits && traits.length) {
+      const today = new Date().toISOString().slice(0, 10);
+      st.bunker.winBuilds = [
+        { catastrophe: String(catastrophe || ""), date: today, traits: traits.map((x) => String(x)) },
+        ...(st.bunker.winBuilds || []),
+      ].slice(0, 15);
+    }
+  } else {
+    st.bunker.losses += 1;
+  }
+  state.user.stats = st;
+  try {
+    await fbReq("PUT", `/users/${state.user.id}/stats.json`, st);
+  } catch {}
+}
+
+function renderProfileStatsHtml(rawStats) {
+  const st = normalizeStats(rawStats);
+  const mafiaMeta = [
+    ["mafia", "🔫", tr("Мафия", "Mafia")],
+    ["commissar", "🕵️", tr("Комиссар", "Detective")],
+    ["doctor", "🩺", tr("Доктор", "Doctor")],
+    ["butterfly", "🦋", tr("Ночная бабочка", "Escort")],
+    ["maniac", "🔪", tr("Маньяк", "Serial Killer")],
+    ["civilian", "🧑", tr("Мирный", "Civilian")],
+    ["host_mod", "🎩", tr("Ведущий", "Moderator")],
+  ];
+  const builds = st.bunker.winBuilds || [];
+  return `
+    <div class="glass-card" style="text-align:left;display:flex;flex-direction:column;gap:12px;">
+      <div style="font-size:15px;font-weight:900;color:var(--gold);letter-spacing:0.6px;">🏆 ${tr("СТАТИСТИКА ИГР", "GAME STATS")}</div>
+
+      <div style="background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);border-radius:12px;padding:10px 12px;">
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:6px;">🕵️ ${tr("Шпион", "Spy")}</div>
+        <div class="hs-meta-row"><span>${tr("За Шпиона", "As Spy")}</span><span><b style="color:#4ade80;">${st.spy.spyWins}В</b> / <b style="color:#ff8a80;">${st.spy.spyLosses}П</b></span></div>
+        <div class="hs-meta-row"><span>${tr("За Участника", "As Civilian")}</span><span><b style="color:#4ade80;">${st.spy.civWins}В</b> / <b style="color:#ff8a80;">${st.spy.civLosses}П</b></span></div>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);border-radius:12px;padding:10px 12px;">
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:6px;">🎩 ${tr("Мафия (по ролям)", "Mafia (by role)")}</div>
+        ${mafiaMeta
+          .map(([k, em, label]) => {
+            const r = st.mafia[k] || { wins: 0, losses: 0 };
+            return `<div class="hs-meta-row"><span>${em} ${esc(label)}</span><span><b style="color:#4ade80;">${r.wins}В</b> / <b style="color:#ff8a80;">${r.losses}П</b></span></div>`;
+          })
+          .join("")}
+      </div>
+
+      <div style="background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);border-radius:12px;padding:10px 12px;">
+        <div class="row-between" style="margin-bottom:6px;">
+          <div style="font-weight:800;font-size:13.5px;">☢️ ${tr("Бункер", "Bunker")}</div>
+          <div><b style="color:#4ade80;">${st.bunker.wins}В</b> / <b style="color:#ff8a80;">${st.bunker.losses}П</b></div>
+        </div>
+        ${
+          builds.length === 0
+            ? `<div style="font-size:12px;color:var(--text-muted);">${tr("Победных наборов пока нет", "No winning builds yet")}</div>`
+            : `<div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+                ${builds
+                  .slice(0, 5)
+                  .map(
+                    (b) => `
+                  <div style="background:rgba(212,175,55,0.07);border:1px solid rgba(212,175,55,0.28);border-radius:10px;padding:8px 10px;">
+                    <div style="font-size:12px;font-weight:800;color:var(--gold);">👑 ${esc(b.catastrophe || tr("Бункер", "Bunker"))} ${b.date ? `<span style="color:var(--text-muted);font-weight:600;">(${esc(b.date)})</span>` : ""}</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">
+                      ${(b.traits || []).map((t) => `<span style="font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--text);">${esc(t)}</span>`).join("")}
+                    </div>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>`
+        }
+      </div>
+    </div>
+  `;
+}
+
 // ===== Public Profile Modal (for viewing other players) =====
 export async function openPublicProfileModal(userId, fallbackName = "") {
   const overlayRoot = document.getElementById("overlay-root");
@@ -692,6 +829,7 @@ export async function openPublicProfileModal(userId, fallbackName = "") {
         <div class="hs-meta-row"><span>${tr("Пол", "Gender")}</span><span style="color:var(--text);font-weight:700;">${genderText}</span></div>
         ${prof.birthday ? `<div class="hs-meta-row"><span>${tr("День рождения", "Birthday")}</span><span style="color:var(--text);font-weight:700;">🎂 ${esc(prof.birthday)}</span></div>` : ""}
       </div>
+      <div style="margin-top:12px;max-height:240px;overflow-y:auto;">${renderProfileStatsHtml(prof.stats)}</div>
       ${
         !isMe && isLoggedIn()
           ? alreadyFriend
@@ -982,10 +1120,7 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
   if (sub === "friends") {
     bodyHtml = `
       <div class="glass-card gold">
-        <div class="row-between" style="margin-bottom:10px;">
-          <div style="font-size:18px;font-weight:800;">👥 ${tr("Список друзей", "Friends List")} (${fids.length})</div>
-          <button class="chip" id="prof-sub-back">← ${tr("Назад", "Back")}</button>
-        </div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:10px;">👥 ${tr("Список друзей", "Friends List")} (${fids.length})</div>
         ${
           fids.length === 0
             ? `<div style="color:var(--text-sec);text-align:center;padding:18px 0;">${tr("Пока нет друзей. Добавьте по ID!", "No friends yet. Add one by ID!")}</div>`
@@ -1014,10 +1149,7 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
   } else if (sub === "add_friend") {
     bodyHtml = `
       <div class="glass-card gold">
-        <div class="row-between" style="margin-bottom:10px;">
-          <div style="font-size:18px;font-weight:800;">➕ ${tr("Добавить друга по ID", "Add Friend by ID")}</div>
-          <button class="chip" id="prof-sub-back">← ${tr("Назад", "Back")}</button>
-        </div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:10px;">➕ ${tr("Добавить друга по ID", "Add Friend by ID")}</div>
         <div style="font-size:13px;color:var(--text-sec);margin-bottom:10px;">
           ${tr("Ваш личный ID:", "Your Personal ID:")} <b style="color:var(--gold);">${esc(u.id)}</b>
         </div>
@@ -1029,10 +1161,7 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
   } else if (sub === "requests") {
     bodyHtml = `
       <div class="glass-card gold">
-        <div class="row-between" style="margin-bottom:10px;">
-          <div style="font-size:18px;font-weight:800;">🔔 ${tr("Запросы в друзья", "Friend Requests")} (${reqs.length})</div>
-          <button class="chip" id="prof-sub-back">← ${tr("Назад", "Back")}</button>
-        </div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:10px;">🔔 ${tr("Запросы в друзья", "Friend Requests")} (${reqs.length})</div>
         ${
           reqs.length === 0
             ? `<div style="color:var(--text-sec);text-align:center;padding:18px 0;">${tr("Входящих запросов пока нет", "No incoming friend requests")}</div>`
@@ -1091,6 +1220,8 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
           ✓ ${tr("Сохранить", "Save")}
         </button>
       </div>
+
+      ${renderProfileStatsHtml(u.stats)}
 
       <div class="glass-card" style="display:flex;flex-direction:column;gap:10px;">
         <button class="btn-outline" id="prof-open-friends">👥 ${tr("Список друзей", "Friends List")} (${fids.length})</button>
