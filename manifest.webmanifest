@@ -1,7 +1,7 @@
 {
-  "name": "Шпион",
-  "short_name": "Шпион",
-  "description": "Настольная игра Шпион для компании: Clash Royale и Brawl Stars",
+  "name": "Variety",
+  "short_name": "Variety",
+  "description": "Variety - игры для компании: Шпион, Мафия, Бункер",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#050507",
