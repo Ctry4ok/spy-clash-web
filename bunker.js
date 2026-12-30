@@ -1,6 +1,6 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=69";
+import { tr } from "./i18n.js?v=70";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -9,7 +9,7 @@ import {
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
   recordBunkerResult,
-} from "./profile.js?v=69";
+} from "./profile.js?v=70";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -54,6 +54,7 @@ export const bunkerState = {
   lastAnimatedRound: 0,
   lastFinishedStamp: 0,
   lastSpecialStamp: 0,
+  lastDiceStamp: 0,
   localFlipped: {}, // { [slot]: true }
 };
 
@@ -65,7 +66,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=69");
+  const res = await fetch("assets/bunker_cards.json?v=70");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -273,6 +274,11 @@ function handleBunkerPhaseFx(prevRoom, nextRoom) {
   if (spTs > 0 && spTs !== bunkerState.lastSpecialStamp) {
     bunkerState.lastSpecialStamp = spTs;
     deps?.playBunkerDrum?.();
+  }
+  const diceTs = Number(nextRoom.diceEvent?.ts || 0);
+  if (diceTs > 0 && diceTs !== bunkerState.lastDiceStamp) {
+    bunkerState.lastDiceStamp = diceTs;
+    triggerBunkerDiceAnimation(nextRoom.diceEvent);
   }
   if (prevPhase !== "FINISHED" && nextRoom.phase === "FINISHED" && nextRoom.updatedAt !== bunkerState.lastFinishedStamp) {
     bunkerState.lastFinishedStamp = nextRoom.updatedAt;
@@ -870,6 +876,163 @@ async function resolveBunkerVotes(r) {
     tieCandidates: [],
     banner: `❌ По итогам голосования изгнан(а) ${exiled.name} (👍 ${maxV})!`,
   });
+}
+
+function diePipsHtml(val) {
+  const layouts = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8],
+  };
+  const on = new Set(layouts[val] || [4]);
+  return Array.from({ length: 9 }, (_, i) => `<span class="bk-pip ${on.has(i) ? "on" : ""}"></span>`).join("");
+}
+
+function triggerBunkerDiceAnimation(ev) {
+  if (!ev) return;
+  const old = document.getElementById("bunker-dice-overlay");
+  if (old) old.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "bunker-dice-overlay";
+  overlay.className = "bunker-dice-overlay";
+  overlay.innerHTML = `
+    <div class="bunker-dice-stage">
+      <div class="bunker-dice-shadow" id="bk-dice-shadow"></div>
+      <div class="bunker-dice-cube" id="bk-dice-cube">${diePipsHtml(1)}</div>
+      <div class="bunker-dice-result" id="bk-dice-result">
+        <div style="font-size:11px;font-weight:900;color:var(--gold);letter-spacing:1.2px;">КУБИК РЕШАЕТ НИЧЬЮ</div>
+        <div style="font-size:20px;font-weight:900;color:#fff;margin-top:4px;">Выпало: ${ev.result}</div>
+        <div style="font-size:14px;font-weight:800;color:#ff8a80;margin-top:2px;">❌ Выбывает: ${esc(ev.exiledName || "?")}</div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  deps?.playBunkerDrum?.();
+
+  const cube = overlay.querySelector("#bk-dice-cube");
+  const shadow = overlay.querySelector("#bk-dice-shadow");
+  const resBox = overlay.querySelector("#bk-dice-result");
+
+  // Real 2D + spin rigid-body physics: drop from sky, 3 damped bounces, slide, settle on exact result
+  let y = -280; // px above table center
+  let x = -75 + (Math.random() * 50 - 25);
+  let vy = 120;
+  let vx = 115 + Math.random() * 45;
+  let rot = -240;
+  let omega = 760;
+  let tilt = 42;
+  const g = 2250;
+  const restitution = 0.56;
+  let bounces = 0;
+  let faceTick = 0;
+  let lastT = performance.now();
+  let settled = false;
+
+  const step = (now) => {
+    const dt = Math.min(0.032, (now - lastT) / 1000);
+    lastT = now;
+    if (!settled) {
+      vy += g * dt;
+      y += vy * dt;
+      x += vx * dt;
+      rot += omega * dt;
+      tilt = Math.max(0, tilt - 48 * dt);
+
+      if (y >= 0) {
+        y = 0;
+        if (Math.abs(vy) > 95 && bounces < 4) {
+          vy = -vy * restitution;
+          vx *= 0.62;
+          omega *= 0.64;
+          bounces += 1;
+          deps?.vibrateRoundStart?.();
+        } else {
+          vy = 0;
+          vx *= 0.85;
+          omega *= 0.82;
+        }
+      }
+      // Keep gently drifting toward center
+      x *= 0.985;
+      if (y === 0 && Math.abs(vx) < 8 && Math.abs(omega) < 28) {
+        settled = true;
+        x = 0;
+        y = 0;
+        rot = 0;
+        tilt = 0;
+        cube.innerHTML = diePipsHtml(ev.result);
+        cube.classList.add("settled");
+        resBox.classList.add("show");
+      } else {
+        faceTick += dt;
+        if (faceTick > 0.085) {
+          faceTick = 0;
+          cube.innerHTML = diePipsHtml(1 + Math.floor(Math.random() * 6));
+        }
+      }
+    }
+    const heightRatio = Math.max(0, Math.min(1, -y / 280));
+    const shadowScale = 1 - heightRatio * 0.58;
+    const shadowOp = 0.65 - heightRatio * 0.45;
+    cube.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) rotateX(${tilt.toFixed(1)}deg)`;
+    shadow.style.transform = `translateX(${x.toFixed(1)}px) scaleX(${shadowScale.toFixed(2)})`;
+    shadow.style.opacity = shadowOp.toFixed(2);
+    if (!settled) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+
+  setTimeout(() => {
+    overlay.classList.add("hide");
+    setTimeout(() => overlay.remove(), 320);
+  }, 3200);
+}
+
+async function bunkerRollTieDice() {
+  const r = bunkerState.room;
+  if (!r || r.moderatorId !== bunkerState.myPlayerId || r.phase !== "VOTE_TIE") return;
+  const cands = (r.tieCandidates || []).filter((id) => r.players?.[id]?.alive);
+  if (cands.length < 2) return;
+  const result = 1 + Math.floor(Math.random() * 6);
+  const exiledId = cands[(result - 1) % cands.length];
+  const exiledName = r.players?.[exiledId]?.name || "?";
+  const diceEvent = {
+    ts: Date.now(),
+    result,
+    exiledId,
+    exiledName,
+    candidates: cands,
+  };
+  await putBunkerRoom({
+    ...r,
+    diceEvent,
+    banner: `🎲 Ведущий бросает кубик на стол...`,
+  });
+  // После завершения анимации физики (~2.8с) переходим к выбору изгнанного (показать/скрыть карты)
+  setTimeout(async () => {
+    const cur = bunkerState.room;
+    if (!cur || cur.code !== r.code || cur.phase !== "VOTE_TIE") return;
+    if (cur.diceEvent?.ts !== diceEvent.ts) return;
+    const exiled = cur.players?.[exiledId];
+    if (!exiled) return;
+    const nextPlayers = {
+      ...cur.players,
+      [exiledId]: { ...exiled, alive: false },
+    };
+    await putBunkerRoom({
+      ...cur,
+      phase: "EXILE_CHOICE",
+      players: nextPlayers,
+      exilesDoneThisRound: (cur.exilesDoneThisRound || 0) + 1,
+      exiledPlayerId: exiledId,
+      votes: {},
+      tieCandidates: [],
+      banner: `🎲 На кубике выпало ${result} - изгнан(а) ${exiledName}!`,
+    });
+  }, 2900);
 }
 
 async function bunkerRespondExileReveal(showCards) {
@@ -1649,10 +1812,11 @@ export function renderBunkerRoom(appEl) {
       ${
         isMod
           ? `
-            <button class="btn-gold" id="bk-revote">🔄 Запустить переголосование</button>
+            <button class="btn-gold" id="bk-dice-roll">🎲 Кинуть кубик на стол (жребий)</button>
+            <button class="btn-outline" id="bk-revote" style="margin-top:8px;">🔄 Запустить переголосование</button>
             ${!mustExileNow ? `<button class="btn-outline" id="bk-skip-tie" style="margin-top:8px;">Пропустить и перейти к след. раунду</button>` : ""}
           `
-          : `<div style="text-align:center;color:var(--gold);font-size:13px;">Ведущий запускает переголосование...</div>`
+          : `<div style="text-align:center;color:var(--gold);font-size:13px;">Ведущий решает: бросить кубик или переголосовать...</div>`
       }
     `;
   } else if (r.phase === "EXILE_CHOICE") {
@@ -1954,6 +2118,8 @@ export function renderBunkerRoom(appEl) {
   });
   const forceVoteBtn = document.getElementById("bk-force-vote");
   if (forceVoteBtn) forceVoteBtn.onclick = () => resolveBunkerVotes(r);
+  const diceBtn = document.getElementById("bk-dice-roll");
+  if (diceBtn) diceBtn.onclick = () => bunkerRollTieDice();
   const revoteBtn = document.getElementById("bk-revote");
   if (revoteBtn) {
     revoteBtn.onclick = () => {
