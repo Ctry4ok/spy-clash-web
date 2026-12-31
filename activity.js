@@ -1,38 +1,72 @@
 // Игра «Активити» - Поле со случайными цветами, командный и круговой режимы, 6-цветные карточки 3/4/5,
 // открытый раунд, встроенный холст (16 цветов + ластик + отмена) с синхронизацией, режим наблюдателя.
-import { tr } from "./i18n.js?v=84";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=84";
+import { tr } from "./i18n.js?v=85";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=85";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=84";
+} from "./profile.js?v=85";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 const SLOT_COLORS = ["yellow", "cyan", "pink", "green", "blue", "orange"];
 const SLOT_META = {
-  yellow: { bg: "#facc15", fg: "#1e1b08", icon: "🎨", type: "draw", label: "Рисовать" },
-  cyan:   { bg: "#38bdf8", fg: "#062030", icon: "💬", type: "explain", label: "Объяснять" },
-  pink:   { bg: "#f472b6", fg: "#2e081c", icon: "🎭", type: "mime", label: "Показывать" },
-  green:  { bg: "#4ade80", fg: "#072613", icon: "🎨", type: "draw", label: "Рисовать" },
-  blue:   { bg: "#60a5fa", fg: "#081c36", icon: "💬", type: "explain", label: "Объяснять" },
-  orange: { bg: "#fb923c", fg: "#2d1204", icon: "🎭", type: "mime", label: "Показывать" },
-  white:  { bg: "#f8fafc", fg: "#0f172a", icon: "⭐", type: "any", label: "Старт (любой)" },
-  finish: { bg: "#d4af37", fg: "#1a1203", icon: "🏆", type: "finish", label: "Финиш" },
+  yellow: { bg: "#ffdf00", fg: "#1e1b08", icon: "✏️", type: "draw", label: "Рисовать" },
+  cyan:   { bg: "#00a8e8", fg: "#ffffff", icon: "💬", type: "explain", label: "Объяснять" },
+  pink:   { bg: "#eb1c74", fg: "#ffffff", icon: "🎭", type: "mime", label: "Показывать" },
+  green:  { bg: "#49a835", fg: "#ffffff", icon: "✏️", type: "draw", label: "Рисовать" },
+  blue:   { bg: "#2c52b5", fg: "#ffffff", icon: "💬", type: "explain", label: "Объяснять" },
+  orange: { bg: "#f26313", fg: "#ffffff", icon: "🎭", type: "mime", label: "Показывать" },
+  white:  { bg: "#ffffff", fg: "#111827", icon: "⬅️", type: "any", label: "Старт (любой)" },
+  finish: { bg: "#111827", fg: "#ffffff", icon: "🏁", type: "finish", label: "Финиш" },
 };
 
 const TEAM_DEFS = [
-  { id: "team_0", name: "Красные", color: "#ef4444", emoji: "🔴" },
-  { id: "team_1", name: "Синие", color: "#3b82f6", emoji: "🔵" },
-  { id: "team_2", name: "Зелёные", color: "#22c55e", emoji: "🟢" },
-  { id: "team_3", name: "Жёлтые", color: "#eab308", emoji: "🟡" },
+  { id: "team_0", name: "Красные", color: "#cc1d1d", emoji: "🔴" },
+  { id: "team_1", name: "Синие", color: "#1d5ed6", emoji: "🔵" },
+  { id: "team_2", name: "Зелёные", color: "#1f9938", emoji: "🟢" },
+  { id: "team_3", name: "Жёлтые", color: "#f5be0b", emoji: "🟡" },
 ];
 
-const PAWN_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7", "#ec4899", "#14b8a6", "#f97316", "#6366f1", "#84cc16"];
+const PAWN_COLORS = ["#cc1d1d", "#1d5ed6", "#1f9938", "#f5be0b", "#ece8df", "#8b35d6", "#eb1c74", "#00a8e8", "#f26313", "#14b8a6"];
+
+let _act3DHost = null;
+let _act3DInst = null;
+let _act3DCallback = null;
+
+function disposeActivity3D() {
+  if (_act3DInst) {
+    try { _act3DInst.dispose(); } catch {}
+    _act3DInst = null;
+  }
+  if (_act3DHost) {
+    _act3DHost.remove();
+    _act3DHost = null;
+  }
+  _act3DCallback = null;
+}
+
+function mountOrUpdateActivity3D(slotEl, data, onTap) {
+  _act3DCallback = onTap;
+  if (!slotEl || !window.Variety3D) return;
+  if (!_act3DHost) {
+    _act3DHost = document.createElement("div");
+    _act3DHost.style.cssText = "width:100%;height:430px;border-radius:18px;overflow:hidden;border:2px solid #d92020;box-shadow:0 12px 32px rgba(0,0,0,0.42);";
+  }
+  slotEl.innerHTML = "";
+  slotEl.appendChild(_act3DHost);
+  if (!_act3DInst) {
+    _act3DInst = window.Variety3D.mountActivityBoard3D(_act3DHost, data, (payload) => {
+      _act3DCallback?.(payload);
+    });
+  } else {
+    _act3DInst.update(data);
+  }
+}
 
 const DRAW_PALETTE = [
   "#111827", "#6b7280", "#ffffff", "#ef4444",
@@ -99,7 +133,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadActivityDb() {
   if (activityState.db) return activityState.db;
-  const res = await fetch("assets/activity_cards.json?v=84");
+  const res = await fetch("assets/activity_cards.json?v=85");
   if (!res.ok) throw new Error("Не удалось загрузить базу карточек Активити");
   activityState.db = await res.json();
   return activityState.db;
@@ -385,6 +419,7 @@ export async function joinActivityByCode(rawCode) {
 
 export async function leaveActivityRoom() {
   stopActivityPoll();
+  disposeActivity3D();
   const room = activityState.room;
   const myId = activityState.myId;
   const wasSpec = activityState.isSpectator;
@@ -520,76 +555,22 @@ function render3DPawnSvg(color, initial, name, uid) {
   `;
 }
 
-// ---------- BOARD RENDERER (CARTOON SNAKE GAME TABLE + 3D PAWNS) ----------
+// ---------- BOARD RENDERER (REAL 3D WEBGL ACTIVITY ORIGINAL 2 BOARD SLOT + LEGEND) ----------
 function renderBoardHtml(room) {
   const board = room.boardColors || [];
   const pawns = room.pawns || [];
   if (!board.length) return "";
-  const cols = 6;
-  const rows = [];
-  for (let i = 0; i < board.length; i += cols) {
-    const slice = [];
-    for (let j = i; j < Math.min(i + cols, board.length); j++) {
-      slice.push({ idx: j, color: board[j] });
-    }
-    const rowIdx = Math.floor(i / cols);
-    const reversed = rowIdx % 2 === 1;
-    if (reversed) slice.reverse();
-    rows.push({ slice, reversed, rowIdx });
-  }
-
   return `
-    <div class="act-board-wrap act-board-cartoon">
-      <div class="row-between" style="margin-bottom:8px;">
-        <span style="font-size:12.5px;font-weight:900;color:#fde047;text-shadow:0 1px 3px rgba(0,0,0,0.5);">🎲 ПОЛЕ АКТИВИТИ (${board.length - 1} кл.)</span>
-        <span style="font-size:10.5px;color:rgba(255,255,255,0.88);font-weight:700;">🎨 Рис. • 💬 Объясн. • 🎭 Показ</span>
-      </div>
-      <div class="act-board-grid">
-        ${rows
-          .map(
-            ({ slice, reversed }) => `
-          <div class="act-board-row">
-            ${slice
-              .map((cell) => {
-                const meta = SLOT_META[cell.color] || SLOT_META.white;
-                const here = pawns.filter((pw) => Number(pw.pos || 0) === cell.idx);
-                const isLast = cell.idx === board.length - 1;
-                const nextInSameRow = !isLast && Math.floor((cell.idx + 1) / cols) === Math.floor(cell.idx / cols);
-                const dirArrow = isLast ? "" : nextInSameRow ? (reversed ? "←" : "→") : "↓";
-                return `
-                  <div class="act-cell act-cell-cartoon" style="background:linear-gradient(155deg, ${meta.bg}, ${meta.bg}dd);color:${meta.fg};">
-                    <span class="act-cell-num">${cell.idx === 0 ? "СТАРТ" : isLast ? "ФИНИШ" : cell.idx}</span>
-                    ${dirArrow ? `<span class="act-cell-dir">${dirArrow}</span>` : ""}
-                    ${cartoonTileArtSvg(meta.type)}
-                    ${
-                      here.length
-                        ? `<div class="act-pawns-3d">${here
-                            .map((pw, pi) =>
-                              render3DPawnSvg(
-                                pw.color,
-                                pw.name.slice(0, 1).toUpperCase(),
-                                pw.name,
-                                `${cell.idx}_${pi}_${pw.id}`
-                              )
-                            )
-                            .join("")}</div>`
-                        : ""
-                    }
-                  </div>`;
-              })
-              .join("")}
-          </div>`
-          )
-          .join("")}
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div id="act-3d-slot" style="width:100%;min-height:430px;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
         ${pawns
           .map(
             (pw) => `
-          <div style="display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:10px;background:rgba(0,0,0,0.28);border:1.5px solid ${pw.id === room.activePawnId ? "#fde047" : "rgba(255,255,255,0.18)"};font-size:11.5px;font-weight:800;color:#ffffff;">
-            <span style="width:11px;height:11px;border-radius:50%;background:${pw.color};border:1.5px solid #fff;display:inline-block;"></span>
+          <div style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:10px;background:var(--card, rgba(22,22,32,0.9));border:1.5px solid ${pw.id === room.activePawnId ? "#f97316" : "var(--gold-border)"};font-size:12px;font-weight:800;color:var(--text);">
+            <span style="width:12px;height:12px;border-radius:50%;background:${pw.color};border:1.5px solid rgba(255,255,255,0.85);display:inline-block;box-shadow:0 1px 4px rgba(0,0,0,0.4);"></span>
             <span>${esc(pw.name)}</span>
-            <span style="color:#fde047;">${pw.pos}/${board.length - 1}</span>
+            <span style="color:var(--gold);">${pw.pos}/${board.length - 1}</span>
           </div>`
           )
           .join("")}
@@ -616,7 +597,7 @@ function renderActivityCardHtml(card, selectedColor, canPickColor) {
             return `
               <div class="act-card-row ${isSel ? "selected" : ""} ${canPickColor ? "pickable" : ""}" data-pick-color="${sl.color}" style="opacity:${dimmed ? 0.36 : 1};">
                 <div class="act-card-badge" style="background:${meta.bg};color:${meta.fg};">
-                  <span>${meta.icon}</span>
+                  ${window.Variety3D ? window.Variety3D.getActivitySlotSvg(sl.type) : `<span>${meta.icon}</span>`}
                 </div>
                 <div class="act-card-word ${sl.openRound ? "open-round" : ""}">
                   ${esc(sl.word)}
@@ -1168,23 +1149,43 @@ export function renderActivityRoom(app) {
     if (isSpec || confirm("Выйти из игры Активити?")) leaveActivityRoom();
   };
 
+  const pickDeckByPts = async (pts) => {
+    await loadActivityDb();
+    const card = drawActivityCard(activityState.db, pts, room.usedCardIds || []);
+    if (!card) return;
+    const autoColor = cellColor === "white" ? "" : cellColor;
+    await putRoom({
+      ...room,
+      chosenPoints: pts,
+      currentCard: card,
+      selectedColor: autoColor,
+      usedCardIds: [...(room.usedCardIds || []), card.id].slice(-110),
+      phase: "READY",
+    });
+  };
+
+  // Mount or smoothly update persistent WebGL 3D Activity Board!
+  const actSlot3D = app.querySelector("#act-3d-slot");
+  if (actSlot3D) {
+    mountOrUpdateActivity3D(
+      actSlot3D,
+      {
+        boardColors: room.boardColors || [],
+        pawns: room.pawns || [],
+        activePawnId: room.activePawnId || "",
+        canPickDeck: room.phase === "PICK_CARD" && isActor,
+      },
+      (payload) => {
+        if (payload?.kind === "deck" && room.phase === "PICK_CARD" && isActor) {
+          pickDeckByPts(Number(payload.points) || 3);
+        }
+      }
+    );
+  }
+
   if (room.phase === "PICK_CARD" && isActor) {
     app.querySelectorAll(".ar-pick-deck").forEach((btn) => {
-      btn.onclick = async () => {
-        await loadActivityDb();
-        const pts = Number(btn.dataset.pts) || 3;
-        const card = drawActivityCard(activityState.db, pts, room.usedCardIds || []);
-        if (!card) return;
-        const autoColor = cellColor === "white" ? "" : cellColor;
-        await putRoom({
-          ...room,
-          chosenPoints: pts,
-          currentCard: card,
-          selectedColor: autoColor,
-          usedCardIds: [...(room.usedCardIds || []), card.id].slice(-110),
-          phase: "READY",
-        });
-      };
+      btn.onclick = () => pickDeckByPts(Number(btn.dataset.pts) || 3);
     });
   }
 

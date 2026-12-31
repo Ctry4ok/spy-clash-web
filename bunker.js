@@ -1,7 +1,7 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=84";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=84";
+import { tr } from "./i18n.js?v=85";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=85";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -13,7 +13,7 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=84";
+} from "./profile.js?v=85";
 
 const BUNKER_REACTIONS = ["💩", "🔥", "😂", "🤔", "👎", "❤️", "😱", "👏"];
 
@@ -73,7 +73,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=84");
+  const res = await fetch("assets/bunker_cards.json?v=85");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -547,7 +547,42 @@ export async function bunkerJoinByCode(rawCode) {
   }
 }
 
+let _bk3DHost = null;
+let _bk3DInst = null;
+let _bk3DCallback = null;
+
+function disposeBunker3D() {
+  if (_bk3DInst) {
+    try { _bk3DInst.dispose(); } catch {}
+    _bk3DInst = null;
+  }
+  if (_bk3DHost) {
+    _bk3DHost.remove();
+    _bk3DHost = null;
+  }
+  _bk3DCallback = null;
+}
+
+function mountOrUpdateBunker3D(slotEl, data, onTap) {
+  _bk3DCallback = onTap;
+  if (!slotEl || !window.Variety3D) return;
+  if (!_bk3DHost) {
+    _bk3DHost = document.createElement("div");
+    _bk3DHost.style.cssText = "width:100%;height:390px;border-radius:20px;overflow:hidden;border:2px solid var(--gold-border);box-shadow:0 12px 32px rgba(0,0,0,0.45);";
+  }
+  slotEl.innerHTML = "";
+  slotEl.appendChild(_bk3DHost);
+  if (!_bk3DInst) {
+    _bk3DInst = window.Variety3D.mountBunkerTable3D(_bk3DHost, data, (payload) => {
+      _bk3DCallback?.(payload);
+    });
+  } else {
+    _bk3DInst.update(data);
+  }
+}
+
 export async function bunkerLeaveRoom() {
+  disposeBunker3D();
   stopBunkerPoll();
   const r = bunkerState.room;
   const pid = bunkerState.myPlayerId;
@@ -2358,13 +2393,18 @@ export function renderBunkerRoom(appEl) {
         <span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">
           👥 За столом: ${playingList.length} (живых: ${aliveList.length})
         </span>
-        <button class="chip bunker-compact-toggle" id="bk-toggle-compact" style="padding:5px 10px;font-size:11.5px;">
-          ${isCompactTable ? "🏛️ Полный стол" : "📋 Компактный стол"}
-        </button>
+        <div style="display:flex;gap:6px;">
+          <button class="chip ${bunkerState.use3DTable !== false ? "active" : ""}" id="bk-toggle-3d" style="padding:5px 10px;font-size:11.5px;">
+            ${bunkerState.use3DTable !== false ? "🧊 3D Стол" : "🧊 Вкл. 3D"}
+          </button>
+          ${bunkerState.use3DTable === false ? `<button class="chip bunker-compact-toggle" id="bk-toggle-compact" style="padding:5px 10px;font-size:11.5px;">${isCompactTable ? "🏛️ Полный стол" : "📋 Компактный"}</button>` : ""}
+        </div>
       </div>
 
       ${
-        isCompactTable
+        bunkerState.use3DTable !== false
+          ? `<div id="bk-3d-slot" style="width:100%;min-height:390px;"></div>`
+          : isCompactTable
           ? `
             <div class="bunker-table-wrap compact">
               <div class="bunker-table-center">
@@ -2549,7 +2589,70 @@ export function renderBunkerRoom(appEl) {
     };
   });
 
-  // Переключатель компактного стола
+  // Переключатель 3D стола / компактного 2D стола
+  const toggle3dBtn = document.getElementById("bk-toggle-3d");
+  if (toggle3dBtn) {
+    toggle3dBtn.onclick = () => {
+      bunkerState.use3DTable = bunkerState.use3DTable === false;
+      if (!bunkerState.use3DTable) disposeBunker3D();
+      deps?.render?.();
+    };
+  }
+  const bk3DSlot = document.getElementById("bk-3d-slot");
+  if (bk3DSlot && bunkerState.use3DTable !== false) {
+    mountOrUpdateBunker3D(
+      bk3DSlot,
+      {
+        catastrophe: r.catastrophe || null,
+        catastropheRevealed: !!r.catastropheRevealed,
+        canRevealCat: isMod && r.phase === "CATASTROPHE_REVEAL" && !r.catastropheRevealed,
+        bunkerCards: (r.bunkerCards || []).map((bc) => ({
+          emoji: bc.emoji || "🏗️",
+          title: bc.title || "",
+          revealed: !!bc.revealed,
+          tone: bc.kind === "good" ? "good" : "bad",
+        })),
+        canRevealFacilityIdx: isMod && r.phase === "BUNKER_REVEAL" ? (currentRoundCardIdx + 1) : 0,
+        activeTurnId: activeTurnId || "",
+        isFinished: r.phase === "FINISHED",
+        survived: !!r.survived,
+        players: playingList.map((p) => ({
+          id: p.id,
+          name: p.name,
+          alive: !!p.alive,
+          openTraits: (p.cards || []).filter((c) => c.revealed).map((c) => `${c.emoji || ""} ${c.title}`),
+          reaction: activeReactionFor(p.id)?.emoji || "",
+        })),
+      },
+      (payload) => {
+        if (!payload) return;
+        if (payload.kind === "catastrophe" && r.catastrophe) {
+          if (!r.catastropheRevealed) {
+            if (isMod && r.phase === "CATASTROPHE_REVEAL") openModCatastrophePreview();
+          } else {
+            showFullCardPreview(r.catastrophe, "#ef4444", "КАТАСТРОФА", `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`, (ov) => {
+              ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
+            });
+          }
+        } else if (payload.kind === "facility") {
+          const idx = Number(payload.index);
+          const bc = (r.bunkerCards || [])[idx];
+          if (!bc) return;
+          if (r.phase === "BUNKER_REVEAL" && idx === currentRoundCardIdx && !bc.revealed && isMod) {
+            openModBunkerCardPreview();
+          } else if (bc.revealed) {
+            showFullCardPreview(bc, bc.kind === "good" ? "#4ade80" : "#f87171", bc.kind === "good" ? "БУНКЕР • ПЛЮС" : "БУНКЕР • ПРОБЛЕМА", `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`, (ov) => {
+              ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
+            });
+          }
+        } else if (payload.kind === "player" && payload.id) {
+          const targetP = r.players?.[payload.id];
+          if (targetP) showPlayerCardsModal(targetP, r.phase === "FINISHED");
+        }
+      }
+    );
+  }
+
   const toggleCompactBtn = document.getElementById("bk-toggle-compact");
   if (toggleCompactBtn) {
     toggleCompactBtn.onclick = () => {
