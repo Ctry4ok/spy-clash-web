@@ -312,15 +312,29 @@ function resolveNight(room) {
     });
   }
 
-  if (butTarget && butActor && !butterflySaved) {
-    lines.push({
-      text: `Ночная бабочка (${pName(butActor)}) провела ночь с игроком ${pNameRole(butTarget)}`,
-      color: "white",
-    });
-    publicLines.push({
-      text: "Ночная бабочка провела ночь с игроком",
-      color: "white",
-    });
+  if (butTarget && butActor) {
+    if (killedSet.has(butActor)) {
+      if (butTarget !== butActor) {
+        killedSet.add(butTarget);
+        lines.push({
+          text: `Ночная бабочка (${pName(butActor)}) забрала игрока ${pNameRole(butTarget)}, поэтому он погиб вместе с ней`,
+          color: "red",
+        });
+        publicLines.push({
+          text: `Вместе с Ночной бабочкой погиб её гость (выбыл: ${pName(butTarget)})`,
+          color: "red",
+        });
+      }
+    } else if (!butterflySaved) {
+      lines.push({
+        text: `Ночная бабочка (${pName(butActor)}) провела ночь с игроком ${pNameRole(butTarget)}`,
+        color: "white",
+      });
+      publicLines.push({
+        text: "Ночная бабочка провела ночь с игроком",
+        color: "white",
+      });
+    }
   }
 
   killedSet.forEach((kid) => {
@@ -1588,7 +1602,7 @@ export function renderMafiaRules(appEl) {
           1. <b>Комиссар</b> - проверяет игрока: Мафия красным, остальные (включая Маньяка) зелёным.<br/>
           2. <b>Мафия</b> - выбирает жертву (если их несколько - согласовывают одну цель).<br/>
           3. <b>Доктор</b> - лечит игрока (нельзя себя в 1-ю ночь и нельзя 2 раза подряд одного).<br/>
-          4. <b>Ночная бабочка</b> - забирает игрока (нельзя себя и 2 раза подряд). Даёт алиби на день и защищает гостя от убийства Мафии и Маньяка: если на него напали ночью, он выживает.<br/>
+          4. <b>Ночная бабочка</b> - забирает игрока (нельзя себя и 2 раза подряд). Даёт алиби на день и защищает гостя от убийства Мафии и Маньяка: если на него напали ночью, он выживает. Но если этой ночью убили саму Бабочку - погибают оба.<br/>
           5. <b>Маньяк</b> - убивает любого игрока, включая Мафию.
         </div>
       </div>
