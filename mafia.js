@@ -2111,14 +2111,23 @@ export function renderMafiaRoom(appEl) {
     const curId = queue[r.turnIndex || 0];
     const curName = r.players?.[curId]?.name || "?";
     const myTurn = curId === myId;
+    const isSpec = String(myId || "").startsWith("spec_");
+    const canSeeNominees = myTurn || isMod || isSpec;
     const nominees = r.nominees || [];
+    const nomNamesHtml = canSeeNominees
+      ? nominees.length
+        ? `<div style="color:var(--gold);font-size:13.5px;margin-top:6px;">Уже выставлены: ${esc(nominees.map((id) => r.players?.[id]?.name).join(", "))}</div>`
+        : isMod || isSpec
+          ? `<div style="color:var(--text-sec);font-size:13px;margin-top:6px;">Пока никто не выставлен</div>`
+          : ""
+      : "";
     bodyHtml = `
       <div class="glass-card gold">
         <span class="pill">ВЫСТАВЛЕНИЕ (${(r.turnIndex || 0) + 1}/${queue.length})</span>
         <div style="font-size:20px;font-weight:800;color:${myTurn ? "#ffd60a" : "var(--text)"};margin-top:8px;">
           ${myTurn ? "Ваша очередь выставить подозреваемого!" : `Сейчас выставляет: ${esc(curName)}`}
         </div>
-        ${nominees.length ? `<div style="color:var(--gold);font-size:13.5px;margin-top:6px;">Уже выставлены: ${esc(nominees.map((id) => r.players?.[id]?.name).join(", "))}</div>` : ""}
+        ${nomNamesHtml}
       </div>
       ${
         !myTurn
