@@ -61,7 +61,7 @@
       },
       {
         "label": "Lifetime",
-        "value": "30 сек"
+        "value": "30 sec"
       },
       {
         "label": "Damage",
@@ -69,10 +69,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "0.4 сек"
+        "value": "0.4 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "105-2,120"
       },
       {
@@ -81,7 +81,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -168,10 +168,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.3 сек"
+        "value": "1.3 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "41"
       },
       {
@@ -183,8 +183,8 @@
         "value": "1"
       },
       {
-        "label": "Призываемые войска",
-        "value": "Адские щенки"
+        "label": "Spawned Troops",
+        "value": "Lava Pups"
       },
       {
         "label": "Скорость призыва",
@@ -200,7 +200,7 @@
       },
       {
         "label": "Speed",
-        "value": "Медленная (45)"
+        "value": "Slow (45)"
       }
     ]
   },
@@ -266,7 +266,7 @@
       },
       {
         "label": "Lifetime",
-        "value": "30 сек"
+        "value": "30 sec"
       },
       {
         "label": "Damage",
@@ -274,10 +274,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "0.3 сек"
+        "value": "0.3 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "113"
       },
       {
@@ -286,7 +286,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       }
     ]
   },
@@ -369,10 +369,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1 сек"
+        "value": "1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "81"
       },
       {
@@ -385,11 +385,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -467,7 +467,7 @@
         "value": "1.1/1.7"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "109/47"
       },
       {
@@ -480,11 +480,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -558,10 +558,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1 сек"
+        "value": "1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "193"
       },
       {
@@ -574,11 +574,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -644,7 +644,7 @@
       },
       {
         "label": "Lifetime",
-        "value": "30 сек"
+        "value": "30 sec"
       },
       {
         "label": "Damage",
@@ -652,10 +652,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.8 сек"
+        "value": "1.8 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "115"
       },
       {
@@ -664,7 +664,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       }
     ]
   },
@@ -746,11 +746,11 @@
       },
       {
         "label": "Время действия",
-        "value": "4 сек"
+        "value": "4 sec"
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -836,10 +836,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "0.6 сек"
+        "value": "0.6 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "170"
       },
       {
@@ -852,11 +852,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Высокая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -950,8 +950,8 @@
         "value": "1"
       },
       {
-        "label": "Призываемые войска",
-        "value": "Варвары"
+        "label": "Spawned Troops",
+        "value": "Barbarians"
       },
       {
         "label": "Скорость призыва",
@@ -963,11 +963,11 @@
       },
       {
         "label": "Targets",
-        "value": "Здания"
+        "value": "Buildings"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60), Очень высокая (120) при разгоне"
+        "value": "Medium (60), Очень высокая (120) при разгоне"
       }
     ]
   },
@@ -1069,8 +1069,8 @@
         "value": "1"
       },
       {
-        "label": "Призываемые войска",
-        "value": "Скелеты"
+        "label": "Spawned Troops",
+        "value": "Skeletons"
       },
       {
         "label": "Скорость призыва",
@@ -1086,7 +1086,7 @@
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -1148,7 +1148,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       }
     ]
   },
@@ -1239,10 +1239,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.5 сек"
+        "value": "1.5 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "178"
       },
       {
@@ -1255,11 +1255,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "1.4 сек"
+        "value": "1.4 sec"
       }
     ]
   },
@@ -1337,7 +1337,7 @@
         "value": "Дальность - 4.5 клеток, ширина - 2.6"
       },
       {
-        "label": "Призываемые войска",
+        "label": "Spawned Troops",
         "value": "Варвар"
       },
       {
@@ -1350,11 +1350,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -1437,10 +1437,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.3 сек"
+        "value": "1.3 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "147"
       },
       {
@@ -1453,11 +1453,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -1549,10 +1549,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.1 сек"
+        "value": "1.1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "121"
       },
       {
@@ -1564,20 +1564,20 @@
         "value": "1"
       },
       {
-        "label": "Призываемые войска",
-        "value": "Скелеты"
+        "label": "Spawned Troops",
+        "value": "Skeletons"
       },
       {
         "label": "Скорость призыва",
-        "value": "По 4 каждые 7 секунд"
+        "value": "По 4 каждые 7 secунд"
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -1654,10 +1654,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.1 сек"
+        "value": "1.1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "120"
       },
       {
@@ -1670,11 +1670,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -1748,10 +1748,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.6 сек"
+        "value": "1.6 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "198"
       },
       {
@@ -1768,7 +1768,7 @@
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -1845,7 +1845,7 @@
         "value": "1.8/1.1"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "147/94"
       },
       {
@@ -1862,7 +1862,7 @@
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -1945,10 +1945,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "2.5 сек"
+        "value": "2.5 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "115"
       },
       {
@@ -1961,11 +1961,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Медленная (45)"
+        "value": "Slow (45)"
       }
     ]
   },
@@ -2057,10 +2057,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.5 сек"
+        "value": "1.5 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "169"
       },
       {
@@ -2073,11 +2073,11 @@
       },
       {
         "label": "Targets",
-        "value": "Здания"
+        "value": "Buildings"
       },
       {
         "label": "Speed",
-        "value": "Медленная (45)"
+        "value": "Slow (45)"
       }
     ]
   },
@@ -2156,10 +2156,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.4 сек"
+        "value": "1.4 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "190"
       },
       {
@@ -2176,11 +2176,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -2252,7 +2252,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -2338,10 +2338,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.1 сек"
+        "value": "1.1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "221"
       },
       {
@@ -2354,15 +2354,15 @@
       },
       {
         "label": "Стоимость навыка",
-        "value": "1 эл."
+        "value": "1 elx"
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Высокая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -2445,10 +2445,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "0.7 сек"
+        "value": "0.7 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "187"
       },
       {
@@ -2461,11 +2461,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -2560,10 +2560,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.5 сек"
+        "value": "1.5 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "117"
       },
       {
@@ -2575,8 +2575,8 @@
         "value": "1"
       },
       {
-        "label": "Призываемые войска",
-        "value": "Гоблины-копейщики"
+        "label": "Spawned Troops",
+        "value": "Spear Goblins"
       },
       {
         "label": "Скорость призыва",
@@ -2588,11 +2588,11 @@
       },
       {
         "label": "Targets",
-        "value": "Здания"
+        "value": "Buildings"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -2609,16 +2609,44 @@
     "typeLabel": "Воин",
     "typeRank": 0,
     "variants": [],
-    "description": "???",
+    "description": "Динамит делает бум! Гоблин-подрывник наносит урон по области и взрывается при гибели. Когда здоровья остаётся меньше половины, он срывается в бег к ближайшему зданию.",
     "arena": "Арена в джунглях",
     "stats": [
       {
+        "label": "Здоровье",
+        "value": "1300"
+      },
+      {
+        "label": "Урон по области",
+        "value": "186"
+      },
+      {
+        "label": "Урон при смерти",
+        "value": "404"
+      },
+      {
+        "label": "Скорость перезарядки",
+        "value": "1.1 сек"
+      },
+      {
+        "label": "Урон в секунду",
+        "value": "169"
+      },
+      {
+        "label": "Дальность",
+        "value": "5"
+      },
+      {
+        "label": "Численность",
+        "value": "1"
+      },
+      {
         "label": "Цели",
-        "value": "Земля/Здания"
+        "value": "Земля / Здания"
       },
       {
         "label": "Скорость",
-        "value": "Средняя (60)/Высокая"
+        "value": "Средняя (60) / Очень быстрая"
       }
     ],
     "arenaNum": 9,
@@ -2634,14 +2662,43 @@
     "arenaLabelEn": "Arena 9 • Jungle Arena",
     "statsEn": [
       {
+        "label": "Hitpoints",
+        "value": "1300"
+      },
+      {
+        "label": "Area Damage",
+        "value": "186"
+      },
+      {
+        "label": "Death Damage",
+        "value": "404"
+      },
+      {
+        "label": "Hit Speed",
+        "value": "1.1 sec"
+      },
+      {
+        "label": "DPS",
+        "value": "169"
+      },
+      {
+        "label": "Range",
+        "value": "5"
+      },
+      {
+        "label": "Count",
+        "value": "1"
+      },
+      {
         "label": "Targets",
-        "value": "Земля/Здания"
+        "value": "Ground / Buildings"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)/Высокая"
+        "value": "Medium (60) / Very Fast"
       }
-    ]
+    ],
+    "descriptionEn": "Boom goes the dynamite! Goblin Demolisher deals area damage and explodes on death. At low health, he charges towards the nearest building."
   },
   {
     "id": "Гоблинская бочка",
@@ -2701,8 +2758,8 @@
     "arenaLabelEn": "Arena 6 • P.E.K.K.A's Playhouse",
     "statsEn": [
       {
-        "label": "Призываемые войска",
-        "value": "Гоблины"
+        "label": "Spawned Troops",
+        "value": "Goblins"
       },
       {
         "label": "Скорость призыва",
@@ -2714,11 +2771,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -2735,44 +2792,48 @@
     "typeLabel": "Воин",
     "typeRank": 0,
     "variants": [],
-    "description": "Три быстрых незащищённых воина ближнего боя. Маленькие, шустрые, зелёные и очень вредные!",
-    "arena": "Гоблинский стадион",
+    "description": "У Гоблинской машины две руки для ближнего боя и одна огромная ракета для дальних целей. Кто вообще пустил малыша за штурвал?!",
+    "arena": "Шахта шахтёра",
     "stats": [
       {
         "label": "Здоровье",
-        "value": "202"
+        "value": "2265"
       },
       {
         "label": "Урон",
-        "value": "120"
+        "value": "232"
+      },
+      {
+        "label": "Урон ракеты",
+        "value": "304 (башням: 152)"
       },
       {
         "label": "Скорость перезарядки",
-        "value": "1.1 сек"
+        "value": "1.2 сек"
       },
       {
         "label": "Урон в секунду",
-        "value": "109"
+        "value": "193"
       },
       {
         "label": "Дальность",
-        "value": "0.5 (Рукопашная: ближняя)"
+        "value": "1.2 / Ракета: 2.5-5"
       },
       {
         "label": "Численность",
-        "value": "4"
+        "value": "1"
       },
       {
         "label": "Цели",
-        "value": "Земля"
+        "value": "Земля (ракета: земля и воздух)"
       },
       {
         "label": "Скорость",
-        "value": "Очень быстрая (120)"
+        "value": "Средняя (60)"
       }
     ],
-    "arenaNum": 1,
-    "arenaLabel": "Арена 1 • Гоблинский стадион",
+    "arenaNum": 15,
+    "arenaLabel": "Арена 15 • Шахта шахтёра",
     "voiceUrls": [
       "assets/cr_sounds/gob_machine_dep_01_4518a4011b.m4a",
       "assets/cr_sounds/gob_machine_dep_vo_08d0bc199d.m4a"
@@ -2780,42 +2841,47 @@
     "nameEn": "Goblin Machine",
     "rarityLabelEn": "Legendary",
     "typeLabelEn": "Troop",
-    "arenaEn": "Goblin Stadium",
-    "arenaLabelEn": "Arena 1 • Goblin Stadium",
+    "arenaEn": "Miner's Mine",
+    "arenaLabelEn": "Arena 15 • Miner's Mine",
     "statsEn": [
       {
         "label": "Hitpoints",
-        "value": "202"
+        "value": "2265"
       },
       {
         "label": "Damage",
-        "value": "120"
+        "value": "232"
+      },
+      {
+        "label": "Rocket Damage",
+        "value": "304 (Towers: 152)"
       },
       {
         "label": "Hit Speed",
-        "value": "1.1 сек"
+        "value": "1.2 sec"
       },
       {
-        "label": "Damage per sec",
-        "value": "109"
+        "label": "DPS",
+        "value": "193"
       },
       {
         "label": "Range",
-        "value": "0.5 (Рукопашная: ближняя)"
+        "value": "1.2 / Rocket: 2.5-5"
       },
       {
         "label": "Count",
-        "value": "4"
+        "value": "1"
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground (Rocket: Air & Ground)"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Medium (60)"
       }
-    ]
+    ],
+    "descriptionEn": "Goblin Machine has two arms for melee and one big rocket for faraway targets. Who let a baby drive this thing?"
   },
   {
     "id": "Гоблинский бур",
@@ -2888,15 +2954,15 @@
       },
       {
         "label": "Lifetime",
-        "value": "10 сек"
+        "value": "10 sec"
       },
       {
-        "label": "Призываемые войска",
-        "value": "Гоблины"
+        "label": "Spawned Troops",
+        "value": "Goblins"
       },
       {
         "label": "Скорость призыва",
-        "value": "Каждые 3 секунды и после уничтожения"
+        "value": "Каждые 3 secунды и после уничтожения"
       },
       {
         "label": "Лимит призыва",
@@ -2904,11 +2970,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -2983,10 +3049,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.5 / 1.8 сек"
+        "value": "1.5 / 1.8 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "85 / 51"
       },
       {
@@ -2999,11 +3065,11 @@
       },
       {
         "label": "Стоимость навыка",
-        "value": "2 эл."
+        "value": "2 elx"
       },
       {
         "label": "Targets",
-        "value": "Строения / Земля и воздух"
+        "value": "Строения / Air & Ground"
       }
     ]
   },
@@ -3077,10 +3143,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.7 сек"
+        "value": "1.7 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "47"
       },
       {
@@ -3093,11 +3159,11 @@
       },
       {
         "label": "Targets",
-        "value": "Воздух и земля"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -3180,10 +3246,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.1 сек"
+        "value": "1.1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "109"
       },
       {
@@ -3196,11 +3262,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -3291,10 +3357,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "2.5 сек"
+        "value": "2.5 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "124"
       },
       {
@@ -3310,7 +3376,7 @@
         "value": "1"
       },
       {
-        "label": "Призываемые войска",
+        "label": "Spawned Troops",
         "value": "Големчики"
       },
       {
@@ -3327,7 +3393,7 @@
       },
       {
         "label": "Speed",
-        "value": "Медленная (45)"
+        "value": "Slow (45)"
       }
     ]
   },
@@ -3416,10 +3482,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.8 сек"
+        "value": "1.8 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "61 (x2)"
       },
       {
@@ -3436,11 +3502,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -3523,10 +3589,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.5 сек"
+        "value": "1.5 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "106"
       },
       {
@@ -3539,11 +3605,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая"
+        "value": "Fast"
       }
     ]
   },
@@ -3627,10 +3693,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "0.8 сек"
+        "value": "0.8 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "302"
       },
       {
@@ -3643,11 +3709,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -3721,11 +3787,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -3787,7 +3853,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -3849,7 +3915,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       }
     ]
   },
@@ -3974,23 +4040,23 @@
       },
       {
         "label": "Hit Speed",
-        "value": "0.9 сек"
+        "value": "0.9 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "177"
       },
       {
         "label": "Range",
-        "value": "Рукопашная: средняя"
+        "value": "Melee: Medium"
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -4007,40 +4073,44 @@
     "typeLabel": "Воин",
     "typeRank": 0,
     "variants": [],
-    "description": "???",
-    "arena": "Электрическая долина",
+    "description": "Узрите Императрицу духов - защитницу духов и наездницу драконов! За 3 эликсира выходит пешим воином ближнего боя, а за 6 эликсиров взмывает в небо верхом на духовном драконе.",
+    "arena": "Шахта шахтёра",
     "stats": [
       {
         "label": "Здоровье",
-        "value": "1.318"
+        "value": "1121"
       },
       {
         "label": "Урон",
-        "value": "1.134"
+        "value": "320"
       },
       {
         "label": "Скорость перезарядки",
-        "value": "1.6 сек."
+        "value": "1.4 сек (дракон) / 1.2 сек (пешая)"
       },
       {
         "label": "Урон в секунду",
-        "value": "307"
+        "value": "228 / 267"
       },
       {
         "label": "Дальность",
-        "value": "? (Рукопашная: ближняя)"
+        "value": "5 (дракон) / 1.2 (пешая)"
+      },
+      {
+        "label": "Численность",
+        "value": "1"
       },
       {
         "label": "Цели",
-        "value": "Земля"
+        "value": "Земля и воздух / Земля"
       },
       {
         "label": "Скорость",
-        "value": "Средняя (60)"
+        "value": "Средняя (60) / Быстрая (90)"
       }
     ],
-    "arenaNum": 11,
-    "arenaLabel": "Арена 11 • Электрическая долина",
+    "arenaNum": 15,
+    "arenaLabel": "Арена 15 • Шахта шахтёра",
     "voiceUrls": [
       "assets/cr_sounds/endary_spirit_empress_3elixir_deploy_96b4dff03c.m4a",
       "assets/cr_sounds/endary_spirit_empress_6elixir_deploy_76060befd2.m4a",
@@ -4050,38 +4120,43 @@
     "nameEn": "Spirit Empress",
     "rarityLabelEn": "Legendary",
     "typeLabelEn": "Troop",
-    "arenaEn": "Electro Valley",
-    "arenaLabelEn": "Arena 11 • Electro Valley",
+    "arenaEn": "Miner's Mine",
+    "arenaLabelEn": "Arena 15 • Miner's Mine",
     "statsEn": [
       {
         "label": "Hitpoints",
-        "value": "1.318"
+        "value": "1121"
       },
       {
         "label": "Damage",
-        "value": "1.134"
+        "value": "320"
       },
       {
         "label": "Hit Speed",
-        "value": "1.6 сек."
+        "value": "1.4 sec (Dragon) / 1.2 sec (Ground)"
       },
       {
-        "label": "Damage per sec",
-        "value": "307"
+        "label": "DPS",
+        "value": "228 / 267"
       },
       {
         "label": "Range",
-        "value": "? (Рукопашная: ближняя)"
+        "value": "5 (Dragon) / 1.2 (Ground)"
+      },
+      {
+        "label": "Count",
+        "value": "1"
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Air & Ground / Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60) / Fast (90)"
       }
-    ]
+    ],
+    "descriptionEn": "Behold the Spirit Empress, Protector of Spirits and Rider of Dragons! Summon her as a hard-hitting melee ground troop for 3 Elixir, or atop her majestic spirit dragon for 6 Elixir."
   },
   {
     "id": "Кладбище",
@@ -4132,12 +4207,12 @@
     "arenaLabelEn": "Arena 12 • Spooky Town",
     "statsEn": [
       {
-        "label": "Призываемые войска",
-        "value": "Скелеты"
+        "label": "Spawned Troops",
+        "value": "Skeletons"
       },
       {
         "label": "Скорость призыва",
-        "value": "Каждые 0.5 секунды"
+        "value": "Каждые 0.5 secунды"
       },
       {
         "label": "Лимит призыва",
@@ -4145,11 +4220,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -4226,10 +4301,10 @@
       },
       {
         "label": "Lifetime",
-        "value": "20 сек"
+        "value": "20 sec"
       },
       {
-        "label": "Призываемые войска",
+        "label": "Spawned Troops",
         "value": "Гоблин-громила"
       },
       {
@@ -4242,11 +4317,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -4385,10 +4460,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.4 сек"
+        "value": "1.4 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "200"
       },
       {
@@ -4401,11 +4476,11 @@
       },
       {
         "label": "Targets",
-        "value": "Воздух и земля"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -4488,10 +4563,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.2 сек"
+        "value": "1.2 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "187/525"
       },
       {
@@ -4500,15 +4575,15 @@
       },
       {
         "label": "Время действия",
-        "value": "3 сек."
+        "value": "3 sec"
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -4577,7 +4652,7 @@
         "value": "3"
       },
       {
-        "label": "Призываемые войска",
+        "label": "Spawned Troops",
         "value": "Королевский рекрут"
       },
       {
@@ -4590,11 +4665,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -4677,10 +4752,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.2 сек"
+        "value": "1.2 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "61"
       },
       {
@@ -4697,7 +4772,7 @@
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -4780,10 +4855,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.3 сек"
+        "value": "1.3 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "102"
       },
       {
@@ -4796,11 +4871,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -4883,10 +4958,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.7 сек"
+        "value": "1.7 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "180"
       },
       {
@@ -4899,11 +4974,11 @@
       },
       {
         "label": "Targets",
-        "value": "Здания"
+        "value": "Buildings"
       },
       {
         "label": "Speed",
-        "value": "Медленная (45)"
+        "value": "Slow (45)"
       }
     ]
   },
@@ -4986,10 +5061,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.8 сек"
+        "value": "1.8 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "145"
       },
       {
@@ -5002,11 +5077,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -5023,32 +5098,32 @@
     "typeLabel": "Воин",
     "typeRank": 0,
     "variants": [],
-    "description": "Орда воинов ближнего боя с неухоженными усами и жутким характером.",
-    "arena": "Варварская арена",
+    "description": "Он вёл в бой несметные армии и разорил немало деревень, но арена - главное испытание силы. Когда соперник разыгрывает достаточно карт, Король варваров впадает в ярость и сметает врагов в ближнем бою!",
+    "arena": "Королевский склеп",
     "stats": [
       {
         "label": "Здоровье",
-        "value": "670"
+        "value": "3520"
       },
       {
         "label": "Урон",
-        "value": "192"
+        "value": "384"
       },
       {
         "label": "Скорость перезарядки",
-        "value": "1.3 сек"
+        "value": "1.5 сек"
       },
       {
         "label": "Урон в секунду",
-        "value": "147"
+        "value": "256"
       },
       {
         "label": "Дальность",
-        "value": "0.7 (Рукопашная: ближняя)"
+        "value": "1.6 (Рукопашная: большая)"
       },
       {
         "label": "Численность",
-        "value": "5"
+        "value": "1"
       },
       {
         "label": "Цели",
@@ -5057,10 +5132,14 @@
       {
         "label": "Скорость",
         "value": "Средняя (60)"
+      },
+      {
+        "label": "Способность",
+        "value": "Хватка перчатки (3 эл., урон 563)"
       }
     ],
-    "arenaNum": 3,
-    "arenaLabel": "Арена 3 • Варварская арена",
+    "arenaNum": 17,
+    "arenaLabel": "Арена 17 • Королевский склеп",
     "voiceUrls": [
       "assets/cr_sounds/deploy_barbarians_01_c4fdf34436.m4a",
       "assets/cr_sounds/elite_barbs_deploy_01_2139bd8619.m4a"
@@ -5068,42 +5147,47 @@
     "nameEn": "Barbarian King",
     "rarityLabelEn": "Champion",
     "typeLabelEn": "Troop",
-    "arenaEn": "Barbarian Bowl",
-    "arenaLabelEn": "Arena 3 • Barbarian Bowl",
+    "arenaEn": "Royal Crypt",
+    "arenaLabelEn": "Arena 17 • Royal Crypt",
     "statsEn": [
       {
         "label": "Hitpoints",
-        "value": "670"
+        "value": "3520"
       },
       {
         "label": "Damage",
-        "value": "192"
+        "value": "384"
       },
       {
         "label": "Hit Speed",
-        "value": "1.3 сек"
+        "value": "1.5 sec"
       },
       {
-        "label": "Damage per sec",
-        "value": "147"
+        "label": "DPS",
+        "value": "256"
       },
       {
         "label": "Range",
-        "value": "0.7 (Рукопашная: ближняя)"
+        "value": "1.6 (Melee: Long)"
       },
       {
         "label": "Count",
-        "value": "5"
+        "value": "1"
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
+      },
+      {
+        "label": "Ability",
+        "value": "Gauntlet Grab (3 elx, 563 dmg)"
       }
-    ]
+    ],
+    "descriptionEn": "He's led many an army and stormed many a village, but the Arena is the ultimate test of strength. Once your enemy plays enough cards, Barbarian King becomes enraged, making him the ultimate melee menace."
   },
   {
     "id": "Король скелетов",
@@ -5172,23 +5256,23 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.6 сек"
+        "value": "1.6 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "128"
       },
       {
         "label": "Range",
-        "value": "1.2 (Рукопашная: средняя)"
+        "value": "1.2 (Melee: Medium)"
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -5262,10 +5346,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.9 сек"
+        "value": "1.9 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "84"
       },
       {
@@ -5278,11 +5362,11 @@
       },
       {
         "label": "Targets",
-        "value": "Воздух и земля"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -5369,10 +5453,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "2.5 сек"
+        "value": "2.5 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "33"
       },
       {
@@ -5389,11 +5473,11 @@
       },
       {
         "label": "Targets",
-        "value": "Здания"
+        "value": "Buildings"
       },
       {
         "label": "Speed",
-        "value": "45 (Медленная)"
+        "value": "45 (Slow)"
       }
     ]
   },
@@ -5477,11 +5561,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -5570,10 +5654,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.7 сек"
+        "value": "1.7 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "52"
       },
       {
@@ -5590,11 +5674,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -5677,10 +5761,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.3 сек"
+        "value": "1.3 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "62"
       },
       {
@@ -5693,11 +5777,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -5771,10 +5855,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.1 сек"
+        "value": "1.1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "155"
       },
       {
@@ -5787,11 +5871,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -5848,7 +5932,7 @@
     "arenaLabelEn": "Arena 8 • Frozen Peak",
     "statsEn": [
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "162"
       },
       {
@@ -5865,11 +5949,11 @@
       },
       {
         "label": "Время действия",
-        "value": "2.5 сек"
+        "value": "2.5 sec"
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -5952,10 +6036,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "0.9 сек"
+        "value": "0.9 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "118"
       },
       {
@@ -5968,11 +6052,11 @@
       },
       {
         "label": "Targets",
-        "value": "Воздух и земля"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -6055,10 +6139,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.1 сек"
+        "value": "1.1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "121"
       },
       {
@@ -6071,11 +6155,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -6092,7 +6176,7 @@
     "typeLabel": "Воин",
     "typeRank": 0,
     "variants": [],
-    "description": "Чей это племянник на арене? Скорость атаки его юного высочетва увеличивается с каждым ударом если он стоит на месте! Пусть он и кажется слабым но не стоит забывать, что кое-кто присматривает за ним издалека...",
+    "description": "Чей это племянник на арене? Скорость атаки его юного высочества увеличивается с каждым ударом, если он стоит на месте! Пусть он и кажется слабым, но не стоит забывать, что кое-кто присматривает за ним издалека...",
     "arena": "Тихая обитель",
     "stats": [
       {
@@ -6148,10 +6232,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.2-0.4 сек"
+        "value": "1.2-0.4 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "91/273"
       },
       {
@@ -6160,11 +6244,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -6247,10 +6331,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.5 сек"
+        "value": "1.5 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "194"
       },
       {
@@ -6263,11 +6347,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -6354,10 +6438,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.7 сек"
+        "value": "1.7 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "157"
       },
       {
@@ -6374,11 +6458,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -6457,10 +6541,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "2.1 сек"
+        "value": "2.1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "55"
       },
       {
@@ -6473,15 +6557,15 @@
       },
       {
         "label": "Время действия",
-        "value": "0.5 сек"
+        "value": "0.5 sec"
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -6564,10 +6648,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.6 сек"
+        "value": "1.6 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "450"
       },
       {
@@ -6580,11 +6664,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -6601,87 +6685,88 @@
     "typeLabel": "Воин",
     "typeRank": 0,
     "variants": [],
-    "description": "Три быстрых незащищённых воина. Розы алые, миньоны синие, рифмы нет, но тебя это не спасёт!",
-    "arena": "Учебный лагерь",
+    "description": "Миньон-гигант таинственным образом возник во время попытки создать тот самый токсин, которым он плюётся. Летает, бьёт с дистанции и целится строго в здания!",
+    "arena": "Мастерская строителя",
     "stats": [
       {
         "label": "Здоровье",
-        "value": "230"
+        "value": "1817"
       },
       {
         "label": "Урон",
-        "value": "117"
+        "value": "168"
       },
       {
         "label": "Скорость перезарядки",
-        "value": "1 сек"
+        "value": "1.5 сек"
       },
       {
         "label": "Урон в секунду",
-        "value": "117"
+        "value": "112"
       },
       {
         "label": "Дальность",
-        "value": "1.6 (Рукопашная: большая)"
+        "value": "4"
       },
       {
         "label": "Численность",
-        "value": "3"
+        "value": "1"
       },
       {
         "label": "Цели",
-        "value": "Воздух и земля"
+        "value": "Здания"
       },
       {
         "label": "Скорость",
-        "value": "Быстрая (90)"
+        "value": "Средняя (60)"
       }
     ],
-    "arenaNum": 0,
-    "arenaLabel": "Арена 0 • Учебный лагерь",
+    "arenaNum": 5,
+    "arenaLabel": "Арена 5 • Мастерская строителя",
     "voiceUrls": [
       "assets/cr_sounds/royal_min_dep_01_3f59dc8c60.m4a",
       "assets/cr_sounds/minion_deploy_01_2b2660938d.m4a"
     ],
-    "nameEn": "Mega Minion",
+    "nameEn": "Minion Giant",
     "rarityLabelEn": "Rare",
     "typeLabelEn": "Troop",
-    "arenaEn": "Training Camp",
-    "arenaLabelEn": "Arena 0 • Training Camp",
+    "arenaEn": "Builder's Workshop",
+    "arenaLabelEn": "Arena 5 • Builder's Workshop",
     "statsEn": [
       {
         "label": "Hitpoints",
-        "value": "230"
+        "value": "1817"
       },
       {
         "label": "Damage",
-        "value": "117"
+        "value": "168"
       },
       {
         "label": "Hit Speed",
-        "value": "1 сек"
+        "value": "1.5 sec"
       },
       {
-        "label": "Damage per sec",
-        "value": "117"
+        "label": "DPS",
+        "value": "112"
       },
       {
         "label": "Range",
-        "value": "1.6 (Рукопашная: большая)"
+        "value": "4"
       },
       {
         "label": "Count",
-        "value": "3"
+        "value": "1"
       },
       {
         "label": "Targets",
-        "value": "Воздух и земля"
+        "value": "Buildings"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Medium (60)"
       }
-    ]
+    ],
+    "descriptionEn": "Minion Giant was mysteriously formed during an attempt to create the very toxin he spits out. He flies, targets buildings, and attacks from range."
   },
   {
     "id": "Миньоны",
@@ -6753,10 +6838,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1 сек"
+        "value": "1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "117"
       },
       {
@@ -6769,11 +6854,11 @@
       },
       {
         "label": "Targets",
-        "value": "Воздух и земля"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -6835,7 +6920,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -6909,27 +6994,27 @@
       },
       {
         "label": "Hit Speed",
-        "value": "0.8 сек"
+        "value": "0.8 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "175"
       },
       {
         "label": "Range",
-        "value": "1.2 (Рукопашная: средняя)"
+        "value": "1.2 (Melee: Medium)"
       },
       {
         "label": "Время действия",
-        "value": "4 сек."
+        "value": "4 sec"
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -7004,7 +7089,7 @@
       },
       {
         "label": "Lifetime",
-        "value": "30 сек"
+        "value": "30 sec"
       },
       {
         "label": "Damage",
@@ -7012,10 +7097,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "5 сек"
+        "value": "5 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "53"
       },
       {
@@ -7024,7 +7109,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       }
     ]
   },
@@ -7115,10 +7200,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1 сек"
+        "value": "1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "218"
       },
       {
@@ -7131,11 +7216,11 @@
       },
       {
         "label": "Targets",
-        "value": "Воздух и земля"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "1 сек"
+        "value": "1 sec"
       }
     ]
   },
@@ -7210,15 +7295,15 @@
       },
       {
         "label": "Lifetime",
-        "value": "30 сек"
+        "value": "30 sec"
       },
       {
-        "label": "Призываемые войска",
-        "value": "Скелеты"
+        "label": "Spawned Troops",
+        "value": "Skeletons"
       },
       {
         "label": "Скорость призыва",
-        "value": "По 2 каждые 4 секунды и 4 после уничтожения"
+        "value": "По 2 каждые 4 secунды и 4 после уничтожения"
       },
       {
         "label": "Лимит призыва",
@@ -7226,11 +7311,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -7313,10 +7398,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.3 сек"
+        "value": "1.3 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "242"
       },
       {
@@ -7328,20 +7413,20 @@
         "value": "1"
       },
       {
-        "label": "Призываемые войска",
-        "value": "Летучие мыши"
+        "label": "Spawned Troops",
+        "value": "Bats"
       },
       {
         "label": "Скорость призыва",
-        "value": "По 2 каждые 5 секунд и 1 после уничтожения"
+        "value": "По 2 каждые 5 secунд и 1 после уничтожения"
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -7425,10 +7510,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "3 сек"
+        "value": "3 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "21 (x5)"
       },
       {
@@ -7441,11 +7526,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -7521,11 +7606,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -7587,7 +7672,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -7670,10 +7755,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1 сек"
+        "value": "1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "117"
       },
       {
@@ -7686,11 +7771,11 @@
       },
       {
         "label": "Targets",
-        "value": "Воздух и земля"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -7774,10 +7859,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "2.2 сек"
+        "value": "2.2 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "38 (x10)"
       },
       {
@@ -7790,11 +7875,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -7877,10 +7962,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.8 сек"
+        "value": "1.8 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "453"
       },
       {
@@ -7893,11 +7978,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Медленная (45)"
+        "value": "Slow (45)"
       }
     ]
   },
@@ -7980,10 +8065,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "2.4 сек"
+        "value": "2.4 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "70 (x2)"
       },
       {
@@ -7996,11 +8081,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -8081,15 +8166,15 @@
       },
       {
         "label": "Скорость призыва",
-        "value": "7 сек."
+        "value": "7 sec"
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Медленная (45)"
+        "value": "Slow (45)"
       }
     ]
   },
@@ -8172,10 +8257,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "0.4 сек"
+        "value": "0.4 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "90-1,057"
       },
       {
@@ -8188,11 +8273,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -8266,10 +8351,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1 сек"
+        "value": "1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "212"
       },
       {
@@ -8282,11 +8367,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -8352,20 +8437,20 @@
         "value": "256"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "182"
       },
       {
         "label": "Range",
-        "value": "0,5 (Рукопашная: ближняя)"
+        "value": "0,5 (Melee: Short)"
       },
       {
         "label": "Targets",
-        "value": "Здания"
+        "value": "Buildings"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -8448,10 +8533,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.8 сек"
+        "value": "1.8 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "123"
       },
       {
@@ -8464,11 +8549,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -8542,10 +8627,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.4 сек"
+        "value": "1.4 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "280"
       },
       {
@@ -8558,11 +8643,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -8648,10 +8733,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "3 сек"
+        "value": "3 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "56"
       },
       {
@@ -8664,11 +8749,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -8685,86 +8770,71 @@
     "typeLabel": "Заклинание",
     "typeRank": 2,
     "variants": [],
-    "description": "Три быстрых незащищённых воина ближнего боя. Маленькие, шустрые, зелёные и очень вредные!",
-    "arena": "Гоблинский стадион",
+    "description": "Проклятие так просто не снять! Враги в области действия получают периодический урон, замедляются и после гибели превращаются в ваших гоблинов.",
+    "arena": "Пик спокойствия",
     "stats": [
       {
-        "label": "Здоровье",
-        "value": "202"
-      },
-      {
-        "label": "Урон",
-        "value": "120"
-      },
-      {
-        "label": "Скорость перезарядки",
-        "value": "1.1 сек"
-      },
-      {
         "label": "Урон в секунду",
-        "value": "109"
+        "value": "35"
       },
       {
-        "label": "Дальность",
-        "value": "0.5 (Рукопашная: ближняя)"
+        "label": "Урон башням в сек",
+        "value": "10"
       },
       {
-        "label": "Численность",
-        "value": "4"
+        "label": "Длительность",
+        "value": "6 сек"
+      },
+      {
+        "label": "Радиус",
+        "value": "3"
+      },
+      {
+        "label": "Замедление",
+        "value": "-15%"
       },
       {
         "label": "Цели",
-        "value": "Земля"
-      },
-      {
-        "label": "Скорость",
-        "value": "Очень быстрая (120)"
+        "value": "Земля и воздух"
       }
     ],
-    "arenaNum": 1,
-    "arenaLabel": "Арена 1 • Гоблинский стадион",
+    "arenaNum": 14,
+    "arenaLabel": "Арена 14 • Пик спокойствия",
     "voiceUrls": [
       "assets/cr_sounds/goblin_curse_spell_02_1e9f7f9413.m4a"
     ],
     "nameEn": "Goblin Curse",
     "rarityLabelEn": "Epic",
     "typeLabelEn": "Spell",
-    "arenaEn": "Goblin Stadium",
-    "arenaLabelEn": "Arena 1 • Goblin Stadium",
+    "arenaEn": "Serenity Peak",
+    "arenaLabelEn": "Arena 14 • Serenity Peak",
     "statsEn": [
       {
-        "label": "Hitpoints",
-        "value": "202"
+        "label": "DPS",
+        "value": "35"
       },
       {
-        "label": "Damage",
-        "value": "120"
+        "label": "Crown Tower DPS",
+        "value": "10"
       },
       {
-        "label": "Hit Speed",
-        "value": "1.1 сек"
+        "label": "Duration",
+        "value": "6 sec"
       },
       {
-        "label": "Damage per sec",
-        "value": "109"
+        "label": "Radius",
+        "value": "3"
       },
       {
-        "label": "Range",
-        "value": "0.5 (Рукопашная: ближняя)"
-      },
-      {
-        "label": "Count",
-        "value": "4"
+        "label": "Slowdown",
+        "value": "-15%"
       },
       {
         "label": "Targets",
-        "value": "Земля"
-      },
-      {
-        "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Air & Ground"
       }
-    ]
+    ],
+    "descriptionEn": "One does not simply reverse a curse! Enemies within the curse's reach take damage over time, are slowed, and turn into Goblins after they are defeated."
   },
   {
     "id": "Пушка",
@@ -8837,7 +8907,7 @@
       },
       {
         "label": "Lifetime",
-        "value": "30 сек"
+        "value": "30 sec"
       },
       {
         "label": "Damage",
@@ -8845,10 +8915,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "0.9 сек"
+        "value": "0.9 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "194"
       },
       {
@@ -8857,7 +8927,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       }
     ]
   },
@@ -8928,11 +8998,11 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.5 сек"
+        "value": "1.5 sec"
       },
       {
         "label": "Range",
-        "value": "0.8 (Рукопашная: ближняя)"
+        "value": "0.8 (Melee: Short)"
       },
       {
         "label": "Count",
@@ -8940,11 +9010,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -9015,7 +9085,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -9078,7 +9148,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -9149,23 +9219,23 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.4 сек"
+        "value": "1.4 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "265"
       },
       {
         "label": "Range",
-        "value": "1.2 (Рукопашная: средняя)"
+        "value": "1.2 (Melee: Medium)"
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Высокая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -9247,10 +9317,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.5 сек"
+        "value": "1.5 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "80"
       },
       {
@@ -9267,7 +9337,7 @@
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -9341,10 +9411,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.3 сек"
+        "value": "1.3 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "148"
       },
       {
@@ -9357,11 +9427,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -9452,10 +9522,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.2 сек"
+        "value": "1.2 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "168"
       },
       {
@@ -9468,11 +9538,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -9522,11 +9592,11 @@
       },
       {
         "label": "Lifetime",
-        "value": "86 сек"
+        "value": "86 sec"
       },
       {
         "label": "Speed",
-        "value": "9 сек."
+        "value": "9 sec"
       }
     ]
   },
@@ -9609,10 +9679,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1 сек"
+        "value": "1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "81"
       },
       {
@@ -9625,11 +9695,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -9703,10 +9773,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "4 сек"
+        "value": "4 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "332"
       },
       {
@@ -9719,11 +9789,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Медленная (45)"
+        "value": "Slow (45)"
       }
     ]
   },
@@ -9810,7 +9880,7 @@
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -9884,10 +9954,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1 сек"
+        "value": "1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "121"
       },
       {
@@ -9900,11 +9970,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -9966,7 +10036,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -10052,10 +10122,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.3 сек"
+        "value": "1.3 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "190"
       },
       {
@@ -10068,11 +10138,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -10148,7 +10218,7 @@
       },
       {
         "label": "Lifetime",
-        "value": "30 сек"
+        "value": "30 sec"
       },
       {
         "label": "Damage",
@@ -10156,10 +10226,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.1 сек"
+        "value": "1.1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "209"
       },
       {
@@ -10168,7 +10238,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -10230,7 +10300,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },
@@ -10304,10 +10374,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1 сек"
+        "value": "1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "218"
       },
       {
@@ -10320,11 +10390,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя"
+        "value": "Medium"
       }
     ]
   },
@@ -10402,10 +10472,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1 сек"
+        "value": "1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "217"
       },
       {
@@ -10414,19 +10484,19 @@
       },
       {
         "label": "Range",
-        "value": "1.6 (Рукопашная: большая)"
+        "value": "1.6 (Melee: Long)"
       },
       {
         "label": "Время действия",
-        "value": "4.3 сек"
+        "value": "4.3 sec"
       },
       {
         "label": "Targets",
-        "value": "Воздух и земля"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -10493,15 +10563,15 @@
       },
       {
         "label": "Lifetime",
-        "value": "30 сек"
+        "value": "30 sec"
       },
       {
-        "label": "Призываемые войска",
-        "value": "Варвары"
+        "label": "Spawned Troops",
+        "value": "Barbarians"
       },
       {
         "label": "Скорость призыва",
-        "value": "По 3 каждые 15 секунд и 1 после уничтожения"
+        "value": "По 3 каждые 15 secунд и 1 после уничтожения"
       },
       {
         "label": "Лимит призыва",
@@ -10509,11 +10579,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -10580,15 +10650,15 @@
       },
       {
         "label": "Lifetime",
-        "value": "29 сек"
+        "value": "29 sec"
       },
       {
-        "label": "Призываемые войска",
-        "value": "Гоблины-копейщики"
+        "label": "Spawned Troops",
+        "value": "Spear Goblins"
       },
       {
         "label": "Скорость призыва",
-        "value": "По 3 каждые 11 секунд и 1 после уничтожения"
+        "value": "По 3 каждые 11 secунд и 1 после уничтожения"
       },
       {
         "label": "Лимит призыва",
@@ -10596,11 +10666,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -10674,10 +10744,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.5 сек"
+        "value": "1.5 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "98"
       },
       {
@@ -10690,11 +10760,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -10781,10 +10851,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "2 сек"
+        "value": "2 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "320"
       },
       {
@@ -10801,11 +10871,11 @@
       },
       {
         "label": "Targets",
-        "value": "Здания"
+        "value": "Buildings"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -10880,10 +10950,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.2 сек"
+        "value": "1.2 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "160"
       },
       {
@@ -10896,11 +10966,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -10970,23 +11040,23 @@
       },
       {
         "label": "Hit Speed",
-        "value": "0.45 сек"
+        "value": "0.45 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "100/500/1000"
       },
       {
         "label": "Range",
-        "value": "1.6 (Рукопашная: большая)"
+        "value": "1.6 (Melee: Long)"
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -11058,15 +11128,15 @@
       },
       {
         "label": "Время действия",
-        "value": "0.5 сек"
+        "value": "0.5 sec"
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Очень быстрая (120)"
+        "value": "Very Fast (120)"
       }
     ]
   },
@@ -11151,10 +11221,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "2.1 сек"
+        "value": "2.1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "77"
       },
       {
@@ -11171,7 +11241,7 @@
       },
       {
         "label": "Speed",
-        "value": "Медленная (45)"
+        "value": "Slow (45)"
       }
     ]
   },
@@ -11254,10 +11324,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "2.1 сек"
+        "value": "2.1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "91 (x3)"
       },
       {
@@ -11270,11 +11340,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       },
       {
         "label": "Speed",
-        "value": "Средняя (60)"
+        "value": "Medium (60)"
       }
     ]
   },
@@ -11350,10 +11420,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.1 сек"
+        "value": "1.1 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "230"
       },
       {
@@ -11366,11 +11436,11 @@
       },
       {
         "label": "Targets",
-        "value": "Здания"
+        "value": "Buildings"
       },
       {
         "label": "Speed",
-        "value": "Медленная (45)"
+        "value": "Slow (45)"
       }
     ]
   },
@@ -11453,10 +11523,10 @@
       },
       {
         "label": "Hit Speed",
-        "value": "1.4 сек"
+        "value": "1.4 sec"
       },
       {
-        "label": "Damage per sec",
+        "label": "DPS",
         "value": "274"
       },
       {
@@ -11469,11 +11539,11 @@
       },
       {
         "label": "Targets",
-        "value": "Земля"
+        "value": "Ground"
       },
       {
         "label": "Speed",
-        "value": "Быстрая (90)"
+        "value": "Fast (90)"
       }
     ]
   },
@@ -11535,7 +11605,7 @@
       },
       {
         "label": "Targets",
-        "value": "Земля и воздух"
+        "value": "Air & Ground"
       }
     ]
   },

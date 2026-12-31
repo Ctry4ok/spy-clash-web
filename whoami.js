@@ -1,13 +1,13 @@
 // Игра «Кто я?» (Стикер на лоб) - На одном устройстве + Онлайн (Firebase /rooms/whoami_<CODE>.json)
-import { tr } from "./i18n.js?v=87";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=87";
+import { tr } from "./i18n.js?v=88";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=88";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=87";
+} from "./profile.js?v=88";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -78,7 +78,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadWhoAmIDb() {
   if (whoAmIState.db) return whoAmIState.db;
-  const res = await fetch("assets/whoami_words.json?v=87");
+  const res = await fetch("assets/whoami_words.json?v=88");
   if (!res.ok) throw new Error("Не удалось загрузить базу слов");
   whoAmIState.db = await res.json();
   return whoAmIState.db;
@@ -263,6 +263,10 @@ export async function whoAmILeaveRoom() {
         if (r.isPublic) unregisterPublicRoom("whoami", r.code);
       } else {
         await fbReq("DELETE", `/rooms/whoami_${r.code}/players/${pid}.json`);
+        if (Array.isArray(r.order) && r.order.includes(pid)) {
+          const nextOrder = r.order.filter((id) => id !== pid);
+          await fbReq("PUT", `/rooms/whoami_${r.code}/order.json`, nextOrder).catch(() => {});
+        }
       }
     } catch {}
   }
@@ -335,16 +339,30 @@ async function markMyWordGuessed() {
   const myId = whoAmIState.myId;
   const me = r?.players?.[myId];
   if (!r || !me || me.guessed || r.phase !== "PLAYING") return;
-  const nextPlayers = { ...r.players, [myId]: { ...me, guessed: true } };
-  const allDone = Object.values(nextPlayers).every((p) => p.guessed);
   deps?.playVictory?.();
   deps?.triggerVictoryConfetti?.();
-  const roundKey = `${r.code}_${r.updatedAt}`;
+  const roundKey = `${r.code}_${(r.order || []).join(",")}_${me.word || ""}`;
   if (whoAmIState.awardedRoundKey !== roundKey) {
     whoAmIState.awardedRoundKey = roundKey;
     grantXpAndAchievements(45, { total_games: 1 }, true);
   }
-  await putRoom({ ...r, phase: allDone ? "FINISHED" : "PLAYING", players: nextPlayers });
+  whoAmIState.writeEpoch += 1;
+  whoAmIState.inFlightWrites += 1;
+  try {
+    await fbReq("PUT", `/rooms/whoami_${r.code}/players/${myId}/guessed.json`, true);
+    const latest = (await fbReq("GET", `/rooms/whoami_${r.code}.json`).catch(() => null)) || r;
+    const allDone = Object.values(latest.players || {}).every((p) => p.guessed);
+    const nextRoom = { ...latest, phase: allDone ? "FINISHED" : "PLAYING", updatedAt: Math.max(Date.now(), Number(latest.updatedAt || 0) + 1) };
+    if (allDone) {
+      await fbReq("PATCH", `/rooms/whoami_${r.code}.json`, { phase: "FINISHED", updatedAt: nextRoom.updatedAt });
+    } else {
+      await fbReq("PUT", `/rooms/whoami_${r.code}/updatedAt.json`, nextRoom.updatedAt).catch(() => {});
+    }
+    whoAmIState.room = nextRoom;
+    deps?.render?.();
+  } finally {
+    whoAmIState.inFlightWrites = Math.max(0, whoAmIState.inFlightWrites - 1);
+  }
 }
 
 // ===== ЭКРАН 1: ХАБ «КТО Я?» (оформление в стиле Шпион / Clash Royale + жёлтые кнопки) =====

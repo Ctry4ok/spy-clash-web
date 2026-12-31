@@ -1,6 +1,6 @@
 // Public Rooms browser & Room Privacy Choice modal (Spy, Mafia, Bunker)
 // Uses /rooms/_public/{mode}_{code}.json (readable with HTTP 200 under /rooms/$roomId rules)
-import { tr } from "./i18n.js?v=87";
+import { tr } from "./i18n.js?v=88";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 
@@ -65,6 +65,10 @@ async function sendPublicHeartbeat(meta) {
   const key = `${meta.mode}_${String(meta.code).toUpperCase()}`;
   const now = Date.now();
   try {
+    const check = await fetch(`${FIREBASE_DB_URL}/rooms/_public/${key}.json`);
+    if (!check.ok) return;
+    const cur = await check.json();
+    if (!cur || !cur.mode || !cur.code) return;
     await fetch(`${FIREBASE_DB_URL}/rooms/_public/${key}.json`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -157,11 +161,15 @@ export async function fetchPublicRooms(mode, category = "") {
 
   for (const [key, item] of Object.entries(data)) {
     if (!item || typeof item !== "object") continue;
+    if (!item.mode || !item.code) {
+      fetch(`${FIREBASE_DB_URL}/rooms/_public/${key}.json`, { method: "DELETE" }).catch(() => {});
+      continue;
+    }
     if (item.mode !== mode) continue;
     if (mode === "spy" && category && item.category && item.category !== category) continue;
     const lastSeen = Math.max(Number(item.lastActiveAt || 0), Number(item.updatedAt || 0));
     if (lastSeen > 0 && now - lastSeen > ABANDONED_TTL_MS) {
-      unregisterPublicRoom(mode, item.code);
+      // Hide stale rooms locally (never delete remotely on viewer clock skew!)
       continue;
     }
     candidates.push({ key, ...item, _lastSeen: lastSeen });
@@ -196,8 +204,11 @@ export async function fetchPublicRooms(mode, category = "") {
         if (mode === "spy" && category && liveCat !== category) return null;
         const pCount = Object.keys(room.players || {}).length;
         const freshTs = Math.max(Number(it._lastSeen || 0), Number(room.updatedAt || 0));
-        if (pCount <= 0 || (freshTs > 0 && now - freshTs > ABANDONED_TTL_MS)) {
+        if (pCount <= 0) {
           unregisterPublicRoom(mode, it.code);
+          return null;
+        }
+        if (freshTs > 0 && now - freshTs > ABANDONED_TTL_MS) {
           return null;
         }
         const catLbl = SPY_CAT_NAMES[liveCat] || "Шпион";

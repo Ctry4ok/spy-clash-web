@@ -3562,8 +3562,10 @@
         "kindLabel": "Снаряжение",
         "name": "Шторм из летучих мышей",
         "icon": "ab_622e555744.png",
-        "description": "",
-        "kindLabelEn": "Gear"
+        "description": "Увеличивает скорость полёта летучих мышей Супера на 50%.",
+        "kindLabelEn": "Gear",
+        "nameEn": "Bat Storm",
+        "descriptionEn": "Increases the projectile speed of Mortis's Super bats by 50%."
       },
       {
         "kind": "gear",
@@ -3913,8 +3915,10 @@
         "kindLabel": "Снаряжение",
         "name": "Очищенный токсин",
         "icon": "ab_79f7c11ff9.png",
-        "description": "",
-        "kindLabelEn": "Gear"
+        "description": "Увеличивает урон от яда Ворона на 30%.",
+        "kindLabelEn": "Gear",
+        "nameEn": "Enduring Toxins",
+        "descriptionEn": "Increases Crow's poison damage by 30%."
       },
       {
         "kind": "gear",
@@ -6883,8 +6887,10 @@
         "kindLabel": "Снаряжение",
         "name": "Тяжёлый дым",
         "icon": "ab_bec1edce94.png",
-        "description": "",
-        "kindLabelEn": "Gear"
+        "description": "Увеличивает длительность невидимости от Супера «Дымовая бомба» на 2 секунды.",
+        "kindLabelEn": "Gear",
+        "nameEn": "Lingering Smoke",
+        "descriptionEn": "Increases the duration of Leon's Super invisibility by 2 seconds."
       },
       {
         "kind": "gear",

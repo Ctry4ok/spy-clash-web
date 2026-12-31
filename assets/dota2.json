@@ -15538,7 +15538,7 @@
         "kindLabel": "Врождённая",
         "name": "Hunter in the Night",
         "icon": "night_stalker_hunter_in_the_night.jpg",
-        "description": "Ночью герой оказывается в своей стихии: он атакует и передвигается увеличенной скоростью.\n\n🔷 Aghanim's Scepter: Увеличивает доп. скорость передвижения на %, а доп. скорость атаки - на. Сбрасывает перезарядки всех базовых способностей владельца, когда тот убивает вражеского героя.",
+        "description": "Ночью герой оказывается в своей стихии: он атакует и передвигается с увеличенной скоростью.\n\n🔷 Aghanim's Scepter: Увеличивает доп. скорость передвижения на %, а доп. скорость атаки - на. Сбрасывает перезарядки всех базовых способностей владельца, когда тот убивает вражеского героя.",
         "kindLabelEn": "Innate",
         "nameEn": "Hunter in the Night",
         "descriptionEn": "Night Stalker is in his element at night, attacking and moving with great swiftness.\n\n🔷 Aghanim's Scepter: Increases bonus movement speed by % and attack speed by. Killing an enemy hero resets all basic ability cooldowns."

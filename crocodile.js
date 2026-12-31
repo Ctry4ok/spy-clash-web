@@ -1,13 +1,13 @@
 // Игра «Крокодил» (жесты) - На одном устройстве + Онлайн (Firebase /rooms/crocodile_<CODE>.json)
-import { tr } from "./i18n.js?v=87";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=87";
+import { tr } from "./i18n.js?v=88";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=88";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=87";
+} from "./profile.js?v=88";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -79,7 +79,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadCrocodileDb() {
   if (crocodileState.db) return crocodileState.db;
-  const res = await fetch("assets/crocodile_words.json?v=87");
+  const res = await fetch("assets/crocodile_words.json?v=88");
   if (!res.ok) throw new Error("Не удалось загрузить базу слов Крокодила");
   crocodileState.db = await res.json();
   return crocodileState.db;
@@ -133,13 +133,32 @@ function ensureTickTimer() {
     const s = left % 60;
     remEl.textContent = `${m}:${String(s).padStart(2, "0")}`;
     if (left <= 10) remEl.style.color = "#ff6b6b";
-    if (left === 0 && remEl.dataset.expired !== "1") {
-      remEl.dataset.expired = "1";
+    if (left === 0 && crocodileState.expiredTimerStamp !== endAt) {
+      crocodileState.expiredTimerStamp = endAt;
       deps?.playSfx?.("lose");
       const badge = document.getElementById("croc-timeup-badge");
       if (badge) badge.style.display = "block";
     }
   }, 250);
+}
+
+function checkCrocodileFinishXp(data) {
+  if (!data) return;
+  if (data.phase === "LOBBY") {
+    crocodileState.awardedRoundKey = "";
+    return;
+  }
+  if (data.phase === "FINISHED") {
+    const key = `croc_${data.code}_${data.round || 0}_${data.timerStartedAt || 0}`;
+    if (crocodileState.awardedRoundKey !== key) {
+      crocodileState.awardedRoundKey = key;
+      const list = Object.values(data.players || {});
+      const maxScore = Math.max(0, ...list.map((p) => Number(p.score || 0)));
+      const me = data.players?.[crocodileState.myId];
+      const won = Boolean(me && maxScore > 0 && Number(me.score || 0) === maxScore);
+      grantXpAndAchievements(won ? 45 : 15, { total_games: 1 }, true);
+    }
+  }
 }
 
 async function putRoom(room) {
@@ -148,6 +167,7 @@ async function putRoom(room) {
   crocodileState.writeEpoch += 1;
   crocodileState.inFlightWrites += 1;
   crocodileState.room = stamped;
+  checkCrocodileFinishXp(stamped);
   deps?.render?.();
   try {
     await fbReq("PUT", `/rooms/crocodile_${stamped.code}.json`, stamped);
@@ -174,17 +194,7 @@ function startPoll(code) {
       }
       if (JSON.stringify(data) !== JSON.stringify(crocodileState.room)) {
         crocodileState.room = data;
-        if (data.phase === "FINISHED") {
-          const key = `croc_${data.code}_${data.round || 0}`;
-          if (crocodileState.awardedRoundKey !== key) {
-            crocodileState.awardedRoundKey = key;
-            const list = Object.values(data.players || {});
-            const maxScore = Math.max(0, ...list.map((p) => Number(p.score || 0)));
-            const me = data.players?.[crocodileState.myId];
-            const won = Boolean(me && maxScore > 0 && Number(me.score || 0) === maxScore);
-            grantXpAndAchievements(won ? 45 : 15, { total_games: 1 }, true);
-          }
-        }
+        checkCrocodileFinishXp(data);
         deps?.render?.();
       }
     } catch {}
@@ -267,8 +277,7 @@ export async function joinCrocodileByCode(rawCode) {
     const user = getCurrentUser();
     const name = user?.nick || deps?.getPlayerName?.() || "Игрок";
     const myId = genId();
-    const players = { ...(data.players || {}) };
-    players[myId] = {
+    const newPlayer = {
       id: myId,
       name,
       isHost: false,
@@ -278,9 +287,12 @@ export async function joinCrocodileByCode(rawCode) {
       avatarValue: user?.avatarValue || "av_m01.png",
       selectedFrame: user?.selectedFrame || "default",
     };
+    const players = { ...(data.players || {}), [myId]: newPlayer };
     const order = [...(data.order || Object.keys(data.players || {})), myId];
     crocodileState.myId = myId;
-    await putRoom({ ...data, players, order });
+    await fbReq("PUT", `/rooms/crocodile_${code}/players/${myId}.json`, newPlayer);
+    await fbReq("PATCH", `/rooms/crocodile_${code}.json`, { order, updatedAt: Math.max(Date.now(), Number(data.updatedAt || 0) + 1) });
+    crocodileState.room = { ...data, players, order };
     if (data.isPublic) {
       registerPublicRoom({ mode: "crocodile", code, name: data.roomName || code, players: Object.keys(players).length });
     }
@@ -302,27 +314,29 @@ export async function leaveCrocodileRoom() {
   crocodileState.myId = "";
   if (room && myId) {
     try {
-      const players = { ...(room.players || {}) };
-      delete players[myId];
-      const rem = Object.keys(players);
-      if (rem.length === 0) {
-        await fbReq("DELETE", `/rooms/crocodile_${room.code}.json`);
-        if (room.isPublic) unregisterPublicRoom("crocodile", room.code);
-      } else {
-        let hostId = room.hostId;
-        if (hostId === myId) {
-          hostId = rem[0];
-          players[hostId] = { ...players[hostId], isHost: true };
+        const latest = (await fbReq("GET", `/rooms/crocodile_${room.code}.json`).catch(() => null)) || room;
+        const players = { ...(latest.players || {}) };
+        delete players[myId];
+        const rem = Object.keys(players);
+        if (rem.length === 0) {
+          await fbReq("DELETE", `/rooms/crocodile_${room.code}.json`);
+          if (latest.isPublic) unregisterPublicRoom("crocodile", room.code);
+        } else {
+          let hostId = latest.hostId;
+          if (hostId === myId) {
+            hostId = rem[0];
+            players[hostId] = { ...players[hostId], isHost: true };
+          }
+          const order = (latest.order || rem).filter((id) => id !== myId && players[id]);
+          let updated = { ...latest, hostId, players, order, updatedAt: Math.max(Date.now(), Number(latest.updatedAt || 0) + 1) };
+          if (
+            (latest.phase === "PICK_WORD" && latest.setterPlayerId === myId) ||
+            ((latest.phase === "READY" || latest.phase === "ACTING") && latest.activePlayerId === myId)
+          ) {
+            updated = nextTurnRoom(updated, updated.turnIdx || 0, players);
+          }
+          await fbReq("PUT", `/rooms/crocodile_${room.code}.json`, updated);
         }
-        const order = (room.order || []).filter((id) => id !== myId);
-        await fbReq("PUT", `/rooms/crocodile_${room.code}.json`, {
-          ...room,
-          hostId,
-          players,
-          order,
-          updatedAt: Date.now(),
-        });
-      }
     } catch {}
   }
   deps?.goTo?.("crocodile_hub");

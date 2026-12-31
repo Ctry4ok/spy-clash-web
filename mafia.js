@@ -1,5 +1,5 @@
-import { tr, isEn } from "./i18n.js?v=87";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=87";
+import { tr, isEn } from "./i18n.js?v=88";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=88";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -9,7 +9,7 @@ import {
   bindLobbyFriendsInvite,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=87";
+} from "./profile.js?v=88";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -501,32 +501,36 @@ function stopPoll() {
 
 function handleMafiaPhaseAudio(prevPhase, nextRoom) {
   if (!nextRoom || prevPhase === nextRoom.phase) return;
+  const awardNightAchievements = () => {
+    const myId = mafiaState.myId;
+    if (!nextRoom.nightNumber) return;
+    const nKey = `${nextRoom.code}_n${nextRoom.nightNumber}`;
+    if (mafiaState.awardedNights[nKey]) return;
+    mafiaState.awardedNights[nKey] = true;
+    if (nextRoom.nightNumber === 1 && nextRoom.nightCommissarActor === myId && nextRoom.nightCommissarIsMafia) {
+      incrementAchievement("commissar_n1", 1);
+    }
+    if (
+      nextRoom.nightDoctorActor === myId &&
+      nextRoom.nightDoctorTarget &&
+      (nextRoom.nightDoctorTarget === nextRoom.nightMafiaTarget || nextRoom.nightDoctorTarget === nextRoom.nightManiacTarget)
+    ) {
+      incrementAchievement("doctor_saves", 1);
+    }
+  };
   if (nextRoom.phase === "ROLE_REVEAL") {
     mafiaState.notebookMarks = {};
     mafiaState.awardedNights = {};
     deps?.playGameStart?.();
   } else if (nextRoom.phase === "NIGHT_SUMMARY") {
-    const myId = mafiaState.myId;
-    const nKey = `${nextRoom.code}_n${nextRoom.nightNumber}`;
-    if (!mafiaState.awardedNights[nKey]) {
-      mafiaState.awardedNights[nKey] = true;
-      if (nextRoom.nightNumber === 1 && nextRoom.nightCommissarActor === myId && nextRoom.nightCommissarIsMafia) {
-        incrementAchievement("commissar_n1", 1);
-      }
-      if (
-        nextRoom.nightDoctorActor === myId &&
-        nextRoom.nightDoctorTarget &&
-        (nextRoom.nightDoctorTarget === nextRoom.nightMafiaTarget || nextRoom.nightDoctorTarget === nextRoom.nightManiacTarget)
-      ) {
-        incrementAchievement("doctor_saves", 1);
-      }
-    }
+    awardNightAchievements();
   } else if (nextRoom.phase === "NIGHT" || nextRoom.phase === "DAY") {
     deps?.vibrateRoundStart?.();
     if (nextRoom.phase === "NIGHT" && nextRoom.nightNumber === 1) {
       deps?.playGameStart?.();
     }
   } else if (nextRoom.phase === "FINISHED") {
+    awardNightAchievements();
     deps?.vibrateRoundEnd?.();
     const myId = mafiaState.myId;
     if (String(myId || "").startsWith("spec_")) return;
@@ -785,18 +789,23 @@ export async function mafiaLeaveRoom(goToStart = false) {
   renderHostApp();
   if (r && pid && !String(pid).startsWith("spec_")) {
     try {
-      if (r.phase === "LOBBY" || r.phase === "FINISHED") {
-        if (r.hostId === pid) {
+      if (r.phase === "LOBBY" || r.phase === "FINISHED" || r.phase === "ROLE_SETUP") {
+        if (r.hostId === pid || (r.phase === "ROLE_SETUP" && r.moderatorId === pid)) {
           await fbReq("DELETE", `/rooms/mafia_${r.code}.json`);
           if (r.isPublic) unregisterPublicRoom("mafia", r.code);
-        }
-        else {
+        } else {
           await fbReq("DELETE", `/rooms/mafia_${r.code}/players/${pid}.json`);
-          await fbReq("PUT", `/rooms/mafia_${r.code}/updatedAt.json`, nextTs(r.updatedAt)).catch(() => {});
+          const remCount = Object.keys(r.players || {}).filter((k) => k !== pid).length;
+          if (r.phase === "ROLE_SETUP" && remCount < 4) {
+            await fbReq("PATCH", `/rooms/mafia_${r.code}.json`, { phase: "LOBBY", moderatorId: "", updatedAt: nextTs(r.updatedAt) }).catch(() => {});
+          } else {
+            await fbReq("PUT", `/rooms/mafia_${r.code}/updatedAt.json`, nextTs(r.updatedAt)).catch(() => {});
+          }
         }
       } else {
         // Во время активной партии не удаляем комнату, если хост != ведущий; отмечаем игрока выбывшим
-        const latest = (await fbReq("GET", `/rooms/mafia_${r.code}.json`).catch(() => r)) || r;
+        const latest = await fbReq("GET", `/rooms/mafia_${r.code}.json`).catch(() => null);
+        if (!latest) return;
         if (latest.moderatorId === pid) {
           if (latest.isPublic) unregisterPublicRoom("mafia", r.code);
           await fbReq("DELETE", `/rooms/mafia_${r.code}.json`);
@@ -809,27 +818,42 @@ export async function mafiaLeaveRoom(goToStart = false) {
           }
           let updated = { ...latest, hostId: nextHost, players };
           if (updated.phase === "NIGHT" && updated.activeNightRole === players[pid]?.role) {
-            const stillAliveRole = Object.values(players).some((p) => p.alive && p.role === updated.activeNightRole);
-            if (!stillAliveRole) {
+            const aliveRole = Object.values(players).filter((p) => p.alive && p.role === updated.activeNightRole);
+            if (aliveRole.length === 0) {
               const nr = nextAliveNightRole(updated, updated.activeNightRole);
               updated = nr
                 ? { ...updated, activeNightRole: nr, pendingTargets: {}, confirmedTargets: {} }
                 : resolveNight(updated);
+            } else if (updated.activeNightRole === "mafia") {
+              // If remaining mafias already unanimously confirmed the same target, advance night cleanly!
+              const firstT = updated.confirmedTargets?.[aliveRole[0].id];
+              if (firstT && aliveRole.every((m) => updated.confirmedTargets?.[m.id] === firstT)) {
+                updated.nightMafiaActors = aliveRole.map((m) => m.id);
+                updated.nightMafiaTarget = firstT;
+                const nr = nextAliveNightRole(updated, "mafia");
+                updated = nr
+                  ? { ...updated, activeNightRole: nr, pendingTargets: {}, confirmedTargets: {} }
+                  : resolveNight(updated);
+              }
             }
           } else if (updated.phase === "NOMINATION" || updated.phase === "VOTING") {
-            const q = updated.turnQueue || [];
-            if (q[updated.turnIndex || 0] === pid) {
-              const nextIdx = (updated.turnIndex || 0) + 1;
-              if (nextIdx < q.length) {
-                updated = { ...updated, turnIndex: nextIdx };
-              } else if (updated.phase === "NOMINATION") {
+            const origQ = updated.turnQueue || [];
+            const curIdx = updated.turnIndex || 0;
+            const pos = origQ.indexOf(pid);
+            const newQ = origQ.filter((id) => id !== pid);
+            let nextIdx = curIdx;
+            if (pos >= 0 && pos < curIdx) nextIdx = Math.max(0, curIdx - 1);
+            if (nextIdx >= newQ.length) {
+              if (updated.phase === "NOMINATION") {
                 const nom = updated.nominees || [];
                 updated = nom.length
-                  ? { ...updated, phase: "VOTING", turnIndex: 0, dayVotes: {} }
-                  : { ...updated, phase: "DAY_DONE", dayBanner: "Никто не был выставлен на голосование - город засыпает." };
+                  ? { ...updated, phase: "VOTING", turnQueue: newQ, turnIndex: 0, dayVotes: {} }
+                  : { ...updated, phase: "DAY_DONE", turnQueue: newQ, dayBanner: "Никто не был выставлен на голосование - город засыпает." };
               } else {
-                updated = resolveDayVotes(updated);
+                updated = resolveDayVotes({ ...updated, turnQueue: newQ });
               }
+            } else {
+              updated = { ...updated, turnQueue: newQ, turnIndex: nextIdx };
             }
           }
           updated = checkWinner(updated);
@@ -877,8 +901,12 @@ async function mafiaConfirmNightChoice(targetId) {
     setTimeout(async () => {
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          const after = (await fbReq("GET", `/rooms/mafia_${r.code}.json`)) || merged;
-          if (after.phase !== "NIGHT" || after.activeNightRole !== actor.role) return;
+          const after = await fbReq("GET", `/rooms/mafia_${r.code}.json`);
+          if (!after || after.phase !== "NIGHT" || after.activeNightRole !== actor.role) return;
+          if (actor.role === "mafia") {
+            const curMafias = Object.values(after.players || {}).filter((p) => p.alive && p.role === "mafia");
+            if (curMafias.length > 1 && !curMafias.every((m) => after.confirmedTargets?.[m.id] === targetId)) return;
+          }
           const recorded = { ...after };
           if (actor.role === "commissar") {
             recorded.nightCommissarActor = me;
@@ -2392,7 +2420,7 @@ export function renderMafiaRoom(appEl) {
         const modId = r.hostIsModerator ? r.hostId : ids[Math.floor(Math.random() * ids.length)];
         const up = {};
         Object.entries(r.players || {}).forEach(([id, p]) => {
-          up[id] = { ...p, role: id === modId ? "host_mod" : "", alive: true };
+          up[id] = { ...p, role: id === modId ? "host_mod" : "", alive: true, elimNote: "" };
         });
         mafiaState.manualMode = false;
         mafiaState.manualAssignments = {};
@@ -2672,8 +2700,11 @@ export function renderMafiaRoom(appEl) {
     backLob.onclick = () => {
       const up = {};
       Object.entries(r.players || {}).forEach(([id, p]) => {
-        up[id] = { ...p, role: "", alive: true };
+        up[id] = { ...p, role: "", alive: true, elimNote: "" };
       });
+      if (r.isPublic) {
+        registerPublicRoom({ mode: "mafia", code: r.code, name: r.roomName || `Мафия ${r.code}`, players: Object.keys(up).length });
+      }
       putMafiaRoom({
         ...r,
         phase: "LOBBY",

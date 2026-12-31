@@ -10926,7 +10926,7 @@
     "cardType": "quest",
     "typeLabel": "Задача",
     "typeRank": 5,
-    "hsDescription": "Задача: уничтожьте 0 существ противника.",
+    "hsDescription": "Задача: уничтожьте N существ противника.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -10935,9 +10935,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Round Up the Suspects",
-    "hsDescriptionEn": "Quest: Destroy 0 enemy minions.",
-    "typeLabelEn": "Spell",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Quest: Destroy N enemy minions.",
+    "typeLabelEn": "Quest",
+    "rarityLabelEn": "Quest"
   },
   {
     "id": "hsbg_104661",
@@ -10962,8 +10962,8 @@
     "bgIsTavern": false,
     "nameEn": "Pressure the Authorities",
     "hsDescriptionEn": "Quest: Get your warband to 28 total Attack.",
-    "typeLabelEn": "Spell",
-    "rarityLabelEn": "Tier 0"
+    "typeLabelEn": "Quest",
+    "rarityLabelEn": "Quest"
   },
   {
     "id": "hsbg_95940",
@@ -10978,7 +10978,7 @@
     "cardType": "quest",
     "typeLabel": "Задача",
     "typeRank": 5,
-    "hsDescription": "Задача: потратьте 0 золота.",
+    "hsDescription": "Задача: потратьте N золота.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -10987,9 +10987,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Follow the Money",
-    "hsDescriptionEn": "Quest: Spend 0 Gold.",
-    "typeLabelEn": "Spell",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Quest: Spend N Gold.",
+    "typeLabelEn": "Quest",
+    "rarityLabelEn": "Quest"
   },
   {
     "id": "hsbg_92548",
@@ -11004,7 +11004,7 @@
     "cardType": "quest",
     "typeLabel": "Задача",
     "typeRank": 5,
-    "hsDescription": "Задача: повысьте характеристики вашего существа 0 раз.",
+    "hsDescription": "Задача: повысьте характеристики вашего существа N раз.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11013,9 +11013,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Find the Murder Weapon",
-    "hsDescriptionEn": "Quest: Increase a friendly minion's stats 0 times.",
-    "typeLabelEn": "Spell",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Quest: Increase a friendly minion's stats N times.",
+    "typeLabelEn": "Quest",
+    "rarityLabelEn": "Quest"
   },
   {
     "id": "hsbg_110350",
@@ -11030,7 +11030,7 @@
     "cardType": "quest",
     "typeLabel": "Задача",
     "typeRank": 5,
-    "hsDescription": "Задача: разыграйте 0 заклинаний.",
+    "hsDescription": "Задача: разыграйте N заклинаний.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11039,9 +11039,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Fill the Cauldron",
-    "hsDescriptionEn": "Quest: Cast 0 spells.",
-    "typeLabelEn": "Spell",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Quest: Cast N spells.",
+    "typeLabelEn": "Quest",
+    "rarityLabelEn": "Quest"
   },
   {
     "id": "hsbg_90328",
@@ -11056,7 +11056,7 @@
     "cardType": "quest",
     "typeLabel": "Задача",
     "typeRank": 5,
-    "hsDescription": "Задача: купите 14 карт типа «0» или «0».",
+    "hsDescription": "Задача: купите 14 карт двух указанных типов.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11065,9 +11065,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Unlikely Duo",
-    "hsDescriptionEn": "Quest: Buy 14 0 or 0.",
-    "typeLabelEn": "Spell",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Quest: Buy 14 minions of two chosen types.",
+    "typeLabelEn": "Quest",
+    "rarityLabelEn": "Quest"
   },
   {
     "id": "hsbg_89037",
@@ -11082,7 +11082,7 @@
     "cardType": "quest",
     "typeLabel": "Задача",
     "typeRank": 5,
-    "hsDescription": "Задача: купите 0 существ.",
+    "hsDescription": "Задача: купите N существ.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11091,9 +11091,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Invite the Guests",
-    "hsDescriptionEn": "Quest: Buy 0 minions.",
-    "typeLabelEn": "Spell",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Quest: Buy N minions.",
+    "typeLabelEn": "Quest",
+    "rarityLabelEn": "Quest"
   },
   {
     "id": "hsbg_97743",
@@ -11108,7 +11108,7 @@
     "cardType": "quest",
     "typeLabel": "Задача",
     "typeRank": 5,
-    "hsDescription": "Задача: отправьте существ в атаку 0 раз.",
+    "hsDescription": "Задача: отправьте существ в атаку N раз.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11117,9 +11117,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Crack the Case",
-    "hsDescriptionEn": "Quest: Have friendly minions attack 0 times.",
-    "typeLabelEn": "Spell",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Quest: Have friendly minions attack N times.",
+    "typeLabelEn": "Quest",
+    "rarityLabelEn": "Quest"
   },
   {
     "id": "hsbg_92549",
@@ -11134,7 +11134,7 @@
     "cardType": "quest",
     "typeLabel": "Задача",
     "typeRank": 5,
-    "hsDescription": "Задача: дождитесь гибели 0 ваших существ.",
+    "hsDescription": "Задача: дождитесь гибели N ваших существ.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11143,9 +11143,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Reenact the Murder",
-    "hsDescriptionEn": "Quest: Have 0 friendly minions die.",
-    "typeLabelEn": "Spell",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Quest: Have N friendly minions die.",
+    "typeLabelEn": "Quest",
+    "rarityLabelEn": "Quest"
   },
   {
     "id": "hsbg_89044",
@@ -11160,7 +11160,7 @@
     "cardType": "quest",
     "typeLabel": "Задача",
     "typeRank": 5,
-    "hsDescription": "Задача: положите в руку 0 карт.",
+    "hsDescription": "Задача: положите в руку N карт.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11169,9 +11169,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Dust for Prints",
-    "hsDescriptionEn": "Quest: Add 0 cards to your hand.",
-    "typeLabelEn": "Spell",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Quest: Add N cards to your hand.",
+    "typeLabelEn": "Quest",
+    "rarityLabelEn": "Quest"
   },
   {
     "id": "hsbg_89643",
@@ -11186,7 +11186,7 @@
     "cardType": "quest",
     "typeLabel": "Задача",
     "typeRank": 5,
-    "hsDescription": "Задача: призовите 0 существ.",
+    "hsDescription": "Задача: призовите N существ.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11195,9 +11195,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Assemble a Lineup",
-    "hsDescriptionEn": "Quest: Summon 0 minions.",
-    "typeLabelEn": "Spell",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Quest: Summon N minions.",
+    "typeLabelEn": "Quest",
+    "rarityLabelEn": "Quest"
   },
   {
     "id": "hsbg_121335",
@@ -11222,7 +11222,8 @@
     "bgIsTavern": false,
     "nameEn": "Perpetual Incantation",
     "hsDescriptionEn": "Your Tavern spells give an extra +2/+1. (+2/+1 can be earned endlessly!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_104673",
@@ -11237,7 +11238,7 @@
     "cardType": "quest_reward",
     "typeLabel": "Награда за задачу",
     "typeRank": 4,
-    "hsDescription": "Вы получаете копию карты «0». Ваши «Боевые кличи» срабатывают еще раз.",
+    "hsDescription": "Вы получаете копию указанного существа. Ваши «Боевые кличи» срабатывают еще раз.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11246,8 +11247,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Gilnean War Horn",
-    "hsDescriptionEn": "Get a copy of '0'. Your Battlecries trigger an extra time.",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Get a copy of a chosen minion. Your Battlecries trigger an extra time.",
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_110308",
@@ -11272,7 +11274,8 @@
     "bgIsTavern": false,
     "nameEn": "Gift of the Golden Kobold",
     "hsDescriptionEn": "After you Refresh 5 times, make the highest-Tier minion in the Tavern Golden. (5 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_89650",
@@ -11297,7 +11300,8 @@
     "bgIsTavern": false,
     "nameEn": "Cooked Book",
     "hsDescriptionEn": "After you buy a minion, give it +2/+2 and improve this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_110305",
@@ -11322,7 +11326,8 @@
     "bgIsTavern": false,
     "nameEn": "Double-Headed Reward",
     "hsDescriptionEn": "The first time you buy a card each turn, get an extra copy of it.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_89481",
@@ -11347,7 +11352,8 @@
     "bgIsTavern": false,
     "nameEn": "Evil Twin",
     "hsDescriptionEn": "Start of Combat: Summon a copy of your highest-Health minion.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_89449",
@@ -11372,7 +11378,8 @@
     "bgIsTavern": false,
     "nameEn": "Snicker Snacks",
     "hsDescriptionEn": "At the end of your turn, 2 friendly minions trigger their Battlecries.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_121943",
@@ -11397,7 +11404,8 @@
     "bgIsTavern": false,
     "nameEn": "Golden Forge",
     "hsDescriptionEn": "At the start of each turn, make the highest-Tier minion in the Tavern Golden.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_97756",
@@ -11422,7 +11430,8 @@
     "bgIsTavern": false,
     "nameEn": "The Golden Hammer",
     "hsDescriptionEn": "Spellcraft: Make a friendly minion Golden until next turn.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_92563",
@@ -11447,7 +11456,8 @@
     "bgIsTavern": false,
     "nameEn": "Yogg-tastic Tasties",
     "hsDescriptionEn": "At the start of each turn, spin the Wheel of Yogg-Saron.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_95867",
@@ -11472,7 +11482,8 @@
     "bgIsTavern": false,
     "nameEn": "Pilfered Lamps",
     "hsDescriptionEn": "You only need 2 copies of a minion to make it Golden.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_104677",
@@ -11497,7 +11508,8 @@
     "bgIsTavern": false,
     "nameEn": "Doppelganger's Locket",
     "hsDescriptionEn": "After each combat, Discover a non-Golden minion from your last opponent's warband. It keeps enchantments.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_97966",
@@ -11522,7 +11534,8 @@
     "bgIsTavern": false,
     "nameEn": "Kidnap Sack",
     "hsDescriptionEn": "Spellcraft: Choose a non-Golden card. Move it to your hand.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_122822",
@@ -11547,7 +11560,8 @@
     "bgIsTavern": false,
     "nameEn": "Norgannon's Reward",
     "hsDescriptionEn": "Unlock Tier 7 this game. At the start of your next turn only, upgrade the Tavern.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_121945",
@@ -11572,7 +11586,8 @@
     "bgIsTavern": false,
     "nameEn": "Untold Riches",
     "hsDescriptionEn": "Get a 5-Gold Coin Pouch. Increase your maximum Gold by 5.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_92551",
@@ -11587,7 +11602,7 @@
     "cardType": "quest_reward",
     "typeLabel": "Награда за задачу",
     "typeRank": 4,
-    "hsDescription": "В начале каждого хода дает 2 случайные карты «92».",
+    "hsDescription": "В начале каждого хода дает 2 случайные указанного типа.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11596,8 +11611,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "The Friends Along the Way",
-    "hsDescriptionEn": "At the start of each turn, get 2 random 92.",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "At the start of each turn, get 2 random minion of chosen type.",
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_104670",
@@ -11612,7 +11628,7 @@
     "cardType": "quest_reward",
     "typeLabel": "Награда за задачу",
     "typeRank": 4,
-    "hsDescription": "Вы получаете копию карты «0». Ваши «Предсмертные хрипы» срабатывают еще раз.",
+    "hsDescription": "Вы получаете копию указанного существа. Ваши «Предсмертные хрипы» срабатывают еще раз.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11621,8 +11637,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Turbulent Tombs",
-    "hsDescriptionEn": "Get a copy of '0'. Your Deathrattles trigger an extra time.",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Get a copy of a chosen minion. Your Deathrattles trigger an extra time.",
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_110343",
@@ -11647,7 +11664,8 @@
     "bgIsTavern": false,
     "nameEn": "Untamed Sorcery",
     "hsDescriptionEn": "At the start of each turn, cast 5 random Tavern spells.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_122014",
@@ -11672,7 +11690,8 @@
     "bgIsTavern": false,
     "nameEn": "Jumbo Warehouse",
     "hsDescriptionEn": "At the start of your next turn, gain 4 Gold and choose a Greater Trinket to buy.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_104818",
@@ -11697,7 +11716,8 @@
     "bgIsTavern": false,
     "nameEn": "Bloodsoaked Tome",
     "hsDescriptionEn": "Minions in the Tavern cost 2 Gold.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_110325",
@@ -11722,7 +11742,8 @@
     "bgIsTavern": false,
     "nameEn": "Open Auditions",
     "hsDescriptionEn": "At the start of each turn, Discover a Buddy.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_110309",
@@ -11747,7 +11768,8 @@
     "bgIsTavern": false,
     "nameEn": "Smelting Chamber",
     "hsDescriptionEn": "At the start of each turn, make a friendly Tier 1 minion Golden and improve this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_110298",
@@ -11772,7 +11794,8 @@
     "bgIsTavern": false,
     "nameEn": "Beyond the Mirage",
     "hsDescriptionEn": "Tavern spells cost (1) less.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_93074",
@@ -11797,7 +11820,8 @@
     "bgIsTavern": false,
     "nameEn": "Victim's Specter",
     "hsDescriptionEn": "After each combat, get a plain copy of the last friendly minion that died.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_122825",
@@ -11822,7 +11846,8 @@
     "bgIsTavern": false,
     "nameEn": "Magicfin Relic",
     "hsDescriptionEn": "At the start of each turn, get a 1/1 Murloc. Discover a Tavern spell to teach it.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_97485",
@@ -11847,7 +11872,8 @@
     "bgIsTavern": false,
     "nameEn": "Ethereal Evidence",
     "hsDescriptionEn": "At the start of every turn, choose from 2 new Rewards.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_104821",
@@ -11862,7 +11888,7 @@
     "cardType": "quest_reward",
     "typeLabel": "Награда за задачу",
     "typeRank": 4,
-    "hsDescription": "После обновления таверны в ней всегда появляется 2 копии карты «92».",
+    "hsDescription": "После обновления таверны в ней всегда появляется 2 копии указанного типа.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11871,8 +11897,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Scepter of Guidance",
-    "hsDescriptionEn": "The Tavern always offers 2 92 whenever it is Refreshed.",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "The Tavern always offers 2 minion of chosen type whenever it is Refreshed.",
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_97442",
@@ -11897,7 +11924,8 @@
     "bgIsTavern": false,
     "nameEn": "Hidden Treasure Vault",
     "hsDescriptionEn": "At the start of each turn, gain 1 Gold. (Improves each turn!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_110345",
@@ -11922,7 +11950,8 @@
     "bgIsTavern": false,
     "nameEn": "Stash of the Scribe",
     "hsDescriptionEn": "At the start of each turn, get 3 random Tavern spells.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_110310",
@@ -11937,7 +11966,7 @@
     "cardType": "quest_reward",
     "typeLabel": "Награда за задачу",
     "typeRank": 4,
-    "hsDescription": "Вы получаете копию карты «0» 7-го уровня.",
+    "hsDescription": "Вы получаете копию указанного существа 7-го уровня.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -11946,8 +11975,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Secret Culprit",
-    "hsDescriptionEn": "Get a copy of '0' from Tier 7.",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Get a copy of a chosen minion from Tier 7.",
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_90916",
@@ -11972,7 +12002,8 @@
     "bgIsTavern": false,
     "nameEn": "Secret Sinstone",
     "hsDescriptionEn": "After you Discover a card, get an extra copy of it.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_110299",
@@ -11997,7 +12028,8 @@
     "bgIsTavern": false,
     "nameEn": "Temporal Tampering",
     "hsDescriptionEn": "Your Tavern spells cast an extra time.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_89473",
@@ -12022,7 +12054,8 @@
     "bgIsTavern": false,
     "nameEn": "Stolen Gold",
     "hsDescriptionEn": "Start of Combat: Make your left and right- most minions Golden.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_104724",
@@ -12047,7 +12080,8 @@
     "bgIsTavern": false,
     "nameEn": "Timeline Acceleration",
     "hsDescriptionEn": "At the start of each turn, get two Accelerators that transform a minion into one from a Tier higher.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_90917",
@@ -12062,7 +12096,7 @@
     "cardType": "quest_reward",
     "typeLabel": "Награда за задачу",
     "typeRank": 4,
-    "hsDescription": "Вы получаете копию карты «0». Ваши эффекты конца хода срабатывают еще один раз.",
+    "hsDescription": "Вы получаете копию указанного существа. Ваши эффекты конца хода срабатывают еще один раз.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -12071,8 +12105,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Ghastly Mask",
-    "hsDescriptionEn": "Get a copy of '0'. Your end of turn effects trigger an extra time.",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Get a copy of a chosen minion. Your end of turn effects trigger an extra time.",
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_110303",
@@ -12097,7 +12132,8 @@
     "bgIsTavern": false,
     "nameEn": "Cycle of Energy",
     "hsDescriptionEn": "Avenge (3): Get a random Tavern spell.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_92554",
@@ -12122,7 +12158,8 @@
     "bgIsTavern": false,
     "nameEn": "Wondrous Wisdomball",
     "hsDescriptionEn": "Occasionally gives helpful Refreshes.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_122013",
@@ -12147,7 +12184,8 @@
     "bgIsTavern": false,
     "nameEn": "Quaint Boutique",
     "hsDescriptionEn": "At the start of your next turn, gain 4 Gold and choose a Lesser Trinket to buy.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Quest Reward",
+    "typeLabelEn": "Quest Reward"
   },
   {
     "id": "hsbg_118676",
@@ -12172,7 +12210,8 @@
     "bgIsTavern": false,
     "nameEn": "Emergency Landing",
     "hsDescriptionEn": "Twice per turn, you can remove all copies of a minion in the Tavern from your pool.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_131412",
@@ -12197,7 +12236,8 @@
     "bgIsTavern": false,
     "nameEn": "Anomalous Timeline",
     "hsDescriptionEn": "Start with 'Alternate Timeline' as your second Hero Power.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_106500",
@@ -12222,7 +12262,8 @@
     "bgIsTavern": false,
     "nameEn": "Anomalous Wisdomball",
     "hsDescriptionEn": "You occasionally get helpful Refreshes! (Unlocks on Turn 5.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_131637",
@@ -12247,7 +12288,8 @@
     "bgIsTavern": false,
     "nameEn": "Anomalous Expedition",
     "hsDescriptionEn": "At the start of the game, Discover minions from Tiers 6, 4, and 2 to get at those Tiers.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_131411",
@@ -12272,7 +12314,8 @@
     "bgIsTavern": false,
     "nameEn": "Anomalous Conflux",
     "hsDescriptionEn": "Start with 'Warped Conflux' as your second Hero Power.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_131413",
@@ -12297,7 +12340,8 @@
     "bgIsTavern": false,
     "nameEn": "Anomalous Cube",
     "hsDescriptionEn": "Start with 'Mystery Cube' as your second Hero Power. It unlocks on Turn 5. (4 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102792",
@@ -12322,7 +12366,8 @@
     "bgIsTavern": false,
     "nameEn": "Uncompensated Upset",
     "hsDescriptionEn": "Start at 1 Gold. Minions cost (1) but sell for (0). Upgrading the Tavern costs (2) less.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_131646",
@@ -12347,7 +12392,8 @@
     "bgIsTavern": false,
     "nameEn": "Greater Fortune",
     "hsDescriptionEn": "Start with 'Greater Crystal Ball' as your second Hero Power.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_122788",
@@ -12372,7 +12418,8 @@
     "bgIsTavern": false,
     "nameEn": "Greater Pouches",
     "hsDescriptionEn": "Start with 'Growing Collection' as your second Hero Power.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102005",
@@ -12397,7 +12444,8 @@
     "bgIsTavern": false,
     "nameEn": "Golganneth's Tempest",
     "hsDescriptionEn": "Minions cost 2 Gold. You cannot Refresh the Tavern. It Refreshes itself after you buy a card.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102084",
@@ -12422,7 +12470,8 @@
     "bgIsTavern": false,
     "nameEn": "Perfected Alchemy",
     "hsDescriptionEn": "Start with a Goldenizer.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_118733",
@@ -12447,7 +12496,8 @@
     "bgIsTavern": false,
     "nameEn": "Rising Current",
     "hsDescriptionEn": "After you upgrade the Tavern, Discover a Tier 1 Tavern spell. (Improves in 2 turns!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_119093",
@@ -12472,7 +12522,8 @@
     "bgIsTavern": false,
     "nameEn": "Line in the Sand",
     "hsDescriptionEn": "Start with a Sandy in play.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_128739",
@@ -12497,7 +12548,8 @@
     "bgIsTavern": false,
     "nameEn": "Boon of Chronum",
     "hsDescriptionEn": "You get an extra Chronum at each Timewarp.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102046",
@@ -12522,7 +12574,8 @@
     "bgIsTavern": false,
     "nameEn": "Double Header",
     "hsDescriptionEn": "The first time you buy a card each turn, get an extra copy of it.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102989",
@@ -12547,7 +12600,8 @@
     "bgIsTavern": false,
     "nameEn": "Match Fixing",
     "hsDescriptionEn": "Guess which player will win your next combat. If you're correct, get 3 Gold Coins.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102083",
@@ -12572,7 +12626,8 @@
     "bgIsTavern": false,
     "nameEn": "Packed Stands",
     "hsDescriptionEn": "The Tavern always has 7 cards.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_103113",
@@ -12597,7 +12652,8 @@
     "bgIsTavern": false,
     "nameEn": "Denathrius' Anima Reserves",
     "hsDescriptionEn": "Start with 'Whodunit?' as your second Hero Power.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102090",
@@ -12622,7 +12678,8 @@
     "bgIsTavern": false,
     "nameEn": "The Golden Arena",
     "hsDescriptionEn": "ALL minions are Golden, but you do not get Triple Rewards.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_119044",
@@ -12647,7 +12704,8 @@
     "bgIsTavern": false,
     "nameEn": "Golden Arrow",
     "hsDescriptionEn": "Every 3 turns, get a Golden Arrow. (3 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_119157",
@@ -12672,7 +12730,8 @@
     "bgIsTavern": false,
     "nameEn": "Golden Friendship",
     "hsDescriptionEn": "Once per game, you can Goldenize and Pass a minion.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_107226",
@@ -12697,7 +12756,8 @@
     "bgIsTavern": false,
     "nameEn": "Audience's Choice",
     "hsDescriptionEn": "At the start of each turn, one player chooses a card for ALL players to get at end of turn.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102748",
@@ -12722,7 +12782,8 @@
     "bgIsTavern": false,
     "nameEn": "Nguyen's Shifting Disks",
     "hsDescriptionEn": "All heroes are Master Nguyen.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_128889",
@@ -12747,7 +12808,8 @@
     "bgIsTavern": false,
     "nameEn": "Twisting Hourglass",
     "hsDescriptionEn": "All 4 Chronum this game can be spent at the Minor Timewarp. Any unspent carries over to the Major Timewarp.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102976",
@@ -12772,7 +12834,8 @@
     "bgIsTavern": false,
     "nameEn": "The Yogg-iseum",
     "hsDescriptionEn": "At the start of each turn, ALL players spin the SAME Wheel of Yogg-Saron.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_128740",
@@ -12797,7 +12860,8 @@
     "bgIsTavern": false,
     "nameEn": "Major Goldthorn Potion",
     "hsDescriptionEn": "The Major Timewarp offers 5 Golden minions this game. They do not give Triple Rewards.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_128741",
@@ -12822,7 +12886,8 @@
     "bgIsTavern": false,
     "nameEn": "Major Waygate",
     "hsDescriptionEn": "On Turns 8 and 9, visit the Major Timewarp. There is no Minor Timewarp in this game.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_118670",
@@ -12847,7 +12912,8 @@
     "bgIsTavern": false,
     "nameEn": "Factory Line",
     "hsDescriptionEn": "At the end of every 2 turns, get a plain copy of your left-most minion. (2 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_119094",
@@ -12872,7 +12938,8 @@
     "bgIsTavern": false,
     "nameEn": "Cosmic Duality",
     "hsDescriptionEn": "At the start of the game, Discover a second Hero Power.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_103541",
@@ -12897,11 +12964,12 @@
     "bgIsTavern": false,
     "nameEn": "Bring in the Buddies",
     "hsDescriptionEn": "Buddies are in the Tavern.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_106470",
-    "name": "Куча сокровищ",
+    "name": "Куча сокровищ #1",
     "file": "bg_106470.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/c4cd010d9b42fd4244fa2370471a69410c8d5177afa73924ca81f7589f31d0fe.png",
     "elixir": 0,
@@ -12920,13 +12988,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Treasure Hoard",
+    "nameEn": "Treasure Hoard #1",
     "hsDescriptionEn": "On Turn 6, Discover a Golden Tier 4 minion. (5 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_106507",
-    "name": "Куча сокровищ",
+    "name": "Куча сокровищ #2",
     "file": "bg_106507.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/2042c6daa28804aea342e17d2986c48657d466025397ba512b9a9dc4d03de196.png",
     "elixir": 0,
@@ -12945,13 +13014,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Treasure Hoard",
+    "nameEn": "Treasure Hoard #2",
     "hsDescriptionEn": "On Turn 7, Discover a Golden Tier 5 minion. (6 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_106508",
-    "name": "Куча сокровищ",
+    "name": "Куча сокровищ #3",
     "file": "bg_106508.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/c8aceb9a454d7550cefd56e554f36b36cd0b1d3e71446fd165dc23ae185ba5df.png",
     "elixir": 0,
@@ -12970,13 +13040,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Treasure Hoard",
+    "nameEn": "Treasure Hoard #3",
     "hsDescriptionEn": "On Turn 8, Discover a Golden Tier 6 minion. (7 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_106510",
-    "name": "Куча сокровищ",
+    "name": "Куча сокровищ #4",
     "file": "bg_106510.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/7ade07982fed0c01eda4fc51cbafc6044a6ef2fee56fc23bd8794d44fa4bbd4f.png",
     "elixir": 0,
@@ -12995,13 +13066,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Treasure Hoard",
+    "nameEn": "Treasure Hoard #4",
     "hsDescriptionEn": "On Turn 5, Discover a Golden Tier 3 minion. (4 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_109379",
-    "name": "Куча сокровищ",
+    "name": "Куча сокровищ #5",
     "file": "bg_109379.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/9092d66fc357f8945546d09279c94cd7e2ad931fcf9958ea520b3f36a886a2db.png",
     "elixir": 0,
@@ -13020,9 +13092,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Treasure Hoard",
+    "nameEn": "Treasure Hoard #5",
     "hsDescriptionEn": "On Turn 9, Discover a Golden Tier 7 minion. (8 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_118669",
@@ -13047,7 +13120,8 @@
     "bgIsTavern": false,
     "nameEn": "Marin's Treasure Box",
     "hsDescriptionEn": "All heroes are Marin the Manager. Make 'Growing Collection' your second Hero Power.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102075",
@@ -13072,7 +13146,8 @@
     "bgIsTavern": false,
     "nameEn": "False Idols",
     "hsDescriptionEn": "You only need 2 copies to make minions Golden. They give Tavern Coins instead of Triple Rewards.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_118674",
@@ -13097,7 +13172,8 @@
     "bgIsTavern": false,
     "nameEn": "Magic Shop",
     "hsDescriptionEn": "Spell Tickets are in the Tavern! Get 3 to Discover a Tavern spell of your Tier. (3 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_131644",
@@ -13122,7 +13198,8 @@
     "bgIsTavern": false,
     "nameEn": "Lesser Fortune",
     "hsDescriptionEn": "Start with 'Lesser Crystal Ball' as your second Hero Power.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_129082",
@@ -13147,7 +13224,8 @@
     "bgIsTavern": false,
     "nameEn": "Minor Goldthorn Potion",
     "hsDescriptionEn": "The Minor Timewarp offers 5 Golden minions this game. They do not give Triple Rewards.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_122789",
@@ -13172,7 +13250,8 @@
     "bgIsTavern": false,
     "nameEn": "Lesser Pouches",
     "hsDescriptionEn": "Start with 'Fantastic Treasure' as your second Hero Power.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_119749",
@@ -13197,7 +13276,8 @@
     "bgIsTavern": false,
     "nameEn": "Instant Warband",
     "hsDescriptionEn": "Start with 3 different Tier 2 minions in hand.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_101992",
@@ -13222,7 +13302,8 @@
     "bgIsTavern": false,
     "nameEn": "Mimiron's Clockwork Stadium",
     "hsDescriptionEn": "You cannot upgrade the Tavern with Gold. It upgrades itself every 2 turns. (2 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_118700",
@@ -13247,7 +13328,8 @@
     "bgIsTavern": false,
     "nameEn": "Incubation Mutation",
     "hsDescriptionEn": "Minions with no type have all minion types.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_128775",
@@ -13272,7 +13354,8 @@
     "bgIsTavern": false,
     "nameEn": "Unforeseen Portal",
     "hsDescriptionEn": "Visit a Timewarp on a random turn this game.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_106631",
@@ -13297,7 +13380,8 @@
     "bgIsTavern": false,
     "nameEn": "No Face, No Case",
     "hsDescriptionEn": "Every 4 turns, get a Faceless Manipulator. (4 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_119143",
@@ -13322,7 +13406,8 @@
     "bgIsTavern": false,
     "nameEn": "Pooled Resources",
     "hsDescriptionEn": "You can send up to 2 Gold to your teammate each turn.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_118673",
@@ -13347,7 +13432,8 @@
     "bgIsTavern": false,
     "nameEn": "Light the Way",
     "hsDescriptionEn": "After you Refresh two times, gain 1 Gold next turn. (2 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_118680",
@@ -13372,7 +13458,8 @@
     "bgIsTavern": false,
     "nameEn": "Lay of the Land",
     "hsDescriptionEn": "The Tavern offers an extra Tavern spell whenever it is Refreshed.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102991",
@@ -13397,7 +13484,8 @@
     "bgIsTavern": false,
     "nameEn": "Tavern Special",
     "hsDescriptionEn": "All minion types are in the Tavern. It always has 7 cards.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_119748",
@@ -13422,7 +13510,8 @@
     "bgIsTavern": false,
     "nameEn": "Planar Alignment",
     "hsDescriptionEn": "At the start of each turn, get a random minion of your most common type. (Unlocks on Turn 2.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_131414",
@@ -13447,7 +13536,8 @@
     "bgIsTavern": false,
     "nameEn": "Fly the Flag",
     "hsDescriptionEn": "Every 3 turns, get a spell that adds plain copies of a minion to YOUR minion pool. (3 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_122790",
@@ -13472,7 +13562,8 @@
     "bgIsTavern": false,
     "nameEn": "Impressive Foresight",
     "hsDescriptionEn": "Buy your Lesser Trinket on Turn 5, and your Greater Trinket on Turn 8.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_106633",
@@ -13497,7 +13588,8 @@
     "bgIsTavern": false,
     "nameEn": "Eleventh Hour",
     "hsDescriptionEn": "The first time your hero takes fatal damage in combat, prevent it and gain 11 Gold next turn instead.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_101954",
@@ -13522,7 +13614,8 @@
     "bgIsTavern": false,
     "nameEn": "Money Match",
     "hsDescriptionEn": "Start at 10 Gold.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102459",
@@ -13547,7 +13640,8 @@
     "bgIsTavern": false,
     "nameEn": "Up-Prizing",
     "hsDescriptionEn": "After you upgrade the Tavern, Discover a Tier 1 Darkmoon Prize. (Improves in 3 turns!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_129427",
@@ -13572,7 +13666,8 @@
     "bgIsTavern": false,
     "nameEn": "Darkmoon Faire Prizes",
     "hsDescriptionEn": "Every 4 turns, Discover a Darkmoon Faire Prize. (3 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_128772",
@@ -13597,7 +13692,8 @@
     "bgIsTavern": false,
     "nameEn": "Oathstone's Summoning",
     "hsDescriptionEn": "Minor Timewarped minions enter the Tavern pool on Turn 7, and Major ones on Turn 10.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_118697",
@@ -13622,7 +13718,8 @@
     "bgIsTavern": false,
     "nameEn": "Continuing Education",
     "hsDescriptionEn": "At the start of each turn, get an Evolving Scroll. Each turn, it transforms into a Tavern spell from a Tier higher.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102092",
@@ -13647,7 +13744,8 @@
     "bgIsTavern": false,
     "nameEn": "Path of the Treasure-Seeker",
     "hsDescriptionEn": "Whenever you Refresh 5 times, find the Golden Monkey! (5 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_118671",
@@ -13672,7 +13770,8 @@
     "bgIsTavern": false,
     "nameEn": "Mystical Blossom",
     "hsDescriptionEn": "At the start of each turn, Discover a Tavern spell. (Unlocks on Turn 3.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_101986",
@@ -13697,7 +13796,8 @@
     "bgIsTavern": false,
     "nameEn": "Prudence of Amitus",
     "hsDescriptionEn": "Unspent Gold carries over to your next turn. If you saved at least 5, gain 1 extra.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102076",
@@ -13722,7 +13822,8 @@
     "bgIsTavern": false,
     "nameEn": "Bring Home the Bacon",
     "hsDescriptionEn": "Start with two upgrading 'Piggy Banks'. Break them open to gain Gold!",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_103078",
@@ -13747,7 +13848,8 @@
     "bgIsTavern": false,
     "nameEn": "Secrets of Norgannon",
     "hsDescriptionEn": "Tavern Tier 7 exists. Start with 10 extra Armor.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_119142",
@@ -13772,7 +13874,8 @@
     "bgIsTavern": false,
     "nameEn": "All Bottled Up",
     "hsDescriptionEn": "At the start of each turn, get a Portal in a Bottle.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_118688",
@@ -13797,7 +13900,8 @@
     "bgIsTavern": false,
     "nameEn": "Sin'dorei Mirror",
     "hsDescriptionEn": "After you buy your first Tavern spell each turn, get an extra copy of it. (Unlocks on Turn 5.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102982",
@@ -13822,7 +13926,8 @@
     "bgIsTavern": false,
     "nameEn": "Anomalous Evidence",
     "hsDescriptionEn": "At the start of each turn, choose from 2 new Quest Rewards. (Unlocks on Turn 4.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102875",
@@ -13847,7 +13952,8 @@
     "bgIsTavern": false,
     "nameEn": "Summoning of Champions",
     "hsDescriptionEn": "At the start of the game, all players Discover a Tier 6 minion from the same choices.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102457",
@@ -13872,7 +13978,8 @@
     "bgIsTavern": false,
     "nameEn": "Overseer's Orb",
     "hsDescriptionEn": "After you upgrade the Tavern, Refresh it with minions of your most common type.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102455",
@@ -13897,7 +14004,8 @@
     "bgIsTavern": false,
     "nameEn": "Gladiator's Spoils",
     "hsDescriptionEn": "After you win a combat, Discover a minion of your Tier. Otherwise, get a random one of a Tier lower.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102971",
@@ -13922,7 +14030,8 @@
     "bgIsTavern": false,
     "nameEn": "Temperance of Aman'Thul",
     "hsDescriptionEn": "Start at Tavern Tier 3 with 9 Gold. All cards in your first shop are Tier 3.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102085",
@@ -13947,7 +14056,8 @@
     "bgIsTavern": false,
     "nameEn": "Grapnel of the Titans",
     "hsDescriptionEn": "The first minion you buy each turn is free.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_119092",
@@ -13972,7 +14082,8 @@
     "bgIsTavern": false,
     "nameEn": "Scout's Honor",
     "hsDescriptionEn": "Start with a Golden Patient Scout in play.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_118734",
@@ -13997,7 +14108,8 @@
     "bgIsTavern": false,
     "nameEn": "Elven Elite",
     "hsDescriptionEn": "The Tavern only offers cards of your Tier.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_102093",
@@ -14022,7 +14134,8 @@
     "bgIsTavern": false,
     "nameEn": "A Faire Reward",
     "hsDescriptionEn": "Instead of a minion, Triple Rewards Discover a Tier 1 Darkmoon Prize. (Improves in 4 turns!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Anomaly",
+    "typeLabelEn": "Anomaly"
   },
   {
     "id": "hsbg_120617",
@@ -14047,7 +14160,8 @@
     "bgIsTavern": false,
     "nameEn": "Azsharan Statuette",
     "hsDescriptionEn": "Get 3 random Spellcraft spells. At the start of each turn, get 3 more.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120939",
@@ -14072,7 +14186,8 @@
     "bgIsTavern": false,
     "nameEn": "Shark Cannon",
     "hsDescriptionEn": "After you spend 7 Gold, give your Pirates +1/+1 and improve this. (7 Gold left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111427",
@@ -14097,7 +14212,8 @@
     "bgIsTavern": false,
     "nameEn": "Shrine of Evolution",
     "hsDescriptionEn": "Transform all your minions into random Tier 4 minions.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130896",
@@ -14122,7 +14238,8 @@
     "bgIsTavern": false,
     "nameEn": "Fang Anklet",
     "hsDescriptionEn": "Start of Combat: Your Beasts have +1/+1 this combat. After you summon a Beast, improve this permanently.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121033",
@@ -14147,7 +14264,8 @@
     "bgIsTavern": false,
     "nameEn": "Bazaar Sticker",
     "hsDescriptionEn": "One Tavern spell each turn costs Health instead of Gold to buy. (1 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112398",
@@ -14172,7 +14290,8 @@
     "bgIsTavern": false,
     "nameEn": "Jar o' Gems",
     "hsDescriptionEn": "After a friendly Quilboar attacks each combat, this plays a Blood Gems on all your Quilboar.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120139",
@@ -14197,7 +14316,8 @@
     "bgIsTavern": false,
     "nameEn": "Explorer's Binoculars",
     "hsDescriptionEn": "Get three random Tier 4 minions.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_113101",
@@ -14222,7 +14342,8 @@
     "bgIsTavern": false,
     "nameEn": "Bob-blehead",
     "hsDescriptionEn": "Gain 3 Gold. The Tavern no longer offers cards from Tier 1 or Tier 2.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134325",
@@ -14247,7 +14368,8 @@
     "bgIsTavern": false,
     "nameEn": "Reinvigorating Light",
     "hsDescriptionEn": "Discover a second Hero Power. Gain 3 Gold.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121037",
@@ -14274,11 +14396,12 @@
     "bgIsTavern": false,
     "nameEn": "War Drum",
     "hsDescriptionEn": "One Battlecry each turn triggers two extra times. (1 left!)",
-    "rarityLabelEn": "Tier 0",
+    "rarityLabelEn": "Trinket",
     "bgRacesEn": [
       "Murloc"
     ],
-    "bgRaceLabelEn": "Murloc"
+    "bgRaceLabelEn": "Murloc",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131002",
@@ -14303,7 +14426,8 @@
     "bgIsTavern": false,
     "nameEn": "Warband Whistle",
     "hsDescriptionEn": "Gain a free Refresh that contains plain copies of minions in your warband.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112411",
@@ -14328,7 +14452,8 @@
     "bgIsTavern": false,
     "nameEn": "Bronze Timepiece",
     "hsDescriptionEn": "Start of Combat: Give each of your minions Health equal to half its Attack.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133064",
@@ -14353,7 +14478,8 @@
     "bgIsTavern": false,
     "nameEn": "Flighty Portrait",
     "hsDescriptionEn": "Get a Flighty Scout. After you cast a Tavern spell, give Flighty Scouts in your hand and warband +3/+3.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120610",
@@ -14378,7 +14504,8 @@
     "bgIsTavern": false,
     "nameEn": "Archaic Scroll",
     "hsDescriptionEn": "After you cast 8 spells, get a random Naga. (8 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130889",
@@ -14403,7 +14530,8 @@
     "bgIsTavern": false,
     "nameEn": "Water Wheel",
     "hsDescriptionEn": "After you play an Elemental, get a random Tavern spell. (Twice per turn.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120705",
@@ -14428,7 +14556,8 @@
     "bgIsTavern": false,
     "nameEn": "Recycling Sticker",
     "hsDescriptionEn": "After you play an Elemental, gain a free Refresh.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117937",
@@ -14453,7 +14582,8 @@
     "bgIsTavern": false,
     "nameEn": "Magic Road Sign",
     "hsDescriptionEn": "After you sell your first minion each turn, Pass it.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133381",
@@ -14478,7 +14608,8 @@
     "bgIsTavern": false,
     "nameEn": "Wax Lance",
     "hsDescriptionEn": "Discover a Tier 7 minion with a Dark Gift.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130874",
@@ -14503,7 +14634,8 @@
     "bgIsTavern": false,
     "nameEn": "Upstart Embers",
     "hsDescriptionEn": "After you Refresh, double the stats of the highest- Health minion in the Tavern.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112001",
@@ -14528,7 +14660,8 @@
     "bgIsTavern": false,
     "nameEn": "Azeroth Model Globe",
     "hsDescriptionEn": "At the start of every two turns, gain 2 Gold and Discover a Tier 6 minion. (2 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111448",
@@ -14553,11 +14686,12 @@
     "bgIsTavern": false,
     "nameEn": "Goblin Wallet",
     "hsDescriptionEn": "At the end of each turn, increase your maximum Gold by 1.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134358",
-    "name": "Двойное затмение Кири",
+    "name": "Двойное затмение Кири (Малый)",
     "file": "bg_134358.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/6555c9d2eaa779d99e858092450681d3c233fa66ad4cd23fd7ac5a422e645ed0.png",
     "elixir": 4,
@@ -14576,13 +14710,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Kiri's Double Eclipse",
+    "nameEn": "Kiri's Double Eclipse (Lesser)",
     "hsDescriptionEn": "Choose a Lesser Trinket that costs (4) or less to buy. Transform this and your Hero Power into a copy of it.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134463",
-    "name": "Двойное затмение Кири",
+    "name": "Двойное затмение Кири (Большой)",
     "file": "bg_134463.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/2d7a783d2bd29091dfb30e392c44d4850f62feb270c67a235173243855129831.png",
     "elixir": 4,
@@ -14601,9 +14736,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Kiri's Double Eclipse",
+    "nameEn": "Kiri's Double Eclipse (Greater)",
     "hsDescriptionEn": "Choose a Greater Trinket that costs (4) or less to buy. Transform this and your Hero Power into a copy of it.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131280",
@@ -14628,7 +14764,8 @@
     "bgIsTavern": false,
     "nameEn": "Demonic Tapestry",
     "hsDescriptionEn": "After you Refresh 4 times, the highest-Tier minion in the Tavern costs Health instead of Gold to buy. (4 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133060",
@@ -14653,7 +14790,8 @@
     "bgIsTavern": false,
     "nameEn": "Demonic Bloodletter",
     "hsDescriptionEn": "Whenever you cast a Tavern spell, give minions in the Tavern +1/+1 this game.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_110985",
@@ -14678,7 +14816,8 @@
     "bgIsTavern": false,
     "nameEn": "Dragonwing Glider",
     "hsDescriptionEn": "Whenever you play a card, give a friendly Dragon +4/+4.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133390",
@@ -14703,7 +14842,8 @@
     "bgIsTavern": false,
     "nameEn": "Dragon Skull",
     "hsDescriptionEn": "Whenever you trigger a Battlecry, give your left- and right-most minions +5/+5.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_110957",
@@ -14728,7 +14868,8 @@
     "bgIsTavern": false,
     "nameEn": "Ancient Wishbone",
     "hsDescriptionEn": "Your Hero Power triggers twice.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133379",
@@ -14753,7 +14894,8 @@
     "bgIsTavern": false,
     "nameEn": "Wand of Divination",
     "hsDescriptionEn": "After you cast 2 spells on minions, gain 1 Gold. (2 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133393",
@@ -14778,7 +14920,8 @@
     "bgIsTavern": false,
     "nameEn": "Ominous Stone",
     "hsDescriptionEn": "Discover a Tier 4 minion of your most common type with a Dark Gift.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130836",
@@ -14803,7 +14946,8 @@
     "bgIsTavern": false,
     "nameEn": "Mysterious Orb",
     "hsDescriptionEn": "Gain 10 Gold. Your next Trinket is a Lesser Trinket.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121121",
@@ -14828,7 +14972,8 @@
     "bgIsTavern": false,
     "nameEn": "Enigmatic Headstone",
     "hsDescriptionEn": "At the end of each turn, your Undead have +2 Attack this game (wherever they are).",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117801",
@@ -14853,7 +14998,8 @@
     "bgIsTavern": false,
     "nameEn": "Mystery Cube",
     "hsDescriptionEn": "Choose from 2 new Lesser Trinkets to replace this for free. At the start of each turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130865",
@@ -14878,7 +15024,8 @@
     "bgIsTavern": false,
     "nameEn": "Bewitched Ribbon",
     "hsDescriptionEn": "Whenever you cast a spell, give your minions +1/+1 permanently. (+2/+2 while in combat!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112082",
@@ -14903,7 +15050,8 @@
     "bgIsTavern": false,
     "nameEn": "Goldenizer Supply",
     "hsDescriptionEn": "At the end of every 3 turns, get a Goldenizer. (3 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120155",
@@ -14928,11 +15076,12 @@
     "bgIsTavern": false,
     "nameEn": "Wisdomball Supply",
     "hsDescriptionEn": "Get a Knockoff Wisdomball. At the start of each turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131003",
-    "name": "Записыващая печатная машинка",
+    "name": "Записывающая печатная машинка (Малый)",
     "file": "bg_131003.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/a43b3b45b01fe5ab531ca45eb1eec656b67c8220a7f527a12e90d1afb2966e45.png",
     "elixir": 1,
@@ -14951,13 +15100,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Transcribing Typewriter",
+    "nameEn": "Transcribing Typewriter (Lesser)",
     "hsDescriptionEn": "Get an extra copy of the next 2 minions you buy. (2 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131325",
-    "name": "Записыващая печатная машинка",
+    "name": "Записывающая печатная машинка (Большой)",
     "file": "bg_131325.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/051f7fef5eb7748a58af4e5dc471d019ccf9e59301e92ff182a1185cdefeced3.png",
     "elixir": 4,
@@ -14976,9 +15126,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Transcribing Typewriter",
+    "nameEn": "Transcribing Typewriter (Greater)",
     "hsDescriptionEn": "Get an extra copy of the next 4 minions you buy. (4 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130890",
@@ -15003,7 +15154,8 @@
     "bgIsTavern": false,
     "nameEn": "Sunken Anchor",
     "hsDescriptionEn": "Get 2 random Bounties. At the start of each turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130838",
@@ -15028,7 +15180,8 @@
     "bgIsTavern": false,
     "nameEn": "Safety Patch",
     "hsDescriptionEn": "Cast Ice Block. Gain 5 Gold.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130893",
@@ -15053,7 +15206,8 @@
     "bgIsTavern": false,
     "nameEn": "Protective Ring",
     "hsDescriptionEn": "Start of Combat: Give 4 random friendly Pirates Divine Shield.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133063",
@@ -15078,7 +15232,8 @@
     "bgIsTavern": false,
     "nameEn": "Defensive Shell",
     "hsDescriptionEn": "The first minion you play each turn gains Divine Shield.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134748",
@@ -15103,7 +15258,8 @@
     "bgIsTavern": false,
     "nameEn": "Sinister Invitation",
     "hsDescriptionEn": "Discover a Golden minion of your most common type with a Dark Gift. It doesn't give a Triple Reward.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134757",
@@ -15128,7 +15284,8 @@
     "bgIsTavern": false,
     "nameEn": "Evil Experiment",
     "hsDescriptionEn": "After your Deity awakens, give it Reborn.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130908",
@@ -15153,7 +15310,8 @@
     "bgIsTavern": false,
     "nameEn": "Ophidian Staff",
     "hsDescriptionEn": "Spellcraft: Give a Beast +2/+2 and Reborn.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111556",
@@ -15178,7 +15336,8 @@
     "bgIsTavern": false,
     "nameEn": "Token of the Old Gods",
     "hsDescriptionEn": "Spellcraft: Choose a minion. Then choose a minion from a Tier higher to transform it into.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120809",
@@ -15203,11 +15362,12 @@
     "bgIsTavern": false,
     "nameEn": "Gold Pendant",
     "hsDescriptionEn": "Make a random friendly minion from Tier 4 or below Golden. At the start of each turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133342",
-    "name": "Золотой молоток",
+    "name": "Золотой молоток (Малый)",
     "file": "bg_133342.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/f55dbd39f06f90ecd25122e5b91218c4ab0e23e5a15b1e637cb6e2b3cf5c48c1.png",
     "elixir": 2,
@@ -15226,13 +15386,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Gold Mallet",
+    "nameEn": "Gold Mallet (Lesser)",
     "hsDescriptionEn": "At the end of your turn, give your minions +1/+1. (Improved by Golden minions you've played this game!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133343",
-    "name": "Золотой молоток",
+    "name": "Золотой молоток (Большой)",
     "file": "bg_133343.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/0894955f2c99d60b9377f1cf719e6fe940b8de98053bd55d7b1db3396e632914.png",
     "elixir": 2,
@@ -15251,9 +15412,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Gold Mallet",
+    "nameEn": "Gold Mallet (Greater)",
     "hsDescriptionEn": "At the end of your turn, give your minions +4/+4. (Improved by Golden minions you've played this game!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134315",
@@ -15278,7 +15440,8 @@
     "bgIsTavern": false,
     "nameEn": "Corrupted Coin Portrait",
     "hsDescriptionEn": "Get 2 Corrupted Coins.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134641",
@@ -15303,7 +15466,8 @@
     "bgIsTavern": false,
     "nameEn": "Tableware Portrait",
     "hsDescriptionEn": "Get a Menagerie Tableware. At the start of each turn, get another.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134758",
@@ -15328,11 +15492,12 @@
     "bgIsTavern": false,
     "nameEn": "Makeshift Master",
     "hsDescriptionEn": "Spellcraft: Choose a minion. After it gains stats outside combat this turn, your Deity also gains them.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133062",
-    "name": "Индукционный гироклинок",
+    "name": "Индукционный гироклинок (Малый)",
     "file": "bg_133062.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/bfccfcdca4f2fd0319960d339b411ba1b12937a7b78689222082ca74cc062a56.png",
     "elixir": 0,
@@ -15351,13 +15516,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Inductive Gyroblade",
+    "nameEn": "Inductive Gyroblade (Lesser)",
     "hsDescriptionEn": "At the end of your turn, get a 6/6 Magnetic Satellite. (Improved by each Tavern spell you've cast this turn!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133694",
-    "name": "Индукционный гироклинок",
+    "name": "Индукционный гироклинок (Большой)",
     "file": "bg_133694.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/0b560ef1c20f802882c3ad60e87f1ec75184ffa017f57d1146c2ad9d7e5d51d3.png",
     "elixir": 2,
@@ -15376,13 +15542,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Inductive Gyroblade",
+    "nameEn": "Inductive Gyroblade (Greater)",
     "hsDescriptionEn": "At the end of your turn, get a 20/20 Magnetic Satellite. (Improved by each Tavern spell you've cast this turn!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130888",
-    "name": "Карманный смерч",
+    "name": "Карманный смерч (Малый)",
     "file": "bg_130888.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/6a19229c0dda691925b7e1b49190003c2167ee6f407829e09ba56ce8b43fd841.png",
     "elixir": 0,
@@ -15401,13 +15568,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Pocket Cyclone",
+    "nameEn": "Pocket Cyclone (Lesser)",
     "hsDescriptionEn": "Cast Easterly Winds. At the start of each turn, cast it again.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131329",
-    "name": "Карманный смерч",
+    "name": "Карманный смерч (Большой)",
     "file": "bg_131329.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/31643020aa7ffd40773b5790ad0ed66f0a2cb5742c3b6bf0a1c320540016f24c.png",
     "elixir": 0,
@@ -15426,9 +15594,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Pocket Cyclone",
+    "nameEn": "Pocket Cyclone (Greater)",
     "hsDescriptionEn": "Cast Easterly Winds four times. At the start of each turn, cast it twice more.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133402",
@@ -15453,11 +15622,12 @@
     "bgIsTavern": false,
     "nameEn": "Insurrectionist's Blade",
     "hsDescriptionEn": "At the end of your turn, trigger all friendly Rallies.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111609",
-    "name": "Книга Медива",
+    "name": "Книга Медива (Малый)",
     "file": "bg_111609.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/e9e3c85bafc4cc5405f8e347243bfaf86170e041fb4d87becb11adf409821a3d.png",
     "elixir": 1,
@@ -15476,13 +15646,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Book of Medivh",
+    "nameEn": "Book of Medivh (Lesser)",
     "hsDescriptionEn": "Discover a Tavern spell. At the start of each turn, Discover another.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_115230",
-    "name": "Книга Медива",
+    "name": "Книга Медива (Большой)",
     "file": "bg_115230.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/cb67c568f0baee2144848b21fbec589463aeeab759b6aa5383b79acc4fdd200c.png",
     "elixir": 2,
@@ -15501,9 +15672,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Book of Medivh",
+    "nameEn": "Book of Medivh (Greater)",
     "hsDescriptionEn": "Discover 2 Tavern spells. At the start of each turn, Discover 2 more.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117939",
@@ -15528,7 +15700,8 @@
     "bgIsTavern": false,
     "nameEn": "Moveout Box",
     "hsDescriptionEn": "Skip this turn. At the end of it, replace your warband with a copy of your teammate's.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130898",
@@ -15553,7 +15726,8 @@
     "bgIsTavern": false,
     "nameEn": "Bubble Crown",
     "hsDescriptionEn": "Once you cast 14 spells, your Tavern spells give an extra +4/+4. (14 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111408",
@@ -15578,7 +15752,8 @@
     "bgIsTavern": false,
     "nameEn": "Lucky Tabby",
     "hsDescriptionEn": "After 6 friendly minions die, get a random Beast. (6 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117906",
@@ -15603,7 +15778,8 @@
     "bgIsTavern": false,
     "nameEn": "Bleeding Heart",
     "hsDescriptionEn": "After 8 friendly minions die, get a random Undead. (8 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_115236",
@@ -15628,7 +15804,8 @@
     "bgIsTavern": false,
     "nameEn": "Dalaran Cheese Wheel",
     "hsDescriptionEn": "Minions in the Tavern have +2/+2. Improves every 4 times you Refresh. (4 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111999",
@@ -15653,7 +15830,8 @@
     "bgIsTavern": false,
     "nameEn": "Innkeeper's Stein",
     "hsDescriptionEn": "The Tavern offers an extra minion of a higher Tier whenever it is Refreshed.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134436",
@@ -15678,7 +15856,8 @@
     "bgIsTavern": false,
     "nameEn": "Quartermaster's Hook",
     "hsDescriptionEn": "After you spend 40 Gold, replace this with a random Greater Pirate Trinket. (40 Gold left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112991",
@@ -15703,7 +15882,8 @@
     "bgIsTavern": false,
     "nameEn": "Trip Vouchers",
     "hsDescriptionEn": "In 2 turns, choose a Greater Trinket to buy and replace this. (2 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112895",
@@ -15728,7 +15908,8 @@
     "bgIsTavern": false,
     "nameEn": "Souvenir Stand",
     "hsDescriptionEn": "When you buy a Greater Trinket, this transforms into a copy of it.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111499",
@@ -15753,7 +15934,8 @@
     "bgIsTavern": false,
     "nameEn": "Lava Lamp",
     "hsDescriptionEn": "After you sell 6 minions, get a random Elemental. (6 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121140",
@@ -15778,7 +15960,8 @@
     "bgIsTavern": false,
     "nameEn": "Bluegill Flippers",
     "hsDescriptionEn": "Whenever you cast a Tavern spell, give the left-most minion in your hand and warband +3/+3.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112855",
@@ -15803,7 +15986,8 @@
     "bgIsTavern": false,
     "nameEn": "Replica Cathedral",
     "hsDescriptionEn": "Your first spell each turn casts an extra time.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133713",
@@ -15828,7 +16012,8 @@
     "bgIsTavern": false,
     "nameEn": "Maldraxxus Dagger",
     "hsDescriptionEn": "Discover a plain copy of a friendly minion with a Dark Gift. Repeat at the start of every 2 turns. (2 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134322",
@@ -15853,7 +16038,8 @@
     "bgIsTavern": false,
     "nameEn": "Mask of Ancient Ones",
     "hsDescriptionEn": "Make your Deity Golden this game.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117854",
@@ -15878,7 +16064,8 @@
     "bgIsTavern": false,
     "nameEn": "Bartend-o-Tron's Oilcan",
     "hsDescriptionEn": "Reduce the Cost of upgrading the Tavern by (3). At the start of each turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133722",
@@ -15903,7 +16090,8 @@
     "bgIsTavern": false,
     "nameEn": "Honeycomb Ring",
     "hsDescriptionEn": "Your Tavern spells give an extra +1/+1. After you cast a spell on a minion, improve for this turn only.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133070",
@@ -15928,7 +16116,8 @@
     "bgIsTavern": false,
     "nameEn": "Cookie's Stirring Rod",
     "hsDescriptionEn": "After you play 5 Murlocs, get two random Tavern spells. (5 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133399",
@@ -15953,7 +16142,8 @@
     "bgIsTavern": false,
     "nameEn": "Lovely Locket",
     "hsDescriptionEn": "After you cast a spell on a friendly minion, this casts it on another friendly minion.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130892",
@@ -15978,7 +16168,8 @@
     "bgIsTavern": false,
     "nameEn": "Miniature Ship",
     "hsDescriptionEn": "After you cast a Tavern spell, give your Pirates +4/+4.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121125",
@@ -16003,7 +16194,8 @@
     "bgIsTavern": false,
     "nameEn": "Reusable Batteries",
     "hsDescriptionEn": "After you buy a minion, get a Magnetic Satellite with its stats. (Twice per turn.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133715",
@@ -16028,7 +16220,8 @@
     "bgIsTavern": false,
     "nameEn": "Multilayered Shield",
     "hsDescriptionEn": "Your Tavern spells give an extra +1/+2. (Improved by each different friendly minion type!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112990",
@@ -16053,7 +16246,8 @@
     "bgIsTavern": false,
     "nameEn": "Designer Eyepatch",
     "hsDescriptionEn": "You only need 2 copies of a Pirate to make it Golden.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_113102",
@@ -16078,7 +16272,8 @@
     "bgIsTavern": false,
     "nameEn": "Fancy Spellbook",
     "hsDescriptionEn": "After you spend 7 Gold, cast Shiny Ring. (7 Gold left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131308",
@@ -16103,11 +16298,12 @@
     "bgIsTavern": false,
     "nameEn": "Chillmere Mosaic",
     "hsDescriptionEn": "Spellcraft: Refresh the Tavern with Battlecry minions. They cost (1).",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134316",
-    "name": "Молот Сумерек",
+    "name": "Молот Сумерек (Малый)",
     "file": "bg_134316.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/55cc49dd21ddea971c27fc1bf9be193a5732deea751655e7f6df84e6fcb9bc4a.png",
     "elixir": 2,
@@ -16126,13 +16322,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Hammer of Twilight",
+    "nameEn": "Hammer of Twilight (Lesser)",
     "hsDescriptionEn": "Your minions have +1 Attack. (Improved by each card you've discarded this game!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134320",
-    "name": "Молот Сумерек",
+    "name": "Молот Сумерек (Большой)",
     "file": "bg_134320.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/95dad6fcf973fdee3acca554c4054d9d47bd4a24360329296f8f21871843db48.png",
     "elixir": 3,
@@ -16151,9 +16348,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Hammer of Twilight",
+    "nameEn": "Hammer of Twilight (Greater)",
     "hsDescriptionEn": "Your minions have +2/+1. (Improved by each card you've discarded this game!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133340",
@@ -16178,11 +16376,12 @@
     "bgIsTavern": false,
     "nameEn": "Frigid Blossom",
     "hsDescriptionEn": "After you Refresh, reduce the cost of upgrading the Tavern by (1).",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_110991",
-    "name": "Мурлочий словарь",
+    "name": "Мурлочий словарь (Малый)",
     "file": "bg_110991.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/f5cb0f7ae95e3b3208fd5e963d9df97ee3f22b025d64cc4f1d1d3f13f230de6b.png",
     "elixir": 1,
@@ -16201,13 +16400,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Nerglish Phrasebook",
+    "nameEn": "Nerglish Phrasebook (Lesser)",
     "hsDescriptionEn": "After you play a minion, give the left-most minion in your hand +5/+5.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_115237",
-    "name": "Мурлочий словарь",
+    "name": "Мурлочий словарь (Большой)",
     "file": "bg_115237.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/b4a989753e129d795986e73694ff8d68e956a7e640df28e5117f72e3ca5de67c.png",
     "elixir": 0,
@@ -16226,9 +16426,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Nerglish Phrasebook",
+    "nameEn": "Nerglish Phrasebook (Greater)",
     "hsDescriptionEn": "After you play a minion, give the left-most minion in your hand +10/+10.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130832",
@@ -16253,7 +16454,8 @@
     "bgIsTavern": false,
     "nameEn": "Stuffed Coin Purse",
     "hsDescriptionEn": "When you reach Tier 6, gain 14 gold.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133395",
@@ -16278,7 +16480,8 @@
     "bgIsTavern": false,
     "nameEn": "Floating Candle Set",
     "hsDescriptionEn": "Spellcraft: Trigger a friendly minion's Deathrattle.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130894",
@@ -16303,7 +16506,8 @@
     "bgIsTavern": false,
     "nameEn": "Trusty Crowbar",
     "hsDescriptionEn": "Whenever you get a Pirate, give your left-most minion +20/+20.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121132",
@@ -16328,7 +16532,8 @@
     "bgIsTavern": false,
     "nameEn": "Aggem Sticker",
     "hsDescriptionEn": "At the end of your turn, this plays 7 Blood Gems on a friendly minion of each type.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117860",
@@ -16353,11 +16558,12 @@
     "bgIsTavern": false,
     "nameEn": "Tickatus Sticker",
     "hsDescriptionEn": "Discover a Tier 3 Darkmoon Prize. At the start of every three turns, repeat this. (3 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112013",
-    "name": "Наклейка с Великим Вепрем",
+    "name": "Наклейка с Великим Вепрем (Малый)",
     "file": "bg_112013.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/9d844d78da53a02d8de0cef2955c456680e710bcb1da4639458aed9f03e29682.png",
     "elixir": 0,
@@ -16376,13 +16582,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Great Boar Sticker",
+    "nameEn": "Great Boar Sticker (Lesser)",
     "hsDescriptionEn": "Get 3 Blood Gems. Your Blood Gems give an extra +2/+1.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_115225",
-    "name": "Наклейка с Великим Вепрем",
+    "name": "Наклейка с Великим Вепрем (Большой)",
     "file": "bg_115225.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/98d691079fc7d9843651e108bc9b40a5b383c5d4e7072feebd5e907a090a29f0.png",
     "elixir": 0,
@@ -16401,9 +16608,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Great Boar Sticker",
+    "nameEn": "Great Boar Sticker (Greater)",
     "hsDescriptionEn": "Get 5 Blood Gems. Your Blood Gems give an extra +3/+3.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120827",
@@ -16428,7 +16636,8 @@
     "bgIsTavern": false,
     "nameEn": "Putricide Sticker",
     "hsDescriptionEn": "Craft a custom Undead. At the start of every 2 turns, repeat this. (2 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117855",
@@ -16453,7 +16662,8 @@
     "bgIsTavern": false,
     "nameEn": "Mecha-Jaraxxus Sticker",
     "hsDescriptionEn": "Get 2 random Magnetic Mecha-Demons. At the start of each turn, get 2 more.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131306",
@@ -16478,11 +16688,12 @@
     "bgIsTavern": false,
     "nameEn": "Murky Sticker",
     "hsDescriptionEn": "At the end of each turn, give your two left-most minions +1/+2. (Improved by your Battlecries triggered this game!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112392",
-    "name": "Наклейка с Номи",
+    "name": "Наклейка с Номи (Малый)",
     "file": "bg_112392.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/f0323302c117c77cf4f71ed9a4afe0bf750a6077dc329b213c214a91e800425b.png",
     "elixir": 0,
@@ -16501,13 +16712,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Nomi Sticker",
+    "nameEn": "Nomi Sticker (Lesser)",
     "hsDescriptionEn": "After you play an Elemental, give Elementals in the Tavern +3/+2 this game.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_115235",
-    "name": "Наклейка с Номи",
+    "name": "Наклейка с Номи (Большой)",
     "file": "bg_115235.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/c9912e80945956043d4427ccff51238eadef992443fcf84673726ddbbaa864f8.png",
     "elixir": 1,
@@ -16526,9 +16738,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Nomi Sticker",
+    "nameEn": "Nomi Sticker (Greater)",
     "hsDescriptionEn": "After you play an Elemental, give Elementals in the Tavern +5/+5 this game.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120154",
@@ -16553,11 +16766,12 @@
     "bgIsTavern": false,
     "nameEn": "Rendle Sticker",
     "hsDescriptionEn": "Steal the highest-Tier card from the Tavern. At the end of each turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131133",
-    "name": "Наклейка с Тюремщиком",
+    "name": "Наклейка с Тюремщиком (Малый)",
     "file": "bg_131133.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/0f64640e8ee685272791c096a7222f60b558cf11f6c7d9d688203268edf8f5ea.png",
     "elixir": 2,
@@ -16576,13 +16790,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Jailer Sticker",
+    "nameEn": "Jailer Sticker (Lesser)",
     "hsDescriptionEn": "Spellcraft: Destroy a friendly Undead to get 2 random Undead.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131135",
-    "name": "Наклейка с Тюремщиком",
+    "name": "Наклейка с Тюремщиком (Большой)",
     "file": "bg_131135.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/a68f549d095de69c81fc4533bbf1357f6e001fbc68499f4d2e6daecb0554699d.png",
     "elixir": 3,
@@ -16601,9 +16816,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Jailer Sticker",
+    "nameEn": "Jailer Sticker (Greater)",
     "hsDescriptionEn": "Spellcraft: Destroy a friendly Undead to get a random Undead.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117933",
@@ -16628,7 +16844,8 @@
     "bgIsTavern": false,
     "nameEn": "Cho'gall Sticker",
     "hsDescriptionEn": "Whenever your team plays a Golden minion, both you and your teammate get a Triple Reward.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131305",
@@ -16653,7 +16870,8 @@
     "bgIsTavern": false,
     "nameEn": "Young Murk-Eye Sticker",
     "hsDescriptionEn": "At the end of your turn, trigger your left and right- most minions' Battlecries.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120698",
@@ -16678,7 +16896,8 @@
     "bgIsTavern": false,
     "nameEn": "Pilgrimp Sticker",
     "hsDescriptionEn": "One Demon each turn costs Health instead of Gold to buy. (1 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117936",
@@ -16703,7 +16922,8 @@
     "bgIsTavern": false,
     "nameEn": "Bottle Sticker",
     "hsDescriptionEn": "Get a Portal in a Bottle. At the start of each turn, get another.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112381",
@@ -16728,7 +16948,8 @@
     "bgIsTavern": false,
     "nameEn": "Slamma Sticker",
     "hsDescriptionEn": "After you summon a Beast in combat, double its Attack.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_113096",
@@ -16753,7 +16974,8 @@
     "bgIsTavern": false,
     "nameEn": "Blood Golem Sticker",
     "hsDescriptionEn": "Whenever a friendly Quilboar dies, summon a Golem with stats equal to its Blood Gems.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131307",
@@ -16778,7 +17000,8 @@
     "bgIsTavern": false,
     "nameEn": "Dramaloc Sticker",
     "hsDescriptionEn": "Start of Combat: Give your Murlocs the Attack of the highest-Attack minion in your hand.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_110928",
@@ -16803,11 +17026,12 @@
     "bgIsTavern": false,
     "nameEn": "Sinstone Sticker",
     "hsDescriptionEn": "The first 2 times you Discover a card each turn, get an extra copy of it. (2 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120926",
-    "name": "Наклейка с крикуном",
+    "name": "Наклейка с крикуном (Малый)",
     "file": "bg_120926.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/a3c7d7367f26de30be969814cb06bfb5a76eb1847bb6cbed2cf0e99ad3c95b6a.png",
     "elixir": 3,
@@ -16826,13 +17050,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Herald Sticker",
+    "nameEn": "Herald Sticker (Lesser)",
     "hsDescriptionEn": "Start of Combat: Trigger all friendly Deathrattles.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133401",
-    "name": "Наклейка с крикуном",
+    "name": "Наклейка с крикуном (Большой)",
     "file": "bg_133401.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/e4faa41ad6dadca3f23785f04ae8bb715fb83b211c3476c70e78f4d696372467.png",
     "elixir": 0,
@@ -16851,9 +17076,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Lightfeather Sticker",
+    "nameEn": "Lightfeather Sticker (Greater)",
     "hsDescriptionEn": "Start of Combat: Give your Rally minions Divine Shield.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130877",
@@ -16878,7 +17104,8 @@
     "bgIsTavern": false,
     "nameEn": "Mama Bear Sticker",
     "hsDescriptionEn": "Whenever you summon a Beast, give it +7/+7.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130879",
@@ -16903,7 +17130,8 @@
     "bgIsTavern": false,
     "nameEn": "Scraper Sticker",
     "hsDescriptionEn": "Get a random Magnetic Mech. At the start of each turn, get another.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133720",
@@ -16928,7 +17156,8 @@
     "bgIsTavern": false,
     "nameEn": "Myrmidon Sticker",
     "hsDescriptionEn": "Start of Combat: Double your left and right-most Naga's stats.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134640",
@@ -16953,7 +17182,8 @@
     "bgIsTavern": false,
     "nameEn": "Rascal Sticker",
     "hsDescriptionEn": "Gain 1 Gold for each friendly Golden minion. At the start of your turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134639",
@@ -16978,7 +17208,8 @@
     "bgIsTavern": false,
     "nameEn": "Willbreaker Sticker",
     "hsDescriptionEn": "Get 2 random Tavern spells. When you play one, discard the other. At the start of your turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131282",
@@ -17003,7 +17234,8 @@
     "bgIsTavern": false,
     "nameEn": "Ur'zul Sticker",
     "hsDescriptionEn": "After you play a Demon, another friendly Demon consumes a minion in the Tavern to gain its stats.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131303",
@@ -17028,7 +17260,8 @@
     "bgIsTavern": false,
     "nameEn": "Magicfin Sticker",
     "hsDescriptionEn": "After you buy a Tavern spell, get a 1/1 Murloc and teach it that spell. (2 times per turn.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120145",
@@ -17053,7 +17286,8 @@
     "bgIsTavern": false,
     "nameEn": "Curator Sticker",
     "hsDescriptionEn": "Get a Golden Mishmash and a 10/10 Amalgam with Venomous.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130880",
@@ -17078,7 +17312,8 @@
     "bgIsTavern": false,
     "nameEn": "Stormcoil Sticker",
     "hsDescriptionEn": "After 5 friendly minions die, get a random Mech. (5 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130028",
@@ -17103,7 +17338,8 @@
     "bgIsTavern": false,
     "nameEn": "Sous Chef Sticker",
     "hsDescriptionEn": "You can use your Hero Power an extra time each turn. After you use your Hero Power, gain (1) Gold.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134438",
@@ -17128,7 +17364,8 @@
     "bgIsTavern": false,
     "nameEn": "Soul Battery",
     "hsDescriptionEn": "After you summon 25 minions, replace this with a random Greater Undead Trinket. (25 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121041",
@@ -17153,7 +17390,8 @@
     "bgIsTavern": false,
     "nameEn": "Wicked Tome",
     "hsDescriptionEn": "Avenge (4): Your Tavern spells give an extra +1/+1 this game.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112850",
@@ -17178,7 +17416,8 @@
     "bgIsTavern": false,
     "nameEn": "The Eye of Dalaran",
     "hsDescriptionEn": "Whenever a friendly minion with no type dies, get a random Tavern spell.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117795",
@@ -17203,7 +17442,8 @@
     "bgIsTavern": false,
     "nameEn": "The Eye of Sargeras",
     "hsDescriptionEn": "Every fourth card you buy costs Health instead of Gold. (3 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133403",
@@ -17228,11 +17468,12 @@
     "bgIsTavern": false,
     "nameEn": "Dragon's Eye",
     "hsDescriptionEn": "Your Dragons' Battlecries trigger an extra time.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134317",
-    "name": "Оскверненный жезл",
+    "name": "Оскверненный жезл (Малый)",
     "file": "bg_134317.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/402ad29a095f58e408138abc3c7f04009adabc8f2ecce36c783919d226433b57.png",
     "elixir": 2,
@@ -17251,13 +17492,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Corrupted Baton",
+    "nameEn": "Corrupted Baton (Lesser)",
     "hsDescriptionEn": "After you cast a Tavern spell, give your Deity +4/+4.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134323",
-    "name": "Оскверненный жезл",
+    "name": "Оскверненный жезл (Большой)",
     "file": "bg_134323.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/a0df73812e0a396ab947a49d3388da01c662335cfa913f1b41258b1e41d4293c.png",
     "elixir": 3,
@@ -17276,9 +17518,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Corrupted Baton",
+    "nameEn": "Corrupted Baton (Greater)",
     "hsDescriptionEn": "After you cast a Tavern spell, give your Deity +10/+10.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130830",
@@ -17303,7 +17546,8 @@
     "bgIsTavern": false,
     "nameEn": "Corrupted Tome",
     "hsDescriptionEn": "Get a Triple Prize. Whenever you would get a Triple Reward, get a Triple Prize instead.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111387",
@@ -17328,7 +17572,8 @@
     "bgIsTavern": false,
     "nameEn": "Splinter of Aurum",
     "hsDescriptionEn": "When you have 15 Gold, get a random Golden Tier 5 minion. (Once per game.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117797",
@@ -17353,7 +17598,8 @@
     "bgIsTavern": false,
     "nameEn": "Nazjatar Postcard",
     "hsDescriptionEn": "After you play 2 Naga, get a random Spellcraft spell. (2 left)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117857",
@@ -17378,7 +17624,8 @@
     "bgIsTavern": false,
     "nameEn": "Reflective Pendant",
     "hsDescriptionEn": "Get a plain copy of a random friendly minion. At the start of each turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121684",
@@ -17403,7 +17650,8 @@
     "bgIsTavern": false,
     "nameEn": "Innkeeper's Hearth",
     "hsDescriptionEn": "Discover two Tier 6 minions. Set their stats to 30/30.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120137",
@@ -17428,7 +17676,8 @@
     "bgIsTavern": false,
     "nameEn": "Baleful Incense",
     "hsDescriptionEn": "Start of Combat: Give your left and right-most Undead Reborn.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133387",
@@ -17453,11 +17702,12 @@
     "bgIsTavern": false,
     "nameEn": "Herding Horn",
     "hsDescriptionEn": "Whenever a friendly Rally minion attacks, gain a free Refresh.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111399",
-    "name": "Переносная фабрика",
+    "name": "Переносная фабрика (Малый)",
     "file": "bg_111399.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/78a7942d18d85cefe9922b71dfb0871ecc5cdbec705a478941085282e205ff0e.png",
     "elixir": 5,
@@ -17476,13 +17726,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Portable Factory",
+    "nameEn": "Portable Factory (Lesser)",
     "hsDescriptionEn": "Discover a Tier 4 minion with a type. At the start of each turn, get another copy of it.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120925",
-    "name": "Переносная фабрика",
+    "name": "Переносная фабрика (Большой)",
     "file": "bg_120925.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/67e25ceae642c2242f76d7d51c49ad8337c9c324b9eebb9a98c6269225b81ce0.png",
     "elixir": 1,
@@ -17501,9 +17752,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Portable Factory",
+    "nameEn": "Portable Factory (Greater)",
     "hsDescriptionEn": "Discover a Tier 6 minion with a type. At the start of each turn, get another copy of it.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111512",
@@ -17528,7 +17780,8 @@
     "bgIsTavern": false,
     "nameEn": "Quilligraphy Set",
     "hsDescriptionEn": "Avenge (3): Your Blood Gems give an extra +1 Health this game.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131284",
@@ -17553,7 +17806,8 @@
     "bgIsTavern": false,
     "nameEn": "Flaming Portrait",
     "hsDescriptionEn": "Get a Flaming Enforcer. Whenever your Flaming Enforcers trigger, also give the stats to their neighbors.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133061",
@@ -17578,7 +17832,8 @@
     "bgIsTavern": false,
     "nameEn": "Consuming Claw",
     "hsDescriptionEn": "Whenever a friendly Demon consumes a minion, it also gains its Bonus Keywords and +5/+5.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112382",
@@ -17603,7 +17858,8 @@
     "bgIsTavern": false,
     "nameEn": "Nether Pendant",
     "hsDescriptionEn": "Minions in the Tavern have +2/+2. Improves every 3 times your hero takes damage outside combat. (3 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120159",
@@ -17618,7 +17874,7 @@
     "cardType": "trinket",
     "typeLabel": "Аксессуар",
     "typeRank": 2,
-    "hsDescription": "Делает следующее завербованное существо типа «92» золотым. Вы получаете 5 бесплатных обновлений.",
+    "hsDescription": "Делает следующее завербованное существо указанного типа золотым. Вы получаете 5 бесплатных обновлений.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -17627,12 +17883,13 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Gold-plated Compass",
-    "hsDescriptionEn": "Make the next 92 you buy Golden. Gain 5 free Refreshes.",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "Make the next minion of chosen type you buy Golden. Gain 5 free Refreshes.",
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_110993",
-    "name": "Пойло из Пиратской Бухты",
+    "name": "Пойло из Пиратской Бухты (Малый)",
     "file": "bg_110993.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/fa050a3033fce8aa125b9a2538903e0bbc4a65696c879c667e533f86118178f9.png",
     "elixir": 0,
@@ -17651,13 +17908,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Booty Bay Brew",
+    "nameEn": "Booty Bay Brew (Lesser)",
     "hsDescriptionEn": "Whenever you spend Gold, give two friendly Pirates +3/+3.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_115245",
-    "name": "Пойло из Пиратской Бухты",
+    "name": "Пойло из Пиратской Бухты (Большой)",
     "file": "bg_115245.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/954f25526ba76b2be1d6a14ba2137d5d7f50f5d07c4dae129602c865c05953b8.png",
     "elixir": 1,
@@ -17676,9 +17934,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Booty Bay Brew",
+    "nameEn": "Booty Bay Brew (Greater)",
     "hsDescriptionEn": "Whenever you spend Gold, give two friendly Pirates +8/+8.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111607",
@@ -17703,7 +17962,8 @@
     "bgIsTavern": false,
     "nameEn": "Bronzebeard Portrait",
     "hsDescriptionEn": "Get a Brann Bronzebeard and a random Battlecry minion. Your Brann Bronzebeards are both Murlocs and Dragons.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121111",
@@ -17728,7 +17988,8 @@
     "bgIsTavern": false,
     "nameEn": "Morgl Portrait",
     "hsDescriptionEn": "Get a Tide Oracle Morgl.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112102",
@@ -17753,7 +18014,8 @@
     "bgIsTavern": false,
     "nameEn": "Rivendare Portrait",
     "hsDescriptionEn": "Get a Titus Rivendare. Start of Combat: Double the Health of your Titus Rivendares.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112400",
@@ -17778,7 +18040,8 @@
     "bgIsTavern": false,
     "nameEn": "Azerite Portrait",
     "hsDescriptionEn": "Get a Living Azerite. Your Living Azerites also give stats to friendly Elementals.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120152",
@@ -17803,7 +18066,8 @@
     "bgIsTavern": false,
     "nameEn": "Macaw Portrait",
     "hsDescriptionEn": "Get a Monstrous Macaw. Your Monstrous Macaws also trigger your left-most Battlecry.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133721",
@@ -17828,7 +18092,8 @@
     "bgIsTavern": false,
     "nameEn": "Cyclist Portrait",
     "hsDescriptionEn": "Get a Showy Cyclist. Your Showy Cyclists' Deathrattles give permanent stats.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120942",
@@ -17853,7 +18118,8 @@
     "bgIsTavern": false,
     "nameEn": "Bassgill Portrait",
     "hsDescriptionEn": "Get a Bassgill. After you summon a Murloc in combat, give it Divine Shield.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131139",
@@ -17878,7 +18144,8 @@
     "bgIsTavern": false,
     "nameEn": "Beatboxer Portrait",
     "hsDescriptionEn": "Get a Polarizing Beatboxer.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_110975",
@@ -17903,7 +18170,8 @@
     "bgIsTavern": false,
     "nameEn": "Rewinder Portrait",
     "hsDescriptionEn": "Get a Soul Rewinder and a Wrath Weaver. Your Soul Rewinders also gain Attack.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121558",
@@ -17928,7 +18196,8 @@
     "bgIsTavern": false,
     "nameEn": "Maw Caster Portrait",
     "hsDescriptionEn": "Get a Maw Caster. Whenever you destroy a minion outside combat, gain 1 Gold.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130907",
@@ -17953,7 +18222,8 @@
     "bgIsTavern": false,
     "nameEn": "Groundbreaker Portrait",
     "hsDescriptionEn": "Get a Groundbreaker. Your Groundbreakers also give stats to the minion to their left.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121114",
@@ -17978,7 +18248,8 @@
     "bgIsTavern": false,
     "nameEn": "Behemoth Portrait",
     "hsDescriptionEn": "Get an Arcane Behemoth.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130891",
@@ -18003,7 +18274,8 @@
     "bgIsTavern": false,
     "nameEn": "Privateer Portrait",
     "hsDescriptionEn": "Get a Proud Privateer and 2 random Bounties. At the start of each turn, get another 2 Bounties.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111207",
@@ -18028,11 +18300,12 @@
     "bgIsTavern": false,
     "nameEn": "Manipulator Portrait",
     "hsDescriptionEn": "Get a Faceless Manipulator.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130873",
-    "name": "Портрет метателя",
+    "name": "Портрет метателя (Малый)",
     "file": "bg_130873.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/1a15c132b61d5effa7b1fa6897779b3f6f5aea818f445446863806424d6ef5ca.png",
     "elixir": 5,
@@ -18051,13 +18324,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Baller Portrait",
+    "nameEn": "Baller Portrait (Lesser)",
     "hsDescriptionEn": "Get a Temperature Shift. After you play 11 Elementals, repeat this. (11 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134199",
-    "name": "Портрет метателя",
+    "name": "Портрет метателя (Большой)",
     "file": "bg_134199.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/2dbcf0b161143453794390f75175deb4f67e2697e4bb31164f1c19c2abcf8f4e.png",
     "elixir": 0,
@@ -18076,9 +18350,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Baller Portrait",
+    "nameEn": "Baller Portrait (Greater)",
     "hsDescriptionEn": "Get a Fire Baller or a Snow Baller. At the start of each turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121109",
@@ -18103,7 +18378,8 @@
     "bgIsTavern": false,
     "nameEn": "Hackerfin Portrait",
     "hsDescriptionEn": "Get a Hackerfin. At the end of each turn, trigger your Hackerfins' Battlecries.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117938",
@@ -18128,7 +18404,8 @@
     "bgIsTavern": false,
     "nameEn": "Orc-estra Portrait",
     "hsDescriptionEn": "Get an Orc-estra Conductor. At the start of each turn, get another.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120875",
@@ -18153,7 +18430,8 @@
     "bgIsTavern": false,
     "nameEn": "Poet Portrait",
     "hsDescriptionEn": "Get a Timewarped Poet.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120800",
@@ -18178,7 +18456,8 @@
     "bgIsTavern": false,
     "nameEn": "Sellemental Portrait",
     "hsDescriptionEn": "Get a Sellemental. At the start of each turn, get another.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121036",
@@ -18203,7 +18482,8 @@
     "bgIsTavern": false,
     "nameEn": "Grifter Portrait",
     "hsDescriptionEn": "Get a Doubloon Grifter. The first Pirate you buy each turn is free.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131137",
@@ -18228,7 +18508,8 @@
     "bgIsTavern": false,
     "nameEn": "Conch Portrait",
     "hsDescriptionEn": "Get a Cloning Conch. At the start of every 2 turns, repeat this. (2 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_110966",
@@ -18253,7 +18534,8 @@
     "bgIsTavern": false,
     "nameEn": "Fish Portrait",
     "hsDescriptionEn": "Get a Fish of N'Zoth.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133341",
@@ -18278,7 +18560,8 @@
     "bgIsTavern": false,
     "nameEn": "Lockbox Portrait",
     "hsDescriptionEn": "Get a Lockbox. If you already have one, it opens 2 turns sooner instead. At the start of each turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117905",
@@ -18303,7 +18586,8 @@
     "bgIsTavern": false,
     "nameEn": "Surprise Portrait",
     "hsDescriptionEn": "Get an Elemental of Surprise. (More appear when you least expect them...)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131140",
@@ -18328,7 +18612,8 @@
     "bgIsTavern": false,
     "nameEn": "Accord-o-Tron Portrait",
     "hsDescriptionEn": "At the end of each turn, Magnetize an Accord-o-Tron to your left- and right-most Mechs.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120606",
@@ -18353,7 +18638,8 @@
     "bgIsTavern": false,
     "nameEn": "Thaumaturgist Portrait",
     "hsDescriptionEn": "Get 2 Thaumaturgists. Your Thaumaturgists' Spellcrafts are permanent.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120866",
@@ -18378,7 +18664,8 @@
     "bgIsTavern": false,
     "nameEn": "Boom's Monster Portrait",
     "hsDescriptionEn": "Get a Dr. Boom's Monster. At the start of every turn, get another.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133391",
@@ -18403,7 +18690,8 @@
     "bgIsTavern": false,
     "nameEn": "Plaguerunner Portrait",
     "hsDescriptionEn": "Get a Plaguerunner. After you destroy a Plaguerunner outside combat, get a plain copy.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112080",
@@ -18428,7 +18716,8 @@
     "bgIsTavern": false,
     "nameEn": "Staff of the Scourge",
     "hsDescriptionEn": "Avenge (5): Give a random friendly Undead Reborn.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134435",
@@ -18453,7 +18742,8 @@
     "bgIsTavern": false,
     "nameEn": "Dragonhead Staff",
     "hsDescriptionEn": "After 11 friendly minions attack, replace this with a random Greater Dragon Trinket. (11 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112075",
@@ -18478,7 +18768,8 @@
     "bgIsTavern": false,
     "nameEn": "Worn Treasure Map",
     "hsDescriptionEn": "In two turns, gain 10 Gold. (Once per game.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133405",
@@ -18503,7 +18794,8 @@
     "bgIsTavern": false,
     "nameEn": "Funeral Wreath",
     "hsDescriptionEn": "After a friendly minion is Reborn, get a plain copy of it. (3 times per combat.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111962",
@@ -18518,7 +18810,7 @@
     "cardType": "trinket",
     "typeLabel": "Аксессуар",
     "typeRank": 2,
-    "hsDescription": "После обновления в таверне всегда появляется еще 2 существа типа «92».",
+    "hsDescription": "После обновления в таверне всегда появляется еще 2 существа указанного типа.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -18527,8 +18819,9 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Minion Bait",
-    "hsDescriptionEn": "The Tavern offers 2 extra 92 whenever it is Refreshed.",
-    "rarityLabelEn": "Tier 0"
+    "hsDescriptionEn": "The Tavern offers 2 extra minion of chosen type whenever it is Refreshed.",
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131276",
@@ -18553,7 +18846,8 @@
     "bgIsTavern": false,
     "nameEn": "Cursed Crystal",
     "hsDescriptionEn": "After the Tavern is Refreshed, give its minions +2/+2 this turn.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120928",
@@ -18578,7 +18872,8 @@
     "bgIsTavern": false,
     "nameEn": "Guiding Candle",
     "hsDescriptionEn": "Your first two Refreshes each turn contain only Tier 6 cards. (2 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131132",
@@ -18603,11 +18898,12 @@
     "bgIsTavern": false,
     "nameEn": "Soul Fermenter",
     "hsDescriptionEn": "Start of Combat: Destroy your 3 left-most minions. After your last minion dies, resummon them.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112002",
-    "name": "Разноцветный компас",
+    "name": "Разноцветный компас (Малый)",
     "file": "bg_112002.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/be8b544a8bf08fb6cba2d15419004cec68d7dfaf1f9095ad1d0901ebeed1ce69.png",
     "elixir": 2,
@@ -18618,7 +18914,7 @@
     "cardType": "trinket",
     "typeLabel": "Аксессуар",
     "typeRank": 2,
-    "hsDescription": "Вы получаете случайную карту типа «92». В начале каждого хода вы получаете еще одну.",
+    "hsDescription": "Вы получаете случайную карту указанного типа. В начале каждого хода вы получаете еще одну.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -18626,13 +18922,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Colorful Compass",
-    "hsDescriptionEn": "Get a random 92. At the start of each turn, get another.",
-    "rarityLabelEn": "Tier 0"
+    "nameEn": "Colorful Compass (Lesser)",
+    "hsDescriptionEn": "Get a random minion of chosen type. At the start of each turn, get another.",
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_115250",
-    "name": "Разноцветный компас",
+    "name": "Разноцветный компас (Большой)",
     "file": "bg_115250.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/0f79303d8a6211ede4f9fc3f0c15642f659c4d7e3385da8c95a7c66bfdfe33c0.png",
     "elixir": 2,
@@ -18643,7 +18940,7 @@
     "cardType": "trinket",
     "typeLabel": "Аксессуар",
     "typeRank": 2,
-    "hsDescription": "Вы получаете 2 случайные карты типа «92». В начале каждого хода вы получаете еще 2.",
+    "hsDescription": "Вы получаете 2 случайные карты указанного типа. В начале каждого хода вы получаете еще 2.",
     "bgTier": 0,
     "bgRaces": [],
     "bgRaceLabel": "Без типа",
@@ -18651,9 +18948,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Colorful Compass",
-    "hsDescriptionEn": "Get 2 random 92. At the start of each turn, get 2 more.",
-    "rarityLabelEn": "Tier 0"
+    "nameEn": "Colorful Compass (Greater)",
+    "hsDescriptionEn": "Get 2 random minion of chosen type. At the start of each turn, get 2 more.",
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111557",
@@ -18678,7 +18976,8 @@
     "bgIsTavern": false,
     "nameEn": "Rusty Trident",
     "hsDescriptionEn": "Start of Combat: Give your Naga \"Deathrattle: Get a random Spellcraft spell.\"",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134437",
@@ -18703,7 +19002,8 @@
     "bgIsTavern": false,
     "nameEn": "Ruby Tusk",
     "hsDescriptionEn": "After you play 10 Blood Gems from hand, replace this with a random Greater Quilboar Trinket. (10 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133350",
@@ -18728,7 +19028,8 @@
     "bgIsTavern": false,
     "nameEn": "Rune of Transmutation",
     "hsDescriptionEn": "After you cast 18 spells, replace this with a random Greater Naga Trinket. (18 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111401",
@@ -18753,7 +19054,8 @@
     "bgIsTavern": false,
     "nameEn": "Holy Mallet",
     "hsDescriptionEn": "Start of Combat: Give your left and right-most minions Divine Shield.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111514",
@@ -18778,11 +19080,12 @@
     "bgIsTavern": false,
     "nameEn": "Hoggy Bank",
     "hsDescriptionEn": "Start of Combat: Give your Quilboar \"Deathrattle: Get 2 Blood Gems.\"",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111664",
-    "name": "Свиток истории",
+    "name": "Свиток истории (Малый)",
     "file": "bg_111664.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/51df249a68debd90d95650b8cabdc3e15e62688a8761dd82375b349cbada1a8c.png",
     "elixir": 2,
@@ -18801,13 +19104,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Lorewalker Scroll",
+    "nameEn": "Lorewalker Scroll (Lesser)",
     "hsDescriptionEn": "Whenever you cast a spell on a minion, give it +4/+4.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117416",
-    "name": "Свиток истории",
+    "name": "Свиток истории (Большой)",
     "file": "bg_117416.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/844de30093cb2ecf488328ce40beb828e306856a124c7341dc4bdc6eda3a8baa.png",
     "elixir": 2,
@@ -18826,9 +19130,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Lorewalker Scroll",
+    "nameEn": "Lorewalker Scroll (Greater)",
     "hsDescriptionEn": "Whenever you cast a spell on a minion, give it +10/+10.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117932",
@@ -18853,7 +19158,8 @@
     "bgIsTavern": false,
     "nameEn": "Common Thread",
     "hsDescriptionEn": "Pass a copy of the first card you buy each turn.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134319",
@@ -18878,7 +19184,8 @@
     "bgIsTavern": false,
     "nameEn": "Shath'Yar Shrine",
     "hsDescriptionEn": "After you discard a spell, get a random Aberration.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133068",
@@ -18903,7 +19210,8 @@
     "bgIsTavern": false,
     "nameEn": "Secret Schematic",
     "hsDescriptionEn": "After you buy a Mech, get a random Tavern spell that costs (2) or more.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120160",
@@ -18928,7 +19236,8 @@
     "bgIsTavern": false,
     "nameEn": "Heart of the Forest",
     "hsDescriptionEn": "Your Tavern spells give an extra +1/+1. After you cast 5 Tavern spells from hand, improve this. (5 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111417",
@@ -18953,11 +19262,12 @@
     "bgIsTavern": false,
     "nameEn": "Training Certificate",
     "hsDescriptionEn": "Start of Combat: Double the stats of your two lowest-Attack minions.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120146",
-    "name": "Серьги крови",
+    "name": "Серьги крови (Малый)",
     "file": "bg_120146.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/fd93eb38a1e8c4d39e0c2b591cecf6e049798b8380a1094bbddc03c66373b04c.png",
     "elixir": 3,
@@ -18976,13 +19286,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Bloodbound Earrings",
+    "nameEn": "Bloodbound Earrings (Lesser)",
     "hsDescriptionEn": "After you cast 4 spells, this plays a Blood Gem on all your minions. (4 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121038",
-    "name": "Серьги крови",
+    "name": "Серьги крови (Большой)",
     "file": "bg_121038.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/d83b50b6931ead04d99cccf854296d9ac6245d0d3b098c70be5b4cfb329a6ae7.png",
     "elixir": 6,
@@ -19001,9 +19312,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Bloodbound Earrings",
+    "nameEn": "Bloodbound Earrings (Greater)",
     "hsDescriptionEn": "After you cast 5 spells, this plays two Blood Gems on all your minions. (5 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111092",
@@ -19028,7 +19340,8 @@
     "bgIsTavern": false,
     "nameEn": "Glowing Gauntlet",
     "hsDescriptionEn": "Minions in the Tavern have +3/+3. The Tavern always has 7 cards.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133696",
@@ -19053,7 +19366,8 @@
     "bgIsTavern": false,
     "nameEn": "Glowing Crystal",
     "hsDescriptionEn": "At the start of your turn, gain 1 Gold for each different friendly minion type.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133067",
@@ -19078,7 +19392,8 @@
     "bgIsTavern": false,
     "nameEn": "Felsteel Cleaver",
     "hsDescriptionEn": "After you cast a spell on a Tavern minion, a random friendly minion consumes it to gain its stats.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_113104",
@@ -19103,7 +19418,8 @@
     "bgIsTavern": false,
     "nameEn": "Yogg-Tastic Pastry",
     "hsDescriptionEn": "Spin the Wheel of Yogg-Saron. At the start of each turn, spin it again.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111488",
@@ -19128,11 +19444,12 @@
     "bgIsTavern": false,
     "nameEn": "Ironforge Anvil",
     "hsDescriptionEn": "Start of Combat: Triple the stats of your minions with no type.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130841",
-    "name": "Старый канделябр",
+    "name": "Старый канделябр (Малый)",
     "file": "bg_130841.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/324f039c4f3487b9bb7016b8a6b9245a7f3ef316ee9b77c0c38808860c99281e.png",
     "elixir": 0,
@@ -19151,13 +19468,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Timeworn Candelabra",
+    "nameEn": "Timeworn Candelabra (Lesser)",
     "hsDescriptionEn": "Discover a 2-Cost minion from the Minor Timewarp.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130868",
-    "name": "Старый канделябр",
+    "name": "Старый канделябр (Большой)",
     "file": "bg_130868.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/c21e040718985988115558e7ed2151cb10ef9ff82f14530e303bda6ddb375591.png",
     "elixir": 0,
@@ -19176,9 +19494,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Timeworn Candelabra",
+    "nameEn": "Timeworn Candelabra (Greater)",
     "hsDescriptionEn": "Discover a 2-Cost minion from the Major Timewarp.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111500",
@@ -19203,7 +19522,8 @@
     "bgIsTavern": false,
     "nameEn": "Jarred Frostling",
     "hsDescriptionEn": "Start of Combat: Give 3 friendly Elementals \"Deathrattle: Summon a Flourishing Frostling\".",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_111400",
@@ -19228,11 +19548,12 @@
     "bgIsTavern": false,
     "nameEn": "Spitescale Sushi Roll",
     "hsDescriptionEn": "Get a Spitescale Special. Your first two Spellcraft spells each turn cast an extra time. (2 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130834",
-    "name": "Сфера неизвестности",
+    "name": "Сфера неизвестности (Малый)",
     "file": "bg_130834.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/8fbc36b8036ae5595cb2edcb1dc6e17c2930d9436f88cdafd9fc17feec0d5e83.png",
     "elixir": 0,
@@ -19251,13 +19572,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Orb of the Unknown",
+    "nameEn": "Orb of the Unknown (Lesser)",
     "hsDescriptionEn": "Get a random Lesser Trinket.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131328",
-    "name": "Сфера неизвестности",
+    "name": "Сфера неизвестности (Большой)",
     "file": "bg_131328.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/06549d9cc5c9e2e0983db02ad2ca62cb6912a114fbd2bc5e44f66e77cefdd548.png",
     "elixir": 0,
@@ -19276,9 +19598,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Orb of the Unknown",
+    "nameEn": "Orb of the Unknown (Greater)",
     "hsDescriptionEn": "Get a random Greater Trinket and 4 Gold.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117934",
@@ -19303,7 +19626,8 @@
     "bgIsTavern": false,
     "nameEn": "Summoning Sphere",
     "hsDescriptionEn": "Start of Combat: Summon a copy of your teammate's highest-Health minion.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133389",
@@ -19328,7 +19652,8 @@
     "bgIsTavern": false,
     "nameEn": "Warcry Totem",
     "hsDescriptionEn": "The first two Battlecry minions you buy each turn are free. (2 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_113103",
@@ -19353,7 +19678,8 @@
     "bgIsTavern": false,
     "nameEn": "Pagle's Fishing Rod",
     "hsDescriptionEn": "Get a random Tier 7 minion. At the start of each turn, get another.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120932",
@@ -19378,7 +19704,8 @@
     "bgIsTavern": false,
     "nameEn": "All-Purpose Kibble",
     "hsDescriptionEn": "Whenever a friendly Beast attacks, give it +4 Attack and permanently improve this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117157",
@@ -19403,11 +19730,12 @@
     "bgIsTavern": false,
     "nameEn": "Artisanal Urn",
     "hsDescriptionEn": "Your Undead have +20 Attack.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117941",
-    "name": "Усиленное зеркало",
+    "name": "Усиленное зеркало (Малый)",
     "file": "bg_117941.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/0581875bb69d775482b4c44b62e308c420c1bb66391db9528a69456b87d9e091.png",
     "elixir": 3,
@@ -19426,13 +19754,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Empowered Mirror",
+    "nameEn": "Empowered Mirror (Lesser)",
     "hsDescriptionEn": "Become a copy of your teammate's Lesser Trinket.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117942",
-    "name": "Усиленное зеркало",
+    "name": "Усиленное зеркало (Большой)",
     "file": "bg_117942.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/47e3c636f63751163b9cc1ea40a38b315a597b43a59887f98ee5722641aeca85.png",
     "elixir": 3,
@@ -19451,9 +19780,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Empowered Mirror",
+    "nameEn": "Empowered Mirror (Greater)",
     "hsDescriptionEn": "Become a copy of your teammate's Greater Trinket.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_110967",
@@ -19478,7 +19808,8 @@
     "bgIsTavern": false,
     "nameEn": "Reinforced Shield",
     "hsDescriptionEn": "Whenever you summon a minion, give it Divine Shield. (5 times per combat.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120873",
@@ -19503,7 +19834,8 @@
     "bgIsTavern": false,
     "nameEn": "Ghastly Sticker",
     "hsDescriptionEn": "Your end of turn effects trigger an extra time.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134444",
@@ -19528,11 +19860,12 @@
     "bgIsTavern": false,
     "nameEn": "Weighted Gauntlet",
     "hsDescriptionEn": "At the end of your turn, give your minions +7/+7. (Doubles at the start of each turn!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112399",
-    "name": "Уютный гроб",
+    "name": "Уютный гроб (Малый)",
     "file": "bg_112399.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/c74975062043e72983bb1e7f1017cbe7906623b1e69a3c97b0c177c125907561.png",
     "elixir": 0,
@@ -19551,13 +19884,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Comfy Coffin",
+    "nameEn": "Comfy Coffin (Lesser)",
     "hsDescriptionEn": "Whenever you cast a Tavern spell, your Undead have +1 Attack this game (wherever they are).",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_115226",
-    "name": "Уютный гроб",
+    "name": "Уютный гроб (Большой)",
     "file": "bg_115226.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/c5d0d70ffb7416bf980eec6c1aa2342e7774f2c569496d784ccbe1a92dc57016.png",
     "elixir": 4,
@@ -19576,9 +19910,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Comfy Coffin",
+    "nameEn": "Comfy Coffin (Greater)",
     "hsDescriptionEn": "Whenever you cast a Tavern spell, your Undead have +2 Attack this game (wherever they are).",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_117794",
@@ -19603,7 +19938,8 @@
     "bgIsTavern": false,
     "nameEn": "Deathly Phylactery",
     "hsDescriptionEn": "Discover a Deathrattle minion. Your first Deathrattle each combat triggers an extra time.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134759",
@@ -19628,7 +19964,8 @@
     "bgIsTavern": false,
     "nameEn": "Tome of the Ancients",
     "hsDescriptionEn": "After you discard 3 cards, your Tavern spells give an extra +1/+1 this game. (3 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130835",
@@ -19653,11 +19990,12 @@
     "bgIsTavern": false,
     "nameEn": "Lens Case",
     "hsDescriptionEn": "Get a Duplicating Lens. At the start of every 2 turns, repeat this. (2 turns left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130886",
-    "name": "Хроматический разлом",
+    "name": "Хроматический разлом (Малый)",
     "file": "bg_130886.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/cc19525cd0c39a907c5f3984514eb63082e48b516f919bd825269ecb7812908c.png",
     "elixir": 2,
@@ -19676,13 +20014,14 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Chromatic Tear",
+    "nameEn": "Chromatic Tear (Lesser)",
     "hsDescriptionEn": "Get a random Chromadrake. At the start of each turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130977",
-    "name": "Хроматический разлом",
+    "name": "Хроматический разлом (Большой)",
     "file": "bg_130977.png",
     "imageUrl": "https://d15f34w2p8l1cc.cloudfront.net/hearthstone/e714e4a8d771dbba31a50fca2f08d14fc7e2ae86eda36a02c657f194de98dc85.png",
     "elixir": 1,
@@ -19701,9 +20040,10 @@
     "bgHealth": -1,
     "bgCoinCost": -1,
     "bgIsTavern": false,
-    "nameEn": "Chromatic Tear",
+    "nameEn": "Chromatic Tear (Greater)",
     "hsDescriptionEn": "Get 2 random Chromadrakes. After you play 7 Battlecry minions, repeat this. (7 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133400",
@@ -19728,7 +20068,8 @@
     "bgIsTavern": false,
     "nameEn": "Wolfhead Flail",
     "hsDescriptionEn": "At the end of your turn, trigger your two left-most Deathrattles.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130833",
@@ -19753,7 +20094,8 @@
     "bgIsTavern": false,
     "nameEn": "Magician's Top Hat",
     "hsDescriptionEn": "Get two minions each from Tiers 1, 2, and 3.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112988",
@@ -19778,7 +20120,8 @@
     "bgIsTavern": false,
     "nameEn": "Bob's Tip Jar",
     "hsDescriptionEn": "Gain 4 Gold. Increase your maximum Gold by 4.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120619",
@@ -19803,7 +20146,8 @@
     "bgIsTavern": false,
     "nameEn": "Charming Panpipes",
     "hsDescriptionEn": "At the end of each turn, give your left-most minion +3/+3. After you cast a spell, improve this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121120",
@@ -19828,7 +20172,8 @@
     "bgIsTavern": false,
     "nameEn": "Ornate Clock",
     "hsDescriptionEn": "Gain 2 Gold. Buy your Greater Trinket next turn instead of Turn 9.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_120870",
@@ -19853,7 +20198,8 @@
     "bgIsTavern": false,
     "nameEn": "Faerie Dragon Scale",
     "hsDescriptionEn": "Whenever a friendly Dragon attacks, give it Divine Shield. (3 times per combat.)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130904",
@@ -19878,7 +20224,8 @@
     "bgIsTavern": false,
     "nameEn": "Jewelry Box",
     "hsDescriptionEn": "Get a Blood Gem that gives a Quilboar Taunt, Divine Shield, or Reborn. At the start of each turn, repeat this.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_112079",
@@ -19903,7 +20250,8 @@
     "bgIsTavern": false,
     "nameEn": "Rockin' Music Box",
     "hsDescriptionEn": "Get a random Battlecry minion. At the start of each turn, get another.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_134642",
@@ -19928,7 +20276,8 @@
     "bgIsTavern": false,
     "nameEn": "Trickster's Sleeve",
     "hsDescriptionEn": "After you buy a minion, gain 1 Gold. (Then swap to Tavern spell!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_130895",
@@ -19953,7 +20302,8 @@
     "bgIsTavern": false,
     "nameEn": "Wildfeather Duster",
     "hsDescriptionEn": "After you summon 6 Beasts, get a random Beast. (6 left!)",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_133066",
@@ -19978,7 +20328,8 @@
     "bgIsTavern": false,
     "nameEn": "Bloodfury Shield",
     "hsDescriptionEn": "Whenever you cast a Tavern spell, add a Fodder to your next Refresh.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_131141",
@@ -20003,7 +20354,8 @@
     "bgIsTavern": false,
     "nameEn": "Electrode Attractor",
     "hsDescriptionEn": "Magnetic Mechs cost (2). The Tavern offers an extra one whenever it is Refreshed.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_121138",
@@ -20028,7 +20380,8 @@
     "bgIsTavern": false,
     "nameEn": "Vibrant Bubble",
     "hsDescriptionEn": "Spellcraft: Give a Murloc a random Bonus Keyword.",
-    "rarityLabelEn": "Tier 0"
+    "rarityLabelEn": "Trinket",
+    "typeLabelEn": "Trinket"
   },
   {
     "id": "hsbg_126237",
@@ -21417,7 +21770,7 @@
     "cardType": "minion",
     "typeLabel": "Существо",
     "typeRank": 0,
-    "hsDescription": "За каждого третьего вашего погибшего хрономального вепря вы получаете случайного золотого зверя. (Еще 0!)",
+    "hsDescription": "За каждого третьего вашего погибшего хрономального вепря вы получаете случайного золотого зверя.",
     "bgTier": 3,
     "bgRaces": [
       "Зверь"
@@ -21428,7 +21781,7 @@
     "bgCoinCost": -1,
     "bgIsTavern": false,
     "nameEn": "Timewarped Boar",
-    "hsDescriptionEn": "Whenever every third friendly Timewarped Boar dies, get a random Golden Beast. (0 left!)",
+    "hsDescriptionEn": "Whenever every third friendly Timewarped Boar dies, get a random Golden Beast.",
     "typeLabelEn": "Minion",
     "rarityLabelEn": "Tier 3",
     "bgRacesEn": [

@@ -1,7 +1,7 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=87";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=87";
+import { tr } from "./i18n.js?v=88";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=88";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -13,7 +13,7 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=87";
+} from "./profile.js?v=88";
 
 const BUNKER_REACTIONS = ["💩", "🔥", "😂", "🤔", "👎", "❤️", "😱", "👏"];
 
@@ -74,7 +74,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=87");
+  const res = await fetch("assets/bunker_cards.json?v=88");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -283,15 +283,20 @@ function handleBunkerPhaseFx(prevRoom, nextRoom) {
     deps?.vibrateRoundStart?.();
     if (nextRoom.roundNumber === 1) deps?.playGameStart?.();
   }
+  const isFreshMount = !prevRoom;
   const spTs = Number(nextRoom.lastSpecialEvent?.ts || 0);
   if (spTs > 0 && spTs !== bunkerState.lastSpecialStamp) {
     bunkerState.lastSpecialStamp = spTs;
-    deps?.playBunkerDrum?.();
+    if (!isFreshMount || Date.now() - spTs < 12000) {
+      deps?.playBunkerDrum?.();
+    }
   }
   const diceTs = Number(nextRoom.diceEvent?.ts || 0);
   if (diceTs > 0 && diceTs !== bunkerState.lastDiceStamp) {
     bunkerState.lastDiceStamp = diceTs;
-    triggerBunkerDiceAnimation(nextRoom.diceEvent);
+    if (!isFreshMount || Date.now() - diceTs < 12000) {
+      triggerBunkerDiceAnimation(nextRoom.diceEvent);
+    }
   }
   if (prevPhase !== "FINISHED" && nextRoom.phase === "FINISHED" && nextRoom.updatedAt !== bunkerState.lastFinishedStamp) {
     bunkerState.lastFinishedStamp = nextRoom.updatedAt;
@@ -299,7 +304,7 @@ function handleBunkerPhaseFx(prevRoom, nextRoom) {
     const me = nextRoom.players?.[bunkerState.myPlayerId];
     const iSurvived = Boolean(me && !me.isSpectatorMod && me.alive && nextRoom.survived);
     const iAmSpec = Boolean(me && me.isSpectatorMod);
-    if (me) {
+    if (me && !me.isSpectatorMod) {
       const traits = (me.cards || []).map((c) => `${c.emoji} ${c.title}`);
       const allPlaying = Object.values(nextRoom.players || {}).filter((p) => !p.isSpectatorMod);
       recordBunkerResult(iSurvived, nextRoom.catastrophe?.title || "", traits, {
@@ -364,6 +369,7 @@ function startBunkerPoll(code) {
       if (bunkerState.inFlightWrites > 0 || (bunkerState.writeEpoch || 0) !== epochAtStart) return;
       if (!latest) {
         stopBunkerPoll();
+        disposeBunker3D();
         bunkerState.room = null;
         bunkerState.error = "Организатор закрыл комнату.";
         deps?.setRoute?.("bunker_hub");
@@ -374,6 +380,7 @@ function startBunkerPoll(code) {
       const isSpec = String(me || "").startsWith("spec_");
       if (me && !isSpec && me !== latest.hostId && !(latest.players && latest.players[me])) {
         stopBunkerPoll();
+        disposeBunker3D();
         bunkerState.room = null;
         bunkerState.error = "Вы были исключены из комнаты организатором.";
         deps?.setRoute?.("bunker_hub");
@@ -383,6 +390,9 @@ function startBunkerPoll(code) {
       const cur = bunkerState.room;
       if (cur && Number(latest.updatedAt || 0) < Number(cur.updatedAt || 0)) return;
       const prev = bunkerState.room;
+      if (prev?.phase && prev.phase !== "LOBBY" && latest.phase === "LOBBY") {
+        disposeBunker3D();
+      }
       const changed = JSON.stringify(prev) !== JSON.stringify(latest);
       bunkerState.room = latest;
       if (changed) {
@@ -648,10 +658,10 @@ async function bunkerStartGame() {
   all.forEach((p) => {
     const isSpec = !r.moderatorPlays && p.id === r.hostId;
     if (isSpec) {
-      players[p.id] = { ...p, isSpectatorMod: true, alive: false, revealedThisRound: false, cards: [], specials: [] };
+      players[p.id] = { ...p, isSpectatorMod: true, alive: false, exiledRound: 0, revealedThisRound: false, cards: [], specials: [] };
     } else {
       const hand = buildPlayerHand(db, usedIds);
-      players[p.id] = { ...p, isSpectatorMod: false, alive: true, revealedThisRound: false, cards: hand.cards, specials: hand.specials };
+      players[p.id] = { ...p, isSpectatorMod: false, alive: true, exiledRound: 0, revealedThisRound: false, cards: hand.cards, specials: hand.specials };
       playingIds.push(p.id);
     }
   });
@@ -1158,7 +1168,7 @@ async function bunkerRespondExileReveal(showCards) {
   const r = bunkerState.room;
   const meId = bunkerState.myPlayerId;
   if (!r || r.phase !== "EXILE_CHOICE") return;
-  if (meId !== r.exiledPlayerId) return;
+  if (meId !== r.exiledPlayerId && meId !== r.moderatorId) return;
   const exiled = r.players?.[r.exiledPlayerId];
   let nextPlayers = { ...(r.players || {}) };
   if (showCards && exiled) {
@@ -1251,15 +1261,19 @@ async function bunkerUseSpecial(specialIdx) {
         c.slot === "phobia" ? { ...c, emoji: "😎", title: "Нет фобий", desc: "Страхи сняты сеансом гипноза!" } : c
       );
       break;
-    case "rejuvenate":
+    case "rejuvenate": {
+      const raceCard = myCards.find((c) => c.slot === "race") || {};
+      const canHaveKids = raceCard.gender !== "none";
       myCards = myCards.map((c) => {
         if (c.slot !== "health") return c;
         const curAge = c.age || 36;
         const newAge = Math.min(curAge, Math.max(18, Math.floor(curAge / 2)));
         const suffix = String(c.title || "").split(" - ").slice(1).join(" - ") || "Здоров";
-        return { ...c, age: newAge, fertile: true, title: `${newAge} лет - ${suffix}` };
+        const isInfertileCond = /бесплод/i.test(suffix);
+        return { ...c, age: newAge, fertile: canHaveKids && !isInfertileCond, title: `${newAge} лет - ${suffix}` };
       });
       break;
+    }
     case "reroll_profession": {
       const curTitle = (myCards.find((c) => c.slot === "profession") || {}).title;
       const pool = db.professions.filter((p) => p.title !== curTitle);
@@ -1297,13 +1311,15 @@ async function bunkerUseSpecial(specialIdx) {
     }
     case "reroll_health": {
       const curCard = myCards.find((c) => c.slot === "health") || {};
+      const raceCard = myCards.find((c) => c.slot === "race") || {};
+      const maxFertileAge = Math.round((raceCard.lifespanMax || 80) * 0.82);
       const curSuffix = String(curCard.title || "").split(" - ").slice(1).join(" - ");
       const pool = db.health.filter((h) => h.title !== curSuffix);
       const nh = pickRandom(pool.length ? pool : db.health);
       const age = curCard.age || 28;
       myCards = myCards.map((c) =>
         c.slot === "health"
-          ? { ...c, emoji: nh.emoji, title: `${age} лет - ${nh.title}`, desc: nh.desc, fertile: nh.fertile !== false && age <= 55, kind: nh.kind || "neutral" }
+          ? { ...c, emoji: nh.emoji, title: `${age} лет - ${nh.title}`, desc: nh.desc, fertile: raceCard.gender !== "none" && nh.fertile !== false && age <= maxFertileAge, kind: nh.kind || "neutral" }
           : c
       );
       break;
@@ -2599,7 +2615,8 @@ export function renderBunkerRoom(appEl) {
           }
         } else if (payload.kind === "player" && payload.id) {
           const targetP = r.players?.[payload.id];
-          if (targetP) showPlayerCardsModal(targetP, r.phase === "FINISHED");
+          const isSpec3d = String(bunkerState.myPlayerId || "").startsWith("spec_");
+          if (targetP) openPlayerCardsModal(targetP, isSpec3d || r.phase === "FINISHED");
         } else if (payload.kind === "diceBounce") {
           deps?.vibrateRoundStart?.();
           deps?.playDiceBounce?.(payload.bounce || 1);
@@ -2628,7 +2645,7 @@ export function renderBunkerRoom(appEl) {
   appEl.querySelectorAll("[data-seat-id]").forEach((el) => {
     el.onclick = () => {
       const p = r.players?.[el.dataset.seatId];
-      if (p) openPlayerCardsModal(p, isSpecViewer);
+      if (p) openPlayerCardsModal(p, isSpecViewer || r.phase === "FINISHED");
     };
   });
 

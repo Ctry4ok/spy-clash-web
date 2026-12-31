@@ -293,16 +293,19 @@ export function triggerVictoryConfetti() {
   });
 
   const t0 = performance.now();
+  let lastT = t0;
   const loop = (now) => {
+    const dt60 = Math.min(2.2, Math.max(0.15, (now - lastT) / 16.667));
+    lastT = now;
     const elapsed = now - t0;
     ctx.clearRect(0, 0, w, h);
     let alive = 0;
     for (const p of parts) {
-      p.vy += 0.22;
-      p.vx *= 0.985;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.vrot;
+      p.vy += 0.22 * dt60;
+      p.vx *= Math.pow(0.985, dt60);
+      p.x += p.vx * dt60;
+      p.y += p.vy * dt60;
+      p.rot += p.vrot * dt60;
       p.life = Math.max(0, 1 - elapsed / 2600);
       if (p.life <= 0 || p.y > h + 30) continue;
       alive++;
@@ -386,19 +389,23 @@ export function triggerNewYearFireworks() {
   shots.forEach(([d, x, y, p]) => spawnBurst(d, x, y, p));
 
   const t0 = performance.now();
+  let lastT = t0;
   const loop = (now) => {
+    const dt60 = Math.min(2.2, Math.max(0.15, (now - lastT) / 16.667));
+    lastT = now;
     const elapsed = now - t0;
     ctx.clearRect(0, 0, w, h);
     for (let i = bursts.length - 1; i >= 0; i--) {
       const b = bursts[i];
       b.px = b.x;
       b.py = b.y;
-      b.vy += 0.075;
-      b.vx *= 0.975;
-      b.vy *= 0.975;
-      b.x += b.vx;
-      b.y += b.vy;
-      b.alpha -= b.decay;
+      b.vy += 0.075 * dt60;
+      const damp = Math.pow(0.975, dt60);
+      b.vx *= damp;
+      b.vy *= damp;
+      b.x += b.vx * dt60;
+      b.y += b.vy * dt60;
+      b.alpha -= b.decay * dt60;
       if (b.alpha <= 0) {
         bursts.splice(i, 1);
         continue;

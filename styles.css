@@ -729,7 +729,7 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 .card-preview-modal img {
   width: 100%;
   aspect-ratio: 97 / 120;
-  object-fit: fill;
+  object-fit: contain;
   border-radius: 18px;
   display: block;
 }
@@ -1098,15 +1098,15 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   width: auto;
   min-height: 0;
   margin: 0;
-  font-size: 7px;
-  font-weight: 800;
-  letter-spacing: 0.15px;
-  line-height: 1;
-  padding: 1.5px 3px;
-  border-radius: 3px;
-  background: rgba(5, 5, 7, 0.72);
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.65);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  line-height: 1.05;
+  padding: 2px 4.5px;
+  border-radius: 4px;
+  background: rgba(5, 5, 7, 0.78);
+  border: 0.8px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.78);
 }
 .deck-item.dota-hero-card {
   position: relative;
@@ -1191,29 +1191,126 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   color: #e9d5ff;
 }
 
-/* Bold static rarity borders (zero GPU animation overhead) */
+/* High-craft universe-specific collectible borders & grid micro-badges */
+.deck-item {
+  position: relative;
+}
 .deck-item.rarity-glow {
-  border: 3px solid var(--rc, #e8c872);
-  background: var(--card);
+  border: 2px solid var(--rc, #e8c872);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rc, #e8c872) 13%, var(--card)) 0%, var(--card) 62%);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px color-mix(in srgb, var(--rc, #e8c872) 25%, transparent);
+}
+
+.deck-item.rarity-subtle {
+  border: 1.6px solid color-mix(in srgb, var(--rc, #e8c872) 82%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rc, #e8c872) 10%, var(--card)) 0%, var(--card) 55%);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.deck-item.rarity-dossier {
+  border: 1.5px solid color-mix(in srgb, var(--rc, #5c6bc0) 68%, transparent);
+  border-top: 3.5px solid var(--rc, #5c6bc0);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rc, #5c6bc0) 9%, var(--card)) 0%, var(--card) 48%);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.deck-item.rarity-boss {
+  border: 2.2px solid transparent;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #9333ea 16%, var(--card)), var(--card)) padding-box,
+    linear-gradient(135deg, #c084fc, #f59e0b, #ef4444) border-box;
+  box-shadow: 0 6px 16px rgba(147, 51, 234, 0.28);
 }
 
 .deck-item.rarity-ultra {
-  border: 3px solid transparent;
+  border: 2.4px solid transparent;
   background:
-    linear-gradient(var(--card), var(--card)) padding-box,
-    linear-gradient(135deg, #ff4d6d, #ffb703, #4ade80, #38bdf8, #c084fc) border-box;
+    linear-gradient(180deg, color-mix(in srgb, #ec4899 10%, var(--card)), var(--card)) padding-box,
+    linear-gradient(135deg, #ec4899, #f59e0b, #22c55e, #06b6d4, #8b5cf6) border-box;
+  box-shadow: 0 6px 16px rgba(168, 85, 247, 0.24);
+}
+
+.deck-micro-sub {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--text-sec);
+  opacity: 0.9;
+  line-height: 1.1;
+  margin-top: 2px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deck-evo-pip {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 3;
+  padding: 1.5px 5px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #9333ea, #ec4899);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.deck-evo-pip.hero-pip {
+  background: linear-gradient(135deg, #0284c7, #06b6d4);
+}
+
+.classic-roles-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--subtle-border);
+  text-align: left;
+}
+.classic-roles-title {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--text-sec);
+  margin-bottom: 6px;
+}
+.classic-roles-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.classic-role-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rc, #e8c872) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rc, #e8c872) 45%, transparent);
+  color: var(--text);
+}
+
+.ability-row.is-expanded {
+  background: rgba(20, 20, 28, 0.96);
+}
+.hs-meta-label {
+  color: var(--text-sec);
+  font-weight: 700;
 }
 
 .card-preview-modal.rarity-modal-glow {
-  border: 3px solid var(--rc, #e8c872);
-  background: linear-gradient(180deg, var(--card-elevated), var(--card), var(--bg));
+  border: 2.5px solid var(--rc, #e8c872);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rc, #e8c872) 10%, var(--card-elevated)), var(--card), var(--bg));
 }
 
 .card-preview-modal.rarity-modal-ultra {
-  border: 3px solid transparent;
+  border: 2.5px solid transparent;
   background:
     linear-gradient(180deg, var(--card-elevated), var(--card), var(--bg)) padding-box,
-    linear-gradient(135deg, #ff4d6d, #ffb703, #4ade80, #38bdf8, #c084fc) border-box;
+    linear-gradient(135deg, #ec4899, #f59e0b, #22c55e, #06b6d4, #8b5cf6) border-box;
 }
 
 /* Brawler abilities list inside second modal tab */
@@ -2527,10 +2624,21 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.top-toast.crimson {
+.top-toast.crimson,
+.top-toast.error {
   background: rgba(58, 14, 18, 0.96);
   border-color: #ef5350;
   color: #ffcdd2;
+}
+.top-toast.gold {
+  background: rgba(46, 34, 10, 0.96);
+  border-color: #f6d365;
+  color: #fef3c7;
+}
+.top-toast.info {
+  background: rgba(14, 34, 58, 0.96);
+  border-color: #38bdf8;
+  color: #e0f2fe;
 }
 .top-toast.show {
   transform: translate(-50%, 0);
@@ -3606,7 +3714,7 @@ body.theme-light .join-code-legend {
 .act-board-wrap {
   padding: 12px;
   border-radius: 16px;
-  background: var(--card-bg, rgba(22, 22, 32, 0.85));
+  background: var(--card);
   border: 1px solid var(--gold-border);
 }
 .act-board-grid {
@@ -4125,18 +4233,93 @@ body.theme-light .bunker-preview-card {
 body.theme-light .hs-meta-row,
 body.theme-light .brawl-kit-card,
 body.theme-light .ability-row,
+body.theme-light .ability-row.is-expanded,
 body.theme-light .mc-drop-row,
 body.theme-light .skin-row,
 body.theme-light .hs-heropower-wrap,
+body.theme-light .hs-desc-box,
+body.theme-light .classic-roles-box,
 body.theme-light .lobby-game-banner {
   background: #fff5f5 !important;
   border-color: rgba(211, 47, 47, 0.22) !important;
   color: #1c1214 !important;
 }
-body.theme-light .gender-btn {
-  background: #fff5f5 !important;
+body.theme-light .brawl-kit-desc,
+body.theme-light .ability-desc-body {
+  color: #1c1214 !important;
+  border-top-color: rgba(183, 28, 28, 0.14) !important;
+}
+body.theme-light .hs-meta-label {
   color: #5a4246 !important;
-  border-color: rgba(211, 47, 47, 0.25) !important;
+}
+body.theme-light .mc-drop-chance {
+  color: #15803d !important;
+}
+body.theme-light .deck-item img.mc-art,
+body.theme-light .card-preview-modal img.mc-art {
+  background: linear-gradient(180deg, #f1f5f9, #fff1f2) !important;
+}
+body.theme-light .deck-item img.dota-art,
+body.theme-light .card-preview-modal img.dota-render-art {
+  background: radial-gradient(circle at 50% 56%, color-mix(in srgb, var(--rc, #c62828) 18%, #f8fafc), #fef2f2 78%) !important;
+}
+body.theme-light .mc-egg-box {
+  background: radial-gradient(circle at 50% 42%, #fff7ed, #fee2e2) !important;
+  border-color: rgba(211, 47, 47, 0.35) !important;
+}
+body.theme-light .flip-front,
+body.theme-light .flip-front div {
+  color: #f8fafc !important;
+}
+body.theme-light .flip-front .pill {
+  color: #fde047 !important;
+  border-color: rgba(253, 224, 71, 0.55) !important;
+}
+body.theme-light .bunker-table-wrap .bunker-seat-name,
+body.theme-light .bunker-table-wrap .bunker-seat-sub {
+  color: #f8fafc !important;
+}
+body.theme-light .bunker-cseat .bunker-mini-trait {
+  background: #f8fafc !important;
+  color: #1c1214 !important;
+  border-color: rgba(183, 28, 28, 0.25) !important;
+}
+body.theme-light .gender-btn {
+  background: #fff5f5;
+  color: #5a4246;
+  border-color: rgba(211, 47, 47, 0.25);
+}
+body.theme-light .gender-btn.active-male {
+  background: #dbeafe !important;
+  color: #1d4ed8 !important;
+  border-color: #2563eb !important;
+}
+body.theme-light .gender-btn.active-female {
+  background: #fce7f3 !important;
+  color: #be185d !important;
+  border-color: #db2777 !important;
+}
+body.theme-light .ny-reached-card {
+  background: linear-gradient(135deg, #991b1b, #b91c1c) !important;
+  border-color: #facc15 !important;
+  color: #ffffff !important;
+}
+body.theme-light .ny-reached-title {
+  color: #fef08a !important;
+}
+body.theme-light .ny-reached-sub {
+  color: #fff5f5 !important;
+}
+body.theme-light .dota-cvb {
+  background: rgba(28, 18, 20, 0.85);
+}
+body.theme-light .dota-cvb.on {
+  background: #14532d;
+  color: #bbf7d0;
+}
+body.theme-light .dota-cvb.off {
+  background: #7f1d1d;
+  color: #fecaca;
 }
 body.theme-light .hs-filter-drawer,
 body.theme-light .floating-filters-corner,

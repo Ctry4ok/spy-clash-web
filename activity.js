@@ -1,14 +1,14 @@
 // Игра «Активити» - Поле со случайными цветами, командный и круговой режимы, 6-цветные карточки 3/4/5,
 // открытый раунд, встроенный холст (16 цветов + ластик + отмена) с синхронизацией, режим наблюдателя.
-import { tr } from "./i18n.js?v=87";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=87";
+import { tr } from "./i18n.js?v=88";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=88";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=87";
+} from "./profile.js?v=88";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -133,7 +133,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadActivityDb() {
   if (activityState.db) return activityState.db;
-  const res = await fetch("assets/activity_cards.json?v=87");
+  const res = await fetch("assets/activity_cards.json?v=88");
   if (!res.ok) throw new Error("Не удалось загрузить базу карточек Активити");
   activityState.db = await res.json();
   return activityState.db;
@@ -189,12 +189,31 @@ function ensureTickTimer() {
   }, 250);
 }
 
+function checkActivityFinishXp(data) {
+  if (!data) return;
+  if (data.phase === "LOBBY") {
+    activityState.awardedRoundKey = "";
+    return;
+  }
+  if (data.phase === "FINISHED" && !activityState.isSpectator) {
+    const key = `act_${data.code}_${data.round || 0}_${data.winnerPawnId || ""}_${data.timerStartedAt || 0}`;
+    if (activityState.awardedRoundKey !== key) {
+      activityState.awardedRoundKey = key;
+      const me = data.players?.[activityState.myId];
+      const myPawnId = data.circularMode ? activityState.myId : `team_${me?.teamIdx ?? 0}`;
+      const won = Boolean(data.winnerPawnId && data.winnerPawnId === myPawnId);
+      grantXpAndAchievements(won ? 60 : 20, { total_games: 1 }, true);
+    }
+  }
+}
+
 async function putRoom(room) {
   const ts = Math.max(Date.now(), Number(activityState.room?.updatedAt || 0) + 1);
   const stamped = { ...room, updatedAt: ts };
   activityState.writeEpoch += 1;
   activityState.inFlightWrites += 1;
   activityState.room = stamped;
+  checkActivityFinishXp(stamped);
   deps?.render?.();
   try {
     await fbReq("PUT", `/rooms/activity_${stamped.code}.json`, stamped);
@@ -221,6 +240,7 @@ function startPoll(code) {
       if (!data) {
         activityState.error = tr("Комната была закрыта", "Room was closed");
         stopActivityPoll();
+        disposeActivity3D();
         activityState.room = null;
         deps?.goTo?.("activity_hub");
         return;
@@ -228,20 +248,14 @@ function startPoll(code) {
       if (JSON.stringify(data) !== JSON.stringify(activityState.room)) {
         const prevRound = activityState.room?.round;
         const prevPhase = activityState.room?.phase;
+        if (prevPhase && prevPhase !== "LOBBY" && data.phase === "LOBBY") {
+          disposeActivity3D();
+        }
         activityState.room = data;
         if (data.round !== prevRound || (prevPhase !== "PERFORMING" && data.phase === "PERFORMING")) {
           activityState.strokes = [];
         }
-        if (data.phase === "FINISHED" && !activityState.isSpectator) {
-          const key = `act_${data.code}_${data.round || 0}_${data.winnerPawnId || ""}`;
-          if (activityState.awardedRoundKey !== key) {
-            activityState.awardedRoundKey = key;
-            const me = data.players?.[activityState.myId];
-            const myPawnId = data.circularMode ? activityState.myId : `team_${me?.teamIdx ?? 0}`;
-            const won = Boolean(data.winnerPawnId && data.winnerPawnId === myPawnId);
-            grantXpAndAchievements(won ? 60 : 20, { total_games: 1 }, true);
-          }
-        }
+        checkActivityFinishXp(data);
         deps?.render?.();
       }
     } catch {}
@@ -365,13 +379,14 @@ export async function joinActivityByCode(rawCode) {
     const name = user?.nick || deps?.getPlayerName?.() || "Игрок";
 
     if (data.phase !== "LOBBY") {
-      // Join as Spectator!
+      // Join as Spectator using targeted PUT (never clobber live game room!)
       const specId = genId("spec_");
-      const spectators = { ...(data.spectators || {}), [specId]: { id: specId, name } };
+      const specObj = { id: specId, name };
       activityState.myId = specId;
       activityState.isSpectator = true;
       activityState.strokes = [];
-      await putRoom({ ...data, spectators });
+      await fbReq("PUT", `/rooms/activity_${code}/spectators/${specId}.json`, specObj);
+      activityState.room = { ...data, spectators: { ...(data.spectators || {}), [specId]: specObj } };
       startPoll(code);
       deps?.goTo?.("activity_room");
       showTopToast("👁 Вы вошли как наблюдатель", "info");
@@ -430,25 +445,31 @@ export async function leaveActivityRoom() {
   if (room && myId) {
     try {
       if (wasSpec) {
-        const specs = { ...(room.spectators || {}) };
-        delete specs[myId];
-        await fbReq("PUT", `/rooms/activity_${room.code}.json`, { ...room, spectators: specs, updatedAt: Date.now() });
+        await fbReq("DELETE", `/rooms/activity_${room.code}/spectators/${myId}.json`);
       } else {
-        const players = { ...(room.players || {}) };
+        const latest = (await fbReq("GET", `/rooms/activity_${room.code}.json`).catch(() => null)) || room;
+        const players = { ...(latest.players || {}) };
         delete players[myId];
         const rem = Object.keys(players);
         if (rem.length === 0) {
           await fbReq("DELETE", `/rooms/activity_${room.code}.json`);
           await fbReq("DELETE", `/rooms/activity_${room.code}_canvas.json`);
-          if (room.isPublic) unregisterPublicRoom("activity", room.code);
+          if (latest.isPublic) unregisterPublicRoom("activity", room.code);
         } else {
-          let hostId = room.hostId;
+          let hostId = latest.hostId;
           if (hostId === myId) {
             hostId = rem[0];
             players[hostId] = { ...players[hostId], isHost: true };
           }
-          const order = (room.order || []).filter((id) => id !== myId);
-          await fbReq("PUT", `/rooms/activity_${room.code}.json`, { ...room, hostId, players, order, updatedAt: Date.now() });
+          const order = (latest.order || rem).filter((id) => id !== myId && players[id]);
+          let updated = { ...latest, hostId, players, order, updatedAt: Math.max(Date.now(), Number(latest.updatedAt || 0) + 1) };
+          if (
+            latest.activePlayerId === myId &&
+            (latest.phase === "PICK_CARD" || latest.phase === "READY" || latest.phase === "PERFORMING")
+          ) {
+            updated = buildTurnState(updated, (updated.turnIdx || 0) + 1);
+          }
+          await fbReq("PUT", `/rooms/activity_${room.code}.json`, updated);
         }
       }
     } catch {}
@@ -1293,7 +1314,7 @@ export function renderActivityRoom(app) {
       goBtn.onclick = async () => {
         if (!room.selectedColor) return;
         activityState.strokes = [];
-        syncStrokesToFirebase(room.code, []);
+        await syncStrokesToFirebase(room.code, []);
         await putRoom({ ...room, phase: "PERFORMING", timerStartedAt: Date.now() });
       };
     }
@@ -1406,10 +1427,24 @@ export function renderActivityRoom(app) {
   if (room.phase === "FINISHED") {
     const lobBtn = app.querySelector("#ar-lobby");
     if (lobBtn) lobBtn.onclick = () => {
+      disposeActivity3D();
       if (room.isPublic) {
         registerPublicRoom({ mode: "activity", code: room.code, name: room.roomName || room.code, players: Object.keys(room.players || {}).length });
       }
-      putRoom({ ...room, phase: "LOBBY", round: 0, winnerPawnId: "", currentCard: null });
+      putRoom({
+        ...room,
+        phase: "LOBBY",
+        round: 0,
+        winnerPawnId: "",
+        currentCard: null,
+        selectedColor: "",
+        lastResult: null,
+        discardHistory: [],
+        usedCardIds: [],
+        pawns: [],
+        boardColors: [],
+        spectators: {},
+      });
     };
   }
 }

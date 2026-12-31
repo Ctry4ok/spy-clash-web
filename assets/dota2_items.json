@@ -6,7 +6,7 @@
     "file": "abyssal_blade.jpg",
     "elixir": 6150,
     "elixirLabel": "6150",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -92,26 +92,26 @@
     "file": "aegis.jpg",
     "elixir": 0,
     "elixirLabel": "0",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "rarity": "roshan",
+    "rarityLabel": "Трофей Рошана",
+    "rarityLabelEn": "Roshan Drop",
+    "rarityRank": 5,
+    "cardType": "neutral",
+    "typeLabel": "Нейтральный",
+    "typeLabelEn": "Neutral",
+    "typeRank": 2,
     "description": "Пассивное: Reincarnation: Через 5 сек. после смерти героя возвращает его к жизни на том же месте с полными здоровьем и маной.\n\nИсчезает через 5 минут после получения, полностью излечивая владельца за 5 секунд. Лечение прерывается уроном.",
     "descriptionEn": "Passive: Reincarnation: Brings you to life with full health and mana 5 seconds after you die, at the location where you died. \n\nReincarnation must be used within 5 minutes or Aegis of the Immortal disappears. If it expires, it will heal you over 5 seconds (dispels on damage).",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Трофей Рошана"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Roshan Drop"
       }
     ]
   },
@@ -122,10 +122,10 @@
     "file": "aeon_disk.jpg",
     "elixir": 3000,
     "elixirLabel": "3000",
-    "rarity": "legendary",
-    "rarityLabel": "Артефакт",
-    "rarityLabelEn": "Artifact",
-    "rarityRank": 4,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
     "cardType": "upgrade",
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
@@ -135,7 +135,7 @@
     "stats": [
       {
         "label": "Категория",
-        "value": "Артефакт"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -151,17 +151,13 @@
       },
       {
         "label": "Перезарядка",
-        "value": "105 / 125 / 145 / 165"
-      },
-      {
-        "label": "Перезарядка",
         "value": "105 / 125 / 145 / 165 сек"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Artifact"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -178,10 +174,6 @@
       {
         "label": "Cooldown",
         "value": "105 / 125 / 145 / 165"
-      },
-      {
-        "label": "Cooldown",
-        "value": "105 / 125 / 145 / 165 s"
       }
     ]
   },
@@ -192,7 +184,7 @@
     "file": "aether_lens.jpg",
     "elixir": 2100,
     "elixirLabel": "2100",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -254,7 +246,7 @@
     "file": "ultimate_scepter.jpg",
     "elixir": 4200,
     "elixirLabel": "4200",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -316,7 +308,7 @@
     "file": "aghanims_shard.jpg",
     "elixir": 1400,
     "elixirLabel": "1400",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -354,7 +346,7 @@
     "file": "arcane_blink.jpg",
     "elixir": 6800,
     "elixirLabel": "6800",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -408,7 +400,7 @@
     "file": "arcane_boots.jpg",
     "elixir": 1500,
     "elixirLabel": "1500",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -478,10 +470,10 @@
     "file": "armlet.jpg",
     "elixir": 2500,
     "elixirLabel": "2500",
-    "rarity": "legendary",
-    "rarityLabel": "Артефакт",
-    "rarityLabelEn": "Artifact",
-    "rarityRank": 4,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
     "cardType": "upgrade",
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
@@ -491,7 +483,7 @@
     "stats": [
       {
         "label": "Категория",
-        "value": "Артефакт"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -517,7 +509,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Artifact"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -548,7 +540,7 @@
     "file": "assault.jpg",
     "elixir": 5125,
     "elixirLabel": "5125",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -602,14 +594,14 @@
     "file": "balmhook.jpg",
     "elixir": 0,
     "elixirLabel": "T2",
-    "rarity": "super_rare",
+    "rarity": "neutral_t2",
     "rarityLabel": "Нейтральный (разряд 2)",
     "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
+    "rarityRank": 2,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Shepherd's Protection: Следующая направленная способность, применённая на союзника, даст ему +12 к восстановлению здоровья на 12 сек.",
     "descriptionEn": "Passive: Shepherd's Protection: Targeting a friendly unit with a spell increases their Health Regeneration by 12 for 12 seconds.",
     "stats": [
@@ -640,14 +632,14 @@
     "file": "boots_of_elves.jpg",
     "elixir": 450,
     "elixirLabel": "450",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Эту эластичную ткань часто используют, так как она легка и не сковывает движения.",
     "descriptionEn": "A tensile fabric often used for its light weight and ease of movement.",
     "stats": [
@@ -686,7 +678,7 @@
     "file": "bfury.jpg",
     "elixir": 3900,
     "elixirLabel": "3900",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -756,14 +748,14 @@
     "file": "belt_of_strength.jpg",
     "elixir": 450,
     "elixirLabel": "450",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Ценный аксессуар, повышающий живучесть.",
     "descriptionEn": "A valued accessory for improving vitality.",
     "stats": [
@@ -802,7 +794,7 @@
     "file": "black_king_bar.jpg",
     "elixir": 4050,
     "elixirLabel": "4050",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -872,10 +864,10 @@
     "file": "blade_mail.jpg",
     "elixir": 2350,
     "elixirLabel": "2350",
-    "rarity": "legendary",
-    "rarityLabel": "Артефакт",
-    "rarityLabelEn": "Artifact",
-    "rarityRank": 4,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
     "cardType": "upgrade",
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
@@ -885,7 +877,7 @@
     "stats": [
       {
         "label": "Категория",
-        "value": "Артефакт"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -911,7 +903,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Artifact"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -942,14 +934,14 @@
     "file": "blade_of_alacrity.jpg",
     "elixir": 1000,
     "elixirLabel": "1000",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Длинный клинок, насыщенный магией времени.",
     "descriptionEn": "A long blade imbued with time magic.",
     "stats": [
@@ -988,14 +980,14 @@
     "file": "blades_of_attack.jpg",
     "elixir": 450,
     "elixirLabel": "450",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Не стоит недооценивать опасность этих маленьких незаметных клинков.",
     "descriptionEn": "The damage of these small, concealable blades should not be underestimated.",
     "stats": [
@@ -1034,14 +1026,14 @@
     "file": "blink.jpg",
     "elixir": 2250,
     "elixirLabel": "2250",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Активное: Blink: Мгновенно перемещает к указанной точке на расстоянии до 1200.\n\nПредмет нельзя использовать, если в последние 3 сек. его владелец получал урон от вражеских героев или Рошана.",
     "descriptionEn": "Active: Blink: Teleport to a target point up to 1200 units away. \n\nBlink Dagger cannot be used for 3 seconds after taking damage from an enemy hero or Roshan.",
     "stats": [
@@ -1080,14 +1072,14 @@
     "file": "blitz_knuckles.jpg",
     "elixir": 1000,
     "elixirLabel": "1000",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Подпольная магическая модификация уличной классики.",
     "descriptionEn": "An underground arcanist's update of a back-alley classic.",
     "stats": [
@@ -1126,14 +1118,14 @@
     "file": "blood_grenade.jpg",
     "elixir": 50,
     "elixirLabel": "50",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Throw Grenade: Бросает в указанную точку гранату, которая взрывается и наносит 50 урона врагам в радиусе 50. Также в течение 5 сек. после взрыва враги получают 15 урона с интервалом в 1 сек. и передвигаются на -15% медленнее.",
     "descriptionEn": "Use: Throw Grenade: Throw a grenade at the target area. Enemies in the area will take 50 damage on impact, and be slowed by -15% and take 15 damage every 1s for 5s. Radius 300.",
     "stats": [
@@ -1180,14 +1172,14 @@
     "file": "bloodslinger.jpg",
     "elixir": 925,
     "elixirLabel": "925",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Активное: Sling Grenade: Выпускает в указанную точку гранату, которая взрывается и наносит 50 урона врагам в радиусе 300. Также в течение 5 сек. после взрыва враги получают 15 урона с интервалом в 1 сек. и передвигаются на -30% медленнее. Замедление постепенно ослабевает, пока не достигнет -15% перед окончанием эффекта.",
     "descriptionEn": "Active: Sling Grenade: Launch a grenade at the target area. Enemies in the area will take 50 damage on impact, and be slowed by -30% and take 15 damage every 1s for 5s. Movement slow decreases over time to -15%. Radius 300.",
     "stats": [
@@ -1250,7 +1242,7 @@
     "file": "bloodstone.jpg",
     "elixir": 4700,
     "elixirLabel": "4700",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -1328,7 +1320,7 @@
     "file": "bloodthorn.jpg",
     "elixir": 6250,
     "elixirLabel": "6250",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -1414,24 +1406,24 @@
     "file": "demonicon.jpg",
     "elixir": 0,
     "elixirLabel": "T3",
-    "rarity": "epic",
-    "rarityLabel": "Нейтральный (разряд 3)",
-    "rarityLabelEn": "Neutral (Tier 3)",
-    "rarityRank": 13,
+    "rarity": "neutral_t5",
+    "rarityLabel": "Нейтральный (разряд 5)",
+    "rarityLabelEn": "Neutral (Tier 5)",
+    "rarityRank": 5,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Активное: Greater Demonic Summoning: Призывает двух демонов-воинов и двух демонов-лучников, подконтрольных владельцу и живущих 65 секунд.\n\nВоин каждой атакой сжигает ману цели и наносит магический урон тому, кто его убьёт. Лучник имеет способность, развеивающую положительные эффекты и замедляющую противника, и ауру, увеличивающую скорость передвижения союзников.",
     "descriptionEn": "Active: Greater Demonic Summoning: Summon 2 demonic warriors and 2 demonic archers that last 65 seconds. The Warrior burns mana every hit and deals magical damage to whoever kills it. The Archer has a basic dispel ability with a slow and a passive movement speed aura.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 3)"
+        "value": "Нейтральный (разряд 5)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 3"
+        "value": "Разряд 5"
       },
       {
         "label": "Перезарядка",
@@ -1441,11 +1433,11 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 3)"
+        "value": "Neutral (Tier 5)"
       },
       {
         "label": "Tier",
-        "value": "Tier 3"
+        "value": "Tier 5"
       },
       {
         "label": "Cooldown",
@@ -1460,7 +1452,7 @@
     "file": "boots_of_bearing.jpg",
     "elixir": 4225,
     "elixirLabel": "4225",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -1530,14 +1522,14 @@
     "file": "boots.jpg",
     "elixir": 500,
     "elixirLabel": "500",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Бонусы к скорости передвижения от нескольких пар ботинок не складываются.",
     "descriptionEn": "Movement speed bonuses from multiple pairs of boots do not stack.",
     "stats": [
@@ -1576,20 +1568,20 @@
     "file": "travel_boots.jpg",
     "elixir": 2500,
     "elixirLabel": "2500",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Улучшение Town Portal Scroll: Улучшает свиток телепортации: он позволяет телепортироваться к существам, перезаряжается быстрее и не расходует заряды.\nОсновные бонусы к скорости передвижения от нескольких пар ботинок не складываются.",
     "descriptionEn": "Upgrade: Town Portal Scroll: Upgrades your Town Portal Scroll, allowing it to target units, reduces cooldown and does not consume a charge on usage. \nMovement speed bonuses from multiple pairs of boots do not stack.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -1607,7 +1599,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -1630,14 +1622,14 @@
     "file": "bottle.jpg",
     "elixir": 675,
     "elixirLabel": "675",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Активное: Regenerate: Тратит один заряд, чтобы постепенно восстановить цели 110 здоровья и 60 маны за 2.7 сек. Восстановление прекращается, если получить урон от вражеского героя или Рошана.\n\nЗаряды можно восполнить возле союзного фонтана.\n\nМожно применить на союзного героя, зажав клавишу Ctrl.\n\nПассивное: Store Rune: В бутыль можно поместить одну руну, чтобы воспользоваться ей позже. Помещённая в бутыль руна активируется сама спустя 90 секунд.\n\nРуны полностью наполняют бутыль.",
     "descriptionEn": "Active: Regenerate: Consumes a charge to restore 110 health and 60 mana over 2.7 seconds. If the hero is attacked by an enemy hero or Roshan, the effect is lost.\n\nThe Bottle automatically refills at the fountain.\n\nHold Control to use on an allied hero.\n\nPassive: Store Rune: Runes can be stored in the Bottle for later use by right-clicking them. Unused runes will automatically activate after 90 seconds.\n\nUsing a stored rune fully refills the Bottle.",
     "stats": [
@@ -1676,20 +1668,20 @@
     "file": "bracer.jpg",
     "elixir": 505,
     "elixirLabel": "505",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Наручи подойдут в том случае, если нужно укрепить защиту и повысить живучесть.",
     "descriptionEn": "The bracer is a common choice to toughen up defenses and increase longevity.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -1719,7 +1711,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -1754,14 +1746,14 @@
     "file": "brick.jpg",
     "elixir": 0,
     "elixirLabel": "T1",
-    "rarity": "rare",
+    "rarity": "neutral_t1",
     "rarityLabel": "Нейтральный (разряд 1)",
     "rarityLabelEn": "Neutral (Tier 1)",
-    "rarityRank": 11,
+    "rarityRank": 1,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Активное: Brick: Владелец бросает кирпич в выбранного врага, снижая здоровье его барьеров на 200 и нанося ему 150 физического урона.",
     "descriptionEn": "Active: Brick: Tosses a brick at the target enemy, removing 200 from any active barrier and dealing 150 physical damage.",
     "stats": [
@@ -1800,14 +1792,14 @@
     "file": "broadsword.jpg",
     "elixir": 1000,
     "elixirLabel": "1000",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Этот прочный клинок, что испокон веков носили рыцари, не подведёт в жестоком бою.",
     "descriptionEn": "The classic weapon of choice for knights, this blade is sturdy and reliable for slaying enemies.",
     "stats": [
@@ -1846,7 +1838,7 @@
     "file": "buckler.jpg",
     "elixir": 425,
     "elixirLabel": "425",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -1892,7 +1884,7 @@
     "file": "butterfly.jpg",
     "elixir": 5000,
     "elixirLabel": "5000",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -1962,7 +1954,7 @@
     "file": "caduceus.jpg",
     "elixir": 5400,
     "elixirLabel": "5400",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -2064,34 +2056,34 @@
     "file": "ceremonial_robe.jpg",
     "elixir": 0,
     "elixirLabel": "T2",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный (разряд 2)",
-    "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
+    "rarity": "neutral_t3",
+    "rarityLabel": "Нейтральный (разряд 3)",
+    "rarityLabelEn": "Neutral (Tier 3)",
+    "rarityRank": 3,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Ceremonial Aura: Снижает сопротивление эффектам на 10% и сопротивление магии на 10% у врагов в радиусе 850.",
     "descriptionEn": "Passive: Ceremonial Aura: Lowers enemy Status Resistance by 10% and Magic Resistance by 10%.\n\nRadius: 850",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 2)"
+        "value": "Нейтральный (разряд 3)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 2"
+        "value": "Разряд 3"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 2)"
+        "value": "Neutral (Tier 3)"
       },
       {
         "label": "Tier",
-        "value": "Tier 2"
+        "value": "Tier 3"
       }
     ]
   },
@@ -2102,14 +2094,14 @@
     "file": "chainmail.jpg",
     "elixir": 500,
     "elixirLabel": "500",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Металлическая кольчуга средней прочности.",
     "descriptionEn": "A medium weave of metal chains.",
     "stats": [
@@ -2148,16 +2140,16 @@
     "file": "chasm_stone.jpg",
     "elixir": 900,
     "elixirLabel": "900",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
-    "description": "",
-    "descriptionEn": "",
+    "typeRank": 0,
+    "description": "Базовый компонент: увеличивает радиус области действия всех способностей владельца на +40. Используется для сборки Gleipnir и Shiva's Guard.",
+    "descriptionEn": "Basic component: increases the Area of Effect radius of your abilities by +40. Builds into Gleipnir and Shiva's Guard.",
     "stats": [
       {
         "label": "Категория",
@@ -2194,20 +2186,20 @@
     "file": "cheese.jpg",
     "elixir": 1000,
     "elixirLabel": "1000",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
+    "rarity": "roshan",
+    "rarityLabel": "Трофей Рошана",
+    "rarityLabelEn": "Roshan Drop",
+    "rarityRank": 5,
+    "cardType": "consumable",
+    "typeLabel": "Расходник",
+    "typeLabelEn": "Consumable",
     "typeRank": 1,
     "description": "Использование: Fondue: Мгновенно восстанавливает 2500 здоровья и 1500 маны.",
     "descriptionEn": "Use: Fondue: Instantly restores 2500 health and 1500 mana.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Трофей Рошана"
       },
       {
         "label": "Стоимость",
@@ -2221,7 +2213,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Roshan Drop"
       },
       {
         "label": "Cost",
@@ -2240,14 +2232,14 @@
     "file": "circlet.jpg",
     "elixir": 155,
     "elixirLabel": "155",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Элегантная тиара, предназначенная для человеческих принцесс.",
     "descriptionEn": "An elegant circlet designed for human princesses.",
     "stats": [
@@ -2286,14 +2278,14 @@
     "file": "clarity.jpg",
     "elixir": 60,
     "elixirLabel": "60",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Replenish: Увеличивает восстановление маны выбранного существа на 6. Действует 25 сек.\n\nВосстановление прекращается, если получить урон от вражеского героя или Рошана.",
     "descriptionEn": "Use: Replenish: Grants 6 mana regeneration to the target for 25 seconds.\n\nIf the unit is attacked by an enemy hero or Roshan, the effect is lost.",
     "stats": [
@@ -2324,14 +2316,14 @@
     "file": "claymore.jpg",
     "elixir": 1350,
     "elixirLabel": "1350",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Меч, способный пробить броню, - обычный выбор начинающих рыцарей.",
     "descriptionEn": "A sword that can cut through armor, it's a commonly chosen first weapon for budding swordsmen.",
     "stats": [
@@ -2370,14 +2362,14 @@
     "file": "cloak.jpg",
     "elixir": 900,
     "elixirLabel": "900",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Мантия, сотканная из магического материала, который развеивает любое заклинание.",
     "descriptionEn": "A cloak made of a magical material that works to dispel any magic cast on it.",
     "stats": [
@@ -2416,34 +2408,34 @@
     "file": "conjurers_catalyst.jpg",
     "elixir": 0,
     "elixirLabel": "T3",
-    "rarity": "epic",
-    "rarityLabel": "Нейтральный (разряд 3)",
-    "rarityLabelEn": "Neutral (Tier 3)",
-    "rarityRank": 13,
+    "rarity": "neutral_t4",
+    "rarityLabel": "Нейтральный (разряд 4)",
+    "rarityLabelEn": "Neutral (Tier 4)",
+    "rarityRank": 4,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Spellover: Враги, получившие от заклинаний владельца 150 урона, перегреваются и наносят урон всем своим союзникам в радиусе 300. Герои наносят 80 урона, а остальные существа - 20 урона.",
     "descriptionEn": "Passive: Spellover: Dealing 150 spell damage to an enemy causes them to overheat and deal damage to their allies in a 300 unit radius. Hero targets deal 80 damage to their allies, other targets deal 20 damage.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 3)"
+        "value": "Нейтральный (разряд 4)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 3"
+        "value": "Разряд 4"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 3)"
+        "value": "Neutral (Tier 4)"
       },
       {
         "label": "Tier",
-        "value": "Tier 3"
+        "value": "Tier 4"
       }
     ]
   },
@@ -2454,10 +2446,10 @@
     "file": "consecrated_wraps.jpg",
     "elixir": 2600,
     "elixirLabel": "2600",
-    "rarity": "legendary",
-    "rarityLabel": "Артефакт",
-    "rarityLabelEn": "Artifact",
-    "rarityRank": 4,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
     "cardType": "upgrade",
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
@@ -2467,7 +2459,7 @@
     "stats": [
       {
         "label": "Категория",
-        "value": "Артефакт"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -2489,7 +2481,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Artifact"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -2516,20 +2508,20 @@
     "file": "cornucopia.jpg",
     "elixir": 1200,
     "elixirLabel": "1200",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
+    "rarity": "basic",
+    "rarityLabel": "Базовый",
+    "rarityLabelEn": "Basic",
     "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
+    "cardType": "basic",
+    "typeLabel": "Базовый",
+    "typeLabelEn": "Basic",
     "typeRank": 0,
     "description": "Источник духовной и материальной пищи.",
     "descriptionEn": "A source of spiritual and physical nourishment.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Базовый"
       },
       {
         "label": "Стоимость",
@@ -2551,7 +2543,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Basic"
       },
       {
         "label": "Cost",
@@ -2578,7 +2570,7 @@
     "file": "crellas_crozier.jpg",
     "elixir": 4800,
     "elixirLabel": "4800",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -2648,7 +2640,7 @@
     "file": "crimson_guard.jpg",
     "elixir": 3725,
     "elixirLabel": "3725",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -2726,14 +2718,14 @@
     "file": "crippling_crossbow.jpg",
     "elixir": 0,
     "elixirLabel": "T1",
-    "rarity": "rare",
+    "rarity": "neutral_t1",
     "rarityLabel": "Нейтральный (разряд 1)",
     "rarityLabelEn": "Neutral (Tier 1)",
-    "rarityRank": 11,
+    "rarityRank": 1,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Активное: Hobble: Наносит врагу 25 урона, замедляет его на 65%, а также уменьшает его пополнение здоровья на 40%. Длительность: 4 сек. Скорость жертвы постепенно восстанавливается.",
     "descriptionEn": "Active: Hobble: Hits an enemy for 25 damage, then slows them by 65% and reduces Health Restoration by 40% for 4 seconds. The slow gradually fades over the duration of the spell.",
     "stats": [
@@ -2780,14 +2772,14 @@
     "file": "crown.jpg",
     "elixir": 450,
     "elixirLabel": "450",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Величественная корона, созданная для того, чтобы порядочный, но бесталанный наследник мог отбиваться от захватчиков и править твёрдой рукой.",
     "descriptionEn": "A stately crown created to ensure a well-meaning but ungifted heir could fend off usurpers and govern with a strong hand.",
     "stats": [
@@ -2826,10 +2818,10 @@
     "file": "lesser_crit.jpg",
     "elixir": 2000,
     "elixirLabel": "2000",
-    "rarity": "legendary",
-    "rarityLabel": "Артефакт",
-    "rarityLabelEn": "Artifact",
-    "rarityRank": 4,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
     "cardType": "upgrade",
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
@@ -2839,7 +2831,7 @@
     "stats": [
       {
         "label": "Категория",
-        "value": "Артефакт"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -2853,7 +2845,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Artifact"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -2872,7 +2864,7 @@
     "file": "greater_crit.jpg",
     "elixir": 5200,
     "elixirLabel": "5200",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -2918,7 +2910,7 @@
     "file": "dagon.jpg",
     "elixir": 3000,
     "elixirLabel": "3000",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -3004,14 +2996,14 @@
     "file": "dandelion_amulet.jpg",
     "elixir": 0,
     "elixirLabel": "T2",
-    "rarity": "super_rare",
+    "rarity": "neutral_t2",
     "rarityLabel": "Нейтральный (разряд 2)",
     "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
+    "rarityRank": 2,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Magical Damage Block: Каждые 10 сек. блокирует до 300 магического урона. Не срабатывает от урона ниже 75.",
     "descriptionEn": "Passive: Magical Damage Block: Every 10s, blocks up to 300 magic damage from damage instances over 75 damage.",
     "stats": [
@@ -3050,14 +3042,14 @@
     "file": "defiant_shell.jpg",
     "elixir": 0,
     "elixirLabel": "T1",
-    "rarity": "rare",
+    "rarity": "neutral_t1",
     "rarityLabel": "Нейтральный (разряд 1)",
     "rarityLabelEn": "Neutral (Tier 1)",
-    "rarityRank": 11,
+    "rarityRank": 1,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Reciprocity: Когда владельца атакуют, он атакует нападающего в ответ, если тот находится в радиусе атаки. Ответная атака наносит 80% урона.",
     "descriptionEn": "Passive: Reciprocity: When attacked, the hero counter-attacks a target within their attack range for 80% of their regular attack damage.",
     "stats": [
@@ -3096,14 +3088,14 @@
     "file": "demon_edge.jpg",
     "elixir": 2200,
     "elixirLabel": "2200",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Один из древнейших клинков, скованных демоном-кузнецом Абзидианом, убил своего создателя, когда тот проверял остроту лезвия.",
     "descriptionEn": "One of the oldest weapons forged by the Demon-Smith Abzidian, it killed its maker when he tested its edge.",
     "stats": [
@@ -3142,7 +3134,7 @@
     "file": "desolator.jpg",
     "elixir": 3500,
     "elixirLabel": "3500",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -3188,34 +3180,34 @@
     "file": "dezun_bloodrite.jpg",
     "elixir": 0,
     "elixirLabel": "T3",
-    "rarity": "epic",
-    "rarityLabel": "Нейтральный (разряд 3)",
-    "rarityLabelEn": "Neutral (Tier 3)",
-    "rarityRank": 13,
+    "rarity": "neutral_t4",
+    "rarityLabel": "Нейтральный (разряд 4)",
+    "rarityLabelEn": "Neutral (Tier 4)",
+    "rarityRank": 4,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Blood Invocation: Все заклинания получают +20% к радиусу, но помимо маны расходуют здоровье в размере 25% от расхода маны.",
     "descriptionEn": "Passive: Blood Invocation: Spells have a 20% larger Area of Effect, but now additionally cost health equal to 25% of their mana cost.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 3)"
+        "value": "Нейтральный (разряд 4)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 3"
+        "value": "Разряд 4"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 3)"
+        "value": "Neutral (Tier 4)"
       },
       {
         "label": "Tier",
-        "value": "Tier 3"
+        "value": "Tier 4"
       }
     ]
   },
@@ -3226,14 +3218,14 @@
     "file": "diadem.jpg",
     "elixir": 1000,
     "elixirLabel": "1000",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Корона, которую невозможно снять.",
     "descriptionEn": "A crown that can never be removed.",
     "stats": [
@@ -3272,20 +3264,20 @@
     "file": "diffusal_blade.jpg",
     "elixir": 2500,
     "elixirLabel": "2500",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Активное: Inhibit: Замедляет противника на 4 сек.\n\nПассивное: Manabreak: Каждая атака сжигает 40 маны врага и наносит ему 1 физического урона за единицу сожжённой маны.",
     "descriptionEn": "Active: Inhibit: Targets an enemy, slowing it for 4 seconds.\n\nPassive: Manabreak: Each attack burns 40 mana from the target, and deals 1 physical damage per burned mana.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -3311,7 +3303,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -3342,7 +3334,7 @@
     "file": "disperser.jpg",
     "elixir": 6100,
     "elixirLabel": "6100",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -3412,7 +3404,7 @@
     "file": "rapier.jpg",
     "elixir": 5600,
     "elixirLabel": "5600",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -3466,34 +3458,34 @@
     "file": "divine_regalia.jpg",
     "elixir": 0,
     "elixirLabel": "T3",
-    "rarity": "epic",
-    "rarityLabel": "Нейтральный (разряд 3)",
-    "rarityLabelEn": "Neutral (Tier 3)",
-    "rarityRank": 13,
+    "rarity": "neutral_t5",
+    "rarityLabel": "Нейтральный (разряд 5)",
+    "rarityLabelEn": "Neutral (Tier 5)",
+    "rarityRank": 5,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Exalted: Увеличивает весь наносимый владельцем урон на 25%. При смерти владельца этот артефакт теряет свои свойства, а его чары пропадают.",
     "descriptionEn": "Passive: Exalted: Increases outgoing damage by 25%. Dying permanently disables this Neutral Item and the current Enchantment is lost.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 3)"
+        "value": "Нейтральный (разряд 5)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 3"
+        "value": "Разряд 5"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 3)"
+        "value": "Neutral (Tier 5)"
       },
       {
         "label": "Tier",
-        "value": "Tier 3"
+        "value": "Tier 5"
       }
     ]
   },
@@ -3504,20 +3496,20 @@
     "file": "dragon_lance.jpg",
     "elixir": 2000,
     "elixirLabel": "2000",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Боевой рывок войска виверн не щадит никого.",
     "descriptionEn": "The forward charge of the wyvern host grants no quarter.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -3543,7 +3535,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -3574,7 +3566,7 @@
     "file": "ancient_janggo.jpg",
     "elixir": 1625,
     "elixirLabel": "1625",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -3628,14 +3620,14 @@
     "file": "dust.jpg",
     "elixir": 80,
     "elixirLabel": "80",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Reveal: На 12 сек. создаёт вокруг точки применения область радиусом 1050, которая раскрывает невидимых героев и замедляет их на -20%. Наносит 25 урона невидимым существам, раскрытым применением этого предмета.\n\nЭффект остаётся на врагах в течение 8 сек. после того, как они покинули область действия.",
     "descriptionEn": "Use: Reveal: For 12 seconds, creates an area that reveals and slows invisible heroes by -20% in a 1050 radius where the caster was standing. Invisible units revealed by dust take 25 damage.\n\n The debuff effect on enemies lingers for 8s after leaving the area of effect.",
     "stats": [
@@ -3674,14 +3666,14 @@
     "file": "eagle.jpg",
     "elixir": 2800,
     "elixirLabel": "2800",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Этот загадочный рог удерживает в себе клич орла: кто услышит его, получит безграничную ловкость.",
     "descriptionEn": "Capturing the majestic call of an eagle, this mystical horn brings limitless dexterity to those who hear it.",
     "stats": [
@@ -3720,20 +3712,20 @@
     "file": "echo_sabre.jpg",
     "elixir": 2700,
     "elixirLabel": "2700",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Пассивное: Echo Strike: Позволяет владельцу ближнего боя совершить две атаки подряд, первая из которых на 0.8 сек. уменьшит скорость передвижения жертвы на 100%.",
     "descriptionEn": "Passive: Echo Strike: Causes melee attacks to attack twice in quick succession. The double attacks apply a 100% movement slow for 0.8 seconds on the first strike.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -3759,7 +3751,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -3790,14 +3782,14 @@
     "file": "enchanted_mango.jpg",
     "elixir": 65,
     "elixirLabel": "65",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Eat Mango: Мгновенно восстанавливает 100 маны.",
     "descriptionEn": "Use: Eat Mango: Instantly restores 100 mana.",
     "stats": [
@@ -3836,14 +3828,14 @@
     "file": "enchanters_bauble.jpg",
     "elixir": 0,
     "elixirLabel": "T2",
-    "rarity": "super_rare",
+    "rarity": "neutral_t2",
     "rarityLabel": "Нейтральный (разряд 2)",
     "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
+    "rarityRank": 2,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Enchant: Увеличивает бонусы от чар нейтрального предмета на 10%. С каждым последующим созданием этого предмета бонусы увеличиваются ещё на 35%.",
     "descriptionEn": "Passive: Enchant: Increases the bonuses of the item's Neutral Enchantment by 10%. Every time this item is crafted again the bonus is increased by 35%.",
     "stats": [
@@ -3874,14 +3866,14 @@
     "file": "energy_booster.jpg",
     "elixir": 800,
     "elixirLabel": "800",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Этот лазурит часто можно найти у волшебников, стремящихся дольше сохранять колдовские силы в бою.",
     "descriptionEn": "This lapis gemstone is commonly added to the collection of wizards seeking to improve their presence in combat.",
     "stats": [
@@ -3920,7 +3912,7 @@
     "file": "essence_distiller.jpg",
     "elixir": 1775,
     "elixirLabel": "1775",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -3998,7 +3990,7 @@
     "file": "eternal_shroud.jpg",
     "elixir": 3900,
     "elixirLabel": "3900",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -4060,7 +4052,7 @@
     "file": "ethereal_blade.jpg",
     "elixir": 5200,
     "elixirLabel": "5200",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -4122,7 +4114,7 @@
     "file": "cyclone.jpg",
     "elixir": 2600,
     "elixirLabel": "2600",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -4200,7 +4192,7 @@
     "file": "skadi.jpg",
     "elixir": 5900,
     "elixirLabel": "5900",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -4246,14 +4238,14 @@
     "file": "faerie_fire.jpg",
     "elixir": 65,
     "elixirLabel": "65",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Imbue: Мгновенно восстанавливает 85 здоровья.",
     "descriptionEn": "Use: Imbue: Instantly restores 85 health.",
     "stats": [
@@ -4300,7 +4292,7 @@
     "file": "falcon_blade.jpg",
     "elixir": 1125,
     "elixirLabel": "1125",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -4362,14 +4354,14 @@
     "file": "fluffy_hat.jpg",
     "elixir": 250,
     "elixirLabel": "250",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Мягчайшие меха для модного молодца.",
     "descriptionEn": "Fine and functional foppery for the fashion-forward fighter.",
     "stats": [
@@ -4408,7 +4400,7 @@
     "file": "force_staff.jpg",
     "elixir": 2200,
     "elixirLabel": "2200",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -4478,14 +4470,14 @@
     "file": "gauntlets.jpg",
     "elixir": 140,
     "elixirLabel": "140",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Укреплённые кожаные перчатки, которые дают грубую силу.",
     "descriptionEn": "Studded leather gloves that add brute strength.",
     "stats": [
@@ -4524,14 +4516,14 @@
     "file": "gem.jpg",
     "elixir": 900,
     "elixirLabel": "900",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Активное: Reveal: Раскрывает невидимость в радиусе 300, показывая существ и варды даже в тумане войны.\n\nПассивное: True Sight: Даёт владельцу и его союзникам возможность видеть невидимых существ и тотемы в радиусе 900. \n\nПассивное: Everlasting: Предмет выпадает при смерти и не может быть уничтожен.",
     "descriptionEn": "Active: Reveal: Gives True Sight over a 300 radius revealing wards and units even in Fog of War.\n\nPassive: True Sight: Grants the ability to see invisible units and wards to any allied vision within 900 range of its carrier. \n\nPassive: Everlasting: Dropped on death, and cannot be destroyed.",
     "stats": [
@@ -4570,14 +4562,14 @@
     "file": "ghost.jpg",
     "elixir": 1500,
     "elixirLabel": "1500",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Активное: Ghost Form: Придаёт владельцу бесплотный облик, который полностью защищает от физического урона, но не позволяет атаковать и увеличивает получаемый магический урон на -30%. Действует 4 сек.",
     "descriptionEn": "Active: Ghost Form: You enter ghost form for 4 seconds, becoming immune to physical damage, but are unable to attack and -30% more vulnerable to magic damage.",
     "stats": [
@@ -4624,38 +4616,38 @@
     "file": "giants_ring.jpg",
     "elixir": 0,
     "elixirLabel": "T3",
-    "rarity": "epic",
-    "rarityLabel": "Нейтральный (разряд 3)",
-    "rarityLabelEn": "Neutral (Tier 3)",
-    "rarityRank": 13,
+    "rarity": "neutral_t5",
+    "rarityLabel": "Нейтральный (разряд 5)",
+    "rarityLabelEn": "Neutral (Tier 5)",
+    "rarityRank": 5,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Giant's Foot: Дарует беспрепятственное передвижение. Враги под ногами владельца каждую секунду получают урон в размере 100% от его силы.",
     "descriptionEn": "Passive: Giant's Foot: Can path over any terrain and deals 100% of your strength per second to units you are standing ontop of.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 3)"
+        "value": "Нейтральный (разряд 5)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 3"
+        "value": "Разряд 5"
       },
       {
-        "label": "к размеру модели",
+        "label": "Размер модели",
         "value": "+60%"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 3)"
+        "value": "Neutral (Tier 5)"
       },
       {
         "label": "Tier",
-        "value": "Tier 3"
+        "value": "Tier 5"
       },
       {
         "label": "Model Scale",
@@ -4670,7 +4662,7 @@
     "file": "gungir.jpg",
     "elixir": 4650,
     "elixirLabel": "4650",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -4756,7 +4748,7 @@
     "file": "glimmer_cape.jpg",
     "elixir": 2150,
     "elixirLabel": "2150",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -4818,14 +4810,14 @@
     "file": "gloves.jpg",
     "elixir": 450,
     "elixirLabel": "450",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Пара магических перчаток, в которых оружие кажется лёгким как пёрышко.",
     "descriptionEn": "A pair of magical gloves that seems to render weapons weightless.",
     "stats": [
@@ -4864,7 +4856,7 @@
     "file": "guardian_greaves.jpg",
     "elixir": 4350,
     "elixirLabel": "4350",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -4942,14 +4934,14 @@
     "file": "gunpowder_gauntlets.jpg",
     "elixir": 0,
     "elixirLabel": "T1",
-    "rarity": "rare",
+    "rarity": "neutral_t1",
     "rarityLabel": "Нейтральный (разряд 1)",
     "rarityLabelEn": "Neutral (Tier 1)",
-    "rarityRank": 11,
+    "rarityRank": 1,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Beat the Crowd: Следующая атака дополнительно нанесёт жертве 40 магического урона, а всем врагам в радиусе 250 от неё - 60% урона от этой атаки (в том числе от её магического урона).",
     "descriptionEn": "Passive: Beat the Crowd: Your next attack deals an additional 40 magic damage and splashes to units within 250 units for 60% of the original attack's damage plus the additional magic damage.",
     "stats": [
@@ -4988,20 +4980,20 @@
     "file": "hand_of_midas.jpg",
     "elixir": 2200,
     "elixirLabel": "2200",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Активное: Transmute: Убивает выбранную цель (но не героя) и даёт за неё 160 золота. При применении на нейтрального крипа гарантирует получение безумрудов, если не все из них получены.\n\nНе действует на древних крипов.",
     "descriptionEn": "Active: Transmute: Kills a non-hero target for 160 gold. Killing a neutral creep additionally grants a madstone bundle. \n\n Cannot be used on Ancient creeps.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -5015,7 +5007,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -5034,34 +5026,34 @@
     "file": "harmonizer.jpg",
     "elixir": 0,
     "elixirLabel": "T2",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный (разряд 2)",
-    "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
+    "rarity": "neutral_t3",
+    "rarityLabel": "Нейтральный (разряд 3)",
+    "rarityLabelEn": "Neutral (Tier 3)",
+    "rarityRank": 3,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Balance: За каждую способность, не находящуюся на перезарядке, владелец получает +7% к уменьшению расхода маны, а за каждую способность на перезарядке - +9% к вампиризму заклинаниями.",
     "descriptionEn": "Passive: Balance: Gain 7% spell mana cost reduction for every ability off cooldown and 9% Spell Lifesteal for every ability on cooldown.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 2)"
+        "value": "Нейтральный (разряд 3)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 2"
+        "value": "Разряд 3"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 2)"
+        "value": "Neutral (Tier 3)"
       },
       {
         "label": "Tier",
-        "value": "Tier 2"
+        "value": "Tier 3"
       }
     ]
   },
@@ -5072,7 +5064,7 @@
     "file": "harpoon.jpg",
     "elixir": 4700,
     "elixirLabel": "4700",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -5166,7 +5158,7 @@
     "file": "headdress.jpg",
     "elixir": 425,
     "elixirLabel": "425",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -5212,14 +5204,14 @@
     "file": "flask.jpg",
     "elixir": 100,
     "elixirLabel": "100",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Salve: Увеличивает восстановление здоровья выбранного существа на 30. Действует 13 сек. \n\nВосстановление прекращается, если получить урон от вражеского героя или Рошана.\n\nВосстановление вдвое меньше при применении на союзника.",
     "descriptionEn": "Use: Salve: Grants 30 health regeneration to the target for 13 seconds.\n\nIf the unit is attacked by an enemy hero or Roshan, the effect is lost.\n\nHeals for half the amount per second when cast on an ally.",
     "stats": [
@@ -5250,7 +5242,7 @@
     "file": "heart.jpg",
     "elixir": 5300,
     "elixirLabel": "5300",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -5274,7 +5266,7 @@
         "value": "+40"
       },
       {
-        "label": "макс. здоровья в секунду",
+        "label": "Реген от макс. здоровья",
         "value": "+1%"
       }
     ],
@@ -5304,20 +5296,20 @@
     "file": "heavens_halberd.jpg",
     "elixir": 2400,
     "elixirLabel": "2400",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Активное: Disarm: Лишает существо сил, отчего оно 3 сек. не может атаковать.",
     "descriptionEn": "Active: Disarm: Prevents a target from attacking for 3 seconds.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -5347,7 +5339,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -5382,14 +5374,14 @@
     "file": "helm_of_iron_will.jpg",
     "elixir": 975,
     "elixirLabel": "975",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Шлем легендарного воина, павшего в битве.",
     "descriptionEn": "The helmet of a legendary warrior who fell in battle.",
     "stats": [
@@ -5436,20 +5428,20 @@
     "file": "helm_of_the_dominator.jpg",
     "elixir": 2550,
     "elixirLabel": "2550",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Активное: Dominate: Даёт контроль над нейтральным крипом, не являющимся древним, и увеличивает его скорость передвижения до 370, а запас здоровья - до 1000. Также даёт крипу +25 к базовому урону от атак, +4 к броне, +12 к восстановлению здоровья и +4 к восстановлению маны.\n\nЕсли максимальное здоровье существа больше 1000, оно не изменится. Взятие крипа под контроль даёт золото и опыт в размере 50% от награды за его убийство, после чего она становится равна 100 золота, и не позволяет ему умирать от заклинаний, которые мгновенно убивают крипов.\n\nЭто заклинание нельзя применить, если в последние 3 сек. подконтрольный крип получал урон от вражеских героев или Рошана.",
     "descriptionEn": "Active: Dominate: Takes control of one neutral, non-ancient target unit and sets its movement speed to 370 and max health to a minimum of 1000. Also provides the unit with +25 base attack damage, +12 health regen, +4 mana regen and +4 armor. \n\nDominated units with a max health of greater than 1000 retain their original max health. Grants the caster 50% of the gold and experience bounty of the dominated creep. Dominated unit's bounty is set to 100 gold and it can no longer be killed by abilities that instantly kill creeps otherwise.\n\nThe Helm cannot be used for 3 seconds after the dominated creep takes damage from an enemy hero or Roshan.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -5479,7 +5471,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -5514,34 +5506,34 @@
     "file": "helm_of_the_hivemind.jpg",
     "elixir": 0,
     "elixirLabel": "T3",
-    "rarity": "epic",
-    "rarityLabel": "Нейтральный (разряд 3)",
-    "rarityLabelEn": "Neutral (Tier 3)",
-    "rarityRank": 13,
+    "rarity": "neutral_t5",
+    "rarityLabel": "Нейтральный (разряд 5)",
+    "rarityLabelEn": "Neutral (Tier 5)",
+    "rarityRank": 5,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Brood Awakening: Владелец сливается разумом с неизвестным монархом, получая +120 к дальности заклинаний. С каждым вступившим в слияние героем, включая владельца и противников, этот бонус увеличивается на 80, но их максимальное здоровье уменьшается на 8%.",
     "descriptionEn": "Passive: Brood Awakening: Merge consciousness with an unknown monarch, gaining 120 cast range. Bonus cast range is increased by 80 and maximum health is decreased by 8% for every assimilated hero on both teams.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 3)"
+        "value": "Нейтральный (разряд 5)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 3"
+        "value": "Разряд 5"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 3)"
+        "value": "Neutral (Tier 5)"
       },
       {
         "label": "Tier",
-        "value": "Tier 3"
+        "value": "Tier 5"
       }
     ]
   },
@@ -5552,7 +5544,7 @@
     "file": "helm_of_the_overlord.jpg",
     "elixir": 5650,
     "elixirLabel": "5650",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -5630,7 +5622,7 @@
     "file": "holy_locket.jpg",
     "elixir": 2250,
     "elixirLabel": "2250",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -5655,7 +5647,7 @@
       },
       {
         "label": "Перезарядка",
-        "value": "13"
+        "value": "13 сек"
       }
     ],
     "statsEn": [
@@ -5684,7 +5676,7 @@
     "file": "hurricane_pike.jpg",
     "elixir": 4550,
     "elixirLabel": "4550",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -5778,7 +5770,7 @@
     "file": "hydras_breath.jpg",
     "elixir": 5900,
     "elixirLabel": "5900",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -5848,14 +5840,14 @@
     "file": "hyperstone.jpg",
     "elixir": 2000,
     "elixirLabel": "2000",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Загадочный резной камень, который повышает прыть владельца.",
     "descriptionEn": "A mystical, carved stone that boosts the fervor of the holder.",
     "stats": [
@@ -5894,24 +5886,24 @@
     "file": "idol_of_screeauk.jpg",
     "elixir": 0,
     "elixirLabel": "T2",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный (разряд 2)",
-    "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
+    "rarity": "neutral_t3",
+    "rarityLabel": "Нейтральный (разряд 3)",
+    "rarityLabelEn": "Neutral (Tier 3)",
+    "rarityRank": 3,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Активное: False Flight: Увеличивает сопротивление замедлениям на 60%, позволяет проходить сквозь существ и даёт +40% к уклонению. Длительность: 6.5 сек.",
     "descriptionEn": "Active: False Flight: Gain 60% slow resistance, phased movement, and 40% evasion for 6.5 seconds.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 2)"
+        "value": "Нейтральный (разряд 3)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 2"
+        "value": "Разряд 3"
       },
       {
         "label": "Перезарядка",
@@ -5921,11 +5913,11 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 2)"
+        "value": "Neutral (Tier 3)"
       },
       {
         "label": "Tier",
-        "value": "Tier 2"
+        "value": "Tier 3"
       },
       {
         "label": "Cooldown",
@@ -5940,14 +5932,14 @@
     "file": "infused_raindrop.jpg",
     "elixir": 225,
     "elixirLabel": "225",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Пассивное: Magical Damage Block: Теряет один заряд и блокирует до 120 магического урона. Срабатывает, только если урон был больше 75. \n\nИзначально имеет 6 зарядов и пропадает вместе с последним из них.",
     "descriptionEn": "Passive: Magical Damage Block: Consumes a charge to block 120 magic damage from damage instances over 75 damage. \n\nComes with 6 charges. When the charges are gone, the item disappears.",
     "stats": [
@@ -5994,14 +5986,14 @@
     "file": "branches.jpg",
     "elixir": 55,
     "elixirLabel": "55",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Использование: Plant Tree: Сажает в указанное место маленькое счастливое деревце, которое исчезнет через 20 секунд.",
     "descriptionEn": "Use: Plant Tree: Targets the ground to plant a happy little tree that lasts for 20 seconds.",
     "stats": [
@@ -6040,14 +6032,14 @@
     "file": "javelin.jpg",
     "elixir": 900,
     "elixirLabel": "900",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Пассивное: Pierce: Каждая атака может с вероятностью в 25% пройти сквозь уклонение и нанести 60 магического урона.",
     "descriptionEn": "Passive: Pierce: Grants each attack a 25% chance to pierce through evasion and deal 60 bonus magical damage.",
     "stats": [
@@ -6078,14 +6070,14 @@
     "file": "jidi_pollen_bag.jpg",
     "elixir": 0,
     "elixirLabel": "T1",
-    "rarity": "rare",
+    "rarity": "neutral_t1",
     "rarityLabel": "Нейтральный (разряд 1)",
     "rarityLabelEn": "Neutral (Tier 1)",
-    "rarityRank": 11,
+    "rarityRank": 1,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Активное: Pollinate: Обсыпает врагов в радиусе 900 пыльцой, которая на 9 сек. снижает их пополнение здоровья на 65% и наносит урон каждую секунду. Суммарный урон составляет 9% от максимального здоровья жертв.",
     "descriptionEn": "Active: Pollinate: Spreads pollen on all enemy units in a 900 unit radius for 9 seconds, decreasing their health restoration by 65% and dealing damage per second, the total equal to 9% of their maximum health.",
     "stats": [
@@ -6124,10 +6116,10 @@
     "file": "kaya.jpg",
     "elixir": 2000,
     "elixirLabel": "2000",
-    "rarity": "legendary",
-    "rarityLabel": "Артефакт",
-    "rarityLabelEn": "Artifact",
-    "rarityRank": 4,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
     "cardType": "upgrade",
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
@@ -6137,7 +6129,7 @@
     "stats": [
       {
         "label": "Категория",
-        "value": "Артефакт"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -6148,18 +6140,18 @@
         "value": "+16"
       },
       {
-        "label": "к урону от заклинаний",
+        "label": "Урон от заклинаний",
         "value": "+6%"
       },
       {
-        "label": "к усилению восстановления маны",
+        "label": "Усиление регена маны",
         "value": "+20%"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Artifact"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -6186,7 +6178,7 @@
     "file": "kaya_and_sange.jpg",
     "elixir": 4000,
     "elixirLabel": "4000",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -6214,15 +6206,15 @@
         "value": "+16"
       },
       {
-        "label": "к сопротивлению замедлениям",
+        "label": "Сопротивление замедлениям",
         "value": "+25%"
       },
       {
-        "label": "к усилению восстановления маны",
+        "label": "Усиление регена маны",
         "value": "+25%"
       },
       {
-        "label": "к урону от заклинаний",
+        "label": "Урон от заклинаний",
         "value": "+10%"
       },
       {
@@ -6230,7 +6222,7 @@
         "value": "+20%"
       },
       {
-        "label": "к уменьшению расхода и потери маны",
+        "label": "Снижение расхода маны",
         "value": "+25%"
       }
     ],
@@ -6280,20 +6272,20 @@
     "file": "angels_demise.jpg",
     "elixir": 5600,
     "elixirLabel": "5600",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "artifact",
+    "rarityLabel": "Артефакт",
+    "rarityLabelEn": "Artifact",
+    "rarityRank": 4,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Пассивное: Empower Spell: Следующая способность, направленная на врага, отдельно нанесёт ему ещё 250 урона, замедлит его передвижение на 30% и отключит его пассивные способности. Длительность: 4 сек.",
     "descriptionEn": "Passive: Empower Spell: The next Unit Target spell you cast on an enemy deals a separate 250 additional damage, disables their passives, and slows their movement speed by 30% for 4s.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Артефакт"
       },
       {
         "label": "Стоимость",
@@ -6327,7 +6319,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Artifact"
       },
       {
         "label": "Cost",
@@ -6366,7 +6358,7 @@
     "file": "sphere.jpg",
     "elixir": 4800,
     "elixirLabel": "4800",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -6436,7 +6428,7 @@
     "file": "lotus_orb.jpg",
     "elixir": 3850,
     "elixirLabel": "3850",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -6522,20 +6514,20 @@
     "file": "maelstrom.jpg",
     "elixir": 2950,
     "elixirLabel": "2950",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Пассивное: Chain Lightning: Каждая атака с вероятностью в 25% может создать разряд цепной молнии, которая 4 раза перескочит между случайными врагами в радиусе 650, нанося каждому по 110 магического урона. От атаки с цепной молнией нельзя уклониться.",
     "descriptionEn": "Passive: Chain Lightning: Grants a 25% chance on attack to release a bolt of electricity that leaps between 4 targets within a 650 radius, dealing 110 magical damage to each. Lightning proc pierces evasion.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -6553,7 +6545,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -6576,7 +6568,7 @@
     "file": "mage_slayer.jpg",
     "elixir": 3100,
     "elixirLabel": "3100",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -6646,14 +6638,14 @@
     "file": "magic_stick.jpg",
     "elixir": 200,
     "elixirLabel": "200",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Активное: Energy Charge: Мгновенно восстанавливает 15 здоровья и маны за каждый имеющийся заряд.\n\n Может иметь до 10 зарядов. Получает один заряд каждый раз, когда видимый враг в радиусе 1200 использует способность.",
     "descriptionEn": "Active: Energy Charge: Instantly restores 15 health and mana per charge stored.\n\n Max 10 charges. Gains a charge whenever a visible enemy within 1200 range uses an ability.",
     "stats": [
@@ -6692,20 +6684,20 @@
     "file": "magic_wand.jpg",
     "elixir": 460,
     "elixirLabel": "460",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Активное: Energy Charge: Мгновенно восстанавливает 15 здоровья и маны за каждый имеющийся заряд.\n\n Может иметь до 20 зарядов. Получает один заряд каждый раз, когда видимый враг в радиусе 1200 использует способность.",
     "descriptionEn": "Active: Energy Charge: Instantly restores 15 health and mana per charge stored. \n\nMax 20 charges. Gains a charge whenever a visible enemy within 1200 range uses an ability.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -6723,7 +6715,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -6746,14 +6738,14 @@
     "file": "mana_draught.jpg",
     "elixir": 0,
     "elixirLabel": "T1",
-    "rarity": "rare",
+    "rarity": "neutral_t1",
     "rarityLabel": "Нейтральный (разряд 1)",
     "rarityLabelEn": "Neutral (Tier 1)",
-    "rarityRank": 11,
+    "rarityRank": 1,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Активное: Bottoms Up: Восстанавливает выбранному союзному существу ману в размере 90 + 3% от максимальной маны владельца в течение 6 сек. Восстановление прекращается, если получить урон от вражеского героя или Рошана.\n\nМожно применить на союзного героя, зажав клавишу Ctrl.\n\nПассивное: Fill Up: Ускоряет перезарядку этого предмета на 30%, пока владелец находится в воде.",
     "descriptionEn": "Active: Bottoms Up: Restores 90 + 3% of the caster's maximum mana over 6 seconds. If the hero is attacked by an enemy hero or Roshan, the effect is lost.\n\nHold Control to use on an allied hero.\n\nPassive: Fill Up: Cooldown Speed of Mana Draught is increased by 30% while in water.",
     "stats": [
@@ -6792,7 +6784,7 @@
     "file": "manta.jpg",
     "elixir": 4550,
     "elixirLabel": "4550",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -6886,14 +6878,14 @@
     "file": "mantle.jpg",
     "elixir": 140,
     "elixirLabel": "140",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Прекрасная сапфировая мантия, которую королевы носили из поколения в поколение.",
     "descriptionEn": "A beautiful sapphire mantle worn by generations of queens.",
     "stats": [
@@ -6932,20 +6924,20 @@
     "file": "mask_of_madness.jpg",
     "elixir": 1800,
     "elixirLabel": "1800",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Активное: Berserk: Даёт владельцу +100 к скорости атаки, +6%/12% к скорости передвижения (в дальнем/ближнем бою) и +15%/30% к сопротивлению замедлениям (в дальнем/ближнем бою), но уменьшает броню на 7 и запрещает применять способности. Действует 6 сек.\n\nПассивное: Lifesteal: Излечивает владельца на долю от физического урона, который наносят его атаки.",
     "descriptionEn": "Active: Berserk: Gives 100 attack speed, 6% / 12% movement speed (ranged/melee), and 15%/30% slow resistance (ranged/melee), but reduces your armor by 7 and silences you. Lasts 6 seconds.\n\nPassive: Lifesteal: Heals the attacker for a percentage of physical damage dealt.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -6975,7 +6967,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -7010,7 +7002,7 @@
     "file": "mekansm.jpg",
     "elixir": 1775,
     "elixirLabel": "1775",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -7072,14 +7064,14 @@
     "file": "metamorphic_mandible.jpg",
     "elixir": 0,
     "elixirLabel": "T1",
-    "rarity": "rare",
+    "rarity": "neutral_t1",
     "rarityLabel": "Нейтральный (разряд 1)",
     "rarityLabelEn": "Neutral (Tier 1)",
-    "rarityRank": 11,
+    "rarityRank": 1,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Активное: Pupate: Превращает владельца в насекомое, уменьшая его в размерах и снижая его броню на 30%, но повышая его сопротивление магии на 40%, а скорость передвижения - на 15%. Длительность: 5 сек.",
     "descriptionEn": "Active: Pupate: Enter into an insect form for 5 seconds, increasing magic resistance by 40% and movement speed by 15%. While an insect, your size is decreased and your armor is reduced by 30%.",
     "stats": [
@@ -7118,10 +7110,10 @@
     "file": "meteor_hammer.jpg",
     "elixir": 2750,
     "elixirLabel": "2750",
-    "rarity": "legendary",
-    "rarityLabel": "Артефакт",
-    "rarityLabelEn": "Artifact",
-    "rarityRank": 4,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
     "cardType": "upgrade",
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
@@ -7131,7 +7123,7 @@
     "stats": [
       {
         "label": "Категория",
-        "value": "Артефакт"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -7150,11 +7142,11 @@
         "value": "+22"
       },
       {
-        "label": "к урону от заклинаний",
+        "label": "Урон от заклинаний",
         "value": "+6%"
       },
       {
-        "label": "к усилению восстановления маны",
+        "label": "Усиление регена маны",
         "value": "+20%"
       },
       {
@@ -7169,7 +7161,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Artifact"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -7212,14 +7204,14 @@
     "file": "mithril_hammer.jpg",
     "elixir": 1600,
     "elixirLabel": "1600",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Молот, выкованный из чистейшего мифрила.",
     "descriptionEn": "A hammer forged of pure mithril.",
     "stats": [
@@ -7258,7 +7250,7 @@
     "file": "mjollnir.jpg",
     "elixir": 5500,
     "elixirLabel": "5500",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -7328,7 +7320,7 @@
     "file": "monkey_king_bar.jpg",
     "elixir": 5000,
     "elixirLabel": "5000",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -7382,7 +7374,7 @@
     "file": "moon_shard.jpg",
     "elixir": 4000,
     "elixirLabel": "4000",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -7406,7 +7398,7 @@
         "value": "+140"
       },
       {
-        "label": "к радиусу обзора ночью",
+        "label": "Обзор ночью",
         "value": "+400"
       }
     ],
@@ -7436,14 +7428,14 @@
     "file": "lifesteal.jpg",
     "elixir": 900,
     "elixirLabel": "900",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Пассивное: Lifesteal: Излечивает владельца на долю от физического урона, который наносят его атаки.",
     "descriptionEn": "Passive: Lifesteal: Heals the attacker for a percentage of physical damage dealt.",
     "stats": [
@@ -7482,14 +7474,14 @@
     "file": "mystic_staff.jpg",
     "elixir": 2800,
     "elixirLabel": "2800",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Загадочный посох, сделанный исключительно из дорогих кристаллов.",
     "descriptionEn": "Enigmatic staff made of only the most expensive crystals.",
     "stats": [
@@ -7528,20 +7520,20 @@
     "file": "null_talisman.jpg",
     "elixir": 505,
     "elixirLabel": "505",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Небольшой драгоценный камень на нескольких цепочках.",
     "descriptionEn": "A small gemstone attached to several chains.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -7571,7 +7563,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -7606,7 +7598,7 @@
     "file": "nullifier.jpg",
     "elixir": 4350,
     "elixirLabel": "4350",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -7684,20 +7676,20 @@
     "file": "oblivion_staff.jpg",
     "elixir": 1625,
     "elixirLabel": "1625",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "На первый взгляд это обычный посох, однако в нём скрыта огромная мощь - под стать его зловещему первому владельцу.",
     "descriptionEn": "Deceptively hidden as an ordinary staff, it is actually very powerful, much like the Eldritch who originally possessed it.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -7719,7 +7711,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -7746,20 +7738,20 @@
     "file": "ward_dispenser.jpg",
     "elixir": 50,
     "elixirLabel": "50",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
+    "rarity": "consumable",
+    "rarityLabel": "Расходник",
+    "rarityLabelEn": "Consumable",
     "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
+    "cardType": "consumable",
+    "typeLabel": "Расходник",
+    "typeLabelEn": "Consumable",
     "typeRank": 1,
     "description": "Использование: Plant: Устанавливает выбранный вард. Нажмите дважды, чтобы сменить выбранный вард.",
     "descriptionEn": "Use: Plant: Plant the currently active ward. Double-Click to switch the currently active ward.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Расходник"
       },
       {
         "label": "Стоимость",
@@ -7785,7 +7777,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Consumable"
       },
       {
         "label": "Cost",
@@ -7816,14 +7808,14 @@
     "file": "ward_observer.jpg",
     "elixir": 0,
     "elixirLabel": "0",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Plant: Устанавливает невидимый тотем наблюдения, который даёт наземный обзор в радиусе 1600. Действует 6 мин. \n\nМожно передать один вард союзному герою, зажав клавишу Ctrl.",
     "descriptionEn": "Use: Plant: Plants an Observer Ward, an invisible watcher that gives ground vision in a 1600 radius to your team. Lasts 6 minutes.\n\nHold Control to give one Observer Ward to an allied hero.",
     "stats": [
@@ -7854,7 +7846,7 @@
     "file": "octarine_core.jpg",
     "elixir": 5100,
     "elixirLabel": "5100",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -7924,14 +7916,14 @@
     "file": "ogre_axe.jpg",
     "elixir": 1000,
     "elixirLabel": "1000",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Сила приходит, если просто подержать его в руках.",
     "descriptionEn": "You grow stronger just by holding it.",
     "stats": [
@@ -7970,14 +7962,14 @@
     "file": "blight_stone.jpg",
     "elixir": 300,
     "elixirLabel": "300",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Пассивное: Lesser Corruption: Атаки уменьшают броню цели на -2. Эффект длится 3 сек.",
     "descriptionEn": "Passive: Lesser Corruption: Your attacks reduce the target's armor by -2 for 3 seconds.",
     "stats": [
@@ -8008,7 +8000,7 @@
     "file": "orb_of_corrosion.jpg",
     "elixir": 880,
     "elixirLabel": "880",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -8054,7 +8046,7 @@
     "file": "orb_of_frost.jpg",
     "elixir": 300,
     "elixirLabel": "300",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -8092,14 +8084,14 @@
     "file": "orb_of_venom.jpg",
     "elixir": 350,
     "elixirLabel": "350",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Пассивное: Poison Attack: Атаковав героя, владелец отравит его на 3 сек. Яд наносит 12 магического урона в секунду.",
     "descriptionEn": "Passive: Poison Attack: Poisons the target hero, dealing 12 magical damage per second. Lasts for 3 seconds.",
     "stats": [
@@ -8138,7 +8130,7 @@
     "file": "orchid.jpg",
     "elixir": 3275,
     "elixirLabel": "3275",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -8224,7 +8216,7 @@
     "file": "overwhelming_blink.jpg",
     "elixir": 6800,
     "elixirLabel": "6800",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -8278,7 +8270,7 @@
     "file": "devastator.jpg",
     "elixir": 5975,
     "elixirLabel": "5975",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -8364,14 +8356,14 @@
     "file": "partisans_brand.jpg",
     "elixir": 0,
     "elixirLabel": "T1",
-    "rarity": "rare",
+    "rarity": "neutral_t1",
     "rarityLabel": "Нейтральный (разряд 1)",
     "rarityLabelEn": "Neutral (Tier 1)",
-    "rarityRank": 11,
+    "rarityRank": 1,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Brand: Заклинания владельца наносят на 7% больше урона существам под контролем игроков.",
     "descriptionEn": "Passive: Brand: Increases spell damage dealt to player controlled targets by 7%.",
     "stats": [
@@ -8402,7 +8394,7 @@
     "file": "pavise.jpg",
     "elixir": 1250,
     "elixirLabel": "1250",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -8480,20 +8472,20 @@
     "file": "pers.jpg",
     "elixir": 1400,
     "elixirLabel": "1400",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Драгоценность, укрепляющая силы владельца.",
     "descriptionEn": "A gem that grants heart to the bearer.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -8511,7 +8503,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -8534,31 +8526,31 @@
     "file": "phase_boots.jpg",
     "elixir": 1450,
     "elixirLabel": "1450",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Активное: Phase: Увеличивает скорость передвижения на 20% для героев ближнего боя и на 10% для героев дальнего боя, а также позволяет проходить сквозь существ и поворачиваться быстрее. Действует 3 сек.\nБонусы к скорости передвижения от нескольких пар ботинок не складываются.",
     "descriptionEn": "Active: Phase: Gives 20% increased movement speed on melee heroes, and 10% on ranged heroes, and lets you move through units and turn more quickly for 3 seconds.\nMovement speed bonuses from multiple pairs of boots do not stack.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
         "value": "1450 🪙"
       },
       {
-        "label": "к скорости передвижения (ДАЛЬНИЙ БОЙ)",
+        "label": "Скорость (дальний бой)",
         "value": "+45"
       },
       {
-        "label": "к скорости передвижения (БЛИЖНИЙ БОЙ)",
+        "label": "Скорость (ближний бой)",
         "value": "+55"
       },
       {
@@ -8577,7 +8569,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -8612,20 +8604,20 @@
     "file": "phylactery.jpg",
     "elixir": 2600,
     "elixirLabel": "2600",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Пассивное: Empower Spell: Следующая направленная способность, применённая на врага, отдельно нанесёт ему ещё 130 урона и замедлит его на 40%. Длительность: 2 сек.",
     "descriptionEn": "Passive: Empower Spell: The next Unit Target spell you cast on an enemy deals a separate 130 bonus damage to the target and slows them by 40% for 2s.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -8651,7 +8643,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -8682,7 +8674,7 @@
     "file": "pipe.jpg",
     "elixir": 3725,
     "elixirLabel": "3725",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -8752,14 +8744,14 @@
     "file": "platemail.jpg",
     "elixir": 1400,
     "elixirLabel": "1400",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Толстые металлические пластины, полностью защищающие торс. На ноги не ронять.",
     "descriptionEn": "Thick metal plates that protect the entire upper body. Avoid dropping on feet.",
     "stats": [
@@ -8798,14 +8790,14 @@
     "file": "point_booster.jpg",
     "elixir": 1200,
     "elixirLabel": "1200",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Аметист идеальной формы питает и разум, и тело владельца.",
     "descriptionEn": "A perfectly formed amethyst that nourishes body and mind when held.",
     "stats": [
@@ -8852,31 +8844,31 @@
     "file": "power_treads.jpg",
     "elixir": 1400,
     "elixirLabel": "1400",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Активное: Switch Attribute: Меняет атрибут, который получает бонус: +10 к силе, ловкости или интеллекту.\nБонусы к скорости передвижения от нескольких пар ботинок не складываются.",
     "descriptionEn": "Active: Switch Attribute: Switches between +10 Strength, +10 Agility, or +10 Intelligence.\nMovement speed bonuses from multiple pairs of boots do not stack.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
         "value": "1400 🪙"
       },
       {
-        "label": "к скорости передвижения (ДАЛЬНИЙ БОЙ)",
+        "label": "Скорость (дальний бой)",
         "value": "+45"
       },
       {
-        "label": "к скорости передвижения (БЛИЖНИЙ БОЙ)",
+        "label": "Скорость (ближний бой)",
         "value": "+55"
       },
       {
@@ -8891,7 +8883,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -8922,34 +8914,34 @@
     "file": "prophets_pendulum.jpg",
     "elixir": 0,
     "elixirLabel": "T2",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный (разряд 2)",
-    "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
+    "rarity": "neutral_t3",
+    "rarityLabel": "Нейтральный (разряд 3)",
+    "rarityLabelEn": "Neutral (Tier 3)",
+    "rarityRank": 3,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Linger: 30% от полученного владельцем урона наносится не сразу, а на протяжении 8 сек.",
     "descriptionEn": "Passive: Linger: 30% of incoming damage is delayed over 8 seconds.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 2)"
+        "value": "Нейтральный (разряд 3)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 2"
+        "value": "Разряд 3"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 2)"
+        "value": "Neutral (Tier 3)"
       },
       {
         "label": "Tier",
-        "value": "Tier 2"
+        "value": "Tier 3"
       }
     ]
   },
@@ -8960,24 +8952,24 @@
     "file": "psychic_headband.jpg",
     "elixir": 0,
     "elixirLabel": "T1",
-    "rarity": "rare",
-    "rarityLabel": "Нейтральный (разряд 1)",
-    "rarityLabelEn": "Neutral (Tier 1)",
-    "rarityRank": 11,
+    "rarity": "neutral_t2",
+    "rarityLabel": "Нейтральный (разряд 2)",
+    "rarityLabelEn": "Neutral (Tier 2)",
+    "rarityRank": 2,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Активное: Psychic Push: Отталкивает выбранное существо от владельца на расстояние в 400.",
     "descriptionEn": "Active: Psychic Push: Pushes the target unit away from you 400 distance.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 1)"
+        "value": "Нейтральный (разряд 2)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 1"
+        "value": "Разряд 2"
       },
       {
         "label": "Перезарядка",
@@ -8987,11 +8979,11 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 1)"
+        "value": "Neutral (Tier 2)"
       },
       {
         "label": "Tier",
-        "value": "Tier 1"
+        "value": "Tier 2"
       },
       {
         "label": "Cooldown",
@@ -9006,14 +8998,14 @@
     "file": "quelling_blade.jpg",
     "elixir": 100,
     "elixirLabel": "100",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Активное: Chop Tree: Уничтожает выбранное дерево.\n\nПассивное: Quell: Увеличивает урон от атак по существам, не являющимися героями, на 8 для героев ближнего боя или на 4 - для дальнего.",
     "descriptionEn": "Active: Chop Tree: Destroy a target tree. \n\nPassive: Quell: Increases attack damage against non-hero units by 8 for melee heroes, and 4 for ranged.",
     "stats": [
@@ -9052,7 +9044,7 @@
     "file": "radiance.jpg",
     "elixir": 4700,
     "elixirLabel": "4700",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -9106,34 +9098,34 @@
     "file": "rattlecage.jpg",
     "elixir": 0,
     "elixirLabel": "T2",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный (разряд 2)",
-    "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
+    "rarity": "neutral_t4",
+    "rarityLabel": "Нейтральный (разряд 4)",
+    "rarityLabelEn": "Neutral (Tier 4)",
+    "rarityRank": 4,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Reverberate: Получив 220 урона от любого источника, владелец выпускает снаряды в 2 случайных врагов в радиусе 600 (в первую очередь в героев). Снаряды наносят 110 физического урона и замедляют передвижение и атаку жертв на 100% на 0.2 сек.",
     "descriptionEn": "Passive: Reverberate: After taking 220 damage from any source, the wearer fires a projectile at up to 2 random enemies in a 600 radius, prioritizing heroes, that deal 110 physical damage and slow the targets movement and attack speed by 100% for 0.2s.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 2)"
+        "value": "Нейтральный (разряд 4)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 2"
+        "value": "Разряд 4"
       }
     ],
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 2)"
+        "value": "Neutral (Tier 4)"
       },
       {
         "label": "Tier",
-        "value": "Tier 2"
+        "value": "Tier 4"
       }
     ]
   },
@@ -9144,14 +9136,14 @@
     "file": "reaver.jpg",
     "elixir": 2800,
     "elixirLabel": "2800",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Массивный топор, способный сокрушать даже горы.",
     "descriptionEn": "A massive axe capable of tearing whole mountains down.",
     "stats": [
@@ -9190,7 +9182,7 @@
     "file": "refresher.jpg",
     "elixir": 5000,
     "elixirLabel": "5000",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -9260,20 +9252,20 @@
     "file": "refresher_shard.jpg",
     "elixir": 1000,
     "elixirLabel": "1000",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
+    "rarity": "roshan",
+    "rarityLabel": "Трофей Рошана",
+    "rarityLabelEn": "Roshan Drop",
+    "rarityRank": 5,
+    "cardType": "consumable",
+    "typeLabel": "Расходник",
+    "typeLabelEn": "Consumable",
     "typeRank": 1,
     "description": "Активное: Reset Cooldowns: Сбрасывает перезарядку всех способностей. Имеет общую перезарядку с предметом Refresher Orb. Перезарядка этого предмета происходит, только когда он находится в основном инвентаре героя.",
     "descriptionEn": "Use: Reset Cooldowns: Resets the cooldowns of all your abilities. Shares a cooldown with Refresher Orb. This item's cooldown only progresses in your hero's main inventory.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Трофей Рошана"
       },
       {
         "label": "Стоимость",
@@ -9291,7 +9283,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Roshan Drop"
       },
       {
         "label": "Cost",
@@ -9312,22 +9304,22 @@
     "name": "Revenant's Brooch",
     "nameEn": "Revenant's Brooch",
     "file": "revenants_brooch.jpg",
-    "elixir": 0,
-    "elixirLabel": "T2",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный (разряд 2)",
-    "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
-    "cardType": "neutral",
-    "typeLabel": "Нейтральный",
-    "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "elixir": 3300,
+    "elixirLabel": "3300",
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Пассивное: Ghastly Strike: Каждая атака может с вероятностью в 15% нанести 50% дополнительного магического урона.",
     "descriptionEn": "Passive: Ghastly Strike: Grants each attack a 15% chance to deal an additional 50% of the attack's damage as bonus magical damage.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 2)"
+        "value": "Улучшаемый"
       },
       {
         "label": "Разряд",
@@ -9337,7 +9329,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 2)"
+        "value": "Upgraded"
       },
       {
         "label": "Tier",
@@ -9352,24 +9344,24 @@
     "file": "riftshadow_prism.jpg",
     "elixir": 0,
     "elixirLabel": "T3",
-    "rarity": "epic",
-    "rarityLabel": "Нейтральный (разряд 3)",
-    "rarityLabelEn": "Neutral (Tier 3)",
-    "rarityRank": 13,
+    "rarity": "neutral_t4",
+    "rarityLabel": "Нейтральный (разряд 4)",
+    "rarityLabelEn": "Neutral (Tier 4)",
+    "rarityRank": 4,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Активное: Refract: Владелец тратит 4% от текущего здоровья, чтобы создать свою сильную иллюзию с полным здоровьем. Она существует 20 сек., наносит 60% урона, получает 200% урона и имеет 100% действенности предметов.",
     "descriptionEn": "Active: Refract: Spend 4% of your current life total to create a full health strong illusion that lasts for 20 seconds. The illusion has 60% outgoing damage, takes 200% of incoming damage, and has 100% Item Potency.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 3)"
+        "value": "Нейтральный (разряд 4)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 3"
+        "value": "Разряд 4"
       },
       {
         "label": "Перезарядка",
@@ -9379,11 +9371,11 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 3)"
+        "value": "Neutral (Tier 4)"
       },
       {
         "label": "Tier",
-        "value": "Tier 3"
+        "value": "Tier 4"
       },
       {
         "label": "Cooldown",
@@ -9398,7 +9390,7 @@
     "file": "ring_of_basilius.jpg",
     "elixir": 425,
     "elixirLabel": "425",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -9444,14 +9436,14 @@
     "file": "ring_of_health.jpg",
     "elixir": 700,
     "elixirLabel": "700",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Блестящее кольцо, найденное под трупом толстого полурослика.",
     "descriptionEn": "A shiny ring found beneath a fat halfling's corpse.",
     "stats": [
@@ -9490,14 +9482,14 @@
     "file": "ring_of_protection.jpg",
     "elixir": 175,
     "elixirLabel": "175",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Мерцающее кольцо, защищающее своего носителя.",
     "descriptionEn": "A glimmering ring that defends its bearer.",
     "stats": [
@@ -9536,14 +9528,14 @@
     "file": "ring_of_regen.jpg",
     "elixir": 175,
     "elixirLabel": "175",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Гномы считают, что это кольцо приносит удачу.",
     "descriptionEn": "This ring is considered a good luck charm among the Gnomes.",
     "stats": [
@@ -9582,14 +9574,14 @@
     "file": "ring_of_tarrasque.jpg",
     "elixir": 1700,
     "elixirLabel": "1700",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Нестареющее кольцо, выкованное с помощью обычной магии крови, но усиленное могуществом предполагаемого бывшего владельца.",
     "descriptionEn": "An ageless ring forged with an otherwise simple blood magic amplified by the presumed source of its key component.",
     "stats": [
@@ -9628,7 +9620,7 @@
     "file": "ristuls_devotion.jpg",
     "elixir": 3800,
     "elixirLabel": "3800",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -9682,14 +9674,14 @@
     "file": "robe.jpg",
     "elixir": 450,
     "elixirLabel": "450",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Эта роба пятнает душу владельца, но в обмен дарует мудрость.",
     "descriptionEn": "This robe corrupts the soul of the user, but provides wisdom in return.",
     "stats": [
@@ -9728,7 +9720,7 @@
     "file": "rod_of_atos.jpg",
     "elixir": 2250,
     "elixirLabel": "2250",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -9798,20 +9790,20 @@
     "file": "roshans_banner.jpg",
     "elixir": 0,
     "elixirLabel": "0",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
+    "rarity": "roshan",
+    "rarityLabel": "Трофей Рошана",
+    "rarityLabelEn": "Roshan Drop",
+    "rarityRank": 5,
+    "cardType": "consumable",
+    "typeLabel": "Расходник",
+    "typeLabelEn": "Consumable",
     "typeRank": 1,
     "description": "Использование: Place Banner: Устанавливает в указанной точке знамя, которое делает неуязвимыми союзных крипов на линии в области действия. Знамя существует 120 сек. или пока его не уничтожат. Крипы и иллюзии наносят знамени 25% урона.",
     "descriptionEn": "Use: Place Banner: Creates a banner at the target location. Lane creeps in the area of effect become damage immune while the Banner is up. Lasts 120 seconds.\n\n Can be destroyed. Creeps and illusions deal 25% damage to the banner.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Трофей Рошана"
       },
       {
         "label": "Радиус действия",
@@ -9829,7 +9821,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Roshan Drop"
       },
       {
         "label": "Effect radius",
@@ -9852,7 +9844,7 @@
     "file": "berserkers_sabatons.jpg",
     "elixir": 5950,
     "elixirLabel": "5950",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -9872,11 +9864,11 @@
         "value": "5950 🪙"
       },
       {
-        "label": "к скорости передвижения (ДАЛЬНИЙ БОЙ)",
+        "label": "Скорость (дальний бой)",
         "value": "+45"
       },
       {
-        "label": "к скорости передвижения (БЛИЖНИЙ БОЙ)",
+        "label": "Скорость (ближний бой)",
         "value": "+55"
       },
       {
@@ -9938,14 +9930,14 @@
     "file": "relic.jpg",
     "elixir": 3400,
     "elixirLabel": "3400",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Древнее оружие, способное изменить ход битвы.",
     "descriptionEn": "An ancient weapon that often turns the tides of war.",
     "stats": [
@@ -9984,14 +9976,14 @@
     "file": "safety_bubble.jpg",
     "elixir": 0,
     "elixirLabel": "T1",
-    "rarity": "rare",
+    "rarity": "neutral_t1",
     "rarityLabel": "Нейтральный (разряд 1)",
     "rarityLabelEn": "Neutral (Tier 1)",
-    "rarityRank": 11,
+    "rarityRank": 1,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Bubbled Up: Владельца окружает барьер на 125 здоровья, который полностью восстанавливается, если не получать урон в течение 8 сек. Барьер не защищает от урона, который владелец наносит сам себе.",
     "descriptionEn": "Passive: Bubbled Up: Equipped Hero has a 125 HP Barrier against enemy damage. Barrier fully regenerates after not receiving damage for 8 seconds. Self-inflicted damage bypasses the barrier.",
     "stats": [
@@ -10022,14 +10014,14 @@
     "file": "sobi_mask.jpg",
     "elixir": 175,
     "elixirLabel": "175",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Маска, которую зачастую используют в своих ритуалах маги и колдуны.",
     "descriptionEn": "A mask commonly used by mages and warlocks for various rituals.",
     "stats": [
@@ -10068,20 +10060,20 @@
     "file": "sange.jpg",
     "elixir": 2000,
     "elixirLabel": "2000",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Этот необычайно точный меч сам отыскивает слабые места врагов.",
     "descriptionEn": "Sange is an unusually accurate weapon, seeking weak points automatically.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -10092,7 +10084,7 @@
         "value": "+16"
       },
       {
-        "label": "к сопротивлению замедлениям",
+        "label": "Сопротивление замедлениям",
         "value": "+25%"
       },
       {
@@ -10103,7 +10095,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -10130,7 +10122,7 @@
     "file": "sange_and_yasha.jpg",
     "elixir": 4000,
     "elixirLabel": "4000",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -10158,7 +10150,7 @@
         "value": "+16"
       },
       {
-        "label": "к сопротивлению эффектам",
+        "label": "Сопротивление эффектам",
         "value": "+16%"
       },
       {
@@ -10166,7 +10158,7 @@
         "value": "+20"
       },
       {
-        "label": "к скорости передвижения",
+        "label": "Скорость передвижения",
         "value": "+10%"
       },
       {
@@ -10174,7 +10166,7 @@
         "value": "+20%"
       },
       {
-        "label": "к сопротивлению замедлениям",
+        "label": "Сопротивление замедлениям",
         "value": "+30%"
       }
     ],
@@ -10224,7 +10216,7 @@
     "file": "satanic.jpg",
     "elixir": 5050,
     "elixirLabel": "5050",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -10294,7 +10286,7 @@
     "file": "sheepstick.jpg",
     "elixir": 5200,
     "elixirLabel": "5200",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -10364,14 +10356,14 @@
     "file": "ward_sentry.jpg",
     "elixir": 50,
     "elixirLabel": "50",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Plant: Устанавливает невидимый тотем всевидения, раскрывающий невидимость вражеских существ и вардов в радиусе 1050, если они в зоне вашей видимости.\nДействует 7 мин.\n\nНе даёт наземный обзор.\nМожно передать один вард союзному герою, зажав клавишу Ctrl.",
     "descriptionEn": "Use: Plant: Plants a Sentry Ward, an invisible watcher that grants True Sight, the ability to see invisible enemy units and wards, to any existing allied vision within a 1050 radius.\nLasts 7 minutes.\n\nDoes not grant ground vision.\nHold Control to give one Sentry Ward to an allied hero.",
     "stats": [
@@ -10410,24 +10402,24 @@
     "file": "serrated_shiv.jpg",
     "elixir": 0,
     "elixirLabel": "T2",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный (разряд 2)",
-    "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
+    "rarity": "neutral_t3",
+    "rarityLabel": "Нейтральный (разряд 3)",
+    "rarityLabelEn": "Neutral (Tier 3)",
+    "rarityRank": 3,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Gut 'Em: Каждая атака может с вероятностью в 30% пройти сквозь уклонение и нанести дополнительный физический урон, равный 10% от текущего здоровья цели. Дополнительный урон по Рошану всегда составляет 200.",
     "descriptionEn": "Passive: Gut 'Em: Attacks have a 30% chance to have True Strike and deal 10% of the target's current health as bonus physical damage. Deals a flat bonus of 200 against Roshan.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 2)"
+        "value": "Нейтральный (разряд 3)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 2"
+        "value": "Разряд 3"
       },
       {
         "label": "Перезарядка",
@@ -10437,11 +10429,11 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 2)"
+        "value": "Neutral (Tier 3)"
       },
       {
         "label": "Tier",
-        "value": "Tier 2"
+        "value": "Tier 3"
       },
       {
         "label": "Cooldown",
@@ -10456,14 +10448,14 @@
     "file": "shadow_amulet.jpg",
     "elixir": 900,
     "elixirLabel": "900",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Активное: Fade: Накладывает на владельца или выбранного союзника невидимость, которая действует 3.5 сек. и уменьшает его скорость передвижения на 35%.",
     "descriptionEn": "Active: Fade: Grants invisibility to you or a target allied hero for 3.5s. Movement speed during the invisibility is reduced by 35%.",
     "stats": [
@@ -10510,10 +10502,10 @@
     "file": "invis_sword.jpg",
     "elixir": 3250,
     "elixirLabel": "3250",
-    "rarity": "legendary",
-    "rarityLabel": "Артефакт",
-    "rarityLabelEn": "Artifact",
-    "rarityRank": 4,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
     "cardType": "upgrade",
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
@@ -10523,7 +10515,7 @@
     "stats": [
       {
         "label": "Категория",
-        "value": "Артефакт"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -10549,7 +10541,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Artifact"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -10580,16 +10572,16 @@
     "file": "shawl.jpg",
     "elixir": 450,
     "elixirLabel": "450",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
-    "description": "",
-    "descriptionEn": "",
+    "typeRank": 0,
+    "description": "Базовый компонент: даёт +10% к сопротивлению магии. Используется для сборки Glimmer Cape, Pipe of Insight и Consecrated Wraps.",
+    "descriptionEn": "Basic component: grants +10% Magic Resistance. Builds into Glimmer Cape, Pipe of Insight, and Consecrated Wraps.",
     "stats": [
       {
         "label": "Категория",
@@ -10626,7 +10618,7 @@
     "file": "shivas_guard.jpg",
     "elixir": 4500,
     "elixirLabel": "4500",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -10696,7 +10688,7 @@
     "file": "silver_edge.jpg",
     "elixir": 5700,
     "elixirLabel": "5700",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -10766,10 +10758,10 @@
     "file": "basher.jpg",
     "elixir": 2875,
     "elixirLabel": "2875",
-    "rarity": "legendary",
-    "rarityLabel": "Артефакт",
-    "rarityLabelEn": "Artifact",
-    "rarityRank": 4,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
     "cardType": "upgrade",
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
@@ -10779,7 +10771,7 @@
     "stats": [
       {
         "label": "Категория",
-        "value": "Артефакт"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -10801,7 +10793,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Artifact"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -10828,7 +10820,7 @@
     "file": "skypiercer.jpg",
     "elixir": 6000,
     "elixirLabel": "6000",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -10860,7 +10852,7 @@
         "value": "+5"
       },
       {
-        "label": "к сопротивлению замедлениям",
+        "label": "Сопротивление замедлениям",
         "value": "+25%"
       },
       {
@@ -10930,14 +10922,14 @@
     "file": "slippers.jpg",
     "elixir": 140,
     "elixirLabel": "140",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Лёгкие ботинки, сделанные из кожи паука, обостряют ваше чутьё.",
     "descriptionEn": "Light boots made from spider skin that tingles your senses.",
     "stats": [
@@ -10976,14 +10968,14 @@
     "file": "smoke_of_deceit.jpg",
     "elixir": 50,
     "elixirLabel": "50",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Disguise: Все подконтрольные игрокам существа и герои в радиусе 1200 на 50 секунд становятся невидимыми, а скорость их передвижения увеличивается на 25%.\n\nЕсли применивший этот предмет герой всё ещё находится под его эффектом, он также будет накладываться на союзников, оказавшихся в радиусе 300. Эффект от каждого применения срабатывает только один раз.\n\nЕсли совершить атаку или приблизиться к вражескому герою или башне на расстояние в 1025, то невидимость снимается.\n\nЭффекты, раскрывающие невидимых существ, не действуют.\n\nПредмет можно использовать прямо из ранца, а также перемещать в инвентарь и обратно без перезарядки.",
     "descriptionEn": "Use: Disguise: Turns the caster and all allied player-controlled targets in a 1200 radius invisible, and grants 25% bonus movement speed for 50 seconds. \n\n While the caster is still disguised, any allies that come within 300 range of them will also get the buff applied to them. Each smoke can only be applied once to allies. \n\nAttacking or moving within 1025 range of an enemy hero or tower, will break the invisibility. \n\nDisguise grants invisibility that is immune to True Sight. \n\nSmoke of Deceit is usable from the backpack and has no cooldown when swapped into the main inventory.",
     "stats": [
@@ -11022,7 +11014,7 @@
     "file": "solar_crest.jpg",
     "elixir": 2575,
     "elixirLabel": "2575",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -11108,10 +11100,10 @@
     "file": "soul_booster.jpg",
     "elixir": 3000,
     "elixirLabel": "3000",
-    "rarity": "legendary",
-    "rarityLabel": "Артефакт",
-    "rarityLabelEn": "Artifact",
-    "rarityRank": 4,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
     "cardType": "upgrade",
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
@@ -11121,7 +11113,7 @@
     "stats": [
       {
         "label": "Категория",
-        "value": "Артефакт"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -11139,7 +11131,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Artifact"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -11162,20 +11154,20 @@
     "file": "soul_ring.jpg",
     "elixir": 805,
     "elixirLabel": "805",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Активное: Sacrifice: Отнимает 170 здоровья, временно пополняя запас маны на 170. Действует 10 сек.\n\nГерой получит дополнительную ману, даже если она не умещается в её максимальный запас.",
     "descriptionEn": "Active: Sacrifice: Consume 170 health to temporarily gain 170 mana. Lasts 10 seconds.\n\nIf the mana gained cannot fit in your mana pool, it creates a buffer of mana that will be used before your mana pool.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -11197,7 +11189,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -11224,7 +11216,7 @@
     "file": "specialists_array.jpg",
     "elixir": 2550,
     "elixirLabel": "2550",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -11278,14 +11270,14 @@
     "file": "spellslinger.jpg",
     "elixir": 0,
     "elixirLabel": "T1",
-    "rarity": "rare",
+    "rarity": "neutral_t1",
     "rarityLabel": "Нейтральный (разряд 1)",
     "rarityLabelEn": "Neutral (Tier 1)",
-    "rarityRank": 11,
+    "rarityRank": 1,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Salvo: Восстанавливает 20% от маны, израсходованной на способности, на протяжении 8 сек. после их применения.",
     "descriptionEn": "Passive: Salvo: 20% of the mana used to cast abilities is recovered over 8 seconds.",
     "stats": [
@@ -11316,7 +11308,7 @@
     "file": "spirit_vessel.jpg",
     "elixir": 2725,
     "elixirLabel": "2725",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -11386,16 +11378,16 @@
     "file": "splintmail.jpg",
     "elixir": 950,
     "elixirLabel": "950",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
-    "description": "",
-    "descriptionEn": "",
+    "typeRank": 0,
+    "description": "Базовый компонент: даёт +7 к броне. Используется для сборки Blade Mail, Nullifier и Shiva's Guard.",
+    "descriptionEn": "Basic component: grants +7 Armor. Builds into Blade Mail, Nullifier, and Shiva's Guard.",
     "stats": [
       {
         "label": "Категория",
@@ -11432,14 +11424,14 @@
     "file": "staff_of_wizardry.jpg",
     "elixir": 1000,
     "elixirLabel": "1000",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Магический посох, которым когда-то владели древние маги.",
     "descriptionEn": "A staff of magical powers passed down from the eldest mages.",
     "stats": [
@@ -11478,7 +11470,7 @@
     "file": "starforge.jpg",
     "elixir": 6000,
     "elixirLabel": "6000",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -11510,11 +11502,11 @@
         "value": "+40"
       },
       {
-        "label": "к урону от заклинаний",
+        "label": "Урон от заклинаний",
         "value": "+6%"
       },
       {
-        "label": "к усилению восстановления маны",
+        "label": "Усиление регена маны",
         "value": "+20%"
       },
       {
@@ -11572,24 +11564,24 @@
     "file": "stormcrafter.jpg",
     "elixir": 0,
     "elixirLabel": "T2",
-    "rarity": "super_rare",
-    "rarityLabel": "Нейтральный (разряд 2)",
-    "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
+    "rarity": "neutral_t3",
+    "rarityLabel": "Нейтральный (разряд 3)",
+    "rarityLabelEn": "Neutral (Tier 3)",
+    "rarityRank": 3,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Bottled Lightning: Бьёт током 2 случайных врагов в радиусе 700, нанося им 90 урона и на 0.4 сек. замедляя их на 40%.",
     "descriptionEn": "Passive: Bottled Lightning: Zaps 2 enemy targets within 700 range, dealing 90 damage and a 40% slow for 0.4 seconds.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 2)"
+        "value": "Нейтральный (разряд 3)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 2"
+        "value": "Разряд 3"
       },
       {
         "label": "Перезарядка",
@@ -11599,11 +11591,11 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 2)"
+        "value": "Neutral (Tier 3)"
       },
       {
         "label": "Tier",
-        "value": "Tier 2"
+        "value": "Tier 3"
       },
       {
         "label": "Cooldown",
@@ -11618,7 +11610,7 @@
     "file": "swift_blink.jpg",
     "elixir": 6800,
     "elixirLabel": "6800",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -11672,14 +11664,14 @@
     "file": "talisman_of_evasion.jpg",
     "elixir": 1300,
     "elixirLabel": "1300",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Ожерелье, позволяющее предвидеть вражеские удары.",
     "descriptionEn": "A necklace that allows you to anticipate enemy attacks.",
     "stats": [
@@ -11718,14 +11710,14 @@
     "file": "tango.jpg",
     "elixir": 90,
     "elixirLabel": "90",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Devour: Съедает дерево, увеличивая восстановление здоровья на 7. Действует 16 сек. Если съесть деревце от Iron Branch, длительность эффекта удвоится.\n\nИзначально имеет 3 заряда. Можно применить на союзного героя, чтобы дать ему один Tango.\n\nДальность применения: 165",
     "descriptionEn": "Use: Devour: Consumes a target tree to gain 7 health regeneration for 16 seconds. Consuming an Ironwood Tree doubles the heal duration.\n\nComes with 3 charges. Can be used on an allied hero to give them one Tango.\n\nTree Range: 165",
     "stats": [
@@ -11756,14 +11748,14 @@
     "file": "tango_single.jpg",
     "elixir": 30,
     "elixirLabel": "30",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Devour: Съедает дерево, увеличивая восстановление здоровья на 3.5. Действует 16 сек. Если съесть деревце от Iron Branch, длительность эффекта удвоится.\n\nДальность применения: 165",
     "descriptionEn": "Use: Devour: Consumes a target tree to gain 3.5 health regeneration for 16 seconds. Consuming an Ironwood Tree doubles the heal duration.\n\nTree Range: 165",
     "stats": [
@@ -11794,14 +11786,14 @@
     "file": "tiara_of_selemene.jpg",
     "elixir": 1700,
     "elixirLabel": "1700",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Символ благосклонности Селемине, который даруется её верховной жрице.",
     "descriptionEn": "A symbol of favor bestowed upon the high priestess of Selemene.",
     "stats": [
@@ -11840,14 +11832,14 @@
     "file": "tpscroll.jpg",
     "elixir": 100,
     "elixirLabel": "100",
-    "rarity": "super_rare",
+    "rarity": "consumable",
     "rarityLabel": "Расходник",
     "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
+    "rarityRank": 0,
     "cardType": "consumable",
     "typeLabel": "Расходник",
     "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "typeRank": 1,
     "description": "Использование: Teleport: После 3 сек. произнесения заклинания, телепортирует героя к выбранной союзной постройке.\n\nПри двойном нажатии телепортирует к фонтану своей команды.",
     "descriptionEn": "Use: Teleport: After channeling for 3 seconds, teleports you to a target friendly building. \n\nDouble-click to teleport to your team's base fountain.",
     "stats": [
@@ -11894,7 +11886,7 @@
     "file": "tranquil_boots.jpg",
     "elixir": 900,
     "elixirLabel": "900",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -11956,14 +11948,14 @@
     "file": "ultimate_orb.jpg",
     "elixir": 2800,
     "elixirLabel": "2800",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Мистическая сфера, содержащая в себе эссенцию жизни.",
     "descriptionEn": "A mystical orb containing the essence of life.",
     "stats": [
@@ -12002,7 +11994,7 @@
     "file": "urn_of_shadows.jpg",
     "elixir": 875,
     "elixirLabel": "875",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -12072,10 +12064,10 @@
     "file": "vanguard.jpg",
     "elixir": 1700,
     "elixirLabel": "1700",
-    "rarity": "legendary",
-    "rarityLabel": "Артефакт",
-    "rarityLabelEn": "Artifact",
-    "rarityRank": 4,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
     "cardType": "upgrade",
     "typeLabel": "Улучшаемый",
     "typeLabelEn": "Upgraded",
@@ -12085,7 +12077,7 @@
     "stats": [
       {
         "label": "Категория",
-        "value": "Артефакт"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -12103,7 +12095,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Artifact"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -12126,7 +12118,7 @@
     "file": "veil_of_discord.jpg",
     "elixir": 1700,
     "elixirLabel": "1700",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -12204,14 +12196,14 @@
     "file": "vile_phial.jpg",
     "elixir": 0,
     "elixirLabel": "T2",
-    "rarity": "super_rare",
+    "rarity": "neutral_t2",
     "rarityLabel": "Нейтральный (разряд 2)",
     "rarityLabelEn": "Neutral (Tier 2)",
-    "rarityRank": 12,
+    "rarityRank": 2,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Пассивное: Toxic Tincture: Если владелец совершит 4 атаки по одному и тому же врагу за 10 сек., то отравит его. Токсины действуют 5 сек., снижают пополнение здоровья на 35% и наносят 40 урона в секунду.",
     "descriptionEn": "Passive: Toxic Tincture: Attacking the same enemy 4 times within 10 seconds poisons them for 5 seconds, reducing their Health Restoration by 35% and dealing 40 damage per second.",
     "stats": [
@@ -12242,14 +12234,14 @@
     "file": "vitality_booster.jpg",
     "elixir": 1000,
     "elixirLabel": "1000",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Драгоценный рубин, переходящий из поколения в поколение в семьях воинов.",
     "descriptionEn": "A ruby gemstone that has been passed down through generations of warrior kin.",
     "stats": [
@@ -12288,7 +12280,7 @@
     "file": "vladmir.jpg",
     "elixir": 2200,
     "elixirLabel": "2200",
-    "rarity": "epic",
+    "rarity": "upgrade",
     "rarityLabel": "Улучшаемый",
     "rarityLabelEn": "Upgraded",
     "rarityRank": 3,
@@ -12342,14 +12334,14 @@
     "file": "void_stone.jpg",
     "elixir": 700,
     "elixirLabel": "700",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Это драгоценное кольцо, источающее энергию, раньше использовали для связи с магией Бездны.",
     "descriptionEn": "Jewelry that was once used to channel nether realm magic, this ring pulses with energy.",
     "stats": [
@@ -12388,14 +12380,14 @@
     "file": "voodoo_mask.jpg",
     "elixir": 650,
     "elixirLabel": "650",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Пассивное: Spell Lifesteal: Излечивает владельца на долю от урона, который наносят его заклинания.",
     "descriptionEn": "Passive: Spell Lifesteal: Heals the wearer for a percentage of spell damage dealt to enemies.",
     "stats": [
@@ -12434,14 +12426,14 @@
     "file": "wind_lace.jpg",
     "elixir": 225,
     "elixirLabel": "225",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "typeRank": 0,
     "description": "Бонусы к скорости от нескольких Wind Lace не складываются.",
     "descriptionEn": "Bonuses from multiple Wind Laces do not stack.",
     "stats": [
@@ -12480,7 +12472,7 @@
     "file": "wind_waker.jpg",
     "elixir": 6800,
     "elixirLabel": "6800",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -12558,20 +12550,20 @@
     "file": "witch_blade.jpg",
     "elixir": 2775,
     "elixirLabel": "2775",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Пассивное: Witch Blade: Следующая атака отравит жертву на 4 сек., замедлив её на 25% и каждую секунду нанося ей урон, равный интеллекту владельца, помноженному на 0.8. Этой атакой невозможно промахнуться.",
     "descriptionEn": "Passive: Witch Blade: Causes your next attack to apply a poison for 4 seconds, slowing by 25% and dealing 0.8x your intelligence as damage every second. This attack has True Strike.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -12605,7 +12597,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -12644,24 +12636,24 @@
     "file": "heavy_blade.jpg",
     "elixir": 0,
     "elixirLabel": "T3",
-    "rarity": "epic",
-    "rarityLabel": "Нейтральный (разряд 3)",
-    "rarityLabelEn": "Neutral (Tier 3)",
-    "rarityRank": 13,
+    "rarity": "neutral_t4",
+    "rarityLabel": "Нейтральный (разряд 4)",
+    "rarityLabelEn": "Neutral (Tier 4)",
+    "rarityRank": 4,
     "cardType": "neutral",
     "typeLabel": "Нейтральный",
     "typeLabelEn": "Neutral",
-    "typeRank": 4,
+    "typeRank": 2,
     "description": "Активное: Cleanse: Применяет развеивание на всех врагов и союзников в указанной области радиусом 300.\n\nТип развеивания: нормальное\n\nПассивное: Subjugate: Каждая атака владельца наносит урон, равный 4% от максимальной маны жертвы.",
     "descriptionEn": "Active: Cleanse: Dispel all enemies and allies in a 300 unit radius.\n\nDispel Type: Basic Dispel\n\nPassive: Subjugate: Your attacks deal bonus magical damage equal to 4% of your target's Max Mana.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Нейтральный (разряд 3)"
+        "value": "Нейтральный (разряд 4)"
       },
       {
         "label": "Разряд",
-        "value": "Разряд 3"
+        "value": "Разряд 4"
       },
       {
         "label": "Перезарядка",
@@ -12675,11 +12667,11 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Neutral (Tier 3)"
+        "value": "Neutral (Tier 4)"
       },
       {
         "label": "Tier",
-        "value": "Tier 3"
+        "value": "Tier 4"
       },
       {
         "label": "Cooldown",
@@ -12698,16 +12690,16 @@
     "file": "wizard_hat.jpg",
     "elixir": 250,
     "elixirLabel": "250",
-    "rarity": "common",
+    "rarity": "basic",
     "rarityLabel": "Базовый",
     "rarityLabelEn": "Basic",
-    "rarityRank": 0,
+    "rarityRank": 1,
     "cardType": "basic",
     "typeLabel": "Базовый",
     "typeLabelEn": "Basic",
-    "typeRank": 1,
-    "description": "",
-    "descriptionEn": "",
+    "typeRank": 0,
+    "description": "Базовый компонент: увеличивает максимальный запас маны на +125. Используется для сборки предметов на интеллект и ману.",
+    "descriptionEn": "Basic component: grants +125 Max Mana. Builds into early mana and intelligence upgrades.",
     "stats": [
       {
         "label": "Категория",
@@ -12744,20 +12736,20 @@
     "file": "wraith_band.jpg",
     "elixir": 505,
     "elixirLabel": "505",
-    "rarity": "super_rare",
-    "rarityLabel": "Расходник",
-    "rarityLabelEn": "Consumable",
-    "rarityRank": 1,
-    "cardType": "consumable",
-    "typeLabel": "Расходник",
-    "typeLabelEn": "Consumable",
-    "typeRank": 0,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Тиара, от которой доносится лёгкий шёпот.",
     "descriptionEn": "A circlet with faint whispers echoing about it.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Расходник"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -12787,7 +12779,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Consumable"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -12822,20 +12814,20 @@
     "file": "yasha.jpg",
     "elixir": 2000,
     "elixirLabel": "2000",
-    "rarity": "common",
-    "rarityLabel": "Базовый",
-    "rarityLabelEn": "Basic",
-    "rarityRank": 0,
-    "cardType": "basic",
-    "typeLabel": "Базовый",
-    "typeLabelEn": "Basic",
-    "typeRank": 1,
+    "rarity": "upgrade",
+    "rarityLabel": "Улучшаемый",
+    "rarityLabelEn": "Upgraded",
+    "rarityRank": 3,
+    "cardType": "upgrade",
+    "typeLabel": "Улучшаемый",
+    "typeLabelEn": "Upgraded",
+    "typeRank": 3,
     "description": "Считается самым стремительным оружием на свете.",
     "descriptionEn": "Yasha is regarded as the swiftest weapon ever created.",
     "stats": [
       {
         "label": "Категория",
-        "value": "Базовый"
+        "value": "Улучшаемый"
       },
       {
         "label": "Стоимость",
@@ -12857,7 +12849,7 @@
     "statsEn": [
       {
         "label": "Category",
-        "value": "Basic"
+        "value": "Upgraded"
       },
       {
         "label": "Cost",
@@ -12884,7 +12876,7 @@
     "file": "yasha_and_kaya.jpg",
     "elixir": 4000,
     "elixirLabel": "4000",
-    "rarity": "legendary",
+    "rarity": "artifact",
     "rarityLabel": "Артефакт",
     "rarityLabelEn": "Artifact",
     "rarityRank": 4,
@@ -12916,19 +12908,19 @@
         "value": "+20"
       },
       {
-        "label": "к усилению восстановления маны",
+        "label": "Усиление регена маны",
         "value": "+25%"
       },
       {
-        "label": "к скорости передвижения",
+        "label": "Скорость передвижения",
         "value": "+10%"
       },
       {
-        "label": "к урону от заклинаний",
+        "label": "Урон от заклинаний",
         "value": "+10%"
       },
       {
-        "label": "к скорости применения заклинаний",
+        "label": "Скорость применения",
         "value": "+25%"
       }
     ],
