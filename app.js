@@ -1,4 +1,4 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=94";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=95";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, loadActiveRoomSession, clearActiveRoomSession } from "./public_rooms.js?v=92";
 import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=92";
 import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=92";

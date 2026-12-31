@@ -102,7 +102,8 @@ function nextAliveNightRole(room, afterRole) {
   const players = Object.values(room.players || {});
   for (let i = startIdx; i < NIGHT_ORDER.length; i++) {
     const rid = NIGHT_ORDER[i];
-    if (players.some((p) => p.alive && p.role === rid)) return rid;
+    // Будим все ночные роли, которые есть в партии (даже если роль уже выбыла - ведущий сам нажмёт «Закончить ход»)
+    if (players.some((p) => p.role === rid)) return rid;
   }
   return "";
 }
@@ -1922,6 +1923,7 @@ export function renderMafiaRoom(appEl) {
     if (isMod) {
       const pendingEntries = Object.entries(r.pendingTargets || {});
       const pendingSet = new Set(Object.values(r.pendingTargets || {}));
+      const roleHasAlive = players.some((p) => p.alive && p.role === r.activeNightRole);
       bodyHtml = `
         <div class="glass-card gold">
           <span class="pill">🌙 НОЧЬ ${r.nightNumber} • ЭКРАН ВЕДУЩЕГО</span>
@@ -1930,14 +1932,17 @@ export function renderMafiaRoom(appEl) {
           </div>
           <div style="margin-top:8px;font-size:14px;">
             ${
-              pendingEntries.length
-                ? pendingEntries
-                    .map(([aid, tid]) => {
-                      const ok = r.confirmedTargets?.[aid] === tid;
-                      return `<div style="color:${ok ? "#4ade80" : "#ffd60a"};font-weight:700;">${ok ? "✓" : "⏳"} ${esc(r.players?.[aid]?.name)} → ${esc(r.players?.[tid]?.name)}</div>`;
-                    })
-                    .join("")
-                : `<span style="color:var(--text-sec);">Ждём выбора игрока...</span>`
+              !roleHasAlive
+                ? `<div style="color:#b388ff;font-weight:700;margin-bottom:10px;">👻 Эта роль уже выбыла - сделайте паузу для вида и нажмите кнопку ниже.</div>
+                   <button class="btn-gold" id="m-finish-night-turn">⏭ Закончить ход</button>`
+                : pendingEntries.length
+                  ? pendingEntries
+                      .map(([aid, tid]) => {
+                        const ok = r.confirmedTargets?.[aid] === tid;
+                        return `<div style="color:${ok ? "#4ade80" : "#ffd60a"};font-weight:700;">${ok ? "✓" : "⏳"} ${esc(r.players?.[aid]?.name)} → ${esc(r.players?.[tid]?.name)}</div>`;
+                      })
+                      .join("")
+                  : `<span style="color:var(--text-sec);">Ждём выбора игрока...</span>`
             }
           </div>
         </div>
@@ -2635,6 +2640,19 @@ export function renderMafiaRoom(appEl) {
   };
   const startNightBtn = document.getElementById("m-start-night") || document.getElementById("m-next-night");
   if (startNightBtn) startNightBtn.onclick = startNightFn;
+
+  const finishNightTurnBtn = document.getElementById("m-finish-night-turn");
+  if (finishNightTurnBtn) {
+    finishNightTurnBtn.onclick = () => {
+      const cur = mafiaState.room;
+      if (!cur || cur.moderatorId !== myId || cur.phase !== "NIGHT") return;
+      const nr = nextAliveNightRole(cur, cur.activeNightRole);
+      const nextRoom = nr
+        ? { ...cur, activeNightRole: nr, pendingTargets: {}, confirmedTargets: {}, updatedAt: Date.now() }
+        : resolveNight(cur);
+      putMafiaRoom(nextRoom);
+    };
+  }
 
   appEl.querySelectorAll("[data-mpick]").forEach((row) => {
     const tid = row.dataset.mpick;
