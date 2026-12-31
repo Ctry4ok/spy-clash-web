@@ -1,6 +1,6 @@
 // Игра «Кто я?» (Стикер на лоб) - На одном устройстве + Онлайн (Firebase /rooms/whoami_<CODE>.json)
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=88";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, clearActiveRoomSession } from "./public_rooms.js?v=92";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -184,6 +184,7 @@ export async function whoAmICreateRoom(isPublic = false) {
     if (isPublic) {
       registerPublicRoom({ mode: "whoami", code, name: room.roomName, players: 1 });
     }
+    saveActiveRoomSession({ mode: "whoami", code, myId: pid });
     startPoll(code);
     deps?.setRoute?.("whoami_room");
     deps?.render?.();
@@ -239,6 +240,7 @@ export async function whoAmIJoinByCode(rawCode) {
     whoAmIState.myId = pid;
     whoAmIState.awardedRoundKey = "";
     whoAmIState.room = { ...existing, updatedAt: ts, players: { ...(existing.players || {}), [pid]: me } };
+    saveActiveRoomSession({ mode: "whoami", code, myId: pid });
     startPoll(code);
     deps?.setRoute?.("whoami_room");
     deps?.render?.();
@@ -251,10 +253,34 @@ export async function whoAmIJoinByCode(rawCode) {
   }
 }
 
+export async function whoAmIResumeRoom(rawCode, savedMyId) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  const pid = String(savedMyId || "");
+  if (code.length < 4 || !pid) return false;
+  try {
+    await loadWhoAmIDb();
+    const existing = await fbReq("GET", `/rooms/whoami_${code}.json`);
+    if (!existing || (!existing.players?.[pid] && existing.hostId !== pid)) return false;
+    whoAmIState.myId = pid;
+    whoAmIState.awardedRoundKey = "";
+    whoAmIState.room = existing;
+    if (existing.isPublic && existing.hostId === pid && existing.phase === "LOBBY") {
+      registerPublicRoom({ mode: "whoami", code, name: existing.roomName || "Кто я?", players: Object.keys(existing.players || {}).length });
+    }
+    startPoll(code);
+    deps?.setRoute?.("whoami_room");
+    deps?.render?.();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function whoAmILeaveRoom() {
   stopWhoAmIPoll();
   const r = whoAmIState.room;
   const pid = whoAmIState.myId;
+  clearActiveRoomSession("whoami", r?.code || "");
   whoAmIState.room = null;
   if (r && pid) {
     try {

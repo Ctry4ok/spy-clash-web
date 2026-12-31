@@ -1,6 +1,6 @@
 // Игра «Крокодил» (жесты) - На одном устройстве + Онлайн (Firebase /rooms/crocodile_<CODE>.json)
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=88";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, clearActiveRoomSession } from "./public_rooms.js?v=92";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -249,6 +249,7 @@ async function createRoom(isPublic) {
     if (isPublic) {
       registerPublicRoom({ mode: "crocodile", code, name: room.roomName, players: 1 });
     }
+    saveActiveRoomSession({ mode: "crocodile", code, myId });
     startPoll(code);
     deps?.goTo?.("crocodile_room");
   } catch (e) {
@@ -296,6 +297,7 @@ export async function joinCrocodileByCode(rawCode) {
     if (data.isPublic) {
       registerPublicRoom({ mode: "crocodile", code, name: data.roomName || code, players: Object.keys(players).length });
     }
+    saveActiveRoomSession({ mode: "crocodile", code, myId });
     startPoll(code);
     deps?.goTo?.("crocodile_room");
   } catch (e) {
@@ -306,10 +308,32 @@ export async function joinCrocodileByCode(rawCode) {
   }
 }
 
+export async function resumeCrocodileRoom(rawCode, savedMyId) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  const pid = String(savedMyId || "");
+  if (code.length < 4 || !pid) return false;
+  try {
+    await loadCrocodileDb();
+    const existing = await fbReq("GET", `/rooms/crocodile_${code}.json`);
+    if (!existing || (!existing.players?.[pid] && existing.hostId !== pid)) return false;
+    crocodileState.myId = pid;
+    crocodileState.room = existing;
+    if (existing.isPublic && existing.hostId === pid && existing.phase === "LOBBY") {
+      registerPublicRoom({ mode: "crocodile", code, name: existing.roomName || "Крокодил", players: Object.keys(existing.players || {}).length });
+    }
+    startPoll(code);
+    deps?.goTo?.("crocodile_room");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function leaveCrocodileRoom() {
   stopCrocodilePoll();
   const room = crocodileState.room;
   const myId = crocodileState.myId;
+  clearActiveRoomSession("crocodile", room?.code || "");
   crocodileState.room = null;
   crocodileState.myId = "";
   if (room && myId) {

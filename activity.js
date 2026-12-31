@@ -1,7 +1,7 @@
 // Игра «Активити» - Поле со случайными цветами, командный и круговой режимы, 6-цветные карточки 3/4/5,
 // открытый раунд, встроенный холст (16 цветов + ластик + отмена) с синхронизацией, режим наблюдателя.
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=88";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, clearActiveRoomSession } from "./public_rooms.js?v=92";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -349,6 +349,7 @@ async function createRoom(isPublic) {
     if (isPublic) {
       registerPublicRoom({ mode: "activity", code, name: room.roomName, players: 1 });
     }
+    saveActiveRoomSession({ mode: "activity", code, myId, isSpectator: false });
     startPoll(code);
     deps?.goTo?.("activity_room");
   } catch (e) {
@@ -387,6 +388,7 @@ export async function joinActivityByCode(rawCode) {
       activityState.strokes = [];
       await fbReq("PUT", `/rooms/activity_${code}/spectators/${specId}.json`, specObj);
       activityState.room = { ...data, spectators: { ...(data.spectators || {}), [specId]: specObj } };
+      saveActiveRoomSession({ mode: "activity", code, myId: specId, isSpectator: true });
       startPoll(code);
       deps?.goTo?.("activity_room");
       showTopToast("👁 Вы вошли как наблюдатель", "info");
@@ -422,6 +424,7 @@ export async function joinActivityByCode(rawCode) {
     if (data.isPublic) {
       registerPublicRoom({ mode: "activity", code, name: data.roomName || code, players: Object.keys(players).length });
     }
+    saveActiveRoomSession({ mode: "activity", code, myId, isSpectator: false });
     startPoll(code);
     deps?.goTo?.("activity_room");
   } catch (e) {
@@ -432,12 +435,42 @@ export async function joinActivityByCode(rawCode) {
   }
 }
 
+export async function resumeActivityRoom(rawCode, savedMyId, savedIsSpec = false) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  const pid = String(savedMyId || "");
+  if (code.length < 4 || !pid) return false;
+  try {
+    await loadActivityDb();
+    const existing = await fbReq("GET", `/rooms/activity_${code}.json`);
+    if (!existing) return false;
+    const isSpec = Boolean(savedIsSpec) || pid.startsWith("spec_");
+    if (isSpec) {
+      if (existing.phase === "FINISHED") return false;
+    } else if (!existing.players?.[pid] && existing.hostId !== pid) {
+      return false;
+    }
+    activityState.myId = pid;
+    activityState.isSpectator = isSpec;
+    activityState.strokes = [];
+    activityState.room = existing;
+    if (!isSpec && existing.isPublic && existing.hostId === pid && existing.phase !== "FINISHED") {
+      registerPublicRoom({ mode: "activity", code, name: existing.roomName || "Активити", players: Object.keys(existing.players || {}).length });
+    }
+    startPoll(code);
+    deps?.goTo?.("activity_room");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function leaveActivityRoom() {
   stopActivityPoll();
   disposeActivity3D();
   const room = activityState.room;
   const myId = activityState.myId;
   const wasSpec = activityState.isSpectator;
+  clearActiveRoomSession("activity", room?.code || "");
   activityState.room = null;
   activityState.myId = "";
   activityState.isSpectator = false;

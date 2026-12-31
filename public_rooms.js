@@ -117,6 +117,52 @@ export function syncPublicRoomHeartbeat(meta) {
   }, HEARTBEAT_INTERVAL_MS);
 }
 
+const ACTIVE_ROOM_SESSION_KEY = "variety_active_room_v1";
+const ACTIVE_ROOM_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+
+export function saveActiveRoomSession(info) {
+  if (!info || !info.mode || !info.code || !info.myId) return;
+  try {
+    localStorage.setItem(
+      ACTIVE_ROOM_SESSION_KEY,
+      JSON.stringify({
+        mode: String(info.mode),
+        code: String(info.code).trim().toUpperCase(),
+        myId: String(info.myId),
+        category: String(info.category || ""),
+        isSpectator: Boolean(info.isSpectator),
+        savedAt: Date.now(),
+      })
+    );
+  } catch {}
+}
+
+export function loadActiveRoomSession() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ACTIVE_ROOM_SESSION_KEY) || "null");
+    if (!raw || !raw.mode || !raw.code || !raw.myId) return null;
+    if (Date.now() - Number(raw.savedAt || 0) > ACTIVE_ROOM_MAX_AGE_MS) {
+      localStorage.removeItem(ACTIVE_ROOM_SESSION_KEY);
+      return null;
+    }
+    return raw;
+  } catch {
+    return null;
+  }
+}
+
+export function clearActiveRoomSession(mode = "", code = "") {
+  try {
+    if (mode || code) {
+      const cur = JSON.parse(localStorage.getItem(ACTIVE_ROOM_SESSION_KEY) || "null");
+      if (!cur) return;
+      if (mode && cur.mode !== mode) return;
+      if (code && String(cur.code || "").toUpperCase() !== String(code).toUpperCase()) return;
+    }
+    localStorage.removeItem(ACTIVE_ROOM_SESSION_KEY);
+  } catch {}
+}
+
 export function openRoomPrivacyChoiceModal(onChoose) {
   const overlayRoot = document.getElementById("overlay-root");
   if (!overlayRoot) {

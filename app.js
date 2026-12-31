@@ -1,9 +1,9 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=91";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat } from "./public_rooms.js?v=88";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=88";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=88";
-import { initCrocodileModule, crocodileState, joinCrocodileByCode, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=88";
-import { initActivityModule, activityState, joinActivityByCode, leaveActivityRoom, renderActivityHub, renderActivityRoom } from "./activity.js?v=88";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=92";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, loadActiveRoomSession, clearActiveRoomSession } from "./public_rooms.js?v=92";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=92";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=92";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=92";
+import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom } from "./activity.js?v=92";
 import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=88";
 import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=88";
 import { renderQrToDataUrl } from "./qr.js?v=88";
@@ -1291,6 +1291,7 @@ async function onlineCreateRoom(isPublic = false) {
     state.onlineRoom = room;
     state.onlineCardFlipped = false;
     state.copiedCode = false;
+    saveActiveRoomSession({ mode: "spy", code, myId: pid, category: state.category });
     state.route = "online_room";
     startOnlinePoll(code);
   } catch (e) {
@@ -1346,6 +1347,7 @@ async function onlineJoinRoom(overrideCode = null) {
       players: { ...(existing.players || {}), [pid]: me },
     };
     state.onlineCardFlipped = false;
+    saveActiveRoomSession({ mode: "spy", code, myId: pid, category: existing.category || state.category });
     state.route = "online_room";
     startOnlinePoll(code);
   } catch (e) {
@@ -1367,6 +1369,7 @@ function startOnlinePoll(code) {
       const latest = await fbReq("GET", `/rooms/${code}.json`);
       if (!latest) {
         stopOnlinePoll();
+        clearActiveRoomSession("spy", code);
         state.onlineRoom = null;
         state.onlineError = "Организатор закрыл комнату.";
         state.route = "online_hub";
@@ -1379,6 +1382,7 @@ function startOnlinePoll(code) {
         !(latest.players && latest.players[state.myPlayerId])
       ) {
         stopOnlinePoll();
+        clearActiveRoomSession("spy", code);
         state.onlineRoom = null;
         state.onlineError = "Вы были исключены из комнаты организатором.";
         state.route = "online_hub";
@@ -1696,6 +1700,38 @@ async function onlineBackToLobby() {
   }
 }
 
+async function onlineResumeRoom(rawCode, savedMyId, savedCat = "") {
+  const code = String(rawCode || "").trim().toUpperCase();
+  const pid = String(savedMyId || "");
+  if (code.length < 4 || !pid) return false;
+  try {
+    const existing = await fbReq("GET", `/rooms/${code}.json`);
+    if (!existing) return false;
+    if (!existing.players?.[pid] && existing.hostId !== pid) return false;
+    const cat = existing.category || savedCat;
+    if (cat && CATEGORIES[cat]) state.category = cat;
+    state.myPlayerId = pid;
+    state.onlineRoom = existing;
+    state.onlineCardFlipped = false;
+    state.copiedCode = false;
+    if (existing.isPublic && existing.hostId === pid && existing.phase === "LOBBY") {
+      registerPublicRoom({
+        mode: "spy",
+        code,
+        name: existing.roomName || `Комната ${code}`,
+        category: state.category,
+        players: Object.keys(existing.players || {}).length,
+      });
+    }
+    state.route = "online_room";
+    startOnlinePoll(code);
+    render();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function onlineLeaveRoom() {
   stopOnlinePoll();
   if (state.chaosPatchTimer) {
@@ -1704,6 +1740,7 @@ async function onlineLeaveRoom() {
   }
   const r = state.onlineRoom;
   const pid = state.myPlayerId;
+  clearActiveRoomSession("spy", r?.code || "");
   state.onlineRoom = null;
   state.route = "online_hub";
   render();
@@ -7262,6 +7299,29 @@ async function init() {
       }
     }
   } catch {}
+
+  // Авто-возврат в активную онлайн-комнату после перезагрузки страницы
+  if (state.route === "start") {
+    const saved = loadActiveRoomSession();
+    if (saved) {
+      let resumed = false;
+      try {
+        if (saved.mode === "mafia") resumed = await mafiaResumeRoom(saved.code, saved.myId);
+        else if (saved.mode === "bunker") resumed = await bunkerResumeRoom(saved.code, saved.myId);
+        else if (saved.mode === "whoami") resumed = await whoAmIResumeRoom(saved.code, saved.myId);
+        else if (saved.mode === "crocodile") resumed = await resumeCrocodileRoom(saved.code, saved.myId);
+        else if (saved.mode === "activity") resumed = await resumeActivityRoom(saved.code, saved.myId, saved.isSpectator);
+        else if (saved.mode === "spy") resumed = await onlineResumeRoom(saved.code, saved.myId, saved.category);
+      } catch {}
+      if (resumed) {
+        showTopToast("🔄 Вы вернулись в активную игру!", "emerald");
+        return;
+      } else {
+        clearActiveRoomSession(saved.mode, saved.code);
+      }
+    }
+  }
+
   render();
 }
 

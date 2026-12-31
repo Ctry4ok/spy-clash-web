@@ -1,5 +1,5 @@
 import { tr, isEn } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=88";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, clearActiveRoomSession } from "./public_rooms.js?v=92";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -706,6 +706,7 @@ async function mafiaCreateRoom(isPublic = false) {
     mafiaState.myId = pid;
     mafiaState.room = room;
     mafiaState.copiedCode = false;
+    saveActiveRoomSession({ mode: "mafia", code, myId: pid });
     deps.setRoute("mafia_room");
     startPoll(code);
   } catch (e) {
@@ -747,8 +748,10 @@ async function mafiaJoinRoom() {
         return;
       }
       // Вход в идущую партию в режиме Наблюдателя (видит все роли!)
-      mafiaState.myId = "spec_" + genId();
+      const specId = "spec_" + genId();
+      mafiaState.myId = specId;
       mafiaState.room = existing;
+      saveActiveRoomSession({ mode: "mafia", code, myId: specId, isSpectator: true });
       deps.setRoute("mafia_room");
       startPoll(code);
       return;
@@ -769,6 +772,7 @@ async function mafiaJoinRoom() {
     await fbReq("PUT", `/rooms/mafia_${code}/updatedAt.json`, ts).catch(() => {});
     mafiaState.myId = pid;
     mafiaState.room = { ...existing, updatedAt: ts, players: { ...(existing.players || {}), [pid]: me } };
+    saveActiveRoomSession({ mode: "mafia", code, myId: pid });
     deps.setRoute("mafia_room");
     startPoll(code);
   } catch (e) {
@@ -779,10 +783,39 @@ async function mafiaJoinRoom() {
   }
 }
 
+export async function mafiaResumeRoom(rawCode, savedMyId) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  const pid = String(savedMyId || "");
+  if (code.length < 4 || !pid) return false;
+  try {
+    const existing = await fbReq("GET", `/rooms/mafia_${code}.json`);
+    if (!existing) return false;
+    const isSpec = pid.startsWith("spec_");
+    if (isSpec) {
+      if (existing.phase === "FINISHED") return false;
+    } else if (!existing.players?.[pid] && existing.hostId !== pid) {
+      return false;
+    }
+    mafiaState.myId = pid;
+    mafiaState.room = existing;
+    mafiaState.copiedCode = false;
+    if (existing.isPublic && existing.hostId === pid && existing.phase !== "FINISHED") {
+      registerPublicRoom({ mode: "mafia", code, name: existing.roomName || `Мафия`, players: Object.keys(existing.players || {}).length });
+    }
+    deps.setRoute("mafia_room");
+    startPoll(code);
+    renderHostApp();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function mafiaLeaveRoom(goToStart = false) {
   stopPoll();
   const r = mafiaState.room;
   const pid = mafiaState.myId;
+  clearActiveRoomSession("mafia", r?.code || "");
   mafiaState.room = null;
   deps.setRoute(goToStart ? "start" : "mafia_hub");
   renderHostApp();
