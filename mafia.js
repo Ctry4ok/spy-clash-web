@@ -271,8 +271,7 @@ function resolveNight(room) {
       text: `Маньяк (${pName(manActor)}) убил игрока ${pNameRole(manTarget)}`,
       color: "red",
     });
-    const targetIsMafia = players[manTarget]?.role === "mafia";
-    const protectedByBut = butTarget && manTarget === butTarget && !targetIsMafia;
+    const protectedByBut = Boolean(butTarget && manTarget === butTarget);
     if (docTarget && manTarget === docTarget) {
       doctorSaved = true;
       lines.push({
@@ -1556,7 +1555,7 @@ export function renderMafiaRules(appEl) {
           1. <b>Комиссар</b> - проверяет игрока: Мафия красным, остальные (включая Маньяка) зелёным.<br/>
           2. <b>Мафия</b> - выбирает жертву (если их несколько - согласовывают одну цель).<br/>
           3. <b>Доктор</b> - лечит игрока (нельзя себя в 1-ю ночь и нельзя 2 раза подряд одного).<br/>
-          4. <b>Ночная бабочка</b> - забирает игрока (нельзя себя и 2 раза подряд). Защищает и даёт алиби на день. Если забрала Мафию, а Маньяк убил Мафию - Мафия умирает, Бабочка остаётся жива.<br/>
+          4. <b>Ночная бабочка</b> - забирает игрока (нельзя себя и 2 раза подряд). Даёт алиби на день и защищает гостя от убийства Мафии и Маньяка: если на него напали ночью, он выживает.<br/>
           5. <b>Маньяк</b> - убивает любого игрока, включая Мафию.
         </div>
       </div>
