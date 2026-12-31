@@ -1,7 +1,7 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=86";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=86";
+import { tr } from "./i18n.js?v=87";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=87";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -13,7 +13,7 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=86";
+} from "./profile.js?v=87";
 
 const BUNKER_REACTIONS = ["💩", "🔥", "😂", "🤔", "👎", "❤️", "😱", "👏"];
 
@@ -61,6 +61,7 @@ export const bunkerState = {
   lastFinishedStamp: 0,
   lastSpecialStamp: 0,
   lastDiceStamp: 0,
+  activeDiceEvent: null,
   localFlipped: {}, // { [slot]: true }
   compactTable: null, // null = auto (>=10 игроков), boolean = ручной выбор
 };
@@ -73,7 +74,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=86");
+  const res = await fetch("assets/bunker_cards.json?v=87");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -550,8 +551,20 @@ export async function bunkerJoinByCode(rawCode) {
 let _bk3DHost = null;
 let _bk3DInst = null;
 let _bk3DCallback = null;
+let _bkDicePopupInst = null;
+let _bkDiceClearTimer = null;
+
+function closeStandalone3DDicePopup() {
+  if (_bkDicePopupInst) {
+    try { _bkDicePopupInst.dispose(); } catch {}
+    _bkDicePopupInst = null;
+  }
+  const old = document.getElementById("bunker-dice-overlay");
+  if (old) old.remove();
+}
 
 function disposeBunker3D() {
+  closeStandalone3DDicePopup();
   if (_bk3DInst) {
     try { _bk3DInst.dispose(); } catch {}
     _bk3DInst = null;
@@ -584,9 +597,11 @@ function mountOrUpdateBunker3D(slotEl, data, onTap) {
 export async function bunkerLeaveRoom() {
   disposeBunker3D();
   stopBunkerPoll();
+  if (_bkDiceClearTimer) { clearTimeout(_bkDiceClearTimer); _bkDiceClearTimer = null; }
   const r = bunkerState.room;
   const pid = bunkerState.myPlayerId;
   bunkerState.room = null;
+  bunkerState.activeDiceEvent = null;
   bunkerState.localFlipped = {};
   if (r && pid && !String(pid).startsWith("spec_")) {
     try {
@@ -1032,144 +1047,61 @@ function getTieDiceConfig(cands) {
   return { sides, per, maxRoll, ranges };
 }
 
-function d20SvgHtml(val) {
-  return `
-    <svg viewBox="0 0 100 100" class="bk-d20-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="d20Bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#3a1220"/>
-          <stop offset="50%" stop-color="#1b0c16"/>
-          <stop offset="100%" stop-color="#0e0810"/>
-        </linearGradient>
-      </defs>
-      <polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="url(#d20Bg)" stroke="#e8c872" stroke-width="3.2" stroke-linejoin="round"/>
-      <polygon points="50,18 80,68 20,68" fill="rgba(232,200,114,0.12)" stroke="#e8c872" stroke-width="1.6" stroke-linejoin="round"/>
-      <line x1="50" y1="3" x2="50" y2="18" stroke="#e8c872" stroke-width="1.4" opacity="0.75"/>
-      <line x1="93" y1="27" x2="50" y2="18" stroke="#e8c872" stroke-width="1.2" opacity="0.5"/>
-      <line x1="7" y1="27" x2="50" y2="18" stroke="#e8c872" stroke-width="1.2" opacity="0.5"/>
-      <line x1="93" y1="73" x2="80" y2="68" stroke="#e8c872" stroke-width="1.4" opacity="0.75"/>
-      <line x1="7" y1="73" x2="20" y2="68" stroke="#e8c872" stroke-width="1.4" opacity="0.75"/>
-      <line x1="50" y1="97" x2="80" y2="68" stroke="#e8c872" stroke-width="1.2" opacity="0.55"/>
-      <line x1="50" y1="97" x2="20" y2="68" stroke="#e8c872" stroke-width="1.2" opacity="0.55"/>
-      <text x="50" y="59" text-anchor="middle" fill="#f5df99" font-size="25" font-weight="900" font-family="system-ui,sans-serif">${val}</text>
-    </svg>
-  `;
-}
-
-function diePipsHtml(val) {
-  const layouts = {
-    1: [4],
-    2: [0, 8],
-    3: [0, 4, 8],
-    4: [0, 2, 6, 8],
-    5: [0, 2, 4, 6, 8],
-    6: [0, 2, 3, 5, 6, 8],
-  };
-  const on = new Set(layouts[val] || [4]);
-  return Array.from({ length: 9 }, (_, i) => `<span class="bk-pip ${on.has(i) ? "on" : ""}"></span>`).join("");
-}
-
 function triggerBunkerDiceAnimation(ev) {
   if (!ev) return;
-  const old = document.getElementById("bunker-dice-overlay");
-  if (old) old.remove();
+  bunkerState.activeDiceEvent = ev;
+  if (_bkDiceClearTimer) clearTimeout(_bkDiceClearTimer);
+  _bkDiceClearTimer = setTimeout(() => {
+    if (bunkerState.activeDiceEvent?.ts === ev.ts) {
+      bunkerState.activeDiceEvent = null;
+    }
+  }, 5400);
 
-  const sides = Number(ev.sides || 6);
-  const isD20 = sides === 20;
-  const renderFace = (v) => (isD20 ? d20SvgHtml(v) : diePipsHtml(v));
+  deps?.playBunkerDrum?.();
+
+  // Primary path: roll the real 3D D6 / D20 directly on top of the 3D Bunker Steel Table!
+  if (bunkerState.use3DTable !== false && _bk3DInst && typeof _bk3DInst.rollDice === "function") {
+    requestAnimationFrame(() => {
+      try {
+        _bk3DHost?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+      } catch {}
+    });
+    _bk3DInst.rollDice(ev);
+    return;
+  }
+
+  // Fallback when 2D Compact Table is selected: real 3D Dice Popup Stage (same Three.js D6 / D20!)
+  closeStandalone3DDicePopup();
+  if (!window.Variety3D || typeof window.Variety3D.mountDicePopup3D !== "function") return;
 
   const overlay = document.createElement("div");
   overlay.id = "bunker-dice-overlay";
   overlay.className = "bunker-dice-overlay";
-  overlay.innerHTML = `
-    <div class="bunker-dice-stage">
-      <div class="bunker-dice-shadow" id="bk-dice-shadow"></div>
-      <div class="${isD20 ? "bunker-dice-d20" : "bunker-dice-cube"}" id="bk-dice-cube">${renderFace(1)}</div>
-      <div class="bunker-dice-result" id="bk-dice-result">
-        <div style="font-size:11px;font-weight:900;color:var(--gold);letter-spacing:1.2px;">КУБИК D${sides} РЕШАЕТ НИЧЬЮ</div>
-        <div style="font-size:20px;font-weight:900;color:#fff;margin-top:4px;">Выпало: ${ev.result}</div>
-        <div style="font-size:14px;font-weight:800;color:#ff8a80;margin-top:2px;">❌ Выбывает: ${esc(ev.exiledName || "?")}</div>
-      </div>
-    </div>
-  `;
+  overlay.style.cssText =
+    "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;" +
+    "background:rgba(5,6,11,0.74);backdrop-filter:blur(6px);padding:16px;";
+  const box = document.createElement("div");
+  box.style.cssText =
+    "width:min(420px,94vw);height:340px;border-radius:22px;overflow:hidden;" +
+    "border:2px solid rgba(246,211,101,0.75);box-shadow:0 20px 60px rgba(0,0,0,0.72);background:#0c0f16;";
+  overlay.appendChild(box);
   document.body.appendChild(overlay);
-  deps?.playBunkerDrum?.();
 
-  const cube = overlay.querySelector("#bk-dice-cube");
-  const shadow = overlay.querySelector("#bk-dice-shadow");
-  const resBox = overlay.querySelector("#bk-dice-result");
-
-  // Real 2D + spin rigid-body physics: drop from sky, 3 damped bounces, slide, settle on exact result
-  let y = -280;
-  let x = -75 + (Math.random() * 50 - 25);
-  let vy = 120;
-  let vx = 115 + Math.random() * 45;
-  let rot = -240;
-  let omega = 760;
-  let tilt = 42;
-  const g = 2250;
-  const restitution = 0.56;
-  let bounces = 0;
-  let faceTick = 0;
-  let lastT = performance.now();
-  let settled = false;
-
-  const step = (now) => {
-    const dt = Math.min(0.032, (now - lastT) / 1000);
-    lastT = now;
-    if (!settled) {
-      vy += g * dt;
-      y += vy * dt;
-      x += vx * dt;
-      rot += omega * dt;
-      tilt = Math.max(0, tilt - 48 * dt);
-
-      if (y >= 0) {
-        y = 0;
-        if (Math.abs(vy) > 95 && bounces < 4) {
-          vy = -vy * restitution;
-          vx *= 0.62;
-          omega *= 0.64;
-          bounces += 1;
-          deps?.vibrateRoundStart?.();
-        } else {
-          vy = 0;
-          vx *= 0.85;
-          omega *= 0.82;
-        }
-      }
-      x *= 0.985;
-      if (y === 0 && Math.abs(vx) < 8 && Math.abs(omega) < 28) {
-        settled = true;
-        x = 0;
-        y = 0;
-        rot = 0;
-        tilt = 0;
-        cube.innerHTML = renderFace(ev.result);
-        cube.classList.add("settled");
-        resBox.classList.add("show");
-      } else {
-        faceTick += dt;
-        if (faceTick > 0.085) {
-          faceTick = 0;
-          cube.innerHTML = renderFace(1 + Math.floor(Math.random() * sides));
-        }
-      }
+  _bkDicePopupInst = window.Variety3D.mountDicePopup3D(box, ev, (payload) => {
+    if (!payload) return;
+    if (payload.kind === "diceBounce") {
+      deps?.vibrateRoundStart?.();
+      deps?.playDiceBounce?.(payload.bounce || 1);
+    } else if (payload.kind === "diceDone") {
+      closeStandalone3DDicePopup();
     }
-    const heightRatio = Math.max(0, Math.min(1, -y / 280));
-    const shadowScale = 1 - heightRatio * 0.58;
-    const shadowOp = 0.65 - heightRatio * 0.45;
-    cube.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) rotateX(${tilt.toFixed(1)}deg)`;
-    shadow.style.transform = `translateX(${x.toFixed(1)}px) scaleX(${shadowScale.toFixed(2)})`;
-    shadow.style.opacity = shadowOp.toFixed(2);
-    if (!settled) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  });
 
   setTimeout(() => {
-    overlay.classList.add("hide");
-    setTimeout(() => overlay.remove(), 320);
-  }, 3200);
+    if (document.getElementById("bunker-dice-overlay") === overlay) {
+      closeStandalone3DDicePopup();
+    }
+  }, 5400);
 }
 
 async function bunkerRollTieDice() {
@@ -2616,6 +2548,7 @@ export function renderBunkerRoom(appEl) {
         activeTurnId: activeTurnId || "",
         isFinished: r.phase === "FINISHED",
         survived: !!r.survived,
+        diceEvent: bunkerState.activeDiceEvent || null,
         players: playingList.map((p) => ({
           id: p.id,
           name: p.name,
@@ -2667,6 +2600,11 @@ export function renderBunkerRoom(appEl) {
         } else if (payload.kind === "player" && payload.id) {
           const targetP = r.players?.[payload.id];
           if (targetP) showPlayerCardsModal(targetP, r.phase === "FINISHED");
+        } else if (payload.kind === "diceBounce") {
+          deps?.vibrateRoundStart?.();
+          deps?.playDiceBounce?.(payload.bounce || 1);
+        } else if (payload.kind === "diceDone") {
+          bunkerState.activeDiceEvent = null;
         }
       }
     );

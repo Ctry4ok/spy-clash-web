@@ -1,13 +1,13 @@
 // Игра «Крокодил» (жесты) - На одном устройстве + Онлайн (Firebase /rooms/crocodile_<CODE>.json)
-import { tr } from "./i18n.js?v=86";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=86";
+import { tr } from "./i18n.js?v=87";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=87";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=86";
+} from "./profile.js?v=87";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -79,7 +79,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadCrocodileDb() {
   if (crocodileState.db) return crocodileState.db;
-  const res = await fetch("assets/crocodile_words.json?v=86");
+  const res = await fetch("assets/crocodile_words.json?v=87");
   if (!res.ok) throw new Error("Не удалось загрузить базу слов Крокодила");
   crocodileState.db = await res.json();
   return crocodileState.db;

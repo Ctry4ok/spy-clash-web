@@ -1,5 +1,5 @@
-import { tr, isEn } from "./i18n.js?v=86";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=86";
+import { tr, isEn } from "./i18n.js?v=87";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=87";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -9,7 +9,7 @@ import {
   bindLobbyFriendsInvite,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=86";
+} from "./profile.js?v=87";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },

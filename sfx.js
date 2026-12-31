@@ -1,5 +1,5 @@
 // Web Audio API procedural SFX + Modular New Year festive audio
-import { isNewYearEnabled, isNewYearMusicEnabled } from "./newyear.js?v=86";
+import { isNewYearEnabled, isNewYearMusicEnabled } from "./newyear.js?v=87";
 
 let ctx = null;
 let sfxEnabled = (() => {
@@ -331,9 +331,68 @@ export function playNewYearUra() {
 export function playBunkerDrum() {
   if (!sfxEnabled) return;
   try {
-    const a = new Audio("assets/sfx/bunker_drum.m4a?v=86");
+    const a = new Audio("assets/sfx/bunker_drum.m4a?v=87");
     a.volume = 0.95;
     a.play().catch(() => {});
+  } catch {}
+}
+
+export function playDiceBounce(bounce = 1) {
+  if (!sfxEnabled) return;
+  const ac = getCtx();
+  if (!ac) return;
+  try {
+    const now = ac.currentTime;
+    const strength = bounce === 1 ? 1.0 : bounce === 2 ? 0.68 : 0.44;
+    const pitchMul = bounce === 1 ? 1.0 : bounce === 2 ? 1.14 : 1.28;
+
+    // 1) Crisp ivory/resin high click
+    const click = ac.createOscillator();
+    const cg = ac.createGain();
+    click.type = "triangle";
+    click.frequency.setValueAtTime(1650 * pitchMul, now);
+    click.frequency.exponentialRampToValueAtTime(420 * pitchMul, now + 0.048);
+    cg.gain.setValueAtTime(0.0001, now);
+    cg.gain.linearRampToValueAtTime(0.28 * strength, now + 0.003);
+    cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    click.connect(cg);
+    cg.connect(ac.destination);
+    click.start(now);
+    click.stop(now + 0.06);
+
+    // 2) Armored steel tabletop low resonant thud
+    const thud = ac.createOscillator();
+    const tg = ac.createGain();
+    thud.type = "sine";
+    thud.frequency.setValueAtTime(215 * pitchMul, now);
+    thud.frequency.exponentialRampToValueAtTime(78, now + 0.09);
+    tg.gain.setValueAtTime(0.0001, now);
+    tg.gain.linearRampToValueAtTime(0.32 * strength, now + 0.004);
+    tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+    thud.connect(tg);
+    tg.connect(ac.destination);
+    thud.start(now);
+    thud.stop(now + 0.10);
+
+    // 3) Micro transient clack noise
+    const len = Math.floor(ac.sampleRate * 0.032);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+    const nsrc = ac.createBufferSource();
+    nsrc.buffer = buf;
+    const bp = ac.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 2400 * pitchMul;
+    bp.Q.value = 1.6;
+    const ng = ac.createGain();
+    ng.gain.value = 0.24 * strength;
+    nsrc.connect(bp);
+    bp.connect(ng);
+    ng.connect(ac.destination);
+    nsrc.start(now);
   } catch {}
 }
 

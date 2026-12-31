@@ -1,8 +1,8 @@
 // User Profile, Accounts (Firebase RTDB with SHA-256 + admin recoveryCode),
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites,
 // XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
-import { tr } from "./i18n.js?v=86";
-import { playAchievementUnlock } from "./sfx.js?v=86";
+import { tr } from "./i18n.js?v=87";
+import { playAchievementUnlock } from "./sfx.js?v=87";
 import {
   AVATAR_FRAMES,
   PLAYER_TITLES,
@@ -18,7 +18,7 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=86";
+} from "./progression.js?v=87";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
