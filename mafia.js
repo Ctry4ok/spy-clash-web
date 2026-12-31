@@ -1964,7 +1964,30 @@ export function renderMafiaRoom(appEl) {
       `;
     } else if (!me || !me.alive || me.role !== r.activeNightRole) {
       const myRo = me ? MAFIA_ROLES[me.role] : null;
-      const isGhost = me && !me.alive;
+      const isGhost = Boolean(me && !me.alive);
+      const ghostRolesHtml = isGhost
+        ? `
+          <div class="glass-card" style="margin-top:12px;">
+            <div style="font-weight:700;margin-bottom:8px;">👁 Все роли игроков</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${players
+                .filter((p) => p.id !== r.moderatorId)
+                .map((p) => {
+                  const ro = MAFIA_ROLES[p.role] || MAFIA_ROLES.civilian;
+                  return `
+                    <div class="mafia-player-row">
+                      <span style="color:${p.alive ? "var(--text)" : "var(--text-muted)"};font-weight:600;">
+                        ${p.alive ? "" : "👻 "}${esc(p.name)}
+                      </span>
+                      <span class="pill" style="color:${ro.color};border-color:${ro.color}66;">${ro.emoji} ${ro.title}</span>
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>
+          </div>
+        `
+        : "";
       bodyHtml = `
         <div class="glass-card" style="text-align:center;padding:24px;${isGhost ? "border-color:#b388ff;" : ""}">
           <div style="font-size:58px;">${isGhost ? "👻" : "🌙"}</div>
@@ -1977,6 +2000,7 @@ export function renderMafiaRoom(appEl) {
           ${myRo ? `<div style="margin-top:12px;"><span class="pill" style="color:${myRo.color};border-color:${myRo.color}66;">Ваша роль: ${myRo.emoji} ${myRo.title}</span></div>` : ""}
           ${myFb ? `<div class="mafia-summary-line" style="margin-top:14px;color:${fbHex};border-color:${fbHex};background:${fbHex}22;text-align:center;">${esc(myFb)}</div>` : ""}
         </div>
+        ${ghostRolesHtml}
       `;
     } else {
       const myPending = r.pendingTargets?.[myId] || "";
@@ -2105,12 +2129,14 @@ export function renderMafiaRoom(appEl) {
     }
   } else if (r.phase === "DAY") {
     const isComm = me?.role === "commissar";
-    const isGhost = me && !me.alive && !isMod;
+    const isGhost = Boolean(me && !me.alive && !isMod);
+    const isSpec = String(myId || "").startsWith("spec_");
+    const canSeeAllRoles = isMod || isGhost || isSpec;
     bodyHtml = `
       ${
         isGhost
           ? `<div class="glass-card" style="border-color:#b388ff;text-align:center;color:#b388ff;font-weight:600;">
-              <div>👻 Вы - Призрак. Вы выбыли из игры и не участвуете в обсуждении и голосовании.</div>
+              <div>👻 Вы - Призрак. Вы выбыли из игры и видите все роли. Не подсказывайте живым!</div>
               ${
                 (r.revealOnElimination || "choice") === "choice" && !r.revealedRoles?.[me.id]
                   ? `<button class="btn-outline" id="m-ghost-reveal" style="margin-top:10px;height:42px;font-size:13.5px;border-color:var(--gold-border);color:var(--gold);">🃏 Показать мою карту всем</button>`
@@ -2130,7 +2156,7 @@ export function renderMafiaRoom(appEl) {
           .filter((p) => p.id !== r.moderatorId)
           .map((p) => {
             const alibi = p.alive && p.id === r.alibiPlayerId;
-            const rev = r.revealedRoles?.[p.id];
+            const rev = canSeeAllRoles ? p.role : r.revealedRoles?.[p.id];
             const ro = rev ? MAFIA_ROLES[rev] : null;
             const commMark = isComm && r.commissarChecks && Object.prototype.hasOwnProperty.call(r.commissarChecks, p.id)
               ? r.commissarChecks[p.id]
@@ -2150,7 +2176,7 @@ export function renderMafiaRoom(appEl) {
           })
           .join("")}
       </div>
-      ${isMod ? `<button class="btn-gold" id="m-start-voting">🗳 Начать голосование</button>` : ""}
+      ${isMod ? `<button class="btn-gold" id="m-start-voting">📢 Начать выставление</button>` : ""}
     `;
   } else if (r.phase === "NOMINATION") {
     const queue = r.turnQueue || [];
