@@ -2112,12 +2112,13 @@ export function renderMafiaRoom(appEl) {
     const curName = r.players?.[curId]?.name || "?";
     const myTurn = curId === myId;
     const isSpec = String(myId || "").startsWith("spec_");
-    const canSeeNominees = myTurn || isMod || isSpec;
+    const isGhost = Boolean(me && !me.alive && !isMod);
+    const canSeeNominees = myTurn || isMod || isGhost || isSpec;
     const nominees = r.nominees || [];
     const nomNamesHtml = canSeeNominees
       ? nominees.length
         ? `<div style="color:var(--gold);font-size:13.5px;margin-top:6px;">Уже выставлены: ${esc(nominees.map((id) => r.players?.[id]?.name).join(", "))}</div>`
-        : isMod || isSpec
+        : isMod || isGhost || isSpec
           ? `<div style="color:var(--text-sec);font-size:13px;margin-top:6px;">Пока никто не выставлен</div>`
           : ""
       : "";
@@ -2151,7 +2152,12 @@ export function renderMafiaRoom(appEl) {
     const curId = queue[r.turnIndex || 0];
     const curName = r.players?.[curId]?.name || "?";
     const myTurn = curId === myId;
+    const isSpec = String(myId || "").startsWith("spec_");
+    const isGhost = Boolean(me && !me.alive && !isMod);
     const nominees = r.nominees || [];
+    const votingNomHtml = (isMod || isGhost || isSpec) && nominees.length
+      ? `<div style="color:var(--gold);font-size:13.5px;margin-top:6px;">На голосовании: ${esc(nominees.map((id) => r.players?.[id]?.name).join(", "))}</div>`
+      : "";
     bodyHtml = `
       <div class="glass-card gold">
         <span class="pill crimson">ГОЛОСОВАНИЕ (${(r.turnIndex || 0) + 1}/${queue.length})</span>
@@ -2159,6 +2165,7 @@ export function renderMafiaRoom(appEl) {
           ${myTurn ? "Ваша очередь голосовать!" : `Сейчас голосует: ${esc(curName)}`}
         </div>
         <div style="font-size:12.5px;color:var(--text-sec);margin-top:4px;">Проголосовало: ${Object.keys(r.dayVotes || {}).length} из ${queue.length}</div>
+        ${votingNomHtml}
       </div>
       ${
         !myTurn
