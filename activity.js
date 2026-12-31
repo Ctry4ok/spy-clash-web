@@ -1,14 +1,14 @@
 // Игра «Активити» - Поле со случайными цветами, командный и круговой режимы, 6-цветные карточки 3/4/5,
 // открытый раунд, встроенный холст (16 цветов + ластик + отмена) с синхронизацией, режим наблюдателя.
-import { tr } from "./i18n.js?v=85";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=85";
+import { tr } from "./i18n.js?v=86";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=86";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=85";
+} from "./profile.js?v=86";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -133,7 +133,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadActivityDb() {
   if (activityState.db) return activityState.db;
-  const res = await fetch("assets/activity_cards.json?v=85");
+  const res = await fetch("assets/activity_cards.json?v=86");
   if (!res.ok) throw new Error("Не удалось загрузить базу карточек Активити");
   activityState.db = await res.json();
   return activityState.db;
@@ -555,6 +555,97 @@ function render3DPawnSvg(color, initial, name, uid) {
   `;
 }
 
+function showActivityDiscardModal(room) {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot) return;
+  const list = Array.isArray(room?.discardHistory) ? room.discardHistory : [];
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  modal.innerHTML = `
+    <div class="modal-card pop-from-point" style="max-height:85vh;overflow-y:auto;">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div style="font-size:18px;font-weight:900;color:var(--gold);">🗂️ Стопка сброса (${list.length})</div>
+        <button class="chip" id="adisc-close" style="padding:5px 10px;">✕</button>
+      </div>
+      ${
+        !list.length
+          ? `<div style="text-align:center;padding:24px 8px;color:var(--text-sec);font-size:13.5px;">Стопка сброса пока пуста.<br/>Сыгранные карточки будут появляться здесь по порядку - от последней к первой!</div>`
+          : `<div style="display:flex;flex-direction:column;gap:14px;">
+              ${list
+                .map(
+                  (item, idx) => `
+                <div style="padding:10px;border-radius:14px;background:rgba(255,255,255,0.04);border:1.5px solid var(--gold-border);">
+                  <div class="row-between" style="margin-bottom:6px;gap:6px;">
+                    <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                      <span style="width:11px;height:11px;border-radius:50%;background:${esc(item.pawnColor || "#cc1d1d")};border:1.5px solid #fff;flex-shrink:0;"></span>
+                      <span style="font-weight:900;font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${list.length - idx} • ${esc(item.pawnName || "Команда")}</span>
+                    </div>
+                    <span style="font-size:11.5px;font-weight:900;color:${item.guessed ? "#16a34a" : "#dc2626"};">${item.guessed ? "✅ Угадано" : "❌ Не угадано"}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-sec);margin-bottom:8px;">
+                    Выполнял: <b style="color:var(--gold);">${esc(item.actorName || "Игрок")}</b> • Раунд ${item.round || 1}
+                  </div>
+                  ${renderActivityCardHtml(item.card, item.selectedColor, false)}
+                </div>`
+                )
+                .join("")}
+            </div>`
+      }
+      <button class="btn-outline" id="adisc-close-btn" style="margin-top:14px;">Закрыть</button>
+    </div>
+  `;
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  modal.querySelector("#adisc-close").onclick = () => modal.remove();
+  modal.querySelector("#adisc-close-btn").onclick = () => modal.remove();
+  overlayRoot.appendChild(modal);
+}
+
+function showActivityPawnModal(room, pawnId) {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot || !room) return;
+  const pawn = (room.pawns || []).find((p) => p.id === pawnId);
+  if (!pawn) return;
+  const order = (room.order || Object.keys(room.players || {})).filter((id) => room.players?.[id]);
+  const members = room.circularMode
+    ? (room.players?.[pawn.id] ? [room.players[pawn.id]] : [])
+    : order
+        .map((id) => room.players[id])
+        .filter((p) => p && `team_${p.teamIdx || 0}` === pawn.id);
+  const maxPos = Math.max(1, (room.boardColors?.length || 1) - 1);
+
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  modal.innerHTML = `
+    <div class="modal-card pop-from-point" style="text-align:center;">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;">
+        <span style="width:20px;height:20px;border-radius:50%;background:${esc(pawn.color)};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.4);"></span>
+        <span style="font-size:19px;font-weight:900;color:var(--gold);">${esc(pawn.name)}</span>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-sec);margin-bottom:12px;">
+        Клетка: <b>${pawn.pos || 0} / ${maxPos}</b> • ${room.circularMode ? "Личная фишка" : `Участники команды (${members.length})`}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;text-align:left;margin-bottom:14px;">
+        ${members
+          .map(
+            (p) => `
+          <div class="row-between" style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--subtle-border);">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <img src="${avatarImgSrc(p)}" class="avatar-mini ${frameClassFor(p)}" style="width:32px;height:32px;" />
+              <span style="font-weight:800;font-size:14px;color:var(--text);">${esc(p.name)}</span>
+            </div>
+            ${room.activePlayerId === p.id ? `<span class="chip active" style="font-size:11px;padding:3px 8px;">▶ Ходит</span>` : ""}
+          </div>`
+          )
+          .join("")}
+      </div>
+      <button class="btn-outline" id="apawn-close">Закрыть</button>
+    </div>
+  `;
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  modal.querySelector("#apawn-close").onclick = () => modal.remove();
+  overlayRoot.appendChild(modal);
+}
+
 // ---------- BOARD RENDERER (REAL 3D WEBGL ACTIVITY ORIGINAL 2 BOARD SLOT + LEGEND) ----------
 function renderBoardHtml(room) {
   const board = room.boardColors || [];
@@ -973,7 +1064,7 @@ export function renderActivityRoom(app) {
         deps?.playSfx?.("start");
         activityState.strokes = [];
         syncStrokesToFirebase(room.code, []);
-        const next = buildTurnState({ ...room, boardColors, pawns, round: 0, usedCardIds: [], winnerPawnId: "" }, 0, pawns);
+        const next = buildTurnState({ ...room, boardColors, pawns, round: 0, usedCardIds: [], discardHistory: [], winnerPawnId: "" }, 0, pawns);
         await putRoom(next);
       };
     }
@@ -1001,14 +1092,14 @@ export function renderActivityRoom(app) {
         </div>
         ${
           isActor
-            ? `<div style="font-size:14px;font-weight:800;margin-bottom:10px;">Выберите сложность карточки (на сколько клеток пойдёте):</div>
-               <div style="display:flex;gap:10px;">
-                 <button class="btn-gold ar-pick-deck" data-pts="3" style="flex:1;height:58px;font-size:18px;">3<div style="font-size:10px;font-weight:700;">Лёгкая</div></button>
-                 <button class="btn-gold ar-pick-deck" data-pts="4" style="flex:1;height:58px;font-size:18px;">4<div style="font-size:10px;font-weight:700;">Средняя</div></button>
-                 <button class="btn-gold ar-pick-deck" data-pts="5" style="flex:1;height:58px;font-size:18px;">5<div style="font-size:10px;font-weight:700;">Сложная</div></button>
+            ? `<div style="padding:10px 12px;border-radius:12px;background:rgba(250,204,21,0.14);border:1.5px dashed var(--gold-border);font-size:13.5px;font-weight:900;color:var(--gold);line-height:1.4;">
+                 👇 Нажмите на стопку <b>3</b>, <b>4</b> или <b>5</b> прямо на игровом столе ниже, чтобы взять карточку!
                </div>`
-            : `<div style="color:var(--text-sec);font-size:13.5px;padding:8px 0;">⏳ ${esc(activePlayer?.name || "")} выбирает карточку (3, 4 или 5)...</div>`
+            : `<div style="color:var(--text-sec);font-size:13.5px;padding:6px 0;">⏳ ${esc(activePlayer?.name || "")} тянет карточку со стола (3, 4 или 5)...</div>`
         }
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
+          💡 Нажмите на фишку на поле, чтобы увидеть команду • Нажмите на стопку «СБРОС» для истории карт
+        </div>
       </div>
     `;
   } else if (room.phase === "READY") {
@@ -1167,6 +1258,7 @@ export function renderActivityRoom(app) {
   // Mount or smoothly update persistent WebGL 3D Activity Board!
   const actSlot3D = app.querySelector("#act-3d-slot");
   if (actSlot3D) {
+    const discards = Array.isArray(room.discardHistory) ? room.discardHistory : [];
     mountOrUpdateActivity3D(
       actSlot3D,
       {
@@ -1174,19 +1266,20 @@ export function renderActivityRoom(app) {
         pawns: room.pawns || [],
         activePawnId: room.activePawnId || "",
         canPickDeck: room.phase === "PICK_CARD" && isActor,
+        discardCount: discards.length,
+        lastDiscard: discards[0] || null,
       },
       (payload) => {
-        if (payload?.kind === "deck" && room.phase === "PICK_CARD" && isActor) {
+        if (!payload) return;
+        if (payload.kind === "deck" && room.phase === "PICK_CARD" && isActor) {
           pickDeckByPts(Number(payload.points) || 3);
+        } else if (payload.kind === "discard") {
+          showActivityDiscardModal(room);
+        } else if (payload.kind === "pawn" && payload.id) {
+          showActivityPawnModal(room, payload.id);
         }
       }
     );
-  }
-
-  if (room.phase === "PICK_CARD" && isActor) {
-    app.querySelectorAll(".ar-pick-deck").forEach((btn) => {
-      btn.onclick = () => pickDeckByPts(Number(btn.dataset.pts) || 3);
-    });
   }
 
   if (room.phase === "READY" && isActor) {
@@ -1264,9 +1357,24 @@ export function renderActivityRoom(app) {
       });
       if (winnerPawnId) deps?.playSfx?.("win");
       if (finishedWinner && room.isPublic) unregisterPublicRoom("activity", room.code);
+      const prevDiscards = Array.isArray(room.discardHistory) ? room.discardHistory : [];
+      const newDiscardEntry = room.currentCard
+        ? {
+            card: room.currentCard,
+            selectedColor: room.selectedColor || "",
+            actorName: activePlayer?.name || "Игрок",
+            pawnName: curPawn?.name || "Команда",
+            pawnColor: curPawn?.color || "#cc1d1d",
+            guessed: !!winnerPawnId,
+            winnerName: winName,
+            round: room.round || 1,
+          }
+        : null;
+      const nextDiscards = newDiscardEntry ? [newDiscardEntry, ...prevDiscards].slice(0, 40) : prevDiscards;
       await putRoom({
         ...room,
         pawns: nextPawns,
+        discardHistory: nextDiscards,
         winnerPawnId: finishedWinner,
         lastResult: {
           guessed: !!winnerPawnId,

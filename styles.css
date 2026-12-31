@@ -4188,3 +4188,9 @@ body.theme-light .btn-gold.btn-soft-disabled {
   color: #8a6d72 !important;
   box-shadow: none !important;
 }
+
+.act-card-row.selected {
+  background: #fef9c3 !important;
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.55) !important;
+}

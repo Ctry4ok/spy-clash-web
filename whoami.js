@@ -1,13 +1,13 @@
 // Игра «Кто я?» (Стикер на лоб) - На одном устройстве + Онлайн (Firebase /rooms/whoami_<CODE>.json)
-import { tr } from "./i18n.js?v=85";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=85";
+import { tr } from "./i18n.js?v=86";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=86";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=85";
+} from "./profile.js?v=86";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -78,7 +78,7 @@ async function fbReq(method, path, body = null) {
 
 export async function loadWhoAmIDb() {
   if (whoAmIState.db) return whoAmIState.db;
-  const res = await fetch("assets/whoami_words.json?v=85");
+  const res = await fetch("assets/whoami_words.json?v=86");
   if (!res.ok) throw new Error("Не удалось загрузить базу слов");
   whoAmIState.db = await res.json();
   return whoAmIState.db;

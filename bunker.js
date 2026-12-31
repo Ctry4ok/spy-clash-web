@@ -1,7 +1,7 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
-import { tr } from "./i18n.js?v=85";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=85";
+import { tr } from "./i18n.js?v=86";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom } from "./public_rooms.js?v=86";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -13,7 +13,7 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=85";
+} from "./profile.js?v=86";
 
 const BUNKER_REACTIONS = ["💩", "🔥", "😂", "🤔", "👎", "❤️", "😱", "👏"];
 
@@ -73,7 +73,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=85");
+  const res = await fetch("assets/bunker_cards.json?v=86");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -2620,7 +2620,13 @@ export function renderBunkerRoom(appEl) {
           id: p.id,
           name: p.name,
           alive: !!p.alive,
-          openTraits: (p.cards || []).filter((c) => c.revealed).map((c) => `${c.emoji || ""} ${c.title}`),
+          avatarUrl: avatarImgSrc(p),
+          openCards: (p.cards || [])
+            .filter((c) => c.revealed)
+            .map((c) => {
+              const m = BUNKER_SLOT_META.find((x) => x.key === c.slot) || BUNKER_SLOT_META[0];
+              return { slot: c.slot, label: m.label, emoji: c.emoji || m.emoji, title: c.title };
+            }),
           reaction: activeReactionFor(p.id)?.emoji || "",
         })),
       },
@@ -2644,6 +2650,19 @@ export function renderBunkerRoom(appEl) {
             showFullCardPreview(bc, bc.kind === "good" ? "#4ade80" : "#f87171", bc.kind === "good" ? "БУНКЕР • ПЛЮС" : "БУНКЕР • ПРОБЛЕМА", `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`, (ov) => {
               ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
             });
+          }
+        } else if (payload.kind === "playerCard" && payload.playerId && payload.slot) {
+          const targetP = r.players?.[payload.playerId];
+          const card = (targetP?.cards || []).find((c) => c.slot === payload.slot && c.revealed);
+          if (card) {
+            const m = BUNKER_SLOT_META.find((x) => x.key === card.slot) || BUNKER_SLOT_META[0];
+            showFullCardPreview(
+              card,
+              m.color,
+              `${m.label} • ${targetP.name}`,
+              `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`,
+              (ov) => { ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview; }
+            );
           }
         } else if (payload.kind === "player" && payload.id) {
           const targetP = r.players?.[payload.id];
