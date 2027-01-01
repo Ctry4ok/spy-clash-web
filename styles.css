@@ -4388,6 +4388,27 @@ body.theme-light .topbar-settings-badge {
 body.theme-light .mafia-art-num {
   color: #5a4246 !important;
 }
+:root {
+  --mafia-pending: #ffd60a;
+}
+body.theme-light {
+  --mafia-pending: #b45309;
+}
+.mafia-role-pick-btn.is-disabled {
+  background: #18181f;
+  border-color: #262630;
+  color: rgba(154, 154, 170, 0.35);
+  cursor: not-allowed;
+}
+body.theme-light .mafia-role-pick-btn.is-disabled {
+  background: #f3e5e5 !important;
+  border-color: rgba(183, 28, 28, 0.2) !important;
+  color: rgba(122, 90, 94, 0.55) !important;
+}
+body.theme-light .mafia-player-row.pending {
+  border-color: #d97706;
+  background: rgba(245, 158, 11, 0.14);
+}
 body.theme-light .flip-back {
   background: linear-gradient(160deg, #ffffff 0%, #fff2f2 100%) !important;
   color: #1c1214 !important;

@@ -1,9 +1,9 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=104";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=108";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=96";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=106";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=101";
-import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=104";
-import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom } from "./activity.js?v=104";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=108";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=108";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=108";
+import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom } from "./activity.js?v=108";
 import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=88";
 import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=88";
 import { renderQrToDataUrl } from "./qr.js?v=88";
@@ -21,7 +21,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=99";
+} from "./profile.js?v=108";
 import {
   getAppLang,
   isEn,

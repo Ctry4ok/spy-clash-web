@@ -894,9 +894,27 @@ function openMafiaHistoryDetailModal(match) {
   const overlayRoot = document.getElementById("overlay-root");
   if (!overlayRoot || !match) return;
   const winTitle =
-    match.winner === "mafia" ? "ПОБЕДА МАФИИ" : match.winner === "maniac" ? "ПОБЕДА МАНЬЯКА" : "ПОБЕДА МИРНЫХ";
+    match.winner === "mafia"
+      ? "ПОБЕДА МАФИИ"
+      : match.winner === "maniac"
+        ? "ПОБЕДА МАНЬЯКА"
+        : match.winner === "draw"
+          ? "🏚️ ГОРОД ОПУСТЕЛ..."
+          : "ПОБЕДА МИРНЫХ";
   const winColor =
-    match.winner === "mafia" ? "#e53935" : match.winner === "maniac" ? "#ff9800" : "#2ecc71";
+    match.winner === "mafia"
+      ? "#e53935"
+      : match.winner === "maniac"
+        ? "#ff9800"
+        : match.winner === "draw"
+          ? "#94a3b8"
+          : "#2ecc71";
+  const myOutcomeText =
+    match.myRole === "host_mod"
+      ? "🎩 Вы провели игру как ведущий"
+      : match.won
+        ? "✅ Вы победили"
+        : "❌ Вы проиграли";
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
   modal.innerHTML = `
@@ -904,7 +922,7 @@ function openMafiaHistoryDetailModal(match) {
       <div style="text-align:center;margin-bottom:12px;">
         <span class="pill" style="color:${winColor};border-color:${winColor};">${winTitle}</span>
         <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">
-          ${esc(match.date || "")} • ${match.won ? "✅ Вы победили" : "❌ Вы проиграли"}
+          ${esc(match.date || "")} • ${myOutcomeText}
         </div>
       </div>
       <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:8px;letter-spacing:0.6px;">РОЛИ ИГРОКОВ В НАЧАЛЕ ИГРЫ</div>
@@ -1063,6 +1081,10 @@ function renderProfileStatsHtml(rawStats) {
         ${mafiaMeta
           .map(([k, em, label]) => {
             const r = st.mafia[k] || { wins: 0, losses: 0 };
+            if (k === "host_mod") {
+              const totalHosted = (r.wins || 0) + (r.losses || 0);
+              return `<div class="hs-meta-row"><span>${em} ${esc(label)}</span><span><b style="color:var(--gold);">${tr("Проведено игр", "Hosted")}: ${totalHosted}</b></span></div>`;
+            }
             return `<div class="hs-meta-row"><span>${em} ${esc(label)}</span><span><b style="color:#4ade80;">${r.wins}В</b> / <b style="color:#ff8a80;">${r.losses}П</b></span></div>`;
           })
           .join("")}
@@ -1074,9 +1096,10 @@ function renderProfileStatsHtml(rawStats) {
                   .slice(0, 6)
                   .map((m, idx) => {
                     const [em, rTitle] = MAFIA_ROLE_LABELS[m.myRole] || MAFIA_ROLE_LABELS.civilian;
+                    const badgeIcon = m.myRole === "host_mod" ? "🎩" : m.won ? "✅" : "❌";
                     return `
                       <button class="row-between" data-mafia-hist-idx="${idx}" style="width:100%;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:var(--text);cursor:pointer;text-align:left;">
-                        <span style="font-size:12px;font-weight:700;">${m.won ? "✅" : "❌"} ${em} ${esc(rTitle)} • ${(m.players || []).length} игр.</span>
+                        <span style="font-size:12px;font-weight:700;">${badgeIcon} ${m.myRole === "host_mod" ? "" : em + " "}${esc(rTitle)} • ${(m.players || []).length} игр.</span>
                         <span style="font-size:11px;color:var(--gold);font-weight:800;">${esc(m.date || "")} ›</span>
                       </button>
                     `;
