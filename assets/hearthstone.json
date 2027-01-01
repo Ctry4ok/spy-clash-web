@@ -43211,12 +43211,12 @@
     "hsClasses": [
       "Общая"
     ],
-    "hsDescription": "X, {1}. Находясь в руке, каждый ход получает 2 сменяющихся бонусных эффекта.\n\n«Когда одна голова ест что-то не то, расстройство желудка потом у обеих.»",
+    "hsDescription": "Находясь в руке, каждый ход получает 2 случайных сменяющихся бонусных эффекта.\n\n«Когда одна голова ест что-то не то, расстройство желудка потом у обеих.»",
     "hsCraftCost": "100 пыли",
     "hsDisenchant": "20 пыли",
     "hsCollectible": "Коллекционная",
     "nameEn": "Twisted Monstrosity",
-    "hsDescriptionEn": "X, {1} Each turn this is in your hand, swap between two random Bonus Effects.",
+    "hsDescriptionEn": "Each turn this is in your hand, swap between two random Bonus Effects.",
     "typeLabelEn": "Minion",
     "rarityLabelEn": "Rare",
     "hsClassesEn": [

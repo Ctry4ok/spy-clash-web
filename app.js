@@ -260,9 +260,14 @@ function vibrateRoundEnd() {
 
 function playSpyFinishSfx(room) {
   if (!room) return;
+  const finishKey = `${room.code}:${room.cardId}:${room.updatedAt}`;
+  if (state.lastFinishedStamp === finishKey) return;
+  state.lastFinishedStamp = finishKey;
   const meIsSpy = (room.spyIds || []).includes(state.myPlayerId);
-  const isSpecialChaos = room.chaosEvent === "all_spies" || room.chaosEvent === "no_spies";
-  if (room.winner === "spies") {
+  const isSpecialChaos = room.chaosEvent === "all_spies" || room.chaosEvent === "no_spies" || room.winner === "chaos";
+  if (room.winner === "chaos") {
+    playGameStart();
+  } else if (room.winner === "spies") {
     if (!isSpecialChaos) recordSpyResult(meIsSpy, meIsSpy);
     if (meIsSpy) { playVictory(); triggerVictoryConfetti(); }
     else playDefeat();
@@ -878,8 +883,8 @@ function createDeckCardNode(c, idx, isSquare = currentCat().isSquare) {
       else if (String(c.rarity || "").startsWith("neutral_t")) subTag = `<div class="deck-micro-sub">T${c.rarity.slice(-1)}</div>`;
       else if (c.rarity === "roshan") subTag = `<div class="deck-micro-sub">🏆 Roshan</div>`;
     } else if (isMc) {
-      const hpVal = c.elixir > 0 ? c.elixir : "";
-      subTag = hpVal ? `<div class="deck-micro-sub">${c.isBoss ? "👑 " : ""}❤️ ${hpVal}</div>` : "";
+      const hpVal = getMcMobHp(c);
+      subTag = hpVal > 0 ? `<div class="deck-micro-sub">${c.isBoss ? "👑 " : ""}❤️ ${hpVal}</div>` : "";
     } else if (isBrawl) {
       subTag = `<div class="deck-micro-sub">${esc(locType(c))}</div>`;
     } else if (isHsHero && typeof c.hsArmor === "number") {
@@ -1136,9 +1141,12 @@ function startPassTimer() {
         el.textContent = formatMMSS(state.remainingSec);
         el.classList.toggle("urgent", state.remainingSec <= 60);
       }
-      if (pill && state.remainingSec === 0) {
-        pill.textContent = "ВРЕМЯ ВЫШЛО!";
-        pill.classList.add("crimson");
+      if (pill) {
+        pill.classList.toggle("crimson", state.remainingSec <= 60);
+        if (state.remainingSec === 0) {
+          pill.textContent = "ВРЕМЯ ВЫШЛО!";
+          vibrateRoundEnd();
+        }
       }
     }
   }, 1000);
@@ -1258,11 +1266,13 @@ async function onlineCreateRoom(isPublic = false) {
     phase: "LOBBY",
     spyCount: 1,
     chaosMode: false,
+    multiExileMode: false,
     chaosEvent: "",
     timerSeconds: 0,
     timerEndsAt: 0,
     hsPools: state.category === "hearthstone" ? currentHsPoolIds() : [],
     dotaPools: state.category === "dota2" ? currentDotaPoolIds() : [],
+    dotaPoolsConfigured: state.category === "dota2",
     players: {
       [pid]: {
         id: pid,
@@ -1325,23 +1335,24 @@ async function onlineJoinRoom(overrideCode = null) {
       state.onlineError = `Комната ${code} не найдена.`;
       return;
     }
+    const myUid = String(user.id || "");
+    const existingPlayer = myUid
+      ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === myUid)
+      : null;
+    if (existingPlayer && existingPlayer.id) {
+      state.myPlayerId = existingPlayer.id;
+      if (existing.category && CATEGORIES[existing.category]) state.category = existing.category;
+      state.onlineRoom = existing;
+      state.onlineCardFlipped = false;
+      saveActiveRoomSession({ mode: "spy", code, myId: existingPlayer.id, category: existing.category || state.category, autoResume: true });
+      state.route = "online_room";
+      startOnlinePoll(code);
+      showTopToast("🔄 Вы вернулись в комнату на своё место!", "emerald");
+      return;
+    }
     if (existing.phase !== "LOBBY") {
-      const myUid = String(user.id || "");
-      const existingPlayer = myUid
-        ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === myUid)
-        : null;
-      if (existingPlayer && existingPlayer.id) {
-        state.myPlayerId = existingPlayer.id;
-        if (existing.category && CATEGORIES[existing.category]) state.category = existing.category;
-        state.onlineRoom = existing;
-        state.onlineCardFlipped = false;
-        saveActiveRoomSession({ mode: "spy", code, myId: existingPlayer.id, category: existing.category || state.category, autoResume: true });
-        state.route = "online_room";
-        startOnlinePoll(code);
-        showTopToast("🔄 Вы вернулись в игру на своё место!", "emerald");
-        return;
-      }
       state.onlineError = `В комнате ${code} раунд уже начался.`;
+      if (state.route !== "online_hub") showTopToast(state.onlineError, "crimson");
       return;
     }
     const pid = randomId();
@@ -1368,7 +1379,11 @@ async function onlineJoinRoom(overrideCode = null) {
     startOnlinePoll(code);
   } catch (e) {
     state.onlineError = `Ошибка входа: ${e.message}`;
+    if (state.route !== "online_hub") showTopToast(state.onlineError, "crimson");
   } finally {
+    if (state.onlineError && state.route !== "online_hub") {
+      showTopToast(state.onlineError, "crimson");
+    }
     state.onlineLoading = false;
     render();
   }
@@ -1376,11 +1391,14 @@ async function onlineJoinRoom(overrideCode = null) {
 
 function startOnlinePoll(code) {
   stopOnlinePoll();
+  let pollBusy = false;
   state.onlinePollTimer = setInterval(async () => {
+    if (pollBusy) return;
     if (state.route !== "online_room") {
       stopOnlinePoll();
       return;
     }
+    pollBusy = true;
     try {
       const latest = await fbReq("GET", `/rooms/${code}.json`);
       if (!latest) {
@@ -1408,14 +1426,12 @@ function startOnlinePoll(code) {
       if (state.onlineInFlightWrites > 0) return;
       if (state.onlineRoom && Number(latest.updatedAt || 0) < Number(state.onlineRoom.updatedAt || 0)) return;
       const prevPhase = state.onlineRoom?.phase;
+      const prevCardId = state.onlineRoom?.cardId;
       const prevUpdated = state.onlineRoom?.updatedAt;
       const prevPlayerIds = Object.keys(state.onlineRoom?.players || {}).sort().join(",");
       const prevVotes = Object.keys(state.onlineRoom?.votes || {}).length;
       const activeIds = Object.keys(latest.players || {});
       const newPlayerIds = [...activeIds].sort().join(",");
-      const activeIdSet = new Set(activeIds);
-      const validVotes = Object.keys(latest.votes || {}).filter((uid) => activeIdSet.has(uid)).length;
-      const newPlayers = activeIds.length;
       const newVotes = Object.keys(latest.votes || {}).length;
 
       if (latest.category && CATEGORIES[latest.category]) {
@@ -1424,7 +1440,13 @@ function startOnlinePoll(code) {
       state.onlineRoom = latest;
       if (prevPhase !== latest.phase) {
         state.onlineCardFlipped = false;
-        if (latest.phase === "PLAYING") {
+        // Закрываем открытые модалки колоды/угадывания при смене фазы раунда
+        const ovRoot = document.getElementById("overlay-root");
+        if (ovRoot) ovRoot.innerHTML = "";
+        document.querySelectorAll(".modal-backdrop").forEach((m) => m.remove());
+        cleanupDeckScrollHelpers();
+        const isFreshRoundStart = latest.phase === "PLAYING" && (prevPhase === "LOBBY" || prevPhase === "FINISHED" || prevCardId !== latest.cardId);
+        if (isFreshRoundStart) {
           vibrateRoundStart();
           playGameStart();
         }
@@ -1455,7 +1477,9 @@ function startOnlinePoll(code) {
       ) {
         render();
       }
-    } catch {}
+    } catch {} finally {
+      pollBusy = false;
+    }
   }, 1200);
 }
 
@@ -1511,10 +1535,11 @@ async function onlineSetDotaPools(poolIds) {
   const r = state.onlineRoom;
   if (!r || r.hostId !== state.myPlayerId || r.phase !== "LOBBY") return;
   r.dotaPools = poolIds;
+  r.dotaPoolsConfigured = true;
   r.updatedAt = Date.now();
   state.onlineInFlightWrites = (state.onlineInFlightWrites || 0) + 1;
   try {
-    await fbReq("PATCH", `/rooms/${r.code}.json`, { dotaPools: poolIds, updatedAt: r.updatedAt });
+    await fbReq("PATCH", `/rooms/${r.code}.json`, { dotaPools: poolIds, dotaPoolsConfigured: true, updatedAt: r.updatedAt });
   } finally {
     state.onlineInFlightWrites = Math.max(0, (state.onlineInFlightWrites || 1) - 1);
   }
@@ -1524,12 +1549,18 @@ async function onlineKickPlayer(targetId) {
   const r = state.onlineRoom;
   if (!r || r.hostId !== state.myPlayerId || targetId === r.hostId) return;
   if (r.players) delete r.players[targetId];
+  const remCount = Object.keys(r.players || {}).length;
+  const maxS = maxSpiesFor(remCount);
+  if ((r.spyCount || 1) > maxS) r.spyCount = maxS;
   r.updatedAt = Date.now();
   render();
+  state.onlineInFlightWrites = (state.onlineInFlightWrites || 0) + 1;
   try {
     await fbReq("DELETE", `/rooms/${r.code}/players/${targetId}.json`);
-    await fbReq("PATCH", `/rooms/${r.code}.json`, { updatedAt: r.updatedAt });
-  } catch {}
+    await fbReq("PATCH", `/rooms/${r.code}.json`, { spyCount: r.spyCount, updatedAt: r.updatedAt });
+  } catch {} finally {
+    state.onlineInFlightWrites = Math.max(0, (state.onlineInFlightWrites || 1) - 1);
+  }
 }
 
 function onlineSetChaosMode(val) {
@@ -1576,6 +1607,21 @@ async function onlineStartRound() {
   const players = getOnlinePlayers(r);
   if (players.length < 3) return;
 
+  // Синхронизируем активные пулы из комнаты, чтобы хост после перезахода раздавал ровно из выбранных наборов
+  if (r.category === "hearthstone" && Array.isArray(r.hsPools) && r.hsPools.length > 0) {
+    state.hsPools = {
+      standard: r.hsPools.includes("standard"),
+      bg: r.hsPools.includes("bg"),
+      heroes: r.hsPools.includes("heroes"),
+    };
+  }
+  if (r.category === "dota2" && Array.isArray(r.dotaPools) && r.dotaPools.length > 0) {
+    state.dotaPools = {
+      heroes: r.dotaPools.includes("heroes"),
+      items: r.dotaPools.includes("items"),
+    };
+  }
+
   const actualSpies = Math.min(Math.max(1, r.spyCount || 1), maxSpiesFor(players.length));
   const round = createRoundData(players.map((p) => p.name), actualSpies, Boolean(r.chaosMode));
   const spyIds = players.filter((_, i) => round.players[i].isSpy).map((p) => p.id);
@@ -1599,13 +1645,20 @@ async function onlineStartRound() {
     reason: "",
     updatedAt: now,
   };
-  state.onlineRoom = updated;
-  state.onlineCardFlipped = false;
-  vibrateRoundStart();
-  playGameStart();
-  render();
-  await fbReq("PUT", `/rooms/${r.code}.json`, updated);
-  if (r.isPublic) unregisterPublicRoom("spy", r.code);
+  state.onlineInFlightWrites += 1;
+  try {
+    await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+    state.onlineRoom = updated;
+    state.onlineCardFlipped = false;
+    vibrateRoundStart();
+    playGameStart();
+    render();
+    if (r.isPublic) unregisterPublicRoom("spy", r.code);
+  } catch (e) {
+    showTopToast(`Ошибка старта раунда: ${e.message}`, "crimson");
+  } finally {
+    state.onlineInFlightWrites = Math.max(0, state.onlineInFlightWrites - 1);
+  }
 }
 
 async function onlineStartVoting() {
@@ -1613,9 +1666,14 @@ async function onlineStartVoting() {
   if (!r || r.phase !== "PLAYING") return;
   if ((r.exiledIds || []).includes(state.myPlayerId)) return;
   const updated = { ...r, phase: "VOTING", votes: {}, lastVoteBanner: "", updatedAt: Math.max(Date.now(), Number(r.updatedAt || 0) + 1) };
-  state.onlineRoom = updated;
-  render();
-  await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+  state.onlineInFlightWrites += 1;
+  try {
+    state.onlineRoom = updated;
+    render();
+    await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+  } catch {} finally {
+    state.onlineInFlightWrites = Math.max(0, state.onlineInFlightWrites - 1);
+  }
 }
 
 async function onlineCastVote(targetId) {
@@ -1625,70 +1683,111 @@ async function onlineCastVote(targetId) {
   if (targetId !== "__NO_SPY__" && (r.exiledIds || []).includes(targetId)) return;
   r.votes = { ...(r.votes || {}), [state.myPlayerId]: targetId };
   render();
-  await fbReq("PUT", `/rooms/${r.code}/votes/${state.myPlayerId}.json`, targetId);
+  state.onlineInFlightWrites += 1;
+  try {
+    await fbReq("PUT", `/rooms/${r.code}/votes/${state.myPlayerId}.json`, targetId);
+  } catch {} finally {
+    state.onlineInFlightWrites = Math.max(0, state.onlineInFlightWrites - 1);
+  }
 }
 
 async function onlineFinalizeVoting() {
   const r = state.onlineRoom;
   if (!r || r.hostId !== state.myPlayerId || r.phase !== "VOTING") return;
   const players = getOnlinePlayers(r);
+  const playerIdSet = new Set(players.map((p) => p.id));
   const exiledIds = Array.isArray(r.exiledIds) ? [...r.exiledIds] : [];
   const exiledSet = new Set(exiledIds);
   const votes = r.votes || {};
   const counts = {};
   Object.entries(votes).forEach(([voterId, t]) => {
-    if (exiledSet.has(voterId)) return;
-    if (t !== "__NO_SPY__" && exiledSet.has(t)) return;
+    if (!playerIdSet.has(voterId) || exiledSet.has(voterId)) return;
+    if (t !== "__NO_SPY__" && (!playerIdSet.has(t) || exiledSet.has(t))) return;
     counts[t] = (counts[t] || 0) + 1;
   });
   const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   const ts = Math.max(Date.now(), Number(r.updatedAt || 0) + 1);
+  const isNoSpiesChaos = r.chaosEvent === "no_spies" || (r.spyIds || []).length === 0;
+  const isAllSpiesChaos = r.chaosEvent === "all_spies" || (players.length > 0 && players.every((p) => (r.spyIds || []).includes(p.id)));
+
+  const commitRoom = async (nextRoom, isFinish = false) => {
+    state.onlineInFlightWrites += 1;
+    try {
+      await fbReq("PUT", `/rooms/${r.code}.json`, nextRoom);
+      state.onlineRoom = nextRoom;
+      if (isFinish) {
+        vibrateRoundEnd();
+        playSpyFinishSfx(nextRoom);
+      }
+      render();
+    } catch (e) {
+      showTopToast(`Ошибка сети при подсчёте голосов: ${e.message}`, "crimson");
+    } finally {
+      state.onlineInFlightWrites = Math.max(0, state.onlineInFlightWrites - 1);
+    }
+  };
 
   if (r.multiExileMode) {
     if (entries.length === 0) {
-      const cont = { ...r, phase: "PLAYING", votes: {}, lastVoteBanner: "🤝 Никто не проголосовал - игра продолжается!", updatedAt: ts };
-      state.onlineRoom = cont;
-      render();
-      await fbReq("PUT", `/rooms/${r.code}.json`, cont);
+      await commitRoom({ ...r, phase: "PLAYING", votes: {}, lastVoteBanner: "🤝 Никто не проголосовал - игра продолжается!", updatedAt: ts }, false);
       return;
     }
     const topVotes = entries[0][1];
     const tied = entries.filter((e) => e[1] === topVotes);
     if (tied.length > 1) {
-      const cont = { ...r, phase: "PLAYING", votes: {}, lastVoteBanner: "🤝 Ничья на голосовании - никто не изгнан, игра продолжается!", updatedAt: ts };
-      state.onlineRoom = cont;
-      render();
-      await fbReq("PUT", `/rooms/${r.code}.json`, cont);
+      await commitRoom({ ...r, phase: "PLAYING", votes: {}, lastVoteBanner: "🤝 Ничья на голосовании - никто не изгнан, игра продолжается!", updatedAt: ts }, false);
       return;
     }
     const targetId = tied[0][0];
     if (targetId === "__NO_SPY__") {
-      const noSpies = r.chaosEvent === "no_spies" || (r.spyIds || []).length === 0;
-      const updated = {
+      await commitRoom({
         ...r,
         phase: "FINISHED",
-        winner: noSpies ? "civilians" : "spies",
-        reason: noSpies
+        winner: isNoSpiesChaos ? "civilians" : "spies",
+        reason: isNoSpiesChaos
           ? "Игроки верно раскусили Хаос - в этом раунде шпионов не было!"
           : "Игроки решили, что шпионов нет, но шпион был среди них!",
         updatedAt: ts,
-      };
-      state.onlineRoom = updated;
-      vibrateRoundEnd();
-      playSpyFinishSfx(updated);
-      render();
-      await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+      }, true);
       return;
     }
     const accused = players.find((p) => p.id === targetId);
-    const nextExiled = accused && !exiledSet.has(accused.id) ? [...exiledIds, accused.id] : exiledIds;
+    if (!accused) {
+      await commitRoom({ ...r, phase: "PLAYING", votes: {}, lastVoteBanner: "🤝 Выбранный игрок уже покинул комнату - игра продолжается!", updatedAt: ts }, false);
+      return;
+    }
+    const nextExiled = !exiledSet.has(accused.id) ? [...exiledIds, accused.id] : exiledIds;
     const nextExiledSet = new Set(nextExiled);
     const remActive = players.filter((p) => !nextExiledSet.has(p.id));
     const remSpies = remActive.filter((p) => (r.spyIds || []).includes(p.id));
     const remCivs = remActive.filter((p) => !(r.spyIds || []).includes(p.id));
 
+    if (isAllSpiesChaos) {
+      await commitRoom({
+        ...r,
+        phase: "FINISHED",
+        exiledIds: nextExiled,
+        votes: {},
+        winner: "chaos",
+        reason: `🎲 ХАОС! Вы изгнали ${accused.name}, но на самом деле ВСЕ игроки были шпионами!`,
+        updatedAt: ts,
+      }, true);
+      return;
+    }
+    if (isNoSpiesChaos) {
+      await commitRoom({
+        ...r,
+        phase: "FINISHED",
+        exiledIds: nextExiled,
+        votes: {},
+        winner: "chaos",
+        reason: `🎲 ХАОС! В этом раунде шпионов не было вообще - вы зря изгнали мирного (${accused.name})!`,
+        updatedAt: ts,
+      }, true);
+      return;
+    }
     if (remSpies.length === 0) {
-      const updated = {
+      await commitRoom({
         ...r,
         phase: "FINISHED",
         exiledIds: nextExiled,
@@ -1696,16 +1795,11 @@ async function onlineFinalizeVoting() {
         winner: "civilians",
         reason: "Все шпионы изгнаны! Мирные победили!",
         updatedAt: ts,
-      };
-      state.onlineRoom = updated;
-      vibrateRoundEnd();
-      playSpyFinishSfx(updated);
-      render();
-      await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+      }, true);
       return;
     }
     if (remSpies.length >= remCivs.length) {
-      const updated = {
+      await commitRoom({
         ...r,
         phase: "FINISHED",
         exiledIds: nextExiled,
@@ -1713,37 +1807,37 @@ async function onlineFinalizeVoting() {
         winner: "spies",
         reason: "Шпионы захватили большинство среди оставшихся игроков!",
         updatedAt: ts,
-      };
-      state.onlineRoom = updated;
-      vibrateRoundEnd();
-      playSpyFinishSfx(updated);
-      render();
-      await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+      }, true);
       return;
     }
-    const cont = {
+    await commitRoom({
       ...r,
       phase: "PLAYING",
       exiledIds: nextExiled,
       votes: {},
-      lastVoteBanner: `🚪 Игрок ${accused?.name || "?"} изгнан(а) (роль скрыта). Игра продолжается!`,
+      lastVoteBanner: `🚪 Игрок ${accused.name} изгнан (роль скрыта). Игра продолжается!`,
       updatedAt: ts,
-    };
-    state.onlineRoom = cont;
-    render();
-    await fbReq("PUT", `/rooms/${r.code}.json`, cont);
+    }, false);
     return;
   }
 
-  let winner = "spies";
-  let reason = "Никто не проголосовал - шпионы остались нераскрытыми!";
+  let winner = isNoSpiesChaos || isAllSpiesChaos ? "chaos" : "spies";
+  let reason = isNoSpiesChaos
+    ? "🎲 ХАОС! Никто не проголосовал - а шпионов в этом раунде вообще не было!"
+    : isAllSpiesChaos
+      ? "🎲 ХАОС! В этом раунде ВСЕ игроки были шпионами!"
+      : "Никто не проголосовал - шпионы остались нераскрытыми!";
   if (entries.length > 0) {
     const topVotes = entries[0][1];
     const tied = entries.filter((e) => e[1] === topVotes);
     if (tied.length > 1) {
-      reason = "Голоса разделились поровну - шпионы ушли от разоблачения!";
+      reason = isNoSpiesChaos
+        ? "🎲 ХАОС! Голоса разделились поровну - а шпионов в этом раунде вообще не было!"
+        : isAllSpiesChaos
+          ? "🎲 ХАОС! Голоса разделились поровну, но ВСЕ игроки были шпионами!"
+          : "Голоса разделились поровну - шпионы ушли от разоблачения!";
     } else if (tied[0][0] === "__NO_SPY__") {
-      if (r.chaosEvent === "no_spies" || (r.spyIds || []).length === 0) {
+      if (isNoSpiesChaos) {
         winner = "civilians";
         reason = "Игроки верно раскусили Хаос - в этом раунде шпионов не было!";
       } else {
@@ -1752,7 +1846,13 @@ async function onlineFinalizeVoting() {
       }
     } else {
       const accused = players.find((p) => p.id === tied[0][0]);
-      if (accused && (r.spyIds || []).includes(accused.id)) {
+      if (accused && isAllSpiesChaos) {
+        winner = "chaos";
+        reason = `🎲 ХАОС! Игроки обвинили ${accused.name}, но на самом деле ВСЕ были шпионами!`;
+      } else if (accused && isNoSpiesChaos) {
+        winner = "chaos";
+        reason = `🎲 ХАОС! Игроки обвинили мирного (${accused.name}), хотя шпионов в раунде не было вообще!`;
+      } else if (accused && (r.spyIds || []).includes(accused.id)) {
         winner = "civilians";
         reason = `Игроки разоблачили шпиона (${accused.name})!`;
       } else if (accused) {
@@ -1761,12 +1861,7 @@ async function onlineFinalizeVoting() {
       }
     }
   }
-  const updated = { ...r, phase: "FINISHED", winner, reason, updatedAt: ts };
-  state.onlineRoom = updated;
-  vibrateRoundEnd();
-  playSpyFinishSfx(updated);
-  render();
-  await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+  await commitRoom({ ...r, phase: "FINISHED", winner, reason, updatedAt: ts }, true);
 }
 
 async function onlineGuessCard(cardId) {
@@ -1777,20 +1872,30 @@ async function onlineGuessCard(cardId) {
   const guessed = findCardById(cardId);
   if (!guessed) return;
   const correct = guessed.id === r.cardId;
+  const isAllSpies = r.chaosEvent === "all_spies";
   const updated = {
     ...r,
     phase: "FINISHED",
-    winner: correct ? "spies" : "civilians",
-    reason: correct
-      ? `Шпион (${spyName}) угадал карту: ${guessed.name}!`
-      : `Шпион (${spyName}) назвал «${guessed.name}» и ошибся! Была карта: ${r.cardName}.`,
+    winner: isAllSpies ? (correct ? "spies" : "chaos") : (correct ? "spies" : "civilians"),
+    reason: isAllSpies
+      ? (correct ? `🎲 ХАОС! Все были шпионами, но ${spyName} угадал секретную карту: ${guessed.name}!` : `🎲 ХАОС! ${spyName} назвал «${guessed.name}» и ошибся - но на самом деле ВСЕ были шпионами!`)
+      : (correct
+          ? `Шпион (${spyName}) угадал карту: ${guessed.name}!`
+          : `Шпион (${spyName}) назвал «${guessed.name}» и ошибся! Была карта: ${r.cardName}.`),
     updatedAt: Math.max(Date.now(), Number(r.updatedAt || 0) + 1),
   };
-  state.onlineRoom = updated;
-  vibrateRoundEnd();
-  playSpyFinishSfx(updated);
-  render();
-  await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+  state.onlineInFlightWrites += 1;
+  try {
+    await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+    state.onlineRoom = updated;
+    vibrateRoundEnd();
+    playSpyFinishSfx(updated);
+    render();
+  } catch (e) {
+    showTopToast(`Ошибка сети при отправке догадки: ${e.message}`, "crimson");
+  } finally {
+    state.onlineInFlightWrites = Math.max(0, state.onlineInFlightWrites - 1);
+  }
 }
 
 async function onlineRevealAll() {
@@ -1854,6 +1959,20 @@ async function onlineResumeRoom(rawCode, savedMyId, savedCat = "") {
     if (!existing.players?.[pid] && existing.hostId !== pid) return false;
     const cat = existing.category || savedCat;
     if (cat && CATEGORIES[cat]) state.category = cat;
+    if (cat === "hearthstone" && Array.isArray(existing.hsPools)) {
+      state.hsPools = {
+        standard: existing.hsPools.includes("standard"),
+        bg: existing.hsPools.includes("bg"),
+        heroes: existing.hsPools.includes("heroes"),
+      };
+    }
+    if (cat === "dota2" && (Array.isArray(existing.dotaPools) || existing.dotaPoolsConfigured)) {
+      const dp = Array.isArray(existing.dotaPools) ? existing.dotaPools : [];
+      state.dotaPools = { heroes: dp.includes("heroes"), items: dp.includes("items") };
+    }
+    if (existing.phase === "FINISHED") {
+      state.lastFinishedStamp = `${existing.code}:${existing.cardId}:${existing.updatedAt}`;
+    }
     state.myPlayerId = pid;
     state.onlineRoom = existing;
     state.onlineCardFlipped = false;
@@ -1876,11 +1995,15 @@ async function onlineResumeRoom(rawCode, savedMyId, savedCat = "") {
   }
 }
 
-async function onlineLeaveRoom() {
+async function onlineLeaveRoom(targetRoute = "online_hub") {
   stopOnlinePoll();
   if (state.chaosPatchTimer) {
     clearTimeout(state.chaosPatchTimer);
     state.chaosPatchTimer = null;
+  }
+  if (state.multiExilePatchTimer) {
+    clearTimeout(state.multiExilePatchTimer);
+    state.multiExilePatchTimer = null;
   }
   const r = state.onlineRoom;
   const pid = state.myPlayerId;
@@ -1888,12 +2011,12 @@ async function onlineLeaveRoom() {
   state.onlineRoom = null;
   if (isActiveGame && r && pid) {
     markActiveRoomManualLeave("spy", r.code);
-    state.route = "online_hub";
+    state.route = targetRoute;
     render();
     return;
   }
   clearActiveRoomSession("spy", r?.code || "");
-  state.route = "online_hub";
+  state.route = targetRoute;
   render();
   if (r) {
     try {
@@ -3667,10 +3790,12 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
           cardBox.style.opacity = "0";
           setTimeout(() => {
             curIdx += step;
+            activeIdx = -1;
             expandedAbilityIdx = -1;
             stopBrawlerVoice();
             const nextCard = list[curIdx];
-            if (Array.isArray(nextCard?.voiceUrls) && nextCard.voiceUrls.length > 0) {
+            const vInfo = nextCard ? getEffectiveVoiceInfo(nextCard) : null;
+            if (vInfo && vInfo.urls.length > 0) {
               playRandomBrawlerVoice(nextCard);
             }
             swipeLock = false;
@@ -3750,11 +3875,15 @@ function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = n
       btn.onclick = (e) => {
         if (performance.now() < suppressClickUntil) return;
         e.stopPropagation();
+        const scrollBody = modal.querySelector(".dota-hero-scroll-body");
+        const prevScrollTop = scrollBody ? scrollBody.scrollTop : 0;
         const chosen = btn.dataset.herovoice;
         setHeroVoiceLang(card.id, chosen);
         syncDotaGridVoiceBadge(card.id);
         playRandomBrawlerVoice(card);
         drawContent();
+        const newScrollBody = modal.querySelector(".dota-hero-scroll-body");
+        if (newScrollBody) newScrollBody.scrollTop = prevScrollTop;
       };
     });
     modal.querySelectorAll(".preview-voice-trigger").forEach((el) => {
@@ -4443,12 +4572,15 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
 
 function openSpyGuessModal() {
   const cat = currentCat();
+  const room = state.onlineRoom;
+  const roomHsPools = cat.isHearthstone && Array.isArray(room?.hsPools) && room.hsPools.length > 0 ? room.hsPools : ["standard", "bg", "heroes"];
+  const roomDotaPools = cat.isDota && Array.isArray(room?.dotaPools) && room.dotaPools.length > 0 ? room.dotaPools : ["heroes", "items"];
   let query = "";
   let sortMode = "name";
-  let guessTab = state.hsPoolTab || "standard";
+  let guessTab = roomHsPools.includes(state.hsPoolTab) ? state.hsPoolTab : roomHsPools[0];
   let guessLocGroup = null;
   let guessMcTab = "all";
-  let guessDotaTab = state.dotaPoolTab || "heroes";
+  let guessDotaTab = roomDotaPools.includes(state.dotaPoolTab) ? state.dotaPoolTab : roomDotaPools[0];
   let guessDotaItemCat = "all";
   const guessDotaItemPrice = { min: "", max: "" };
   let guessDotaAttr = "all";
@@ -4458,6 +4590,7 @@ function openSpyGuessModal() {
   let guessCrFilterOpen = false;
   const guessCrElixirs = new Set();
   const guessCrArenas = new Set();
+  let pendingConfirmId = "";
 
   const drawGuessModal = (scrollToTopAfter = false, prevY = 0) => {
     const isGuessDotaItems = cat.isDota && guessDotaTab === "items";
@@ -4485,13 +4618,13 @@ function openSpyGuessModal() {
             <button class="back-btn" id="guess-close" style="width:34px;height:34px;font-size:16px;">✕</button>
           </div>
           ${
-            cat.isHearthstone
+            cat.isHearthstone && roomHsPools.length > 1
               ? `<div class="segmented" style="margin-bottom:8px;" id="gtab-bar">
-                  <button class="seg-btn ${guessTab === "standard" ? "active" : ""}" data-gtab="standard" style="font-size:11px;padding:0 4px;">1 vs 1</button>
-                  <button class="seg-btn ${guessTab === "bg" ? "active" : ""}" data-gtab="bg" style="font-size:11px;padding:0 4px;">${tr("Поля сражений", "Battlegrounds")}</button>
-                  <button class="seg-btn ${guessTab === "heroes" ? "active" : ""}" data-gtab="heroes" style="font-size:11px;padding:0 4px;">${tr("Герои", "Heroes")}</button>
+                  ${roomHsPools.includes("standard") ? `<button class="seg-btn ${guessTab === "standard" ? "active" : ""}" data-gtab="standard" style="font-size:11px;padding:0 4px;">1 vs 1</button>` : ""}
+                  ${roomHsPools.includes("bg") ? `<button class="seg-btn ${guessTab === "bg" ? "active" : ""}" data-gtab="bg" style="font-size:11px;padding:0 4px;">${tr("Поля сражений", "Battlegrounds")}</button>` : ""}
+                  ${roomHsPools.includes("heroes") ? `<button class="seg-btn ${guessTab === "heroes" ? "active" : ""}" data-gtab="heroes" style="font-size:11px;padding:0 4px;">${tr("Герои", "Heroes")}</button>` : ""}
                 </div>`
-              : cat.isDota
+              : cat.isDota && roomDotaPools.length > 1
                 ? renderDotaSubTabsHtml("gdtab-bar", guessDotaTab)
                 : ""
           }
@@ -4800,6 +4933,18 @@ function openSpyGuessModal() {
       const item = e.target.closest(".deck-item");
       if (!item) return;
       const cid = item.dataset.cardId;
+      if (!cid) return;
+      if (pendingConfirmId !== cid) {
+        pendingConfirmId = cid;
+        gridEl.querySelectorAll(".deck-item").forEach((el) => {
+          el.style.outline = el === item ? "2.5px solid #e53935" : "";
+          el.style.boxShadow = el === item ? "0 0 14px rgba(229,57,53,0.55)" : "";
+        });
+        const cardObj = findCardById(cid);
+        showTopToast(`🎯 Нажмите ещё раз, чтобы назвать: ${cardObj ? locName(cardObj) : cid}`, "gold");
+        return;
+      }
+      pendingConfirmId = "";
       cleanupDeckScrollHelpers();
       overlayRoot.innerHTML = "";
       onlineGuessCard(cid);
@@ -5441,6 +5586,9 @@ function renderCategories() {
   };
   document.getElementById("cat-clash").onclick = () => {
     state.category = "clash_royale";
+    state.crElixirFilter.clear();
+    state.crArenaFilter.clear();
+    state.crFilterOpen = false;
     state.deckSort = "name";
     state.route = "home";
     render();
@@ -5454,6 +5602,8 @@ function renderCategories() {
   document.getElementById("cat-hs").onclick = () => {
     state.category = "hearthstone";
     resetHsFilter();
+    state.hsPoolTab = "standard";
+    state.hsFilterOpen = false;
     state.route = "home";
     render();
   };
@@ -5466,6 +5616,9 @@ function renderCategories() {
   };
   document.getElementById("cat-dota").onclick = () => {
     state.category = "dota2";
+    state.dotaPoolTab = "heroes";
+    state.dotaItemCat = "all";
+    state.dotaItemPrice = { min: "", max: "" };
     state.dotaAttr = "all";
     state.dotaFilterOpen = false;
     state.dotaFilter.attacks.clear();
@@ -6034,7 +6187,7 @@ function renderPassReveal() {
                 <img class="spy-art-large" src="assets/spy.jpg" alt="Шпион" style="margin:18px 0 14px;" />
                 <div style="font-size:26px;font-weight:900;color:var(--crimson);letter-spacing:2px;">ШПИОН</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:6px;">
-                  ${allies.length ? `Напарник: ${esc(allies.join(", "))}<br/>` : ""}${currentCat().isClassicSpy ? "Вы не знаете загаданную локацию. Маскируйтесь!" : currentCat().isMinecraft ? "Вы не знаете загаданного моба Minecraft. Маскируйтесь!" : currentCat().isDota ? "Вы не знаете загаданного героя Dota 2. Маскируйтесь!" : currentCat().isHearthstone ? "Вы не знаете карту/героя Hearthstone. Маскируйтесь!" : currentCat().hasElixir ? "Вы не знаете карту Clash Royale. Маскируйтесь!" : "Вы не знаете персонажа Brawl Stars. Маскируйтесь!"}
+                  ${allies.length ? `Напарник: ${esc(allies.join(", "))}<br/>` : ""}${currentCat().isClassicSpy ? "Вы не знаете загаданную локацию. Маскируйтесь!" : currentCat().isMinecraft ? "Вы не знаете загаданного моба Minecraft. Маскируйтесь!" : currentCat().isDota ? (state.dotaPools.items ? "Вы не знаете загаданную карту Dota 2. Маскируйтесь!" : "Вы не знаете загаданного героя Dota 2. Маскируйтесь!") : currentCat().isHearthstone ? "Вы не знаете карту/героя Hearthstone. Маскируйтесь!" : currentCat().hasElixir ? "Вы не знаете карту Clash Royale. Маскируйтесь!" : "Вы не знаете персонажа Brawl Stars. Маскируйтесь!"}
                 </div>
               `
                 : `
@@ -6066,13 +6219,15 @@ function renderPassReveal() {
     });
   };
 
+  let revealedOnce = Boolean(state.cardFlipped);
   document.getElementById("flip-scene").onclick = () => {
     state.cardFlipped = !state.cardFlipped;
+    if (state.cardFlipped) revealedOnce = true;
     vibratePattern(20);
     playCardFlip();
     document.getElementById("flip-card").classList.toggle("flipped", state.cardFlipped);
-    document.getElementById("btn-next-player").style.display = state.cardFlipped ? "inline-flex" : "none";
-    document.getElementById("pass-hint").style.display = state.cardFlipped ? "none" : "block";
+    document.getElementById("btn-next-player").style.display = revealedOnce ? "inline-flex" : "none";
+    document.getElementById("pass-hint").style.display = revealedOnce ? "none" : "block";
   };
 
   document.getElementById("btn-next-player").onclick = () => {
@@ -6095,7 +6250,11 @@ function renderPassPlay() {
   const spiesCount = r.players.filter((p) => p.isSpy).length;
   const displaySpies = state.chaosMode ? `${state.spyCount} 🎲` : String(spiesCount);
 
-  const hsHint = currentCat().isHearthstone ? formatHsPoolsShort(currentHsPoolIds()) : "";
+  const hsHint = currentCat().isHearthstone
+    ? formatHsPoolsShort(currentHsPoolIds())
+    : currentCat().isDota
+      ? formatDotaPoolsShort(currentDotaPoolIds())
+      : "";
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -6131,10 +6290,10 @@ function renderPassPlay() {
         <div style="font-size:13px;color:var(--text-sec);">Шпионов: ${displaySpies} • Игроков: ${r.players.length}</div>
       </div>
 
-      <button class="btn-outline" id="btn-open-deck-overlay">🃏 Открыть ${esc(currentCat().deckTitle.toLowerCase())} (${activeCards().length})</button>
+      <button class="btn-outline" id="btn-open-deck-overlay">🃏 Открыть ${esc(currentCat().deckTitle.toLowerCase())} (${activeGameCards().length})</button>
 
       <div style="margin-top:auto;padding-top:20px;">
-        <button class="btn-gold" id="btn-reveal-round">👁 ${currentCat().isClassicSpy ? "Раскрыть шпиона и локацию" : currentCat().isMinecraft ? "Раскрыть шпиона и моба" : currentCat().isDota ? "Раскрыть шпиона и героя" : currentCat().hasElixir || currentCat().isHearthstone ? "Раскрыть шпиона и карту" : "Раскрыть шпиона и бойца"}</button>
+        <button class="btn-gold" id="btn-reveal-round">👁 ${currentCat().isClassicSpy ? "Раскрыть шпиона и локацию" : currentCat().isMinecraft ? "Раскрыть шпиона и моба" : currentCat().isDota ? (state.dotaPools.items ? "Раскрыть шпиона и карту" : "Раскрыть шпиона и героя") : currentCat().hasElixir || currentCat().isHearthstone ? "Раскрыть шпиона и карту" : "Раскрыть шпиона и бойца"}</button>
       </div>
     </div>
   `;
@@ -6475,12 +6634,13 @@ function renderOnlineRoom() {
           bg: guestPoolIds.includes("bg"),
           heroes: guestPoolIds.includes("heroes"),
         };
-        const guestDotaIds = Array.isArray(r.dotaPools) ? r.dotaPools : ["heroes"];
+        const guestDotaIds = Array.isArray(r.dotaPools) ? r.dotaPools : r.dotaPoolsConfigured ? [] : ["heroes"];
         const guestDotaObj = {
           heroes: guestDotaIds.includes("heroes"),
           items: guestDotaIds.includes("items"),
         };
         const onlinePoolMissing = (roomCat.isHearthstone && !hasAnyHsPool()) || (roomCat.isDota && !hasAnyDotaPool());
+        const effectiveSpyCount = Math.min(Math.max(1, r.spyCount || 1), maxS);
         return `
           <div class="glass-card ${roBox}">
             <div class="row-between" style="margin-bottom:10px;">
@@ -6491,7 +6651,7 @@ function renderOnlineRoom() {
               ${[1, 2, 3]
                 .map(
                   (s) =>
-                    `<button class="seg-btn ${r.spyCount === s ? "active" : ""}" data-ospy="${s}" ${!isHost || s > maxS ? "disabled" : ""}>${s}</button>`
+                    `<button class="seg-btn ${effectiveSpyCount === s ? "active" : ""}" data-ospy="${s}" ${!isHost || s > maxS ? "disabled" : ""}>${s}</button>`
                 )
                 .join("")}
             </div>
@@ -6628,7 +6788,7 @@ function renderOnlineRoom() {
                 <img class="spy-art-large" src="assets/spy.jpg" alt="Шпион" style="margin:18px 0 14px;" />
                 <div style="font-size:26px;font-weight:900;color:var(--crimson);letter-spacing:2px;">ШПИОН</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:6px;">
-                  ${allies.length ? `Напарник: ${esc(allies.join(", "))}<br/>` : ""}${roomCat.isClassicSpy ? "Слушайте подсказки и угадайте загаданную локацию!" : roomCat.isMinecraft ? "Слушайте подсказки и угадайте загаданного моба Minecraft!" : roomCat.isDota ? "Слушайте подсказки и угадайте загаданного героя Dota 2!" : roomCat.isHearthstone ? "Слушайте подсказки и угадайте карту/героя Hearthstone!" : roomCat.hasElixir ? "Слушайте подсказки и угадайте карту Clash Royale!" : "Слушайте подсказки и угадайте персонажа Brawl Stars!"}
+                  ${allies.length ? `Напарник: ${esc(allies.join(", "))}<br/>` : ""}${roomCat.isClassicSpy ? "Слушайте подсказки и угадайте загаданную локацию!" : roomCat.isMinecraft ? "Слушайте подсказки и угадайте загаданного моба Minecraft!" : roomCat.isDota ? ((r.dotaPools || []).includes("items") ? "Слушайте подсказки и угадайте загаданную карту Dota 2!" : "Слушайте подсказки и угадайте загаданного героя Dota 2!") : roomCat.isHearthstone ? "Слушайте подсказки и угадайте карту/героя Hearthstone!" : roomCat.hasElixir ? "Слушайте подсказки и угадайте карту Clash Royale!" : "Слушайте подсказки и угадайте персонажа Brawl Stars!"}
                 </div>
               `
                 : `
@@ -6641,7 +6801,7 @@ function renderOnlineRoom() {
       </div>
 
       ${!amExiled ? `<button class="btn-gold" id="btn-online-vote" style="margin-top:18px;">🗳 Начать голосование</button>` : ""}
-      ${isSpy && !amExiled ? `<button class="btn-outline crimson" id="btn-online-guess" style="margin-top:10px;">🎯 ${roomCat.isClassicSpy ? "Угадать локацию" : roomCat.isMinecraft ? "Угадать моба" : roomCat.isDota ? "Угадать героя" : roomCat.hasElixir || roomCat.isHearthstone ? "Угадать карту" : "Угадать персонажа"} (Шпион)</button>` : ""}
+      ${isSpy && !amExiled ? `<button class="btn-outline crimson" id="btn-online-guess" style="margin-top:10px;">🎯 ${roomCat.isClassicSpy ? "Угадать локацию" : roomCat.isMinecraft ? "Угадать моба" : roomCat.isDota ? ((r.dotaPools || []).includes("items") ? "Угадать карту" : "Угадать героя") : roomCat.hasElixir || roomCat.isHearthstone ? "Угадать карту" : "Угадать персонажа"} (Шпион)</button>` : ""}
       <button class="btn-outline" id="btn-online-deck" style="margin-top:10px;">🃏 Открыть ${esc(roomCat.deckTitle.toLowerCase())}</button>
       ${isHost ? `<button class="btn-outline" id="btn-online-reveal" style="margin-top:10px;">👁 Завершить и раскрыть карты</button>` : ""}
     `;
@@ -6649,8 +6809,9 @@ function renderOnlineRoom() {
     const exiledSet = new Set(r.exiledIds || []);
     const amExiled = exiledSet.has(state.myPlayerId);
     const activePlayers = players.filter((p) => !exiledSet.has(p.id));
+    const activeIdSet = new Set(activePlayers.map((p) => p.id));
     const votes = r.votes || {};
-    const votedCount = Object.keys(votes).filter((id) => !exiledSet.has(id)).length;
+    const votedCount = Object.keys(votes).filter((id) => activeIdSet.has(id)).length;
     const alreadyVoted = Boolean(votes[state.myPlayerId]);
     bodyHtml = `
       <div style="text-align:center;margin-bottom:14px;">
@@ -6679,7 +6840,13 @@ function renderOnlineRoom() {
     const card = findCardById(r.cardId);
     const pillClass = r.winner === "civilians" ? "emerald" : r.winner === "spies" ? "crimson" : "";
     const banner =
-      r.winner === "civilians" ? "ПОБЕДА МИРНЫХ" : r.winner === "spies" ? "ПОБЕДА ШПИОНОВ" : "РАУНД ЗАВЕРШЁН";
+      r.winner === "civilians"
+        ? "ПОБЕДА МИРНЫХ"
+        : r.winner === "spies"
+          ? "ПОБЕДА ШПИОНОВ"
+          : r.winner === "chaos"
+            ? "🎲 РАУНД ХАОСА"
+            : "РАУНД ЗАВЕРШЁН";
     const spyNames = players.filter((p) => (r.spyIds || []).includes(p.id)).map((p) => p.name);
     bodyHtml = `
       <div class="glass-card gold" style="text-align:center;padding:20px;">
@@ -6700,7 +6867,7 @@ function renderOnlineRoom() {
             : ""
         }
         <div style="font-size:26px;font-weight:800;color:var(--gold);">${esc(card ? locName(card) : r.cardName)}</div>
-        ${spyNames.length ? `<div style="color:var(--crimson);font-weight:700;margin-top:8px;">Шпион(ы): ${esc(spyNames.join(", "))}</div>` : ""}
+        ${spyNames.length ? `<div style="color:var(--crimson);font-weight:700;margin-top:8px;">${spyNames.length === 1 ? "Шпион" : "Шпионы"}: ${esc(spyNames.join(", "))}</div>` : ""}
       </div>
       ${
         isHost
@@ -6746,9 +6913,7 @@ function renderOnlineRoom() {
 
   document.getElementById("online-leave").onclick = () => {
     showExitConfirmModal(() => {
-      onlineLeaveRoom();
-      state.route = r.phase === "LOBBY" ? "online_hub" : "start";
-      render();
+      onlineLeaveRoom(r.phase === "LOBBY" ? "online_hub" : "start");
     });
   };
 
@@ -6994,18 +7159,16 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
   const applyDeckUpdate = () => {
     const sorted = getSortedDeckCards(state.deckSearch, state.deckSort, state.hsFilter, state.hsPoolTab);
     currentDeckList = sorted;
-    if (countEl) countEl.textContent = `${sorted.length} из ${total} ${countWord}`;
-    if (cat.isHearthstone || cat.hasElixir || cat.isMinecraft || cat.isDota) {
-      const existingEmpty = document.getElementById("deck-empty");
-      if (sorted.length === 0 && !existingEmpty) {
-        const div = document.createElement("div");
-        div.id = "deck-empty";
-        div.style.cssText = "text-align:center;color:var(--gold);font-weight:700;padding:48px 16px;";
-        div.textContent = "Нет карт по вашим фильтрам";
-        gridEl.parentElement.insertBefore(div, gridEl);
-      } else if (sorted.length > 0 && existingEmpty) {
-        existingEmpty.remove();
-      }
+    if (countEl) countEl.textContent = `${sorted.length} ${tr("из", "of")} ${total} ${countWord}`;
+    const existingEmpty = document.getElementById("deck-empty");
+    if (sorted.length === 0 && !existingEmpty) {
+      const div = document.createElement("div");
+      div.id = "deck-empty";
+      div.style.cssText = "text-align:center;color:var(--gold);font-weight:700;padding:48px 16px;";
+      div.textContent = tr("Нет карт по вашим фильтрам", "No cards match your filters");
+      gridEl.parentElement.insertBefore(div, gridEl);
+    } else if (sorted.length > 0 && existingEmpty) {
+      existingEmpty.remove();
     }
     flipReorderDeckGrid(gridEl, sorted, state.deckSort);
   };
@@ -7023,6 +7186,7 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
         if (!btn) return;
         const g = btn.dataset.locg || null;
         state.classicGroup = state.classicGroup === g ? null : g;
+        window.scrollTo(0, 0);
         renderDeck();
       };
     }
@@ -7059,6 +7223,7 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
         if (!btn) return;
         state.dotaPoolTab = btn.dataset.dtab;
         state.deckSort = "name";
+        window.scrollTo(0, 0);
         renderDeck();
       };
     }
@@ -7483,7 +7648,13 @@ async function init() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       const modals = document.querySelectorAll(".modal-backdrop");
-      if (modals.length > 0) modals[modals.length - 1].remove();
+      if (modals.length > 0) {
+        stopBrawlerVoice();
+        modals[modals.length - 1].remove();
+        if (document.querySelectorAll(".modal-backdrop").length === 0) {
+          cleanupDeckScrollHelpers();
+        }
+      }
     }
   });
   initNewYearTheme(appEl);

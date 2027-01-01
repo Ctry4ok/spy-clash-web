@@ -1029,12 +1029,22 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   border-color: rgba(46, 204, 113, 0.72);
   color: #86efac;
 }
+body.theme-light .dota-vbadge.active {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(22, 163, 74, 0.65);
+  color: #15803d;
+}
 .dota-vbadge.unavailable {
   background: rgba(229, 57, 53, 0.10);
   border-color: rgba(229, 57, 53, 0.35);
   color: rgba(255, 138, 128, 0.72);
   text-decoration: line-through;
   text-decoration-thickness: 2px;
+}
+body.theme-light .dota-vbadge.unavailable {
+  background: rgba(220, 38, 38, 0.10);
+  border-color: rgba(220, 38, 38, 0.42);
+  color: #b91c1c;
 }
 .dota-voice-bar {
   margin-top: 10px;
@@ -1704,6 +1714,19 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
 }
 .loc-cat-btn.active .loc-cat-count {
   color: var(--text);
+}
+body.theme-light .loc-cat-btn.active {
+  background: color-mix(in srgb, var(--rc, #c62828) 14%, #ffffff);
+  color: color-mix(in srgb, var(--rc, #c62828) 78%, #1c1214);
+}
+body.theme-light .loc-cat-btn.active .loc-cat-count {
+  color: #1c1214;
+}
+body.theme-light .error-box,
+body.theme-light .pool-error-hint {
+  color: #b91c1c;
+  background: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.35);
 }
 
 .loc-emoji-thumb {
