@@ -3517,6 +3517,15 @@ html.vt-waterdrop::view-transition-new(root) { z-index: 2; }
   background: rgba(220, 38, 38, 0.16);
   color: #991b1b;
 }
+.mafia-nb-stamp.crossed {
+  border: 1.6px dashed #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+  color: #64748b;
+  text-decoration: line-through;
+  text-decoration-thickness: 2.2px;
+  text-decoration-color: #dc2626;
+  opacity: 0.78;
+}
 
 /* ===== v4.2.1: Smooth Pop-From-Point Mini Modals, Frame Pill & Title Hint ===== */
 @keyframes popFromPoint {

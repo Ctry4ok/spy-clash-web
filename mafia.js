@@ -231,10 +231,6 @@ function resolveNight(room) {
       text: `Этой ночью комиссар (${pName(room.nightCommissarActor)}) проверил игрока ${pNameRole(room.nightCommissarTarget)} и он ${isMaf ? "оказался мафией" : "не оказался мафией"}`,
       color: isMaf ? "bright_green" : "gray",
     });
-    publicLines.push({
-      text: "Комиссар совершил проверку",
-      color: "gray",
-    });
   }
 
   if (mafTarget) {
@@ -254,7 +250,7 @@ function resolveNight(room) {
         color: "green",
       });
       publicLines.push({
-        text: "Мафия атаковала, но Доктор спас жертву",
+        text: `Мафия атаковала ${pName(mafTarget)}, но Доктор вылечил`,
         color: "green",
       });
     } else if (butTarget && mafTarget === butTarget) {
@@ -264,13 +260,13 @@ function resolveNight(room) {
         color: "white",
       });
       publicLines.push({
-        text: "Мафия атаковала, но Ночная бабочка спасла жертву",
+        text: `Мафия атаковала ${pName(mafTarget)}, но Ночная бабочка забрала`,
         color: "white",
       });
     } else {
       killedSet.add(mafTarget);
       publicLines.push({
-        text: `Мафия совершила убийство (выбыл: ${pName(mafTarget)})`,
+        text: `Мафия убила ${pName(mafTarget)}`,
         color: "red",
       });
     }
@@ -289,7 +285,7 @@ function resolveNight(room) {
         color: "green",
       });
       publicLines.push({
-        text: "Маньяк атаковал, но Доктор спас жертву",
+        text: `Маньяк атаковал ${pName(manTarget)}, но Доктор вылечил`,
         color: "green",
       });
     } else if (protectedByBut) {
@@ -299,13 +295,13 @@ function resolveNight(room) {
         color: "white",
       });
       publicLines.push({
-        text: "Маньяк атаковал, но Ночная бабочка спасла жертву",
+        text: `Маньяк атаковал ${pName(manTarget)}, но Ночная бабочка забрала`,
         color: "white",
       });
     } else {
       killedSet.add(manTarget);
       publicLines.push({
-        text: `Маньяк совершил убийство (выбыл: ${pName(manTarget)})`,
+        text: `Маньяк убил ${pName(manTarget)}`,
         color: "red",
       });
     }
@@ -317,7 +313,7 @@ function resolveNight(room) {
       color: "white",
     });
     publicLines.push({
-      text: "Доктор вылечил игрока",
+      text: `Доктор вылечил ${pName(docTarget)}`,
       color: "white",
     });
   }
@@ -331,7 +327,7 @@ function resolveNight(room) {
         color: "white",
       });
       publicLines.push({
-        text: "Ночная бабочка погибла от рук своего гостя, но её эффект всё равно действует днём",
+        text: `Ночная бабочка забрала ${pName(butTarget)}, но погибла от его рук (эффект действует днём)`,
         color: "white",
       });
     } else if (killedSet.has(butActor)) {
@@ -342,7 +338,7 @@ function resolveNight(room) {
           color: "red",
         });
         publicLines.push({
-          text: `Вместе с Ночной бабочкой погиб её гость (выбыл: ${pName(butTarget)})`,
+          text: `Ночная бабочка забрала ${pName(butTarget)} - он(а) погиб(ла) вместе с ней`,
           color: "red",
         });
       }
@@ -352,7 +348,7 @@ function resolveNight(room) {
         color: "white",
       });
       publicLines.push({
-        text: "Ночная бабочка провела ночь с игроком",
+        text: `Ночная бабочка забрала ${pName(butTarget)}`,
         color: "white",
       });
     }
@@ -1059,7 +1055,11 @@ function showSelfConfirmModal(title, message, onConfirm) {
 
 function showMafiaHistoryModal(room, showFull = false) {
   const overlayRoot = deps.overlayRoot;
-  const hist = Array.isArray(room.history) ? room.history : [];
+  const rawHist = Array.isArray(room.history) ? room.history : [];
+  // Не показываем обычным игрокам итоги последней ночи до нажатия «Начать день»
+  const hist = !showFull && room.phase === "NIGHT_SUMMARY" && rawHist.length > 0
+    ? rawHist.slice(0, -1)
+    : rawHist;
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
   modal.innerHTML = `
@@ -1114,23 +1114,25 @@ function showMafiaNotebookModal(r) {
           <div class="mafia-nb-title">📓 Заметки детектива</div>
           <button id="m-nb-close" style="background:none;border:none;font-size:20px;font-weight:900;color:#991b1b;cursor:pointer;">✕</button>
         </div>
-        <div style="font-size:12px;color:#475569;margin-bottom:8px;">Нажимай на роли, чтобы отметить один или несколько вариантов (видно только тебе):</div>
+        <div style="font-size:12px;color:#475569;margin-bottom:8px;">1 нажатие - обвести (подозреваю), 2-е - вычеркнуть (точно НЕ он), 3-е - сбросить:</div>
         ${players
           .map((p) => {
-            const rawPicked = mafiaState.notebookMarks[p.id];
-            const pickedList = Array.isArray(rawPicked) ? rawPicked : rawPicked ? [rawPicked] : [];
+            const rawMarks = mafiaState.notebookMarks[p.id];
+            const markMap = rawMarks && typeof rawMarks === "object" && !Array.isArray(rawMarks) ? rawMarks : {};
             const showAlive = p.alive || hiddenNightDeaths.has(p.id);
             return `
               <div class="mafia-nb-row">
                 <div class="mafia-nb-name ${showAlive ? "" : "dead"}">${esc(p.name)}${p.id === mafiaState.myId ? " (я)" : ""}</div>
                 <div class="mafia-nb-stamps">
-                  ${NOTEBOOK_STAMPS.map(
-                    (st) => `
-                    <button class="mafia-nb-stamp ${pickedList.includes(st.id) ? `picked ${st.danger ? "danger" : ""}` : ""}" data-nb-mark="${esc(p.id)}:${st.id}">
-                      ${st.emoji} ${st.label}
+                  ${NOTEBOOK_STAMPS.map((st) => {
+                    const stMode = markMap[st.id] || "";
+                    const cls = stMode === "yes" ? `picked ${st.danger ? "danger" : ""}` : stMode === "no" ? "crossed" : "";
+                    return `
+                    <button class="mafia-nb-stamp ${cls}" data-nb-mark="${esc(p.id)}:${st.id}">
+                      ${stMode === "no" ? "✕ " : ""}${st.emoji} ${st.label}
                     </button>
-                  `
-                  ).join("")}
+                  `;
+                  }).join("")}
                 </div>
               </div>
             `;
@@ -1143,12 +1145,13 @@ function showMafiaNotebookModal(r) {
       btn.onclick = () => {
         const [pid, markId] = btn.dataset.nbMark.split(":");
         const prev = mafiaState.notebookMarks[pid];
-        const curList = Array.isArray(prev) ? [...prev] : prev ? [prev] : [];
-        const idx = curList.indexOf(markId);
-        if (idx >= 0) curList.splice(idx, 1);
-        else curList.push(markId);
-        if (curList.length === 0) delete mafiaState.notebookMarks[pid];
-        else mafiaState.notebookMarks[pid] = curList;
+        const curMap = prev && typeof prev === "object" && !Array.isArray(prev) ? { ...prev } : {};
+        const curState = curMap[markId] || "";
+        if (!curState) curMap[markId] = "yes";
+        else if (curState === "yes") curMap[markId] = "no";
+        else delete curMap[markId];
+        if (Object.keys(curMap).length === 0) delete mafiaState.notebookMarks[pid];
+        else mafiaState.notebookMarks[pid] = curMap;
         deps?.playUiDrop?.();
         draw();
       };
@@ -2522,7 +2525,13 @@ export function renderMafiaRoom(appEl) {
                 }
               </div>
             `
-              : ""
+              : me && !isMod && r.phase !== "LOBBY" && r.phase !== "ROLE_SETUP" && r.phase !== "FINISHED" && (r.phase === "NIGHT_SUMMARY" ? Math.max(0, (r.history || []).length - 1) : (r.history || []).length) > 0
+                ? `
+                <div style="margin-bottom:12px;">
+                  <button class="btn-outline" id="m-top-history" style="width:100%;height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">📜 История (${r.phase === "NIGHT_SUMMARY" ? Math.max(0, (r.history || []).length - 1) : (r.history || []).length})</button>
+                </div>
+              `
+                : ""
       }
       ${bodyHtml}
     </div>
@@ -2536,7 +2545,7 @@ export function renderMafiaRoom(appEl) {
   const topRoles = document.getElementById("m-top-roles");
   if (topRoles) topRoles.onclick = () => showMafiaRolesModal(r);
   const topHist = document.getElementById("m-top-history");
-  if (topHist) topHist.onclick = () => showMafiaHistoryModal(r, true);
+  if (topHist) topHist.onclick = () => showMafiaHistoryModal(r, isMod || String(myId || "").startsWith("spec_") || meIsKnownGhost || r.phase === "FINISHED");
   const openHist = document.getElementById("m-open-history");
   if (openHist) openHist.onclick = () => showMafiaHistoryModal(r, isMod || Boolean(me && !me.alive) || r.phase === "FINISHED");
   const ghostRevealTop = document.getElementById("m-ghost-reveal-top");
