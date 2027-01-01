@@ -1975,7 +1975,7 @@ export function renderBunkerCards(appEl) {
         list.length === 0
           ? `<div style="text-align:center;color:var(--text-muted);padding:24px;">В этом сборнике по выбранной категории карт нет</div>`
           : activeTab.slot === "catastrophe" || activeTab.slot === "finding" || activeTab.slot === "threat"
-            ? `<div class="bk-pairs-grid">
+            ? `<div class="bk-deck-events-grid">
                 ${list
                   .map(
                     (c, idx) => `

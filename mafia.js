@@ -397,6 +397,13 @@ function buildVotingQueue(room) {
 
 function resolveDayVotes(room) {
   const votes = room.dayVotes || {};
+  const nextSkipSet = new Set(room.skipCooldownIds || []);
+  Object.entries(votes).forEach(([voterId, v]) => {
+    if (v === "SKIP") nextSkipSet.add(voterId);
+    else nextSkipSet.delete(voterId);
+  });
+  const nextSkipCooldownIds = [...nextSkipSet];
+
   let skipCount = 0;
   const counts = {};
   Object.values(votes).forEach((v) => {
@@ -410,6 +417,8 @@ function resolveDayVotes(room) {
       phase: "DAY_DONE",
       exiledPlayerId: "",
       tieCandidates: [],
+      isRevote: false,
+      skipCooldownIds: nextSkipCooldownIds,
       dayBanner: "Игроки пропустили голосование - никто не изгнан.",
       updatedAt: Date.now(),
     };
@@ -423,6 +432,8 @@ function resolveDayVotes(room) {
       phase: "DAY_DONE",
       exiledPlayerId: "",
       tieCandidates: [],
+      isRevote: false,
+      skipCooldownIds: nextSkipCooldownIds,
       dayBanner: `Большинство проголосовало «Пропустить» (${skipCount} против ${maxVotes}) - никто не изгнан.`,
       updatedAt: Date.now(),
     };
@@ -434,6 +445,8 @@ function resolveDayVotes(room) {
       phase: "VOTE_TIE",
       exiledPlayerId: "",
       tieCandidates: leaders,
+      isRevote: false,
+      skipCooldownIds: nextSkipCooldownIds,
       dayBanner: `Ничья по голосам (${names} - по ${maxVotes}). Никто не выбывает, либо ведущий может провести переголосование.`,
       updatedAt: Date.now(),
     };
@@ -453,6 +466,8 @@ function resolveDayVotes(room) {
       revealedRoles: rev,
       exiledPlayerId: exiledId,
       tieCandidates: [],
+      isRevote: false,
+      skipCooldownIds: nextSkipCooldownIds,
       dayBanner: `По итогам голосования город изгоняет игрока ${exiledName} (${maxVotes} гол.).`,
       updatedAt: Date.now(),
     });
@@ -464,6 +479,8 @@ function resolveDayVotes(room) {
       players,
       exiledPlayerId: exiledId,
       tieCandidates: [],
+      isRevote: false,
+      skipCooldownIds: nextSkipCooldownIds,
       dayBanner: `По итогам голосования город изгоняет игрока ${exiledName} (${maxVotes} гол.). Роль остаётся скрытой.`,
       updatedAt: Date.now(),
     });
@@ -474,6 +491,8 @@ function resolveDayVotes(room) {
     players,
     exiledPlayerId: exiledId,
     tieCandidates: [],
+    isRevote: false,
+    skipCooldownIds: nextSkipCooldownIds,
     dayBanner: `По итогам голосования город изгоняет игрока ${exiledName} (${maxVotes} гол.).`,
     updatedAt: Date.now(),
   };
@@ -722,6 +741,8 @@ async function mafiaCreateRoom(isPublic = false) {
     nominees: [],
     dayVotes: {},
     tieCandidates: [],
+    isRevote: false,
+    skipCooldownIds: [],
     exiledPlayerId: "",
     dayBanner: "",
     revealedRoles: {},
@@ -2303,12 +2324,15 @@ export function renderMafiaRoom(appEl) {
     const isSpec = String(myId || "").startsWith("spec_");
     const isGhost = Boolean(me && !me.alive && !isMod);
     const nominees = r.nominees || [];
+    const isRevote = Boolean(r.isRevote);
+    const skipBlockedByRepeat = (r.skipCooldownIds || []).includes(myId);
+    const canSkipVote = !isRevote && !skipBlockedByRepeat;
     const votingNomHtml = (isMod || isGhost || isSpec) && nominees.length
       ? `<div style="color:var(--gold);font-size:13.5px;margin-top:6px;">На голосовании: ${esc(nominees.map((id) => r.players?.[id]?.name).join(", "))}</div>`
       : "";
     bodyHtml = `
       <div class="glass-card gold">
-        <span class="pill crimson">ГОЛОСОВАНИЕ (${(r.turnIndex || 0) + 1}/${queue.length})</span>
+        <span class="pill crimson">${isRevote ? "🔄 ПЕРЕГОЛОСОВАНИЕ" : "ГОЛОСОВАНИЕ"} (${(r.turnIndex || 0) + 1}/${queue.length})</span>
         <div style="font-size:20px;font-weight:800;color:${myTurn ? "#ffd60a" : "var(--text)"};margin-top:8px;">
           ${myTurn ? "Ваша очередь голосовать!" : `Сейчас голосует: ${esc(curName)}`}
         </div>
@@ -2321,7 +2345,15 @@ export function renderMafiaRoom(appEl) {
           : `
             <div style="display:flex;flex-direction:column;gap:10px;">
               ${nominees.map((nid) => `<button class="btn-gold" data-mvote="${esc(nid)}">Изгнать: ${esc(r.players?.[nid]?.name || "?")}${nid === myId ? " (Вы)" : ""}</button>`).join("")}
-              <button class="btn-outline" data-mvote="SKIP">Пропустить (никого не изгонять)</button>
+              <button class="btn-outline" data-mvote="SKIP" ${canSkipVote ? "" : "disabled style='opacity:0.42;pointer-events:none;'"}>
+                ${
+                  isRevote
+                    ? "🚫 Пропуск недоступен при переголосовании"
+                    : skipBlockedByRepeat
+                      ? "🚫 Нельзя пропускать 2 раза подряд - выберите игрока"
+                      : "Пропустить (никого не изгонять)"
+                }
+              </button>
             </div>
           `
       }
@@ -2834,6 +2866,8 @@ export function renderMafiaRoom(appEl) {
         nominees: [],
         dayVotes: {},
         tieCandidates: [],
+        isRevote: false,
+        skipCooldownIds: [],
         exiledPlayerId: "",
         dayBanner: "",
         updatedAt: Date.now(),
@@ -2861,13 +2895,15 @@ export function renderMafiaRoom(appEl) {
       } else if (!curNom.length) {
         putMafiaRoom({ ...r, phase: "DAY_DONE", nominees: [], dayBanner: "Никто не был выставлен на голосование - город засыпает.", updatedAt: Date.now() });
       } else {
-        putMafiaRoom({ ...r, phase: "VOTING", nominees: curNom, turnIndex: 0, dayVotes: {}, updatedAt: Date.now() });
+        putMafiaRoom({ ...r, phase: "VOTING", nominees: curNom, turnIndex: 0, dayVotes: {}, isRevote: false, updatedAt: Date.now() });
       }
     };
   });
   appEl.querySelectorAll("[data-mvote]").forEach((btn) => {
     btn.onclick = () => {
       const choice = btn.dataset.mvote;
+      const canSkipNow = !r.isRevote && !(r.skipCooldownIds || []).includes(myId);
+      if (choice === "SKIP" && !canSkipNow) return;
       const submitVote = () => {
         const newVotes = { ...(r.dayVotes || {}), [myId]: choice };
         const nextIdx = (r.turnIndex || 0) + 1;
@@ -2900,6 +2936,7 @@ export function renderMafiaRoom(appEl) {
         turnIndex: 0,
         dayVotes: {},
         tieCandidates: [],
+        isRevote: true,
         updatedAt: Date.now(),
       });
     };
@@ -2974,6 +3011,8 @@ export function renderMafiaRoom(appEl) {
         nominees: [],
         dayVotes: {},
         tieCandidates: [],
+        isRevote: false,
+        skipCooldownIds: [],
         exiledPlayerId: "",
         dayBanner: "",
         revealedRoles: {},

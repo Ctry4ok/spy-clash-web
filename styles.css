@@ -4724,6 +4724,37 @@ body.has-rejoin-banner .screen {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+.bk-deck-events-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+.bk-deck-events-grid > [data-bk-deck-idx] {
+  height: 100%;
+  display: flex;
+}
+.bk-deck-events-grid .bk-event-card {
+  width: 100%;
+  height: 186px;
+  justify-content: space-between;
+}
+.bk-deck-events-grid .bk-ev-title {
+  min-height: 30px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding: 0 8px 4px;
+}
+.bk-deck-events-grid .bk-ev-dur {
+  min-height: 18px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 8px 6px;
+}
 .bk-pair-box {
   border-radius: 12px;
   padding: 6px;

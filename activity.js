@@ -493,6 +493,7 @@ export async function leaveActivityRoom() {
   activityState.strokes = [];
   if (isActiveGame && !wasSpec && room && myId) {
     markActiveRoomManualLeave("activity", room.code);
+    deps?.goTo?.("activity_hub");
     return;
   }
   clearActiveRoomSession("activity", room?.code || "");
@@ -660,7 +661,7 @@ function showActivityDiscardModal(room) {
                   <div style="font-size:12px;color:var(--text-sec);margin-bottom:8px;">
                     Выполнял: <b style="color:var(--gold);">${esc(item.actorName || "Игрок")}</b> • Раунд ${item.round || 1}
                   </div>
-                  ${renderActivityCardHtml(item.card, item.selectedColor, false)}
+                  ${renderActivityCardHtml(item.card, item.selectedColor, false, !room.circularMode)}
                 </div>`
                 )
                 .join("")}
@@ -746,7 +747,7 @@ function renderBoardHtml(room) {
 }
 
 // ---------- ACTIVITY 6-COLOR CARD TEMPLATE ----------
-function renderActivityCardHtml(card, selectedColor, canPickColor) {
+function renderActivityCardHtml(card, selectedColor, canPickColor, allowOpenRound = true) {
   if (!card || !card.slots) return "";
   return `
     <div class="act-card-frame">
@@ -760,14 +761,15 @@ function renderActivityCardHtml(card, selectedColor, canPickColor) {
             const meta = SLOT_META[sl.color] || SLOT_META.yellow;
             const isSel = selectedColor === sl.color;
             const dimmed = selectedColor && !isSel && !canPickColor;
+            const showOpen = allowOpenRound && Boolean(sl.openRound);
             return `
               <div class="act-card-row ${isSel ? "selected" : ""} ${canPickColor ? "pickable" : ""}" data-pick-color="${sl.color}" style="opacity:${dimmed ? 0.36 : 1};">
                 <div class="act-card-badge" style="background:${meta.bg};color:${meta.fg};">
                   ${window.Variety3D ? window.Variety3D.getActivitySlotSvg(sl.type) : `<span>${meta.icon}</span>`}
                 </div>
-                <div class="act-card-word ${sl.openRound ? "open-round" : ""}">
+                <div class="act-card-word ${showOpen ? "open-round" : ""}">
                   ${esc(sl.word)}
-                  ${sl.openRound ? `<span class="act-open-tag">ВСЕ</span>` : ""}
+                  ${showOpen ? `<span class="act-open-tag">ВСЕ</span>` : ""}
                 </div>
               </div>`;
           })
@@ -1180,6 +1182,7 @@ export function renderActivityRoom(app) {
   } else if (room.phase === "READY") {
     const canPickColor = cellColor === "white";
     const canStartTimer = isActor && !!room.selectedColor;
+    const isOpenReady = !room.circularMode && Boolean(activeSlot?.openRound);
     bodyHtml = `
       <div class="lux-card" style="text-align:center;">
         <div style="font-size:13px;color:var(--text-sec);margin-bottom:6px;">
@@ -1188,8 +1191,8 @@ export function renderActivityRoom(app) {
         ${
           isActor || isSpec
             ? `${canPickColor && isActor ? `<div style="font-size:13px;color:#4ade80;font-weight:800;margin-bottom:8px;">⬜ Вы на белой клетке - выберите любой цвет задания!</div>` : ""}
-               ${renderActivityCardHtml(room.currentCard, room.selectedColor, canPickColor && isActor)}
-               ${activeSlot?.openRound ? `<div style="margin:8px 0;padding:8px;border-radius:10px;background:#fee2e2;border:1.5px solid #dc2626;color:#b91c1c;font-weight:900;font-size:13px;">🔥 ОТКРЫТЫЙ РАУНД - угадывают ВСЕ команды/игроки!</div>` : ""}
+               ${renderActivityCardHtml(room.currentCard, room.selectedColor, canPickColor && isActor, !room.circularMode)}
+               ${isOpenReady ? `<div style="margin:8px 0;padding:8px;border-radius:10px;background:#fee2e2;border:1.5px solid #dc2626;color:#b91c1c;font-weight:900;font-size:13px;">🔥 ОТКРЫТЫЙ РАУНД - угадывают ВСЕ команды!</div>` : ""}
                ${isActor ? `<button class="btn-gold" id="ar-go-timer" style="margin-top:12px;" ${!canStartTimer ? "disabled style='opacity:0.45'" : ""}>▶ Начать выполнение (${room.timerSec} сек)</button>` : `<div style="font-size:12px;color:var(--gold);margin-top:8px;">👁 Режим наблюдателя - вы видите карточку</div>`}`
             : `<div style="font-size:40px;margin:8px 0;">🃏</div>
                <div style="font-size:16px;font-weight:900;color:var(--gold);">${esc(activePlayer?.name || "")} смотрит карточку...</div>
@@ -1204,7 +1207,7 @@ export function renderActivityRoom(app) {
     const s = left % 60;
     const slotMeta = SLOT_META[room.selectedColor] || SLOT_META.yellow;
     const isDrawTask = activeSlot?.type === "draw";
-    const isOpen = !!activeSlot?.openRound;
+    const isOpen = !room.circularMode && !!activeSlot?.openRound;
 
     bodyHtml = `
       <div class="lux-card" style="text-align:center;">
@@ -1343,6 +1346,7 @@ export function renderActivityRoom(app) {
         canPickDeck: room.phase === "PICK_CARD" && isActor,
         discardCount: discards.length,
         lastDiscard: discards[0] || null,
+        allowOpenRound: !room.circularMode,
       },
       (payload) => {
         if (!payload) return;
@@ -1457,7 +1461,7 @@ export function renderActivityRoom(app) {
           winnerName: winName,
           points: room.chosenPoints,
           word: activeSlot?.word || "",
-          openRound: !!activeSlot?.openRound,
+          openRound: !room.circularMode && !!activeSlot?.openRound,
         },
         phase: finishedWinner ? "FINISHED" : "ROUND_END",
       });

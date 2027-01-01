@@ -339,6 +339,7 @@ export async function leaveCrocodileRoom() {
   crocodileState.myId = "";
   if (isActiveGame && room && myId) {
     markActiveRoomManualLeave("crocodile", room.code);
+    deps?.goTo?.("crocodile_hub");
     return;
   }
   clearActiveRoomSession("crocodile", room?.code || "");
