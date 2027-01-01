@@ -4442,3 +4442,401 @@ body.theme-light .btn-gold.btn-soft-disabled {
 body.has-rejoin-banner .screen {
   padding-top: 64px !important;
 }
+
+/* ===== БУНКЕР 2.0: Авторские индустриальные карточки и финальный рекап ===== */
+.bk-poster-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 132px;
+  border-radius: 12px;
+  padding: 3px;
+  background: #16181d;
+  border: 2.2px solid var(--bk-frame, #e2e8f0);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  user-select: none;
+}
+.bk-poster-card.mini {
+  min-height: 104px;
+  border-width: 1.8px;
+}
+.bk-poster-card.dim {
+  opacity: 0.48;
+  filter: grayscale(0.45);
+}
+.bk-poster-hdr {
+  background: var(--bk-hdr, #1f242c);
+  color: var(--bk-acc, #facc15);
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  text-align: center;
+  padding: 4px 3px;
+  border-radius: 8px 8px 0 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bk-poster-plate {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(155deg, var(--bk-p1, #f5cc27), var(--bk-p2, #d89e0c));
+  padding: 6px;
+}
+.bk-poster-card.special .bk-poster-plate {
+  background: radial-gradient(circle at 50% 42%, #3a2a12, #151008 82%);
+}
+.bk-art-svg {
+  width: 48px;
+  height: 48px;
+  display: block;
+}
+.bk-poster-card.mini .bk-art-svg {
+  width: 34px;
+  height: 34px;
+}
+.bk-pack-stamp {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  background: rgba(20, 22, 27, 0.85);
+  color: #facc15;
+  font-size: 8px;
+  font-weight: 900;
+  padding: 1px 4px;
+  border-radius: 4px;
+  line-height: 1.1;
+}
+.bk-pack-stamp.dark {
+  position: static;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
+.bk-poster-cap {
+  background: #1b1e25;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.12;
+  text-align: center;
+  text-transform: uppercase;
+  padding: 5px 4px;
+  border-radius: 0 0 8px 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 28px;
+}
+.bk-poster-open-tag {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  background: rgba(22, 163, 74, 0.92);
+  color: #ffffff;
+  font-size: 7.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+}
+.bk-poster-back-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: radial-gradient(circle at 50% 45%, #20242d, #111319 80%);
+  padding: 6px;
+}
+.bk-poster-back-emblem {
+  color: var(--bk-frame, #e2e8f0);
+  opacity: 0.85;
+}
+.bk-poster-back-emblem .bk-art-svg {
+  width: 38px;
+  height: 38px;
+}
+.bk-poster-back-sub {
+  font-size: 8px;
+  font-weight: 800;
+  color: #94a3b8;
+  text-align: center;
+}
+
+/* Карточки Катастрофы, Находок и Угроз с сигнальной лентой */
+.bk-event-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--bk-ev-acc, #eab308);
+  background: linear-gradient(180deg, #1b221d 0%, #0e1210 100%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  cursor: pointer;
+}
+.bk-event-card.catastrophe {
+  background: linear-gradient(180deg, #2d1216 0%, #15090b 100%);
+}
+.bk-event-card.threat {
+  background: linear-gradient(180deg, #2a1811 0%, #130b09 100%);
+}
+.bk-event-card.closed {
+  border-color: rgba(148, 163, 184, 0.35);
+  background: linear-gradient(180deg, #1a1d26 0%, #101218 100%);
+}
+.bk-hazard-bar {
+  width: 100%;
+  height: 5px;
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--bk-ev-acc, #eab308),
+    var(--bk-ev-acc, #eab308) 7px,
+    #111318 7px,
+    #111318 14px
+  );
+  flex-shrink: 0;
+}
+.bk-event-card.compact .bk-hazard-bar { height: 4px; }
+.bk-ev-top-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px 0;
+}
+.bk-ev-badge {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  color: var(--bk-ev-acc, #eab308);
+  padding: 4px 6px 0;
+}
+.bk-ev-top-row .bk-ev-badge { padding: 0; }
+.bk-ev-art-wrap {
+  padding: 6px 0 4px;
+  display: grid;
+  place-items: center;
+}
+.bk-ev-art-wrap .bk-art-svg { width: 46px; height: 46px; }
+.bk-event-card.compact .bk-ev-art-wrap .bk-art-svg { width: 32px; height: 32px; }
+.bk-ev-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  text-align: center;
+  padding: 0 8px 6px;
+  line-height: 1.18;
+  color: #ffffff;
+}
+.bk-event-card.compact .bk-ev-title {
+  font-size: 10px;
+  padding: 0 5px 5px;
+}
+.bk-ev-dur {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #facc15;
+  padding-bottom: 6px;
+}
+.bk-ev-sub {
+  font-size: 9.5px;
+  color: #94a3b8;
+  padding: 0 6px 6px;
+  text-align: center;
+}
+.bk-ev-desc {
+  font-size: 11px;
+  color: #cbd5e1;
+  padding: 0 9px 8px;
+  line-height: 1.32;
+  text-align: center;
+}
+
+/* Финальный рекап Бункера (баллы, %, хронология по месяцам) */
+.bk-recap-card {
+  border-radius: 18px;
+  padding: 16px;
+  border: 1.5px solid rgba(74, 222, 128, 0.45);
+  background: linear-gradient(155deg, rgba(16, 46, 30, 0.92), rgba(10, 18, 16, 0.96));
+  margin-bottom: 12px;
+}
+.bk-recap-card.outside {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: linear-gradient(155deg, rgba(46, 18, 22, 0.92), rgba(18, 10, 12, 0.96));
+}
+.bk-recap-pct {
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1;
+}
+.bk-metric-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  padding: 3px 0;
+}
+.bk-metric-val {
+  min-width: 34px;
+  font-weight: 900;
+  text-align: right;
+}
+.bk-timeline-item {
+  border-left: 2.5px solid rgba(250, 204, 21, 0.45);
+  padding: 6px 0 10px 12px;
+  margin-left: 6px;
+  position: relative;
+}
+.bk-timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #facc15;
+}
+.bk-deck-poster-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 680px) {
+  .bk-deck-poster-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.bk-pairs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.bk-pair-box {
+  border-radius: 12px;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.bk-pair-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.bunker-hand-row.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.bunker-fan-card.poster-shell {
+  height: 118px;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none;
+  overflow: visible;
+}
+.bunker-fan-card.poster-shell .bk-poster-card {
+  min-height: 116px;
+  height: 116px;
+}
+.bunker-fan-card.poster-shell .bk-poster-plate {
+  padding: 4px;
+}
+.bunker-fan-card.poster-shell .bk-art-svg {
+  width: 34px;
+  height: 34px;
+}
+.bunker-fan-card.poster-shell .bk-poster-hdr {
+  font-size: 7.5px;
+  padding: 3px 2px;
+}
+.bunker-fan-card.poster-shell .bk-poster-cap {
+  font-size: 7.8px;
+  padding: 3px 3px;
+  min-height: 22px;
+}
+.bunker-fan-card.poster-shell.pulse-playable .bk-poster-card {
+  box-shadow: 0 0 16px rgba(74, 222, 128, 0.85), 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+.bk-preview-poster-wrap {
+  width: 176px;
+  min-height: 228px;
+  margin: 0 auto 12px;
+}
+.bk-preview-poster-wrap .bk-poster-card {
+  min-height: 228px;
+}
+.bk-preview-poster-wrap .bk-art-svg {
+  width: 72px;
+  height: 72px;
+}
+.bk-preview-poster-wrap .bk-poster-hdr {
+  font-size: 11px;
+  padding: 6px 4px;
+}
+.bk-preview-poster-wrap .bk-poster-cap {
+  font-size: 12px;
+  padding: 7px 6px;
+  min-height: 36px;
+}
+.bk-recap-players-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.bk-recap-pchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.bk-recap-pchip img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.bk-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.bk-pack-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--subtle-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-sec);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+}
+.bk-pack-btn.active {
+  border-color: var(--pk-col, #e8c872);
+  background: rgba(232, 200, 114, 0.12);
+  color: var(--text);
+}
