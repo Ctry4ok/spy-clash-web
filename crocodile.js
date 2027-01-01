@@ -1,6 +1,6 @@
 // Игра «Крокодил» (жесты) - На одном устройстве + Онлайн (Firebase /rooms/crocodile_<CODE>.json)
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, clearActiveRoomSession } from "./public_rooms.js?v=92";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -333,9 +333,14 @@ export async function leaveCrocodileRoom() {
   stopCrocodilePoll();
   const room = crocodileState.room;
   const myId = crocodileState.myId;
-  clearActiveRoomSession("crocodile", room?.code || "");
+  const isActiveGame = Boolean(room && room.phase && room.phase !== "LOBBY" && room.phase !== "FINISHED");
   crocodileState.room = null;
   crocodileState.myId = "";
+  if (isActiveGame && room && myId) {
+    markActiveRoomManualLeave("crocodile", room.code);
+    return;
+  }
+  clearActiveRoomSession("crocodile", room?.code || "");
   if (room && myId) {
     try {
         const latest = (await fbReq("GET", `/rooms/crocodile_${room.code}.json`).catch(() => null)) || room;

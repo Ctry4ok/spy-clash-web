@@ -120,6 +120,15 @@ export function syncPublicRoomHeartbeat(meta) {
 const ACTIVE_ROOM_SESSION_KEY = "variety_active_room_v1";
 const ACTIVE_ROOM_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 
+export const ACTIVE_ROOM_MODE_LABELS = {
+  bunker: "☢️ Бункер",
+  mafia: "🕵️ Мафия",
+  spy: "🕶️ Шпион",
+  whoami: "❓ Кто я?",
+  crocodile: "🐊 Крокодил",
+  activity: "🎲 Активити",
+};
+
 export function saveActiveRoomSession(info) {
   if (!info || !info.mode || !info.code || !info.myId) return;
   try {
@@ -131,8 +140,22 @@ export function saveActiveRoomSession(info) {
         myId: String(info.myId),
         category: String(info.category || ""),
         isSpectator: Boolean(info.isSpectator),
+        autoResume: info.autoResume !== false,
         savedAt: Date.now(),
       })
+    );
+  } catch {}
+}
+
+export function markActiveRoomManualLeave(mode, code) {
+  try {
+    const cur = JSON.parse(localStorage.getItem(ACTIVE_ROOM_SESSION_KEY) || "null");
+    if (!cur) return;
+    if (mode && cur.mode !== mode) return;
+    if (code && String(cur.code || "").toUpperCase() !== String(code).toUpperCase()) return;
+    localStorage.setItem(
+      ACTIVE_ROOM_SESSION_KEY,
+      JSON.stringify({ ...cur, autoResume: false, savedAt: Date.now() })
     );
   } catch {}
 }

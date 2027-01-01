@@ -1,6 +1,6 @@
 // Игра «Кто я?» (Стикер на лоб) - На одном устройстве + Онлайн (Firebase /rooms/whoami_<CODE>.json)
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, clearActiveRoomSession } from "./public_rooms.js?v=92";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -280,8 +280,13 @@ export async function whoAmILeaveRoom() {
   stopWhoAmIPoll();
   const r = whoAmIState.room;
   const pid = whoAmIState.myId;
-  clearActiveRoomSession("whoami", r?.code || "");
+  const isActiveGame = Boolean(r && r.phase && r.phase !== "LOBBY" && r.phase !== "FINISHED");
   whoAmIState.room = null;
+  if (isActiveGame && r && pid) {
+    markActiveRoomManualLeave("whoami", r.code);
+    return;
+  }
+  clearActiveRoomSession("whoami", r?.code || "");
   if (r && pid) {
     try {
       if (r.hostId === pid) {

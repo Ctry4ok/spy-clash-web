@@ -1,7 +1,7 @@
 // Игра «Активити» - Поле со случайными цветами, командный и круговой режимы, 6-цветные карточки 3/4/5,
 // открытый раунд, встроенный холст (16 цветов + ластик + отмена) с синхронизацией, режим наблюдателя.
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, clearActiveRoomSession } from "./public_rooms.js?v=92";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -380,6 +380,22 @@ export async function joinActivityByCode(rawCode) {
     const name = user?.nick || deps?.getPlayerName?.() || "Игрок";
 
     if (data.phase !== "LOBBY") {
+      // Сначала проверяем, был ли игрок уже в этой партии по userId -> возвращаем на своё место!
+      const myUid = String(user?.id || "");
+      const existingPlayer = myUid
+        ? Object.values(data.players || {}).find((p) => p && String(p.userId || "") === myUid)
+        : null;
+      if (existingPlayer && existingPlayer.id) {
+        activityState.myId = existingPlayer.id;
+        activityState.isSpectator = false;
+        activityState.strokes = [];
+        activityState.room = data;
+        saveActiveRoomSession({ mode: "activity", code, myId: existingPlayer.id, isSpectator: false, autoResume: true });
+        startPoll(code);
+        deps?.goTo?.("activity_room");
+        showTopToast("🔄 Вы вернулись в игру на своё место!", "emerald");
+        return;
+      }
       // Join as Spectator using targeted PUT (never clobber live game room!)
       const specId = genId("spec_");
       const specObj = { id: specId, name };
@@ -388,7 +404,7 @@ export async function joinActivityByCode(rawCode) {
       activityState.strokes = [];
       await fbReq("PUT", `/rooms/activity_${code}/spectators/${specId}.json`, specObj);
       activityState.room = { ...data, spectators: { ...(data.spectators || {}), [specId]: specObj } };
-      saveActiveRoomSession({ mode: "activity", code, myId: specId, isSpectator: true });
+      saveActiveRoomSession({ mode: "activity", code, myId: specId, isSpectator: true, autoResume: true });
       startPoll(code);
       deps?.goTo?.("activity_room");
       showTopToast("👁 Вы вошли как наблюдатель", "info");
@@ -470,11 +486,16 @@ export async function leaveActivityRoom() {
   const room = activityState.room;
   const myId = activityState.myId;
   const wasSpec = activityState.isSpectator;
-  clearActiveRoomSession("activity", room?.code || "");
+  const isActiveGame = Boolean(room && room.phase && room.phase !== "LOBBY" && room.phase !== "FINISHED");
   activityState.room = null;
   activityState.myId = "";
   activityState.isSpectator = false;
   activityState.strokes = [];
+  if (isActiveGame && !wasSpec && room && myId) {
+    markActiveRoomManualLeave("activity", room.code);
+    return;
+  }
+  clearActiveRoomSession("activity", room?.code || "");
   if (room && myId) {
     try {
       if (wasSpec) {

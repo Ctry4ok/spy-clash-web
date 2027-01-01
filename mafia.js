@@ -1,5 +1,5 @@
 import { tr, isEn } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, clearActiveRoomSession } from "./public_rooms.js?v=92";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -762,11 +762,25 @@ async function mafiaJoinRoom() {
         mafiaState.error = `В комнате ${code} партия уже завершилась.`;
         return;
       }
+      // Сначала проверяем, был ли этот игрок уже в партии (по userId) -> возвращаем на его место!
+      const myUid = String(user.id || "");
+      const existingPlayer = myUid
+        ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === myUid)
+        : null;
+      if (existingPlayer && existingPlayer.id) {
+        mafiaState.myId = existingPlayer.id;
+        mafiaState.room = existing;
+        saveActiveRoomSession({ mode: "mafia", code, myId: existingPlayer.id, autoResume: true });
+        deps.setRoute("mafia_room");
+        startPoll(code);
+        showTopToast("🔄 Вы вернулись в партию на своё место!", "emerald");
+        return;
+      }
       // Вход в идущую партию в режиме Наблюдателя (видит все роли!)
       const specId = "spec_" + genId();
       mafiaState.myId = specId;
       mafiaState.room = existing;
-      saveActiveRoomSession({ mode: "mafia", code, myId: specId, isSpectator: true });
+      saveActiveRoomSession({ mode: "mafia", code, myId: specId, isSpectator: true, autoResume: true });
       deps.setRoute("mafia_room");
       startPoll(code);
       return;
@@ -800,7 +814,7 @@ async function mafiaJoinRoom() {
 
 export async function mafiaResumeRoom(rawCode, savedMyId) {
   const code = String(rawCode || "").trim().toUpperCase();
-  const pid = String(savedMyId || "");
+  let pid = String(savedMyId || "");
   if (code.length < 4 || !pid) return false;
   try {
     const existing = await fbReq("GET", `/rooms/mafia_${code}.json`);
@@ -809,11 +823,15 @@ export async function mafiaResumeRoom(rawCode, savedMyId) {
     if (isSpec) {
       if (existing.phase === "FINISHED") return false;
     } else if (!existing.players?.[pid] && existing.hostId !== pid) {
-      return false;
+      const uid = String(getCurrentUser()?.id || "");
+      const byUid = uid ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === uid) : null;
+      if (byUid && byUid.id) pid = byUid.id;
+      else return false;
     }
     mafiaState.myId = pid;
     mafiaState.room = existing;
     mafiaState.copiedCode = false;
+    saveActiveRoomSession({ mode: "mafia", code, myId: pid, isSpectator: pid.startsWith("spec_"), autoResume: true });
     if (existing.isPublic && existing.hostId === pid && existing.phase !== "FINISHED") {
       registerPublicRoom({ mode: "mafia", code, name: existing.roomName || `Мафия`, players: Object.keys(existing.players || {}).length });
     }
@@ -830,8 +848,17 @@ export async function mafiaLeaveRoom(goToStart = false) {
   stopPoll();
   const r = mafiaState.room;
   const pid = mafiaState.myId;
-  clearActiveRoomSession("mafia", r?.code || "");
+  const isSpec = String(pid || "").startsWith("spec_");
+  const isActiveGame = Boolean(r && r.phase && r.phase !== "LOBBY" && r.phase !== "FINISHED" && r.phase !== "ROLE_SETUP");
   mafiaState.room = null;
+  if (isActiveGame && !isSpec && r && pid) {
+    // Во время активной партии НЕ удаляем комнату и не убиваем игрока, чтобы можно было вернуться кнопкой сверху!
+    markActiveRoomManualLeave("mafia", r.code);
+    deps.setRoute(goToStart ? "start" : "mafia_hub");
+    renderHostApp();
+    return;
+  }
+  clearActiveRoomSession("mafia", r?.code || "");
   deps.setRoute(goToStart ? "start" : "mafia_hub");
   renderHostApp();
   if (r && pid && !String(pid).startsWith("spec_")) {

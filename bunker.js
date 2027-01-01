@@ -1,7 +1,7 @@
 // Онлайн-режим «Бункер» (v3.9.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, clearActiveRoomSession } from "./public_rooms.js?v=92";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -64,6 +64,7 @@ export const bunkerState = {
   activeDiceEvent: null,
   localFlipped: {}, // { [slot]: true }
   compactTable: null, // null = auto (>=10 игроков), boolean = ручной выбор
+  use3DTable: false, // 2D стол по умолчанию
 };
 
 let deps = null;
@@ -74,7 +75,7 @@ export function initBunkerModule(d) {
 
 export async function loadBunkerCardsDb() {
   if (bunkerState.cardsDb) return bunkerState.cardsDb;
-  const res = await fetch("assets/bunker_cards.json?v=88");
+  const res = await fetch("assets/bunker_cards.json?v=96");
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
@@ -393,11 +394,19 @@ function startBunkerPoll(code) {
       if (prev?.phase && prev.phase !== "LOBBY" && latest.phase === "LOBBY") {
         disposeBunker3D();
       }
-      const changed = JSON.stringify(prev) !== JSON.stringify(latest);
+      const stripReactions = (obj) => {
+        if (!obj) return "";
+        const { reactions, ...rest } = obj;
+        return JSON.stringify(rest);
+      };
+      const coreChanged = stripReactions(prev) !== stripReactions(latest);
+      const reactChanged = !coreChanged && JSON.stringify(prev?.reactions || {}) !== JSON.stringify(latest?.reactions || {});
       bunkerState.room = latest;
-      if (changed) {
+      if (coreChanged) {
         handleBunkerPhaseFx(prev, latest);
         deps?.render?.();
+      } else if (reactChanged) {
+        patchBunkerReactionsFast(latest);
       }
     } catch {}
   }, 1000);
@@ -513,6 +522,23 @@ export async function bunkerJoinByCode(rawCode) {
         showTopToast(bunkerState.error, "crimson");
         return;
       }
+      // Сначала проверяем, был ли этот игрок уже в партии (по userId) -> возвращаем на его место с картами!
+      const myUid = String(user.id || "");
+      const existingPlayer = myUid
+        ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === myUid)
+        : null;
+      if (existingPlayer && existingPlayer.id) {
+        bunkerState.myPlayerId = existingPlayer.id;
+        bunkerState.lastAnimatedRound = existing.roundNumber || 0;
+        bunkerState.lastFinishedStamp = 0;
+        bunkerState.localFlipped = {};
+        bunkerState.room = existing;
+        saveActiveRoomSession({ mode: "bunker", code, myId: existingPlayer.id, autoResume: true });
+        startBunkerPoll(code);
+        showTopToast("🔄 Вы вернулись в игру на своё место!", "emerald");
+        deps?.setRoute?.("bunker_room");
+        return;
+      }
       // Вход в идущую партию в режиме Наблюдателя!
       const specId = "spec_" + genId();
       bunkerState.myPlayerId = specId;
@@ -520,7 +546,7 @@ export async function bunkerJoinByCode(rawCode) {
       bunkerState.lastFinishedStamp = 0;
       bunkerState.localFlipped = {};
       bunkerState.room = existing;
-      saveActiveRoomSession({ mode: "bunker", code, myId: specId, isSpectator: true });
+      saveActiveRoomSession({ mode: "bunker", code, myId: specId, isSpectator: true, autoResume: true });
       startBunkerPoll(code);
       showTopToast("👁 Вы вошли как наблюдатель!", "emerald");
       deps?.setRoute?.("bunker_room");
@@ -610,7 +636,7 @@ function mountOrUpdateBunker3D(slotEl, data, onTap) {
 
 export async function bunkerResumeRoom(rawCode, savedMyId) {
   const code = String(rawCode || "").trim().toUpperCase();
-  const pid = String(savedMyId || "");
+  let pid = String(savedMyId || "");
   if (code.length < 4 || !pid) return false;
   try {
     await loadBunkerCardsDb();
@@ -620,13 +646,17 @@ export async function bunkerResumeRoom(rawCode, savedMyId) {
     if (isSpec) {
       if (existing.phase === "FINISHED") return false;
     } else if (!existing.players?.[pid] && existing.hostId !== pid) {
-      return false;
+      const uid = String(getCurrentUser()?.id || "");
+      const byUid = uid ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === uid) : null;
+      if (byUid && byUid.id) pid = byUid.id;
+      else return false;
     }
     bunkerState.myPlayerId = pid;
     bunkerState.lastAnimatedRound = existing.roundNumber || 0;
     bunkerState.lastFinishedStamp = existing.phase === "FINISHED" ? Number(existing.updatedAt || Date.now()) : 0;
     bunkerState.localFlipped = {};
     bunkerState.room = existing;
+    saveActiveRoomSession({ mode: "bunker", code, myId: pid, isSpectator: pid.startsWith("spec_"), autoResume: true });
     if (existing.isPublic && existing.hostId === pid && existing.phase !== "FINISHED") {
       registerPublicRoom({ mode: "bunker", code, name: existing.roomName || "Бункер", players: Object.keys(existing.players || {}).length });
     }
@@ -645,11 +675,18 @@ export async function bunkerLeaveRoom() {
   if (_bkDiceClearTimer) { clearTimeout(_bkDiceClearTimer); _bkDiceClearTimer = null; }
   const r = bunkerState.room;
   const pid = bunkerState.myPlayerId;
-  clearActiveRoomSession("bunker", r?.code || "");
+  const isSpec = String(pid || "").startsWith("spec_");
+  const isActiveGame = Boolean(r && r.phase && r.phase !== "LOBBY" && r.phase !== "FINISHED");
   bunkerState.room = null;
   bunkerState.activeDiceEvent = null;
   bunkerState.localFlipped = {};
-  if (r && pid && !String(pid).startsWith("spec_")) {
+  if (isActiveGame && !isSpec && r && pid) {
+    // Во время активной партии НЕ удаляем комнату и игрока, чтобы можно было вернуться кнопкой сверху!
+    markActiveRoomManualLeave("bunker", r.code);
+    return;
+  }
+  clearActiveRoomSession("bunker", r?.code || "");
+  if (r && pid && !isSpec) {
     try {
       if (r.hostId === pid) {
         await fbReq("DELETE", `/rooms/bunker_${r.code}.json`);
@@ -1106,7 +1143,7 @@ function triggerBunkerDiceAnimation(ev) {
   deps?.playBunkerDrum?.();
 
   // Primary path: roll the real 3D D6 / D20 directly on top of the 3D Bunker Steel Table!
-  if (bunkerState.use3DTable !== false && _bk3DInst && typeof _bk3DInst.rollDice === "function") {
+  if (bunkerState.use3DTable === true && _bk3DInst && typeof _bk3DInst.rollDice === "function") {
     requestAnimationFrame(() => {
       try {
         _bk3DHost?.scrollIntoView?.({ behavior: "smooth", block: "center" });
@@ -1505,18 +1542,80 @@ async function bunkerUseSpecial(specialIdx) {
   });
 }
 
+let _bkReactExpireTimer = null;
+let _bkReactAchCount = 0;
+let _bkReactAchTimer = null;
+
+function buildActiveReactionsMap(room) {
+  const out = {};
+  const now = Date.now();
+  Object.entries(room?.reactions || {}).forEach(([pid, rec]) => {
+    if (rec && rec.emoji && now - Number(rec.ts || 0) < 4600) {
+      out[pid] = rec.emoji;
+    }
+  });
+  return out;
+}
+
+function patchBunkerReactionsFast(room) {
+  const activeMap = buildActiveReactionsMap(room);
+  // 1) Мгновенное обновление в 2D-таблице (без полной перерисовки DOM!)
+  document.querySelectorAll("[data-seat-id]").forEach((seatEl) => {
+    const pid = seatEl.dataset.seatId;
+    const avWrap = seatEl.querySelector(".bunker-seat-av-wrap, .bunker-cseat-av-wrap");
+    if (!avWrap) return;
+    const em = activeMap[pid] || "";
+    let bubble = avWrap.querySelector(".bunker-react-bubble");
+    if (em) {
+      if (!bubble) {
+        bubble = document.createElement("div");
+        bubble.className = "bunker-react-bubble";
+        avWrap.insertBefore(bubble, avWrap.firstChild);
+      }
+      if (bubble.textContent !== em) {
+        bubble.textContent = em;
+      }
+      // Перезапуск короткой анимации появления без layout thrash
+      bubble.style.animation = "none";
+      void bubble.offsetWidth;
+      bubble.style.animation = "";
+    } else if (bubble) {
+      bubble.remove();
+    }
+  });
+  // 2) Мгновенное обновление в 3D-столе (только таблички игроков, без пересборки 3D сцены!)
+  if (bunkerState.use3DTable === true && _bk3DInst && typeof _bk3DInst.updateReactions === "function") {
+    _bk3DInst.updateReactions(activeMap);
+  }
+  // 3) Одноразовый таймер авто-скрытия истёкших смайликов
+  if (_bkReactExpireTimer) clearTimeout(_bkReactExpireTimer);
+  if (Object.keys(activeMap).length > 0) {
+    _bkReactExpireTimer = setTimeout(() => {
+      if (bunkerState.room) patchBunkerReactionsFast(bunkerState.room);
+    }, 1600);
+  }
+}
+
 async function bunkerSendReaction(emoji) {
   const r = bunkerState.room;
   const pid = bunkerState.myPlayerId;
   if (!r || !pid || !emoji) return;
   const now = Date.now();
-  if (bunkerState.lastReactSent && now - bunkerState.lastReactSent < 800) return;
+  if (bunkerState.lastReactSent && now - bunkerState.lastReactSent < 450) return;
   bunkerState.lastReactSent = now;
   const payload = { emoji, ts: now };
   bunkerState.room = { ...r, reactions: { ...(r.reactions || {}), [pid]: payload } };
   deps?.playUiDrop?.();
-  deps?.render?.();
-  incrementAchievement("bunker_reactions", 1);
+  patchBunkerReactionsFast(bunkerState.room);
+  _bkReactAchCount += 1;
+  if (!_bkReactAchTimer) {
+    _bkReactAchTimer = setTimeout(() => {
+      const cnt = _bkReactAchCount;
+      _bkReactAchCount = 0;
+      _bkReactAchTimer = null;
+      if (cnt > 0) incrementAchievement("bunker_reactions", cnt);
+    }, 4500);
+  }
   try {
     await fbReq("PUT", `/rooms/bunker_${r.code}/reactions/${pid}.json`, payload);
   } catch {}
@@ -2378,15 +2477,15 @@ export function renderBunkerRoom(appEl) {
           👥 За столом: ${playingList.length} (живых: ${aliveList.length})
         </span>
         <div style="display:flex;gap:6px;">
-          <button class="chip ${bunkerState.use3DTable !== false ? "active" : ""}" id="bk-toggle-3d" style="padding:5px 10px;font-size:11.5px;">
-            ${bunkerState.use3DTable !== false ? "🧊 3D Стол" : "🧊 Вкл. 3D"}
+          <button class="chip ${bunkerState.use3DTable === true ? "active" : ""}" id="bk-toggle-3d" style="padding:5px 10px;font-size:11.5px;">
+            ${bunkerState.use3DTable === true ? "🧊 3D Стол" : "🧊 Вкл. 3D"}
           </button>
-          ${bunkerState.use3DTable === false ? `<button class="chip bunker-compact-toggle" id="bk-toggle-compact" style="padding:5px 10px;font-size:11.5px;">${isCompactTable ? "🏛️ Полный стол" : "📋 Компактный"}</button>` : ""}
+          ${bunkerState.use3DTable !== true ? `<button class="chip bunker-compact-toggle" id="bk-toggle-compact" style="padding:5px 10px;font-size:11.5px;">${isCompactTable ? "🏛️ Полный стол" : "📋 Компактный"}</button>` : ""}
         </div>
       </div>
 
       ${
-        bunkerState.use3DTable !== false
+        bunkerState.use3DTable === true
           ? `<div id="bk-3d-slot" style="width:100%;min-height:390px;"></div>`
           : isCompactTable
           ? `
@@ -2577,13 +2676,13 @@ export function renderBunkerRoom(appEl) {
   const toggle3dBtn = document.getElementById("bk-toggle-3d");
   if (toggle3dBtn) {
     toggle3dBtn.onclick = () => {
-      bunkerState.use3DTable = bunkerState.use3DTable === false;
+      bunkerState.use3DTable = bunkerState.use3DTable !== true;
       if (!bunkerState.use3DTable) disposeBunker3D();
       deps?.render?.();
     };
   }
   const bk3DSlot = document.getElementById("bk-3d-slot");
-  if (bk3DSlot && bunkerState.use3DTable !== false) {
+  if (bk3DSlot && bunkerState.use3DTable === true) {
     mountOrUpdateBunker3D(
       bk3DSlot,
       {
