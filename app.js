@@ -1,4 +1,4 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=96";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=97";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=96";
 import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=96";
 import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=96";
@@ -1433,11 +1433,14 @@ function startOnlinePoll(code) {
         }
       }
 
+      const exiledSet = new Set(latest.exiledIds || []);
+      const activeVoterIds = Object.keys(latest.players || {}).filter((id) => !exiledSet.has(id));
+      const activeValidVotes = Object.keys(latest.votes || {}).filter((id) => activeVoterIds.includes(id)).length;
       if (
         latest.hostId === state.myPlayerId &&
         latest.phase === "VOTING" &&
-        newPlayers > 0 &&
-        validVotes >= newPlayers
+        activeVoterIds.length > 0 &&
+        activeValidVotes >= activeVoterIds.length
       ) {
         await onlineFinalizeVoting();
         return;
@@ -1547,6 +1550,25 @@ function onlineSetChaosMode(val) {
   }, 110);
 }
 
+function onlineSetMultiExileMode(val) {
+  const r = state.onlineRoom;
+  if (!r || r.hostId !== state.myPlayerId || r.phase !== "LOBBY") return;
+  const nextVal = Boolean(val);
+  const ts = Math.max(Date.now(), Number(r.updatedAt || 0) + 1);
+  r.multiExileMode = nextVal;
+  r.updatedAt = ts;
+  if (state.multiExilePatchTimer) clearTimeout(state.multiExilePatchTimer);
+  const code = r.code;
+  state.multiExilePatchTimer = setTimeout(async () => {
+    state.onlineInFlightWrites += 1;
+    try {
+      await fbReq("PATCH", `/rooms/${code}.json`, { multiExileMode: nextVal, updatedAt: ts });
+    } catch {} finally {
+      state.onlineInFlightWrites = Math.max(0, state.onlineInFlightWrites - 1);
+    }
+  }, 110);
+}
+
 async function onlineStartRound() {
   const r = state.onlineRoom;
   if (!r || r.hostId !== state.myPlayerId) return;
@@ -1570,6 +1592,8 @@ async function onlineStartRound() {
     cardName: round.card.name,
     firstPlayerName: round.firstPlayerName,
     votes: {},
+    exiledIds: [],
+    lastVoteBanner: "",
     winner: "",
     reason: "",
     updatedAt: now,
@@ -1586,7 +1610,8 @@ async function onlineStartRound() {
 async function onlineStartVoting() {
   const r = state.onlineRoom;
   if (!r || r.phase !== "PLAYING") return;
-  const updated = { ...r, phase: "VOTING", votes: {}, updatedAt: Math.max(Date.now(), Number(r.updatedAt || 0) + 1) };
+  if ((r.exiledIds || []).includes(state.myPlayerId)) return;
+  const updated = { ...r, phase: "VOTING", votes: {}, lastVoteBanner: "", updatedAt: Math.max(Date.now(), Number(r.updatedAt || 0) + 1) };
   state.onlineRoom = updated;
   render();
   await fbReq("PUT", `/rooms/${r.code}.json`, updated);
@@ -1595,6 +1620,8 @@ async function onlineStartVoting() {
 async function onlineCastVote(targetId) {
   const r = state.onlineRoom;
   if (!r || r.phase !== "VOTING" || targetId === state.myPlayerId) return;
+  if ((r.exiledIds || []).includes(state.myPlayerId)) return;
+  if (targetId !== "__NO_SPY__" && (r.exiledIds || []).includes(targetId)) return;
   r.votes = { ...(r.votes || {}), [state.myPlayerId]: targetId };
   render();
   await fbReq("PUT", `/rooms/${r.code}/votes/${state.myPlayerId}.json`, targetId);
@@ -1604,10 +1631,108 @@ async function onlineFinalizeVoting() {
   const r = state.onlineRoom;
   if (!r || r.hostId !== state.myPlayerId || r.phase !== "VOTING") return;
   const players = getOnlinePlayers(r);
+  const exiledIds = Array.isArray(r.exiledIds) ? [...r.exiledIds] : [];
+  const exiledSet = new Set(exiledIds);
   const votes = r.votes || {};
   const counts = {};
-  Object.values(votes).forEach((t) => (counts[t] = (counts[t] || 0) + 1));
+  Object.entries(votes).forEach(([voterId, t]) => {
+    if (exiledSet.has(voterId)) return;
+    if (t !== "__NO_SPY__" && exiledSet.has(t)) return;
+    counts[t] = (counts[t] || 0) + 1;
+  });
   const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const ts = Math.max(Date.now(), Number(r.updatedAt || 0) + 1);
+
+  if (r.multiExileMode) {
+    if (entries.length === 0) {
+      const cont = { ...r, phase: "PLAYING", votes: {}, lastVoteBanner: "🤝 Никто не проголосовал - игра продолжается!", updatedAt: ts };
+      state.onlineRoom = cont;
+      render();
+      await fbReq("PUT", `/rooms/${r.code}.json`, cont);
+      return;
+    }
+    const topVotes = entries[0][1];
+    const tied = entries.filter((e) => e[1] === topVotes);
+    if (tied.length > 1) {
+      const cont = { ...r, phase: "PLAYING", votes: {}, lastVoteBanner: "🤝 Ничья на голосовании - никто не изгнан, игра продолжается!", updatedAt: ts };
+      state.onlineRoom = cont;
+      render();
+      await fbReq("PUT", `/rooms/${r.code}.json`, cont);
+      return;
+    }
+    const targetId = tied[0][0];
+    if (targetId === "__NO_SPY__") {
+      const noSpies = r.chaosEvent === "no_spies" || (r.spyIds || []).length === 0;
+      const updated = {
+        ...r,
+        phase: "FINISHED",
+        winner: noSpies ? "civilians" : "spies",
+        reason: noSpies
+          ? "Игроки верно раскусили Хаос - в этом раунде шпионов не было!"
+          : "Игроки решили, что шпионов нет, но шпион был среди них!",
+        updatedAt: ts,
+      };
+      state.onlineRoom = updated;
+      vibrateRoundEnd();
+      playSpyFinishSfx(updated);
+      render();
+      await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+      return;
+    }
+    const accused = players.find((p) => p.id === targetId);
+    const nextExiled = accused && !exiledSet.has(accused.id) ? [...exiledIds, accused.id] : exiledIds;
+    const nextExiledSet = new Set(nextExiled);
+    const remActive = players.filter((p) => !nextExiledSet.has(p.id));
+    const remSpies = remActive.filter((p) => (r.spyIds || []).includes(p.id));
+    const remCivs = remActive.filter((p) => !(r.spyIds || []).includes(p.id));
+
+    if (remSpies.length === 0) {
+      const updated = {
+        ...r,
+        phase: "FINISHED",
+        exiledIds: nextExiled,
+        votes: {},
+        winner: "civilians",
+        reason: "Все шпионы изгнаны! Мирные победили!",
+        updatedAt: ts,
+      };
+      state.onlineRoom = updated;
+      vibrateRoundEnd();
+      playSpyFinishSfx(updated);
+      render();
+      await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+      return;
+    }
+    if (remSpies.length >= remCivs.length) {
+      const updated = {
+        ...r,
+        phase: "FINISHED",
+        exiledIds: nextExiled,
+        votes: {},
+        winner: "spies",
+        reason: "Шпионы захватили большинство среди оставшихся игроков!",
+        updatedAt: ts,
+      };
+      state.onlineRoom = updated;
+      vibrateRoundEnd();
+      playSpyFinishSfx(updated);
+      render();
+      await fbReq("PUT", `/rooms/${r.code}.json`, updated);
+      return;
+    }
+    const cont = {
+      ...r,
+      phase: "PLAYING",
+      exiledIds: nextExiled,
+      votes: {},
+      lastVoteBanner: `🚪 Игрок ${accused?.name || "?"} изгнан(а) (роль скрыта). Игра продолжается!`,
+      updatedAt: ts,
+    };
+    state.onlineRoom = cont;
+    render();
+    await fbReq("PUT", `/rooms/${r.code}.json`, cont);
+    return;
+  }
 
   let winner = "spies";
   let reason = "Никто не проголосовал - шпионы остались нераскрытыми!";
@@ -1635,7 +1760,7 @@ async function onlineFinalizeVoting() {
       }
     }
   }
-  const updated = { ...r, phase: "FINISHED", winner, reason, updatedAt: Math.max(Date.now(), Number(r.updatedAt || 0) + 1) };
+  const updated = { ...r, phase: "FINISHED", winner, reason, updatedAt: ts };
   state.onlineRoom = updated;
   vibrateRoundEnd();
   playSpyFinishSfx(updated);
@@ -1646,6 +1771,7 @@ async function onlineFinalizeVoting() {
 async function onlineGuessCard(cardId) {
   const r = state.onlineRoom;
   if (!r || (r.phase !== "PLAYING" && r.phase !== "VOTING") || !(r.spyIds || []).includes(state.myPlayerId)) return;
+  if ((r.exiledIds || []).includes(state.myPlayerId)) return;
   const spyName = r.players?.[state.myPlayerId]?.name || "Шпион";
   const guessed = findCardById(cardId);
   if (!guessed) return;
@@ -1696,6 +1822,8 @@ async function onlineBackToLobby() {
     cardId: "",
     cardName: "",
     votes: {},
+    exiledIds: [],
+    lastVoteBanner: "",
     winner: "",
     reason: "",
     updatedAt: Math.max(Date.now(), Number(r.updatedAt || 0) + 1),
@@ -6420,6 +6548,23 @@ function renderOnlineRoom() {
               </div>
             </div>
           </div>
+          <div class="glass-card ${roBox}">
+            <div class="row-between">
+              <div>
+                <div style="font-weight:700;">⚖️ ${tr("Изгнание до победы", "Multi-Exile Mode")}</div>
+                <div style="font-size:12px;color:var(--text-sec);margin-top:2px;">
+                  ${tr("Роль изгнанного скрыта - игра идёт пока не выгонят всех шпионов или шпион не угадает", "Exiled role stays hidden - game continues until all spies are exiled or a spy guesses")}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${lockBadge}
+                <span class="hs-pool-state ${r.multiExileMode ? "on" : ""}">${r.multiExileMode ? "ON" : "OFF"}</span>
+                <button class="toggle-switch ${r.multiExileMode ? "on" : ""}" id="toggle-online-multi-exile" ${isHost ? "" : "disabled"}>
+                  <span class="toggle-knob"></span>
+                </button>
+              </div>
+            </div>
+          </div>
           ${roomCat.isHearthstone ? renderHsPoolSelectorHtml(isHost ? state.hsPools : guestPoolsObj, !isHost) : ""}
           ${roomCat.isDota ? renderDotaPoolSelectorHtml(isHost ? state.dotaPools : guestDotaObj, !isHost) : ""}
           ${
@@ -6445,12 +6590,18 @@ function renderOnlineRoom() {
       })()}
     `;
   } else if (r.phase === "PLAYING") {
+    const exiledSet = new Set(r.exiledIds || []);
+    const amExiled = exiledSet.has(state.myPlayerId);
+    const exiledNames = players.filter((p) => exiledSet.has(p.id)).map((p) => p.name);
     const card = isSpy ? null : findCardById(r.cardId);
     const allies = isSpy && r.chaosEvent !== "all_spies"
       ? players.filter((p) => (r.spyIds || []).includes(p.id) && p.id !== state.myPlayerId).map((p) => p.name)
       : [];
     const remSec = r.timerEndsAt > 0 ? Math.max(0, Math.floor((r.timerEndsAt - Date.now()) / 1000)) : 0;
     bodyHtml = `
+      ${r.lastVoteBanner ? `<div class="glass-card gold" style="padding:10px 12px;margin-bottom:10px;text-align:center;font-size:13.5px;font-weight:800;color:var(--gold);">${esc(r.lastVoteBanner)}</div>` : ""}
+      ${amExiled ? `<div class="glass-card" style="padding:10px 12px;margin-bottom:10px;text-align:center;border-color:var(--crimson);color:#ff8a80;font-size:13px;font-weight:800;">🚪 Вы были изгнаны в этом раунде. Ожидайте окончания игры (ваша роль скрыта от остальных).</div>` : ""}
+      ${exiledNames.length ? `<div style="text-align:center;margin-bottom:8px;font-size:12px;color:var(--text-muted);font-weight:700;">🚪 Изгнаны: ${esc(exiledNames.join(", "))}</div>` : ""}
       <div style="text-align:center;margin-bottom:14px;display:flex;flex-direction:column;align-items:center;gap:8px;">
         <span class="pill">ПЕРВЫМ ХОДИТ: ${esc(r.firstPlayerName)}</span>
         ${
@@ -6487,32 +6638,39 @@ function renderOnlineRoom() {
         </div>
       </div>
 
-      <button class="btn-gold" id="btn-online-vote" style="margin-top:18px;">🗳 Начать голосование</button>
-      ${isSpy ? `<button class="btn-outline crimson" id="btn-online-guess" style="margin-top:10px;">🎯 ${roomCat.isClassicSpy ? "Угадать локацию" : roomCat.isMinecraft ? "Угадать моба" : roomCat.isDota ? "Угадать героя" : roomCat.hasElixir || roomCat.isHearthstone ? "Угадать карту" : "Угадать персонажа"} (Шпион)</button>` : ""}
+      ${!amExiled ? `<button class="btn-gold" id="btn-online-vote" style="margin-top:18px;">🗳 Начать голосование</button>` : ""}
+      ${isSpy && !amExiled ? `<button class="btn-outline crimson" id="btn-online-guess" style="margin-top:10px;">🎯 ${roomCat.isClassicSpy ? "Угадать локацию" : roomCat.isMinecraft ? "Угадать моба" : roomCat.isDota ? "Угадать героя" : roomCat.hasElixir || roomCat.isHearthstone ? "Угадать карту" : "Угадать персонажа"} (Шпион)</button>` : ""}
       <button class="btn-outline" id="btn-online-deck" style="margin-top:10px;">🃏 Открыть ${esc(roomCat.deckTitle.toLowerCase())}</button>
       ${isHost ? `<button class="btn-outline" id="btn-online-reveal" style="margin-top:10px;">👁 Завершить и раскрыть карты</button>` : ""}
     `;
   } else if (r.phase === "VOTING") {
+    const exiledSet = new Set(r.exiledIds || []);
+    const amExiled = exiledSet.has(state.myPlayerId);
+    const activePlayers = players.filter((p) => !exiledSet.has(p.id));
     const votes = r.votes || {};
-    const votedCount = Object.keys(votes).length;
+    const votedCount = Object.keys(votes).filter((id) => !exiledSet.has(id)).length;
     const alreadyVoted = Boolean(votes[state.myPlayerId]);
     bodyHtml = `
       <div style="text-align:center;margin-bottom:14px;">
-        <span class="pill">ГОЛОСОВАНИЕ (${votedCount}/${players.length})</span>
+        <span class="pill">ГОЛОСОВАНИЕ (${votedCount}/${activePlayers.length})</span>
         <div style="font-size:16px;font-weight:600;margin-top:12px;">
-          ${alreadyVoted ? "Ваш голос учтён. Ожидаем остальных..." : "Выберите подозреваемого:"}
+          ${amExiled ? "🚪 Вы изгнаны и не участвуете в голосовании. Ожидайте итогов..." : alreadyVoted ? "Ваш голос учтён. Ожидаем остальных..." : "Выберите подозреваемого:"}
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        ${players
-          .filter((p) => p.id !== state.myPlayerId)
-          .map(
-            (p) =>
-              `<button class="btn-outline" data-vote-id="${esc(p.id)}" ${alreadyVoted ? "disabled" : ""}>${esc(p.name)}</button>`
-          )
-          .join("")}
-        ${r.chaosMode ? `<button class="btn-outline" data-vote-id="__NO_SPY__" ${alreadyVoted ? "disabled" : ""} style="border-color:rgba(74,222,128,0.55);color:#4ade80;">🎲 Шпионов нет! (Хаос)</button>` : ""}
-      </div>
+      ${
+        amExiled
+          ? ""
+          : `<div style="display:flex;flex-direction:column;gap:10px;">
+              ${activePlayers
+                .filter((p) => p.id !== state.myPlayerId)
+                .map(
+                  (p) =>
+                    `<button class="btn-outline" data-vote-id="${esc(p.id)}" ${alreadyVoted ? "disabled" : ""}>${esc(p.name)}</button>`
+                )
+                .join("")}
+              ${r.chaosMode ? `<button class="btn-outline" data-vote-id="__NO_SPY__" ${alreadyVoted ? "disabled" : ""} style="border-color:rgba(74,222,128,0.55);color:#4ade80;">🎲 Шпионов нет! (Хаос)</button>` : ""}
+            </div>`
+      }
       ${isHost ? `<button class="btn-gold" id="btn-online-end-vote" style="margin-top:18px;">Подвести итоги сейчас</button>` : ""}
     `;
   } else if (r.phase === "FINISHED") {
@@ -6655,6 +6813,13 @@ function renderOnlineRoom() {
   if (onlineChaosBtn && isHost) {
     onlineChaosBtn.onclick = () => {
       onlineSetChaosMode(!r.chaosMode);
+      renderOnlineRoom();
+    };
+  }
+  const onlineMultiExileBtn = document.getElementById("toggle-online-multi-exile");
+  if (onlineMultiExileBtn && isHost) {
+    onlineMultiExileBtn.onclick = () => {
+      onlineSetMultiExileMode(!r.multiExileMode);
       renderOnlineRoom();
     };
   }
