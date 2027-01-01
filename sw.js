@@ -1,9 +1,9 @@
-const CACHE_NAME = "spy-clash-v100";
+const CACHE_NAME = "spy-clash-v101";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./styles.css?v=100",
-  "./app.js?v=100",
+  "./app.js?v=101",
   "./i18n.js?v=88",
   "./sfx.js?v=88",
   "./newyear.js?v=88",
@@ -13,9 +13,9 @@ const PRECACHE_URLS = [
   "./profile.js?v=99",
   "./mafia.js?v=100",
   "./bunker.js?v=99",
-  "./whoami.js?v=96",
-  "./crocodile.js?v=96",
-  "./activity.js?v=96",
+  "./whoami.js?v=101",
+  "./crocodile.js?v=101",
+  "./activity.js?v=101",
   "./lib/three.min.js?v=88",
   "./lib/scene3d.js?v=96",
   "./icon-512.png?v=11",
