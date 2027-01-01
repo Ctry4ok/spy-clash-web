@@ -289,11 +289,12 @@ export async function joinCrocodileByCode(rawCode) {
       selectedFrame: user?.selectedFrame || "default",
     };
     const players = { ...(data.players || {}), [myId]: newPlayer };
-    const order = [...(data.order || Object.keys(data.players || {})), myId];
+    const order = buildFullCrocOrder({ ...data, players });
     crocodileState.myId = myId;
+    const ts = Math.max(Date.now(), Number(data.updatedAt || 0) + 1);
     await fbReq("PUT", `/rooms/crocodile_${code}/players/${myId}.json`, newPlayer);
-    await fbReq("PATCH", `/rooms/crocodile_${code}.json`, { order, updatedAt: Math.max(Date.now(), Number(data.updatedAt || 0) + 1) });
-    crocodileState.room = { ...data, players, order };
+    await fbReq("PATCH", `/rooms/crocodile_${code}.json`, { updatedAt: ts });
+    crocodileState.room = { ...data, players, order, updatedAt: ts };
     if (data.isPublic) {
       registerPublicRoom({ mode: "crocodile", code, name: data.roomName || code, players: Object.keys(players).length });
     }
@@ -371,8 +372,39 @@ export async function leaveCrocodileRoom() {
   deps?.goTo?.("crocodile_hub");
 }
 
+function buildFullCrocOrder(room) {
+  const playersMap = room?.players || {};
+  const base = Array.isArray(room?.order) ? room.order.filter((id) => Boolean(playersMap[id])) : [];
+  const seen = new Set(base);
+  const rest = Object.keys(playersMap)
+    .filter((id) => !seen.has(id))
+    .sort((a, b) => {
+      const pa = playersMap[a];
+      const pb = playersMap[b];
+      if (Boolean(pa?.isHost) !== Boolean(pb?.isHost)) return pa?.isHost ? -1 : 1;
+      return String(pa?.name || "").localeCompare(String(pb?.name || ""));
+    });
+  return [...base, ...rest];
+}
+
+async function patchCrocSettings(room, fields) {
+  if (!room?.code) return;
+  const ts = Math.max(Date.now(), Number(room.updatedAt || 0) + 1);
+  const patch = { ...fields, updatedAt: ts };
+  crocodileState.writeEpoch = (crocodileState.writeEpoch || 0) + 1;
+  crocodileState.inFlightWrites += 1;
+  crocodileState.room = { ...room, ...patch };
+  deps?.render?.();
+  try {
+    await fbReq("PATCH", `/rooms/crocodile_${room.code}.json`, patch);
+  } finally {
+    crocodileState.inFlightWrites = Math.max(0, crocodileState.inFlightWrites - 1);
+  }
+}
+
 function nextTurnRoom(room, nextTurnIdx, playersOverride = null) {
-  const order = (room.order || Object.keys(room.players || {})).filter((id) => room.players?.[id]);
+  const merged = playersOverride ? { ...room, players: playersOverride } : room;
+  const order = buildFullCrocOrder(merged);
   if (!order.length) return room;
   const idx = ((nextTurnIdx % order.length) + order.length) % order.length;
   const activeId = order[idx];
@@ -822,7 +854,7 @@ export function renderCrocodileRoom(app) {
   const myId = crocodileState.myId;
   const isHost = room.hostId === myId;
   const players = Object.values(room.players || {});
-  const order = (room.order || Object.keys(room.players || {})).filter((id) => room.players?.[id]);
+  const order = buildFullCrocOrder(room);
   const activePlayer = room.players?.[room.activePlayerId];
   const setterPlayer = room.players?.[room.setterPlayerId];
 
@@ -861,7 +893,7 @@ export function renderCrocodileRoom(app) {
                   <div class="row-between" style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);">
                     <div style="display:flex;align-items:center;gap:10px;">
                       <img src="${avatarImgSrc(p)}" class="avatar-mini ${frameClassFor(p)}" style="width:34px;height:34px;" />
-                      <span style="font-weight:800;">${esc(p.name)}${p.id === myId ? " (Вы)" : ""}</span>
+                      <span style="font-weight:800;color:var(--text);">${esc(p.name || "Игрок")}${p.id === myId ? " (Вы)" : ""}</span>
                     </div>
                     ${p.isHost ? `<span class="chip active" style="font-size:11px;padding:3px 8px;">👑 Хост</span>` : ""}
                   </div>`;
@@ -919,17 +951,17 @@ export function renderCrocodileRoom(app) {
       setTimeout(() => { crocodileState.copiedCode = false; deps?.render?.(); }, 1800);
     };
     if (isHost) {
-      app.querySelector("#cr-src-db").onclick = () => putRoom({ ...room, manualWords: false });
-      app.querySelector("#cr-src-man").onclick = () => putRoom({ ...room, manualWords: true });
+      app.querySelector("#cr-src-db").onclick = () => patchCrocSettings(room, { manualWords: false });
+      app.querySelector("#cr-src-man").onclick = () => patchCrocSettings(room, { manualWords: true });
       app.querySelectorAll(".cr-diff").forEach((b) => {
-        b.onclick = () => putRoom({ ...room, difficulty: b.dataset.diff });
+        b.onclick = () => patchCrocSettings(room, { difficulty: b.dataset.diff });
       });
       app.querySelectorAll(".cr-tsec").forEach((b) => {
-        b.onclick = () => putRoom({ ...room, timerSec: Number(b.dataset.sec) });
+        b.onclick = () => patchCrocSettings(room, { timerSec: Number(b.dataset.sec) });
       });
       app.querySelector("#cr-custom-sec").onchange = (e) => {
         const v = Math.max(15, Math.min(300, Number(e.target.value) || 60));
-        putRoom({ ...room, timerSec: v });
+        patchCrocSettings(room, { timerSec: v });
       };
       app.querySelector("#cr-start").onclick = async () => {
         if (!minOk) return;
