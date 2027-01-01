@@ -1267,10 +1267,20 @@ export function openLobbyPlayerActionsModal(player) {
 }
 
 // ===== Lobby Friends Invite Section =====
-export function renderLobbyFriendsInviteHtml() {
+export function isFriendUserId(userId) {
+  if (!userId || !isLoggedIn()) return false;
+  return getFriendIds().includes(String(userId));
+}
+
+export function renderLobbyFriendsInviteHtml(opts = {}) {
   if (!isLoggedIn()) return "";
   const fids = getFriendIds();
   if (!fids.length) return "";
+  const inLobbySet = new Set(
+    (Array.isArray(opts?.lobbyUserIds) ? opts.lobbyUserIds : [])
+      .map((id) => String(id || ""))
+      .filter(Boolean)
+  );
   return `
     <div class="glass-card" style="margin-top:10px;">
       <div style="font-weight:700;margin-bottom:8px;">👥 ${tr("Пригласить друзей", "Invite Friends")} (${fids.length})</div>
@@ -1278,6 +1288,7 @@ export function renderLobbyFriendsInviteHtml() {
         ${fids
           .map((fid) => {
             const f = state.friendsData[fid] || { id: fid, nick: `ID ${fid}`, avatarType: "default", avatarValue: MALE_AVATARS[0] };
+            const alreadyInLobby = inLobbySet.has(String(fid));
             return `
               <div class="row-between" style="padding:4px 0;">
                 <div style="display:flex;align-items:center;gap:10px;min-width:0;">
@@ -1287,7 +1298,11 @@ export function renderLobbyFriendsInviteHtml() {
                     <div style="font-size:11px;color:var(--text-muted);">ID: ${esc(f.id)}</div>
                   </div>
                 </div>
-                <button class="friend-invite-plus" data-invite-fid="${esc(f.id)}" data-invite-nick="${esc(f.nick)}" aria-label="${tr("Пригласить", "Invite")}">+</button>
+                ${
+                  alreadyInLobby
+                    ? `<span class="pill emerald" style="font-size:11px;padding:4px 10px;white-space:nowrap;">✓ ${tr("В лобби", "In lobby")}</span>`
+                    : `<button class="friend-invite-plus" data-invite-fid="${esc(f.id)}" data-invite-nick="${esc(f.nick)}" aria-label="${tr("Пригласить", "Invite")}">+</button>`
+                }
               </div>
             `;
           })

@@ -10,10 +10,11 @@ import {
   openLobbyPlayerActionsModal,
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
+  isFriendUserId,
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=88";
+} from "./profile.js?v=99";
 
 const BUNKER_REACTIONS = ["💩", "🔥", "😂", "🤔", "👎", "❤️", "😱", "👏"];
 
@@ -1986,9 +1987,10 @@ export function renderBunkerRoom(appEl) {
             .map(
               (p, i) => `
             <div class="row-between" data-bk-player="${esc(p.id)}" style="padding:7px 4px;cursor:pointer;border-bottom:1px solid var(--subtle-border);">
-              <div style="display:flex;align-items:center;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
                 <img src="${avatarImgSrc(p)}" class="profile-avatar-sm" alt="" />
-                <span style="font-weight:700;">${i + 1}. ${esc(p.name)}</span>
+                <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${esc(p.name)}</span>
+                ${isFriendUserId(p.userId) ? `<span class="pill emerald" style="font-size:10px;padding:2px 7px;flex-shrink:0;">🤝 Друг</span>` : ""}
               </div>
               ${
                 p.isHost
@@ -2003,7 +2005,7 @@ export function renderBunkerRoom(appEl) {
             .join("")}
         </div>
 
-        ${renderLobbyFriendsInviteHtml({ code: r.code, mode: "bunker" })}
+        ${renderLobbyFriendsInviteHtml({ code: r.code, mode: "bunker", lobbyUserIds: players.map((p) => p.userId) })}
 
         <div class="glass-card" style="${lockStyle}">
           <div style="font-weight:800;color:var(--gold);margin-bottom:10px;">⚙ Настройки Бункера ${isHost ? "" : "(только хост)"}</div>

@@ -7,9 +7,10 @@ import {
   openLobbyPlayerActionsModal,
   renderLobbyFriendsInviteHtml,
   bindLobbyFriendsInvite,
+  isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=88";
+} from "./profile.js?v=99";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -1741,9 +1742,10 @@ export function renderMafiaRoom(appEl) {
           .map(
             (p, i) => `
           <div class="row-between lobby-player-row" data-mlobby-pid="${esc(p.id)}">
-            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
               <img src="${avatarImgSrc(p)}" class="profile-avatar-xs" alt="" />
               <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${esc(p.name)}</span>
+              ${isFriendUserId(p.userId) ? `<span class="pill emerald" style="font-size:10px;padding:2px 7px;flex-shrink:0;">🤝 Друг</span>` : ""}
             </div>
             ${
               p.isHost
@@ -1758,7 +1760,7 @@ export function renderMafiaRoom(appEl) {
           .join("")}
       </div>
 
-      ${renderLobbyFriendsInviteHtml()}
+      ${renderLobbyFriendsInviteHtml({ lobbyUserIds: players.map((p) => p.userId) })}
 
       ${(() => {
         const revMode = r.revealOnElimination || "choice";
