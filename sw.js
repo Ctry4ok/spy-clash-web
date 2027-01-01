@@ -1,9 +1,9 @@
-const CACHE_NAME = "spy-clash-v104";
+const CACHE_NAME = "spy-clash-v105";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./styles.css?v=104",
-  "./app.js?v=104",
+  "./styles.css?v=105",
+  "./app.js?v=105",
   "./i18n.js?v=88",
   "./sfx.js?v=88",
   "./newyear.js?v=88",
@@ -12,8 +12,8 @@ const PRECACHE_URLS = [
   "./public_rooms.js?v=96",
   "./profile.js?v=99",
   "./mafia.js?v=104",
-  "./bunker.js?v=104",
-  "./bunker_art.js?v=103",
+  "./bunker.js?v=105",
+  "./bunker_art.js?v=105",
   "./bunker_recap.js?v=103",
   "./assets/bunker_cards.json?v=103",
   "./whoami.js?v=101",
@@ -59,6 +59,7 @@ self.addEventListener("fetch", (event) => {
   // Для картинок карт, бойцов, способностей, аватаров и звуков - Cache-First (мгновенная загрузка)
   if (
     url.pathname.includes("/assets/cards/") ||
+    url.pathname.includes("/assets/bunker_cards/") ||
     url.pathname.includes("/assets/classic_spy/") ||
     url.pathname.includes("/assets/mafia/") ||
     url.pathname.includes("/assets/cr_sounds/") ||

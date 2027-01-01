@@ -20,6 +20,18 @@ export const BUNKER_FRAME_THEMES = {
   special:    { label: "ОСОБОЕ",    frame: "#f59e0b", frameDark: "#92400e", headerBg: "#291d0e", textAccent: "#fde68a", plate1: "#1f1810", plate2: "#120e09" },
 };
 
+// Набор готовых цельных Nano Banana WebP-карт (остальные без 404 рисуются в постерном стиле)
+export const BUNKER_READY_CARD_IDS = new Set([
+  "bk_armory", "bk_comm", "bk_cryo", "bk_door", "bk_farm", "bk_food", "bk_gym", "bk_hydro", "bk_lab", "bk_leak",
+  "bk_lib", "bk_med", "bk_mold", "bk_power", "bk_rats", "bk_rover", "bk_solar", "bk_vent", "bk_water", "bk_workshop",
+  "cat_acid_rain", "cat_ai", "cat_alien_trial", "cat_aliens", "cat_amnesia", "cat_asteroid", "cat_cryo_fog",
+  "cat_cyber_blackout", "cat_darkness", "cat_drought", "cat_dust_storm", "cat_earth_stop", "cat_flood", "cat_fungi",
+  "cat_ice", "cat_insects", "cat_magic", "cat_magnetic", "cat_moon_fall", "cat_nanobots", "cat_nature_revolt",
+  "cat_nuclear", "cat_ocean", "cat_pandemic_dark", "cat_sun", "cat_time", "cat_volcano", "cat_zombie",
+  "pr_agronomist", "pr_chemist", "pr_cook", "pr_electrician", "pr_engineer", "pr_psychologist", "pr_soldier",
+  "pr_surgeon", "pr_virologist",
+]);
+
 function esc(s) {
   return String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
@@ -341,20 +353,24 @@ export function renderBunkerTraitBackHtml(slotKey, opts = {}) {
   const th = BUNKER_FRAME_THEMES[slotKey] || BUNKER_FRAME_THEMES.profession;
   const mini = opts.mini ? "mini" : "";
   const dim = opts.dim ? "dim" : "";
+  const imgSrc = `assets/bunker_cards/back_${encodeURIComponent(slotKey || "profession")}.webp?v=105`;
   return `
-    <div class="bk-poster-card back ${mini} ${dim}" style="--bk-frame:${th.frame};--bk-frame-dark:${th.frameDark};--bk-hdr:${th.headerBg};--bk-acc:${th.textAccent};">
-      <div class="bk-poster-hdr">${esc(opts.headerOverride || th.label)}</div>
-      <div class="bk-poster-back-body">
-        <div class="bk-poster-back-emblem">
-          <svg viewBox="0 0 100 100" class="bk-art-svg" aria-hidden="true">
-            <polygon points="50,10 86,30 86,70 50,90 14,70 14,30" fill="none" stroke="currentColor" stroke-width="5"/>
-            <polygon points="50,24 72,36 72,64 50,76 28,64 28,36" fill="currentColor" opacity="0.18"/>
-            <path d="M50 32 L64 58 H36 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
-            <circle cx="50" cy="51" r="4.5" fill="currentColor"/>
-          </svg>
+    <div class="bk-poster-card bk-img-card back ${mini} ${dim}" style="--bk-frame:${th.frame};--bk-frame-dark:${th.frameDark};--bk-hdr:${th.headerBg};--bk-acc:${th.textAccent};">
+      <img src="${imgSrc}" class="bk-fullcard-img" loading="lazy" decoding="async" alt="${esc(th.label)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+      <div class="bk-fallback-inner" style="display:none;flex-direction:column;width:100%;height:100%;">
+        <div class="bk-poster-hdr">${esc(opts.headerOverride || th.label)}</div>
+        <div class="bk-poster-back-body">
+          <div class="bk-poster-back-emblem">
+            <svg viewBox="0 0 100 100" class="bk-art-svg" aria-hidden="true">
+              <polygon points="50,10 86,30 86,70 50,90 14,70 14,30" fill="none" stroke="currentColor" stroke-width="5"/>
+              <polygon points="50,24 72,36 72,64 50,76 28,64 28,36" fill="currentColor" opacity="0.18"/>
+              <path d="M50 32 L64 58 H36 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+              <circle cx="50" cy="51" r="4.5" fill="currentColor"/>
+            </svg>
+          </div>
         </div>
-        ${opts.subLabel ? `<div class="bk-poster-back-sub">${esc(opts.subLabel)}</div>` : ""}
       </div>
+      ${opts.subLabel ? `<div class="bk-fullcard-subpill">${esc(opts.subLabel)}</div>` : ""}
     </div>
   `;
 }
@@ -366,9 +382,36 @@ export function renderBunkerTraitFaceHtml(card, slotKey, opts = {}) {
   const dim = opts.dim ? "dim" : "";
   const openBadge = opts.openBadge ? `<div class="bk-poster-open-tag">ОТКРЫТА</div>` : "";
   const isSpecial = slotKey === "special";
+  const cardId = String(card?.id || "").trim();
+  let extraPill = "";
+  if (slotKey === "health" && Number(card?.age || 0) > 0) {
+    extraPill = `<div class="bk-fullcard-extra-pill">${Number(card.age)} лет</div>`;
+  } else if (slotKey === "race" && card?.gender) {
+    const gTxt = card.gender === "male" ? "♂ М" : card.gender === "female" ? "♀ Ж" : card.gender === "both" ? "⚥ Оба" : "⚪ Бесп.";
+    extraPill = `<div class="bk-fullcard-extra-pill">${gTxt}</div>`;
+  }
+  if (cardId && BUNKER_READY_CARD_IDS.has(cardId)) {
+    const imgSrc = `assets/bunker_cards/${encodeURIComponent(cardId)}.webp?v=105`;
+    return `
+      <div class="bk-poster-card bk-img-card face ${mini} ${dim} ${isSpecial ? "special" : ""}" style="--bk-frame:${th.frame};--bk-frame-dark:${th.frameDark};--bk-hdr:${th.headerBg};--bk-acc:${th.textAccent};--bk-p1:${th.plate1};--bk-p2:${th.plate2};">
+        ${openBadge}
+        ${extraPill}
+        <img src="${imgSrc}" class="bk-fullcard-img" loading="lazy" decoding="async" alt="${esc(card?.title || "")}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <div class="bk-fallback-inner" style="display:none;flex-direction:column;width:100%;height:100%;">
+          <div class="bk-poster-hdr">${esc(opts.headerOverride || th.label)}</div>
+          <div class="bk-poster-plate">
+            ${getBunkerArtSvg(card?.art || (isSpecial ? "lightning" : "shield"), isSpecial)}
+            <span class="bk-pack-stamp" title="${esc(packMeta.title)}">${packMeta.badge}</span>
+          </div>
+          <div class="bk-poster-cap">${esc(card?.title || "")}</div>
+        </div>
+      </div>
+    `;
+  }
   return `
     <div class="bk-poster-card face ${mini} ${dim} ${isSpecial ? "special" : ""}" style="--bk-frame:${th.frame};--bk-frame-dark:${th.frameDark};--bk-hdr:${th.headerBg};--bk-acc:${th.textAccent};--bk-p1:${th.plate1};--bk-p2:${th.plate2};">
       ${openBadge}
+      ${extraPill}
       <div class="bk-poster-hdr">${esc(opts.headerOverride || th.label)}</div>
       <div class="bk-poster-plate">
         ${getBunkerArtSvg(card?.art || (isSpecial ? "lightning" : "shield"), isSpecial)}
@@ -398,16 +441,34 @@ export function renderBunkerEventCardHtml(item, kind, opts = {}) {
   const packMeta = BUNKER_PACK_BADGES[item?.pack || "classic"] || BUNKER_PACK_BADGES.classic;
   const compact = opts.compact ? "compact" : "";
   if (!revealed) {
+    const backSrc = `assets/bunker_cards/back_${encodeURIComponent(kind || "finding")}.webp?v=105`;
     return `
-      <div class="bk-event-card closed ${kind} ${compact} ${ready ? "glow-ready" : ""}" style="--bk-ev-acc:${accent};">
-        <div class="bk-hazard-bar"></div>
-        <div class="bk-ev-badge">${badgeText}</div>
-        <div class="bk-ev-art-wrap closed">
-          <div style="font-size:${opts.compact ? "22px" : "28px"};">${ready ? "✨" : "🔒"}</div>
+      <div class="bk-event-card bk-event-img-card closed ${kind} ${compact} ${ready ? "glow-ready" : ""}" style="--bk-ev-acc:${accent};">
+        <img src="${backSrc}" class="bk-fullcard-img" loading="lazy" decoding="async" alt="${badgeText}" onerror="this.style.display='none';" />
+        <div class="bk-ev-closed-overlay">
+          <div style="font-size:${opts.compact ? "20px" : "26px"};">${ready ? "✨" : "🔒"}</div>
+          <div class="bk-ev-title" style="padding:2px 6px;">${esc(opts.closedTitle || (ready ? "ОТКРЫТЬ!" : "СКРЫТО"))}</div>
+          ${opts.closedSub ? `<div class="bk-ev-sub">${esc(opts.closedSub)}</div>` : ""}
         </div>
-        <div class="bk-ev-title">${esc(opts.closedTitle || (ready ? "ОТКРЫТЬ!" : "СКРЫТО"))}</div>
-        ${opts.closedSub ? `<div class="bk-ev-sub">${esc(opts.closedSub)}</div>` : ""}
-        <div class="bk-hazard-bar"></div>
+      </div>
+    `;
+  }
+  const cardId = String(item?.id || "").trim();
+  if (cardId && BUNKER_READY_CARD_IDS.has(cardId)) {
+    const imgSrc = `assets/bunker_cards/${encodeURIComponent(cardId)}.webp?v=105`;
+    return `
+      <div class="bk-event-card bk-event-img-card open ${kind} ${compact}" style="--bk-ev-acc:${accent};">
+        <img src="${imgSrc}" class="bk-fullcard-img" loading="lazy" decoding="async" alt="${esc(item?.title || "")}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <div class="bk-fallback-inner" style="display:none;flex-direction:column;align-items:center;width:100%;height:100%;">
+          <div class="bk-hazard-bar"></div>
+          <div class="bk-ev-top-row">
+            <span class="bk-ev-badge">${badgeText}</span>
+            <span class="bk-pack-stamp dark">${packMeta.badge}</span>
+          </div>
+          <div class="bk-ev-art-wrap">${getBunkerArtSvg(item?.art || (kind === "threat" ? "biohazard" : "shield"), true)}</div>
+          <div class="bk-ev-title">${esc(item?.title || "")}</div>
+          <div class="bk-hazard-bar"></div>
+        </div>
       </div>
     `;
   }

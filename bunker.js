@@ -20,7 +20,7 @@ import {
   renderBunkerTraitBackHtml,
   renderBunkerTraitFaceHtml,
   renderBunkerEventCardHtml,
-} from "./bunker_art.js?v=103";
+} from "./bunker_art.js?v=105";
 import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=103";
 
 const ALL_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
@@ -221,6 +221,7 @@ function buildPlayerHand(db, usedIds, opts = {}) {
   const sp2 = takeUnique(db.specials, "specials");
 
   const mk = (slot, src, extra = {}) => ({
+    id: src.id || "",
     slot,
     emoji: src.emoji,
     title: src.title,
@@ -1402,13 +1403,13 @@ async function bunkerUseSpecial(specialIdx) {
     case "heal_self":
       myCards = myCards.map((c) =>
         c.slot === "health"
-          ? { ...c, emoji: "💚", title: `${c.age || 28} лет - Идеально здоров`, desc: "Вылечено Чудо-сывороткой!", art: "pulse", stats: { phys: 6, longterm: 4 }, tags: ["healthy"], fertile: true, kind: "good" }
+          ? { ...c, id: "hl_perfect", emoji: "💚", title: `${c.age || 28} лет - Идеально здоров`, desc: "Вылечено Чудо-сывороткой!", art: "pulse", stats: { phys: 6, longterm: 4 }, tags: ["healthy"], fertile: true, kind: "good" }
           : c
       );
       break;
     case "cure_phobia":
       myCards = myCards.map((c) =>
-        c.slot === "phobia" ? { ...c, emoji: "😎", title: "Нет фобий", desc: "Страхи сняты сеансом гипноза!", art: "shield", stats: { psych: 3 }, tags: ["calm"] } : c
+        c.slot === "phobia" ? { ...c, id: "ph_none", emoji: "😎", title: "Нет фобий", desc: "Страхи сняты сеансом гипноза!", art: "shield", stats: { psych: 3 }, tags: ["calm"] } : c
       );
       break;
     case "rejuvenate": {
@@ -1429,7 +1430,7 @@ async function bunkerUseSpecial(specialIdx) {
       const base = filterByPacks(db.professions, r.selectedPacks);
       const pool = base.filter((p) => p.title !== curTitle);
       const np = pickRandom(pool.length ? pool : base);
-      myCards = myCards.map((c) => (c.slot === "profession" ? { ...c, emoji: np.emoji, title: np.title, desc: np.desc, art: np.art || "", pack: np.pack || "classic", stats: np.stats || {}, tags: np.tags || [] } : c));
+      myCards = myCards.map((c) => (c.slot === "profession" ? { ...c, id: np.id || "", emoji: np.emoji, title: np.title, desc: np.desc, art: np.art || "", pack: np.pack || "classic", stats: np.stats || {}, tags: np.tags || [] } : c));
       break;
     }
     case "reroll_character": {
@@ -1437,7 +1438,7 @@ async function bunkerUseSpecial(specialIdx) {
       const base = filterByPacks(db.characters, r.selectedPacks);
       const pool = base.filter((ch) => ch.title !== curTitle);
       const nc = pickRandom(pool.length ? pool : base);
-      myCards = myCards.map((c) => (c.slot === "character" ? { ...c, emoji: nc.emoji, title: nc.title, desc: nc.desc, art: nc.art || "", pack: nc.pack || "classic", stats: nc.stats || {}, tags: nc.tags || [] } : c));
+      myCards = myCards.map((c) => (c.slot === "character" ? { ...c, id: nc.id || "", emoji: nc.emoji, title: nc.title, desc: nc.desc, art: nc.art || "", pack: nc.pack || "classic", stats: nc.stats || {}, tags: nc.tags || [] } : c));
       break;
     }
     case "reroll_luggage": {
@@ -1445,7 +1446,7 @@ async function bunkerUseSpecial(specialIdx) {
       const base = filterByPacks(db.luggage, r.selectedPacks);
       const pool = base.filter((x) => x.title !== curTitle);
       const nl = pickRandom(pool.length ? pool : base);
-      myCards = myCards.map((c) => (c.slot === "luggage" ? { ...c, emoji: nl.emoji, title: nl.title, desc: nl.desc, art: nl.art || "", pack: nl.pack || "classic", stats: nl.stats || {}, tags: nl.tags || [] } : c));
+      myCards = myCards.map((c) => (c.slot === "luggage" ? { ...c, id: nl.id || "", emoji: nl.emoji, title: nl.title, desc: nl.desc, art: nl.art || "", pack: nl.pack || "classic", stats: nl.stats || {}, tags: nl.tags || [] } : c));
       break;
     }
     case "reroll_hobby": {
@@ -1453,7 +1454,7 @@ async function bunkerUseSpecial(specialIdx) {
       const base = filterByPacks(db.hobbies, r.selectedPacks);
       const pool = base.filter((x) => x.title !== curTitle);
       const nh = pickRandom(pool.length ? pool : base);
-      myCards = myCards.map((c) => (c.slot === "hobby" ? { ...c, emoji: nh.emoji, title: nh.title, desc: nh.desc, art: nh.art || "", pack: nh.pack || "classic", stats: nh.stats || {}, tags: nh.tags || [] } : c));
+      myCards = myCards.map((c) => (c.slot === "hobby" ? { ...c, id: nh.id || "", emoji: nh.emoji, title: nh.title, desc: nh.desc, art: nh.art || "", pack: nh.pack || "classic", stats: nh.stats || {}, tags: nh.tags || [] } : c));
       break;
     }
     case "reroll_fact": {
@@ -1461,7 +1462,7 @@ async function bunkerUseSpecial(specialIdx) {
       const base = filterByPacks(db.facts, r.selectedPacks);
       const pool = base.filter((x) => x.title !== curTitle);
       const nf = pickRandom(pool.length ? pool : base);
-      myCards = myCards.map((c) => (c.slot === "fact" ? { ...c, emoji: nf.emoji, title: nf.title, desc: nf.desc, art: nf.art || "", pack: nf.pack || "classic", stats: nf.stats || {}, tags: nf.tags || [] } : c));
+      myCards = myCards.map((c) => (c.slot === "fact" ? { ...c, id: nf.id || "", emoji: nf.emoji, title: nf.title, desc: nf.desc, art: nf.art || "", pack: nf.pack || "classic", stats: nf.stats || {}, tags: nf.tags || [] } : c));
       break;
     }
     case "reroll_health": {
@@ -1475,7 +1476,7 @@ async function bunkerUseSpecial(specialIdx) {
       const age = curCard.age || 28;
       myCards = myCards.map((c) =>
         c.slot === "health"
-          ? { ...c, emoji: nh.emoji, title: `${age} лет - ${nh.title}`, desc: nh.desc, art: nh.art || "", pack: nh.pack || "classic", stats: nh.stats || {}, tags: nh.tags || [], fertile: raceCard.gender !== "none" && nh.fertile !== false && age <= maxFertileAge, kind: nh.kind || "neutral" }
+          ? { ...c, id: nh.id || "", emoji: nh.emoji, title: `${age} лет - ${nh.title}`, desc: nh.desc, art: nh.art || "", pack: nh.pack || "classic", stats: nh.stats || {}, tags: nh.tags || [], fertile: raceCard.gender !== "none" && nh.fertile !== false && age <= maxFertileAge, kind: nh.kind || "neutral" }
           : c
       );
       break;
