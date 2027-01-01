@@ -1102,6 +1102,11 @@ function showMafiaNotebookModal(r) {
   modal.className = "modal-backdrop";
 
   const draw = () => {
+    const isModViewer = r.moderatorId === mafiaState.myId;
+    const latestHist = (r.history || [])[(r.history || []).length - 1];
+    const hiddenNightDeaths = r.phase === "NIGHT_SUMMARY" && !isModViewer
+      ? new Set(latestHist?.killedIds || [])
+      : new Set();
     modal.innerHTML = `
       <div class="mafia-notebook-paper">
         <div class="row-between" style="margin-bottom:6px;">
@@ -1113,9 +1118,10 @@ function showMafiaNotebookModal(r) {
           .map((p) => {
             const rawPicked = mafiaState.notebookMarks[p.id];
             const pickedList = Array.isArray(rawPicked) ? rawPicked : rawPicked ? [rawPicked] : [];
+            const showAlive = p.alive || hiddenNightDeaths.has(p.id);
             return `
               <div class="mafia-nb-row">
-                <div class="mafia-nb-name ${p.alive ? "" : "dead"}">${esc(p.name)}${p.id === mafiaState.myId ? " (я)" : ""}</div>
+                <div class="mafia-nb-name ${showAlive ? "" : "dead"}">${esc(p.name)}${p.id === mafiaState.myId ? " (я)" : ""}</div>
                 <div class="mafia-nb-stamps">
                   ${NOTEBOOK_STAMPS.map(
                     (st) => `
@@ -2438,10 +2444,16 @@ export function renderMafiaRoom(appEl) {
     `;
   }
 
+  const latestNightHist = (r.history || [])[(r.history || []).length - 1];
+  const meJustDiedThisNight = Boolean(
+    me && r.phase === "NIGHT_SUMMARY" && !isMod && (latestNightHist?.killedIds || []).includes(me.id)
+  );
+  const meIsKnownGhost = Boolean(me && !me.alive && !isMod && !meJustDiedThisNight);
+
   const myHeaderHtml = (() => {
     if (!me || r.phase === "LOBBY" || r.phase === "ROLE_SETUP") return "";
     const myRo = MAFIA_ROLES[me.role] || MAFIA_ROLES.civilian;
-    const isGhost = !me.alive && !isMod;
+    const isGhost = meIsKnownGhost;
     const col = isGhost ? "#b388ff" : myRo.color;
     return `
       <div class="row-between" style="padding:8px 12px;border-radius:12px;margin-bottom:10px;background:${col}1f;border:1px solid ${col}77;gap:8px;">
@@ -2497,7 +2509,7 @@ export function renderMafiaRoom(appEl) {
               <button class="btn-outline" id="m-top-history" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">📜 История (${(r.history || []).length})</button>
             </div>
           `
-            : me && !me.alive && !isMod && r.phase !== "LOBBY" && r.phase !== "ROLE_SETUP" && r.phase !== "FINISHED"
+            : meIsKnownGhost && r.phase !== "LOBBY" && r.phase !== "ROLE_SETUP" && r.phase !== "FINISHED"
               ? `
               <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
                 <button class="btn-outline" id="m-top-history" style="flex:1;min-width:130px;height:40px;font-size:13px;border-color:#b388ff;color:#b388ff;">📜 История (${(r.history || []).length})</button>
