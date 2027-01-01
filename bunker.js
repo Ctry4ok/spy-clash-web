@@ -20,8 +20,8 @@ import {
   renderBunkerTraitBackHtml,
   renderBunkerTraitFaceHtml,
   renderBunkerEventCardHtml,
-} from "./bunker_art.js?v=105";
-import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=103";
+} from "./bunker_art.js?v=106";
+import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=106";
 
 const ALL_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
 
@@ -76,7 +76,6 @@ export const bunkerState = {
   activeDiceEvent: null,
   localFlipped: {}, // { [slot]: true }
   compactTable: null, // null = auto (>=10 игроков), boolean = ручной выбор
-  use3DTable: false, // 2D стол по умолчанию
 };
 
 let deps = null;
@@ -91,6 +90,20 @@ export async function loadBunkerCardsDb() {
   if (!res.ok) throw new Error("Не удалось загрузить колоду Бункера");
   bunkerState.cardsDb = await res.json();
   return bunkerState.cardsDb;
+}
+
+function ruPlural(n, one, few, many) {
+  const abs = Math.abs(Math.trunc(Number(n) || 0));
+  const m100 = abs % 100;
+  const m10 = abs % 10;
+  if (m100 >= 11 && m100 <= 14) return many;
+  if (m10 === 1) return one;
+  if (m10 >= 2 && m10 <= 4) return few;
+  return many;
+}
+
+function formatYears(n) {
+  return `${n} ${ruPlural(n, "год", "года", "лет")}`;
 }
 
 function esc(str) {
@@ -238,7 +251,7 @@ function buildPlayerHand(db, usedIds, opts = {}) {
     mk("profession", prof),
     mk("race", race, { title: `${race.title} (${genderLabel})`, gender: gPick, reproType: gPick, age }),
     mk("health", hl, {
-      title: `${age} лет - ${hl.title}`,
+      title: `${formatYears(age)} - ${hl.title}`,
       desc: `${hl.desc}${tooOld ? " (Пожилой возраст для этой расы снижает шанс продолжения рода.)" : ""}`,
       age,
       fertile,
@@ -638,9 +651,7 @@ export async function bunkerJoinByCode(rawCode) {
   }
 }
 
-let _bk3DHost = null;
-let _bk3DInst = null;
-let _bk3DCallback = null;
+let _bkDiceOverlayEl = null;
 let _bkDicePopupInst = null;
 let _bkDiceClearTimer = null;
 
@@ -649,38 +660,28 @@ function closeStandalone3DDicePopup() {
     try { _bkDicePopupInst.dispose(); } catch {}
     _bkDicePopupInst = null;
   }
+  if (_bkDiceOverlayEl) {
+    try { _bkDiceOverlayEl.remove(); } catch {}
+    _bkDiceOverlayEl = null;
+  }
   const old = document.getElementById("bunker-dice-overlay");
   if (old) old.remove();
 }
 
 function disposeBunker3D() {
   closeStandalone3DDicePopup();
-  if (_bk3DInst) {
-    try { _bk3DInst.dispose(); } catch {}
-    _bk3DInst = null;
-  }
-  if (_bk3DHost) {
-    _bk3DHost.remove();
-    _bk3DHost = null;
-  }
-  _bk3DCallback = null;
 }
 
-function mountOrUpdateBunker3D(slotEl, data, onTap) {
-  _bk3DCallback = onTap;
-  if (!slotEl || !window.Variety3D) return;
-  if (!_bk3DHost) {
-    _bk3DHost = document.createElement("div");
-    _bk3DHost.style.cssText = "width:100%;height:390px;border-radius:20px;overflow:hidden;border:2px solid var(--gold-border);box-shadow:0 12px 32px rgba(0,0,0,0.45);";
-  }
-  slotEl.innerHTML = "";
-  slotEl.appendChild(_bk3DHost);
-  if (!_bk3DInst) {
-    _bk3DInst = window.Variety3D.mountBunkerTable3D(_bk3DHost, data, (payload) => {
-      _bk3DCallback?.(payload);
-    });
-  } else {
-    _bk3DInst.update(data);
+function attachActiveDiceOverlayToTable() {
+  if (!_bkDiceOverlayEl || !_bkDicePopupInst) return;
+  const tableEl = document.querySelector(".bunker-table-wrap");
+  if (tableEl) {
+    if (_bkDiceOverlayEl.parentElement !== tableEl) {
+      _bkDiceOverlayEl.className = "bunker-table-dice-overlay";
+      _bkDiceOverlayEl.style.cssText = "";
+      tableEl.appendChild(_bkDiceOverlayEl);
+      window.dispatchEvent(new Event("resize"));
+    }
   }
 }
 
@@ -1027,7 +1028,7 @@ async function advanceToNextRoundOrFinale(r) {
       lastVoteTally: {},
       exiledPlayerId: "",
       tieCandidates: [],
-      banner: `Финальное голосование! Нужно оставить ровно ${r.seatsInBunker} мест(а) в бункере.`,
+      banner: `Финальное голосование! Нужно оставить ровно ${r.seatsInBunker} ${ruPlural(r.seatsInBunker, "место", "места", "мест")} в бункере.`,
     });
     return;
   }
@@ -1218,35 +1219,29 @@ function triggerBunkerDiceAnimation(ev) {
 
   deps?.playBunkerDrum?.();
 
-  // Primary path: roll the real 3D D6 / D20 directly on top of the 3D Bunker Steel Table!
-  if (bunkerState.use3DTable === true && _bk3DInst && typeof _bk3DInst.rollDice === "function") {
-    requestAnimationFrame(() => {
-      try {
-        _bk3DHost?.scrollIntoView?.({ behavior: "smooth", block: "center" });
-      } catch {}
-    });
-    _bk3DInst.rollDice(ev);
-    return;
-  }
-
-  // Fallback when 2D Compact Table is selected: real 3D Dice Popup Stage (same Three.js D6 / D20!)
+  // Прозрачный 3D-кубик Three.js (D6 / D20) падает прямо НА реальный игровой стол с картами!
   closeStandalone3DDicePopup();
   if (!window.Variety3D || typeof window.Variety3D.mountDicePopup3D !== "function") return;
 
+  const tableEl = document.querySelector(".bunker-table-wrap");
   const overlay = document.createElement("div");
   overlay.id = "bunker-dice-overlay";
-  overlay.className = "bunker-dice-overlay";
-  overlay.style.cssText =
-    "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;" +
-    "background:rgba(5,6,11,0.74);backdrop-filter:blur(6px);padding:16px;";
-  const box = document.createElement("div");
-  box.style.cssText =
-    "width:min(420px,94vw);height:340px;border-radius:22px;overflow:hidden;" +
-    "border:2px solid rgba(246,211,101,0.75);box-shadow:0 20px 60px rgba(0,0,0,0.72);background:#0c0f16;";
-  overlay.appendChild(box);
-  document.body.appendChild(overlay);
+  if (tableEl) {
+    overlay.className = "bunker-table-dice-overlay";
+    tableEl.appendChild(overlay);
+    requestAnimationFrame(() => {
+      try {
+        tableEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch {}
+    });
+  } else {
+    overlay.style.cssText =
+      "position:fixed;inset:0;z-index:9999;pointer-events:none;background:transparent;";
+    document.body.appendChild(overlay);
+  }
+  _bkDiceOverlayEl = overlay;
 
-  _bkDicePopupInst = window.Variety3D.mountDicePopup3D(box, ev, (payload) => {
+  _bkDicePopupInst = window.Variety3D.mountDicePopup3D(overlay, ev, (payload) => {
     if (!payload) return;
     if (payload.kind === "diceBounce") {
       deps?.vibrateRoundStart?.();
@@ -1257,7 +1252,7 @@ function triggerBunkerDiceAnimation(ev) {
   });
 
   setTimeout(() => {
-    if (document.getElementById("bunker-dice-overlay") === overlay) {
+    if (_bkDiceOverlayEl === overlay) {
       closeStandalone3DDicePopup();
     }
   }, 5400);
@@ -1403,7 +1398,7 @@ async function bunkerUseSpecial(specialIdx) {
     case "heal_self":
       myCards = myCards.map((c) =>
         c.slot === "health"
-          ? { ...c, id: "hl_perfect", emoji: "💚", title: `${c.age || 28} лет - Идеально здоров`, desc: "Вылечено Чудо-сывороткой!", art: "pulse", stats: { phys: 6, longterm: 4 }, tags: ["healthy"], fertile: true, kind: "good" }
+          ? { ...c, id: "hl_perfect", emoji: "💚", title: `${formatYears(c.age || 28)} - Идеально здоров`, desc: "Вылечено Чудо-сывороткой!", art: "pulse", stats: { phys: 6, longterm: 4 }, tags: ["healthy"], fertile: true, kind: "good" }
           : c
       );
       break;
@@ -1421,7 +1416,7 @@ async function bunkerUseSpecial(specialIdx) {
         const newAge = Math.min(curAge, Math.max(18, Math.floor(curAge / 2)));
         const suffix = String(c.title || "").split(" - ").slice(1).join(" - ") || "Здоров";
         const isInfertileCond = /бесплод/i.test(suffix);
-        return { ...c, age: newAge, fertile: canHaveKids && !isInfertileCond, title: `${newAge} лет - ${suffix}` };
+        return { ...c, age: newAge, fertile: canHaveKids && !isInfertileCond, title: `${formatYears(newAge)} - ${suffix}` };
       });
       break;
     }
@@ -1476,7 +1471,7 @@ async function bunkerUseSpecial(specialIdx) {
       const age = curCard.age || 28;
       myCards = myCards.map((c) =>
         c.slot === "health"
-          ? { ...c, id: nh.id || "", emoji: nh.emoji, title: `${age} лет - ${nh.title}`, desc: nh.desc, art: nh.art || "", pack: nh.pack || "classic", stats: nh.stats || {}, tags: nh.tags || [], fertile: raceCard.gender !== "none" && nh.fertile !== false && age <= maxFertileAge, kind: nh.kind || "neutral" }
+          ? { ...c, id: nh.id || "", emoji: nh.emoji, title: `${formatYears(age)} - ${nh.title}`, desc: nh.desc, art: nh.art || "", pack: nh.pack || "classic", stats: nh.stats || {}, tags: nh.tags || [], fertile: raceCard.gender !== "none" && nh.fertile !== false && age <= maxFertileAge, kind: nh.kind || "neutral" }
           : c
       );
       break;
@@ -1667,11 +1662,7 @@ function patchBunkerReactionsFast(room) {
       bubble.remove();
     }
   });
-  // 2) Мгновенное обновление в 3D-столе (только таблички игроков, без пересборки 3D сцены!)
-  if (bunkerState.use3DTable === true && _bk3DInst && typeof _bk3DInst.updateReactions === "function") {
-    _bk3DInst.updateReactions(activeMap);
-  }
-  // 3) Одноразовый таймер авто-скрытия истёкших смайликов
+  // 2) Одноразовый таймер авто-скрытия истёкших смайликов
   if (_bkReactExpireTimer) clearTimeout(_bkReactExpireTimer);
   if (Object.keys(activeMap).length > 0) {
     _bkReactExpireTimer = setTimeout(() => {
@@ -1774,7 +1765,7 @@ function showFullCardPreview(card, accentColor, subtitle, actionHtml = "", onAct
     visualHtml = `<div style="font-size:52px;margin:10px 0 6px;">${card?.emoji || "🃏"}</div>`;
   }
   const extraLife = card?.lifespanMax
-    ? `<div style="margin-top:6px;font-size:12px;color:${accentColor};font-weight:800;">⏳ Возраст: ${card.lifespanMin}-${card.lifespanMax} лет • Пол: ${(card.allowedGenders || []).includes("both") ? "Оба пола (гермафродит)" : (card.allowedGenders || []).includes("none") ? "Бесполый" : "Мужской / Женский"}</div>`
+    ? `<div style="margin-top:6px;font-size:12px;color:${accentColor};font-weight:800;">⏳ Возраст: ${card.lifespanMin}-${formatYears(card.lifespanMax)} • Пол: ${(card.allowedGenders || []).includes("both") ? "Оба пола (гермафродит)" : (card.allowedGenders || []).includes("none") ? "Бесполый" : "Мужской / Женский"}</div>`
     : "";
   el.innerHTML = `
     <div class="bunker-preview-card" style="border-color:${accentColor};max-height:88vh;overflow-y:auto;">
@@ -2819,17 +2810,12 @@ export function renderBunkerRoom(appEl) {
           👥 За столом: ${playingList.length} (живых: ${aliveList.length})
         </span>
         <div style="display:flex;gap:6px;">
-          <button class="chip ${bunkerState.use3DTable === true ? "active" : ""}" id="bk-toggle-3d" style="padding:5px 10px;font-size:11.5px;">
-            ${bunkerState.use3DTable === true ? "🧊 3D Стол" : "🧊 Вкл. 3D"}
-          </button>
-          ${bunkerState.use3DTable !== true ? `<button class="chip bunker-compact-toggle" id="bk-toggle-compact" style="padding:5px 10px;font-size:11.5px;">${isCompactTable ? "🏛️ Полный стол" : "📋 Компактный"}</button>` : ""}
+          <button class="chip bunker-compact-toggle" id="bk-toggle-compact" style="padding:5px 10px;font-size:11.5px;">${isCompactTable ? "🏛️ Полный стол" : "📋 Компактный"}</button>
         </div>
       </div>
 
       ${
-        bunkerState.use3DTable === true
-          ? `<div id="bk-3d-slot" style="width:100%;min-height:390px;"></div>`
-          : isCompactTable
+        isCompactTable
           ? `
             <div class="bunker-table-wrap compact">
               <div class="bunker-table-center">
@@ -2987,98 +2973,8 @@ export function renderBunkerRoom(appEl) {
     };
   });
 
-  // Переключатель 3D стола / компактного 2D стола
-  const toggle3dBtn = document.getElementById("bk-toggle-3d");
-  if (toggle3dBtn) {
-    toggle3dBtn.onclick = () => {
-      bunkerState.use3DTable = bunkerState.use3DTable !== true;
-      if (!bunkerState.use3DTable) disposeBunker3D();
-      deps?.render?.();
-    };
-  }
-  const bk3DSlot = document.getElementById("bk-3d-slot");
-  if (bk3DSlot && bunkerState.use3DTable === true) {
-    mountOrUpdateBunker3D(
-      bk3DSlot,
-      {
-        catastrophe: r.catastrophe || null,
-        catastropheRevealed: !!r.catastropheRevealed,
-        canRevealCat: isMod && r.phase === "CATASTROPHE_REVEAL" && !r.catastropheRevealed,
-        bunkerCards: (r.bunkerCards || [])
-          .filter((bc, i, arr) => arr.length <= 5 || bc.kind !== "bad")
-          .slice(0, 5)
-          .map((bc) => ({
-            emoji: bc.emoji || "🏗️",
-            title: bc.title || "",
-            revealed: !!bc.revealed,
-            tone: bc.kind === "good" ? "good" : "bad",
-          })),
-        canRevealFacilityIdx: isMod && r.phase === "BUNKER_REVEAL" ? (currentRoundCardIdx + 1) : 0,
-        activeTurnId: activeTurnId || "",
-        isFinished: r.phase === "FINISHED",
-        survived: !!r.survived,
-        diceEvent: bunkerState.activeDiceEvent || null,
-        players: playingList.map((p) => ({
-          id: p.id,
-          name: p.name,
-          alive: !!p.alive,
-          avatarUrl: avatarImgSrc(p),
-          openCards: (p.cards || [])
-            .filter((c) => c.revealed)
-            .map((c) => {
-              const m = BUNKER_SLOT_META.find((x) => x.key === c.slot) || BUNKER_SLOT_META[0];
-              return { slot: c.slot, label: m.label, emoji: c.emoji || m.emoji, title: c.title };
-            }),
-          reaction: activeReactionFor(p.id)?.emoji || "",
-        })),
-      },
-      (payload) => {
-        if (!payload) return;
-        if (payload.kind === "catastrophe" && r.catastrophe) {
-          if (!r.catastropheRevealed) {
-            if (isMod && r.phase === "CATASTROPHE_REVEAL") openModCatastrophePreview();
-          } else {
-            showFullCardPreview(r.catastrophe, "#ef4444", "КАТАСТРОФА", `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`, (ov) => {
-              ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
-            });
-          }
-        } else if (payload.kind === "facility") {
-          const idx = Number(payload.index);
-          const bc = (r.bunkerCards || [])[idx];
-          if (!bc) return;
-          if (r.phase === "BUNKER_REVEAL" && idx === currentRoundCardIdx && !bc.revealed && isMod) {
-            openModBunkerCardPreview();
-          } else if (bc.revealed) {
-            showFullCardPreview(bc, bc.kind === "good" ? "#4ade80" : "#f87171", bc.kind === "good" ? "БУНКЕР • ПЛЮС" : "БУНКЕР • ПРОБЛЕМА", `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`, (ov) => {
-              ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
-            });
-          }
-        } else if (payload.kind === "playerCard" && payload.playerId && payload.slot) {
-          const targetP = r.players?.[payload.playerId];
-          const card = (targetP?.cards || []).find((c) => c.slot === payload.slot && c.revealed);
-          if (card) {
-            const m = BUNKER_SLOT_META.find((x) => x.key === card.slot) || BUNKER_SLOT_META[0];
-            showFullCardPreview(
-              card,
-              m.color,
-              `${m.label} • ${targetP.name}`,
-              `<button class="btn-outline" id="bk-prev-close" style="margin-top:14px;">Закрыть</button>`,
-              (ov) => { ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview; }
-            );
-          }
-        } else if (payload.kind === "player" && payload.id) {
-          const targetP = r.players?.[payload.id];
-          const isSpec3d = String(bunkerState.myPlayerId || "").startsWith("spec_");
-          if (targetP) openPlayerCardsModal(targetP, isSpec3d || r.phase === "FINISHED");
-        } else if (payload.kind === "diceBounce") {
-          deps?.vibrateRoundStart?.();
-          deps?.playDiceBounce?.(payload.bounce || 1);
-        } else if (payload.kind === "diceDone") {
-          bunkerState.activeDiceEvent = null;
-        }
-      }
-    );
-  }
+  // Сохраняем активный 3D-кубик поверх стола, если DOM перерисовался во время броска
+  attachActiveDiceOverlayToTable();
 
   const toggleCompactBtn = document.getElementById("bk-toggle-compact");
   if (toggleCompactBtn) {

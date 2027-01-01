@@ -32,6 +32,14 @@ export const BUNKER_READY_CARD_IDS = new Set([
   "pr_surgeon", "pr_virologist",
 ]);
 
+function formatAgeYearsRu(n) {
+  const abs = Math.abs(Math.trunc(Number(n) || 0));
+  const m100 = abs % 100;
+  const m10 = abs % 10;
+  const word = m100 >= 11 && m100 <= 14 ? "лет" : m10 === 1 ? "год" : m10 >= 2 && m10 <= 4 ? "года" : "лет";
+  return `${abs} ${word}`;
+}
+
 function esc(s) {
   return String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
@@ -385,7 +393,7 @@ export function renderBunkerTraitFaceHtml(card, slotKey, opts = {}) {
   const cardId = String(card?.id || "").trim();
   let extraPill = "";
   if (slotKey === "health" && Number(card?.age || 0) > 0) {
-    extraPill = `<div class="bk-fullcard-extra-pill">${Number(card.age)} лет</div>`;
+    extraPill = `<div class="bk-fullcard-extra-pill">${formatAgeYearsRu(card.age)}</div>`;
   } else if (slotKey === "race" && card?.gender) {
     const gTxt = card.gender === "male" ? "♂ М" : card.gender === "female" ? "♀ Ж" : card.gender === "both" ? "⚥ Оба" : "⚪ Бесп.";
     extraPill = `<div class="bk-fullcard-extra-pill">${gTxt}</div>`;
