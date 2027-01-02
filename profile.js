@@ -1194,6 +1194,17 @@ export async function openPublicProfileModal(userId, fallbackName = "") {
       </div>
     `;
     modal.querySelector("#pub-prof-close").onclick = () => modal.remove();
+  const togStats = modal.querySelector("#pub-toggle-stats");
+  const statsBox = modal.querySelector("#pub-stats-box");
+  if (togStats && statsBox) {
+    togStats.onclick = () => {
+      const open = statsBox.style.display !== "none";
+      statsBox.style.display = open ? "none" : "block";
+      togStats.textContent = open
+        ? `📊 ${tr("Показать статистику", "Show Stats")} ▼`
+        : `📊 ${tr("Скрыть статистику", "Hide Stats")} ▲`;
+    };
+  }
     return;
   }
 
@@ -1221,7 +1232,8 @@ export async function openPublicProfileModal(userId, fallbackName = "") {
         <div class="hs-meta-row"><span>${tr("Пол", "Gender")}</span><span style="color:var(--text);font-weight:700;">${genderText}</span></div>
         ${prof.birthday ? `<div class="hs-meta-row"><span>${tr("День рождения", "Birthday")}</span><span style="color:var(--text);font-weight:700;">🎂 ${esc(prof.birthday)}</span></div>` : ""}
       </div>
-      <div style="margin-top:12px;max-height:240px;overflow-y:auto;">${renderProfileStatsHtml(prof.stats)}</div>
+      <button class="btn-outline" id="pub-toggle-stats" style="margin-top:12px;height:40px;font-size:13px;">📊 ${tr("Показать статистику", "Show Stats")} ▼</button>
+      <div id="pub-stats-box" style="display:none;margin-top:10px;max-height:240px;overflow-y:auto;">${renderProfileStatsHtml(prof.stats)}</div>
       ${
         !isMe && isLoggedIn()
           ? alreadyFriend
@@ -1233,6 +1245,17 @@ export async function openPublicProfileModal(userId, fallbackName = "") {
     </div>
   `;
   modal.querySelector("#pub-prof-close").onclick = () => modal.remove();
+  const togStats = modal.querySelector("#pub-toggle-stats");
+  const statsBox = modal.querySelector("#pub-stats-box");
+  if (togStats && statsBox) {
+    togStats.onclick = () => {
+      const open = statsBox.style.display !== "none";
+      statsBox.style.display = open ? "none" : "block";
+      togStats.textContent = open
+        ? `📊 ${tr("Показать статистику", "Show Stats")} ▼`
+        : `📊 ${tr("Скрыть статистику", "Hide Stats")} ▲`;
+    };
+  }
   const zoomAv = modal.querySelector("#pub-prof-avatar-zoom");
   if (zoomAv) zoomAv.onclick = () => openFullscreenAvatarLightbox(avatarImgSrc(prof), prof.nick);
   bindMafiaHistoryClicks(modal, prof.stats);
@@ -2019,9 +2042,31 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
       };
     }
     document.getElementById("prof-logout").onclick = () => {
-      setAdminModeEnabled(false);
-      logoutAccount();
-      renderProfileScreen(appEl, onBack, onAuthDone);
+      const overlayRoot = document.getElementById("overlay-root") || document.body;
+      const ov = document.createElement("div");
+      ov.className = "modal-backdrop";
+      ov.innerHTML = `
+        <div class="modal-card" style="text-align:center;max-width:360px;">
+          <div style="font-size:34px;">🚪</div>
+          <div style="font-size:18px;font-weight:900;color:var(--gold);margin-top:6px;">${tr("Выйти из аккаунта?", "Sign out?")}</div>
+          <div style="font-size:13px;color:var(--text-sec);margin-top:6px;line-height:1.45;">
+            ${tr("Вы точно хотите выйти из текущего аккаунта?", "Are you sure you want to sign out of this account?")}
+          </div>
+          <div class="grid-2" style="margin-top:16px;gap:10px;">
+            <button class="btn-outline" id="logout-cancel">${tr("Отмена", "Cancel")}</button>
+            <button class="btn-outline crimson" id="logout-confirm" style="background:rgba(229,57,53,0.18);font-weight:800;">${tr("Выйти", "Sign Out")}</button>
+          </div>
+        </div>
+      `;
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.querySelector("#logout-cancel").onclick = () => ov.remove();
+      ov.querySelector("#logout-confirm").onclick = () => {
+        ov.remove();
+        setAdminModeEnabled(false);
+        logoutAccount();
+        renderProfileScreen(appEl, onBack, onAuthDone);
+      };
+      overlayRoot.appendChild(ov);
     };
   } else if (sub === "friends") {
     appEl.querySelectorAll("[data-view-prof]").forEach((el) => {

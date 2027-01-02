@@ -1,5 +1,5 @@
 import { tr, isEn } from "./i18n.js?v=88";
-import { playTimerTick, playTimerEndBell } from "./sfx.js?v=122";
+import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=122";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 
 const END_REACTION_EMOJIS = ["🔥", "🧠", "😂", "🤡", "💩", "👏"];
@@ -13,7 +13,7 @@ import {
   isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=119";
+} from "./profile.js?v=123";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -656,11 +656,86 @@ export const mafiaState = {
   autoAudioQueue: [],
   autoAudioPlaying: false,
   autoCurrentAudio: null,
+  autoAudioEndedAtMs: 0,
+  bgmAudio: null,
+  bgmTrackKey: "",
 };
 
 // ============================================================
-// MAFIA AUTO-HOST: NARRATOR AUDIO QUEUE + RUSSIAN TTS + TIMERS
+// MAFIA AUTO-HOST: NARRATOR AUDIO QUEUE + RUSSIAN TTS + BGM + TIMERS
 // ============================================================
+function russianPlural(n, one, few, many) {
+  const abs = Math.abs(Number(n) || 0) % 100;
+  const n1 = abs % 10;
+  if (abs > 10 && abs < 20) return many;
+  if (n1 > 1 && n1 < 5) return few;
+  if (n1 === 1) return one;
+  return many;
+}
+
+function cleanSpeechText(raw) {
+  let s = String(raw || "");
+  // Убираем эмодзи и декоративные символы
+  s = s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ");
+  // Раскрываем сокращения, чтобы TTS не читал "(2 гол.)" как "2 голландского"
+  s = s.replace(/\(?\s*(\d+)\s*гол\.?\s*\)?/gi, (_, num) => ` — ${num} ${russianPlural(num, "голос", "голоса", "голосов")}`);
+  s = s.replace(/(\d+)\s*сек\.?/gi, (_, num) => `${num} ${russianPlural(num, "секунда", "секунды", "секунд")}`);
+  s = s.replace(/(\d+)\s*мин\.?/gi, (_, num) => `${num} ${russianPlural(num, "минута", "минуты", "минут")}`);
+  s = s.replace(/\b1-ю\b/gi, "первую").replace(/\b2-ю\b/gi, "вторую").replace(/\b3-ю\b/gi, "третью");
+  s = s.replace(/\b1-й\b/gi, "первой").replace(/\b2-й\b/gi, "второй").replace(/\b3-й\b/gi, "третьей");
+  s = s.replace(/[()[\]]/g, " ").replace(/\s+/g, " ").trim();
+  return s;
+}
+
+function stopMafiaBgm() {
+  if (mafiaState.bgmAudio) {
+    try { mafiaState.bgmAudio.pause(); } catch {}
+    mafiaState.bgmAudio = null;
+  }
+  mafiaState.bgmTrackKey = "";
+}
+
+function updateMafiaBgmVolume() {
+  if (!mafiaState.bgmAudio) return;
+  mafiaState.bgmAudio.volume = mafiaState.autoAudioPlaying ? 0.11 : 0.28;
+}
+
+function syncMafiaPhaseBgm(r) {
+  if (!r || !isSoundEnabled() || deps?.getRoute?.() !== "mafia_room") {
+    stopMafiaBgm();
+    return;
+  }
+  // В режиме Автоведущего музыка играет только на устройстве автоведущего (без эха по комнате)
+  if (r.autoModEnabled && r.moderatorId !== mafiaState.myId) {
+    stopMafiaBgm();
+    return;
+  }
+  let track = "";
+  if (r.phase === "NIGHT") track = "mafia_bgm_night";
+  else if (r.phase === "NIGHT_SUMMARY") track = "mafia_bgm_summary";
+  else if (r.phase === "DAY") track = "mafia_bgm_day";
+  else if (r.phase === "NOMINATION" || r.phase === "VOTING" || r.phase === "VOTE_TIE") track = "mafia_bgm_voting";
+
+  if (!track) {
+    stopMafiaBgm();
+    return;
+  }
+  if (mafiaState.bgmTrackKey === track && mafiaState.bgmAudio) {
+    updateMafiaBgmVolume();
+    if (mafiaState.bgmAudio.paused) mafiaState.bgmAudio.play().catch(() => {});
+    return;
+  }
+  stopMafiaBgm();
+  try {
+    const a = new Audio(`assets/mafia_bgm/${track}.m4a?v=123`);
+    a.loop = true;
+    a.volume = mafiaState.autoAudioPlaying ? 0.11 : 0.28;
+    mafiaState.bgmAudio = a;
+    mafiaState.bgmTrackKey = track;
+    a.play().catch(() => {});
+  } catch {}
+}
+
 function stopAutoNarratorAudio() {
   mafiaState.autoAudioQueue = [];
   mafiaState.autoAudioPlaying = false;
@@ -671,16 +746,26 @@ function stopAutoNarratorAudio() {
   try {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   } catch {}
+  updateMafiaBgmVolume();
 }
 
 function drainAutoAudioQueue() {
   if (mafiaState.autoAudioPlaying) return;
   const item = mafiaState.autoAudioQueue.shift();
-  if (!item) return;
+  if (!item) {
+    mafiaState.autoAudioEndedAtMs = Date.now();
+    updateMafiaBgmVolume();
+    return;
+  }
   mafiaState.autoAudioPlaying = true;
+  updateMafiaBgmVolume();
   const done = () => {
     mafiaState.autoCurrentAudio = null;
     mafiaState.autoAudioPlaying = false;
+    if (mafiaState.autoAudioQueue.length === 0) {
+      mafiaState.autoAudioEndedAtMs = Date.now();
+      updateMafiaBgmVolume();
+    }
     setTimeout(drainAutoAudioQueue, 120);
   };
   if (item.type === "pause") {
@@ -689,8 +774,8 @@ function drainAutoAudioQueue() {
   }
   if (item.type === "clip") {
     try {
-      const a = new Audio(`assets/mafia_voice/${item.name}.m4a?v=122`);
-      a.volume = 0.96;
+      const a = new Audio(`assets/mafia_voice/${item.name}.m4a?v=123`);
+      a.volume = 0.98;
       mafiaState.autoCurrentAudio = a;
       a.onended = done;
       a.onerror = done;
@@ -703,16 +788,17 @@ function drainAutoAudioQueue() {
   }
   if (item.type === "tts") {
     try {
-      if (!window.speechSynthesis || !item.text) {
+      const spokenText = cleanSpeechText(item.text);
+      if (!window.speechSynthesis || !spokenText) {
         done();
         return;
       }
-      const u = new SpeechSynthesisUtterance(item.text);
+      const u = new SpeechSynthesisUtterance(spokenText);
       u.lang = "ru-RU";
-      u.rate = 0.96;
-      u.pitch = 0.84;
+      u.rate = 0.94;
+      u.pitch = 0.80;
       const voices = window.speechSynthesis.getVoices?.() || [];
-      const ruVoice = voices.find((v) => /ru/i.test(v.lang) && /milena|yuri|dmitry|google/i.test(v.name)) || voices.find((v) => /ru/i.test(v.lang));
+      const ruVoice = voices.find((v) => /ru/i.test(v.lang) && /yuri|dmitry|pavel|ruslan|google/i.test(v.name)) || voices.find((v) => /ru/i.test(v.lang));
       if (ruVoice) u.voice = ruVoice;
       let finished = false;
       const safeDone = () => {
@@ -722,7 +808,7 @@ function drainAutoAudioQueue() {
       };
       u.onend = safeDone;
       u.onerror = safeDone;
-      setTimeout(safeDone, Math.max(3500, item.text.length * 115));
+      setTimeout(safeDone, Math.max(4500, spokenText.length * 130));
       window.speechSynthesis.speak(u);
     } catch {
       done();
@@ -836,7 +922,9 @@ function stampAutoTimer(nextRoom, prevRoom) {
     }
     if (!role) {
       room = resolveNight({ ...room, activeNightRole: "" });
-      const sumSec = Math.max(7, pauseSec + 5);
+      const latest = (room.history || [])[(room.history || []).length - 1];
+      const chars = (latest?.publicLines || []).reduce((acc, l) => acc + String(l.text || "").length, 0);
+      const sumSec = Math.max(18, pauseSec + 10 + Math.ceil(chars / 9));
       return { ...room, autoTimerPaused: false, autoTimerRemainingMs: 0, autoFakeEndMs: 0, autoTimerTotalSec: sumSec, autoTimerEndMs: now + sumSec * 1000 };
     }
     const nightSec = Math.max(5, Math.min(180, Number(room.autoNightSec || 30)));
@@ -849,7 +937,11 @@ function stampAutoTimer(nextRoom, prevRoom) {
 
   let durSec = 0;
   if (room.phase === "ROLE_REVEAL") durSec = Math.max(10, pauseSec + 6);
-  else if (room.phase === "NIGHT_SUMMARY") durSec = Math.max(8, pauseSec + 5);
+  else if (room.phase === "NIGHT_SUMMARY") {
+    const latest = (room.history || [])[(room.history || []).length - 1];
+    const chars = (latest?.publicLines || []).reduce((acc, l) => acc + String(l.text || "").length, 0);
+    durSec = Math.max(18, pauseSec + 10 + Math.ceil(chars / 9));
+  }
   else if (room.phase === "DAY") durSec = Math.max(10, Math.min(600, Number(room.autoDayDiscussSec || 60)));
   else if (room.phase === "NOMINATION") durSec = Math.max(10, Math.min(300, Number(room.autoNominationSec || 45)));
   else if (room.phase === "VOTING") durSec = Math.max(10, Math.min(300, Number(room.autoVotingSec || 30)));
@@ -1018,12 +1110,18 @@ function stopAutoModLoop() {
     mafiaState.autoLoopTimer = null;
   }
   stopAutoNarratorAudio();
+  stopMafiaBgm();
 }
 
 function syncAutoModLoop() {
   const r = mafiaState.room;
+  syncMafiaPhaseBgm(r);
   if (!r || !r.autoModEnabled || deps?.getRoute?.() !== "mafia_room") {
-    stopAutoModLoop();
+    if (mafiaState.autoLoopTimer) {
+      clearInterval(mafiaState.autoLoopTimer);
+      mafiaState.autoLoopTimer = null;
+    }
+    stopAutoNarratorAudio();
     return;
   }
   const isAutoModDevice = r.moderatorId === mafiaState.myId;
@@ -1085,9 +1183,13 @@ function syncAutoModLoop() {
     }
 
     const curKey = autoPhaseStateKey(cur);
+    const speechActive = mafiaState.autoAudioPlaying || mafiaState.autoAudioQueue.length > 0;
+    // Никогда не обрываем сводку ночи или объявление изгнания, пока диктор ещё говорит!
+    if (speechActive && ["NIGHT_SUMMARY", "DAY_DONE", "VOTE_TIE"].includes(cur.phase)) return;
     const fakeHit = cur.phase === "NIGHT" && cur.autoFakeEndMs > 0 && now >= Number(cur.autoFakeEndMs);
+    const summaryDoneHit = cur.phase === "NIGHT_SUMMARY" && !speechActive && mafiaState.autoAudioEndedAtMs > 0 && now - mafiaState.autoAudioEndedAtMs >= Math.max(1800, Number(cur.autoPauseBetweenSec || 4) * 500);
     const timerHit = cur.autoTimerEndMs > 0 && now >= Number(cur.autoTimerEndMs);
-    if ((fakeHit || timerHit) && mafiaState.autoAdvancingKey !== curKey) {
+    if ((fakeHit || timerHit || summaryDoneHit) && mafiaState.autoAdvancingKey !== curKey) {
       mafiaState.autoAdvancingKey = curKey;
       if (timerHit && !fakeHit && tickPhases.includes(cur.phase)) {
         playTimerEndBell();
