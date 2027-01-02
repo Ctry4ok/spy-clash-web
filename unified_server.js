@@ -1,11 +1,12 @@
 // Единый игровой сервер / Главное меню «Играть»:
 // - Родные иконки режимов и категорий в кастомных выпадающих списках (1-клик, без багов нативного select)
 // - Передача хоста любому игроку в лобби
-// - Кнопки «Список карт» и «Правила игры» прямо в лобби
-// - Подгрузка специфичных настроек под выбранную категорию (Шпион: Обычный / HS / Dota / Микс и др.)
+// - Кнопки «Список карт» и «Правила игры» с возвратом обратно в лобби
+// - Полный набор оригинальных настроек для каждого режима и категории
 import { tr } from "./i18n.js?v=88";
-import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=143";
-import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=143";
+import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=144";
+import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=144";
+import { BUNKER_PACK_BADGES } from "./bunker_art.js?v=124";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -34,8 +35,8 @@ export const UNIFIED_GAMES = [
     icon: "assets/3d/icon_bunker_3d.jpg?v=88",
     hasCards: true,
     categories: [
-      { id: "extended", label: "Расширенный (2.0)", icon: "assets/3d/icon_bunker_3d.jpg?v=88" },
-      { id: "classic", label: "Классический", icon: "assets/3d/icon_bunker_3d.jpg?v=88" },
+      { id: "extended", label: "Расширенный (8 карт)", icon: "assets/3d/icon_bunker_3d.jpg?v=88" },
+      { id: "classic", label: "Обычный 3.3 (6 карт)", icon: "assets/3d/icon_bunker_3d.jpg?v=88" },
     ],
   },
   {
@@ -43,34 +44,21 @@ export const UNIFIED_GAMES = [
     label: "Кто я?",
     icon: "assets/3d/icon_whoami_3d.jpg?v=88",
     hasCards: false,
-    categories: [
-      { id: "all", label: "Авто из базы (230 слов)", icon: "assets/3d/icon_whoami_3d.jpg?v=88" },
-      { id: "manual", label: "Игроки пишут друг другу", icon: "assets/3d/icon_whoami_3d.jpg?v=88" },
-    ],
+    categories: [],
   },
   {
     id: "crocodile",
     label: "Крокодил (жесты)",
     icon: "assets/3d/icon_crocodile_3d.jpg?v=88",
     hasCards: false,
-    categories: [
-      { id: "all", label: "Все сложности", icon: "assets/3d/icon_crocodile_3d.jpg?v=88" },
-      { id: "easy", label: "Лёгкие", icon: "assets/3d/icon_crocodile_3d.jpg?v=88" },
-      { id: "medium", label: "Средние", icon: "assets/3d/icon_crocodile_3d.jpg?v=88" },
-      { id: "hard", label: "Сложные", icon: "assets/3d/icon_crocodile_3d.jpg?v=88" },
-    ],
+    categories: [],
   },
   {
     id: "alias",
     label: "Элиас (словами)",
-    icon: "assets/3d/alias_circle_3d.png?v=143",
+    icon: "assets/3d/alias_circle_3d.png?v=144",
     hasCards: false,
-    categories: [
-      { id: "all", label: "Все слова", icon: "assets/3d/alias_circle_3d.png?v=143" },
-      { id: "easy", label: "Лёгкие", icon: "assets/3d/alias_circle_3d.png?v=143" },
-      { id: "medium", label: "Средние", icon: "assets/3d/alias_circle_3d.png?v=143" },
-      { id: "hard", label: "Сложные", icon: "assets/3d/alias_circle_3d.png?v=143" },
-    ],
+    categories: [],
   },
   {
     id: "activity",
@@ -78,8 +66,8 @@ export const UNIFIED_GAMES = [
     icon: "assets/3d/icon_activity_3d.jpg?v=88",
     hasCards: false,
     categories: [
-      { id: "teams", label: "Командный режим", icon: "assets/3d/icon_activity_3d.jpg?v=88" },
-      { id: "circle", label: "Круговой (от 3 игроков)", icon: "assets/3d/icon_activity_3d.jpg?v=88" },
+      { id: "teams", label: "Командный (от 4)", icon: "assets/3d/icon_activity_3d.jpg?v=88" },
+      { id: "circle", label: "Круговой (от 3)", icon: "assets/3d/icon_activity_3d.jpg?v=88" },
     ],
   },
 ];
@@ -96,38 +84,61 @@ const CLASSIC_SPY_SUBS = [
   ["cs_countries_cities", "Страны и города"],
 ];
 
+const BUNKER_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
+
+const WHOAMI_THEMES = [
+  ["all", "🎲", "Все темы"],
+  ["animals", "🐾", "Животные"],
+  ["characters", "🎬", "Персонажи кино и игр"],
+  ["professions", "💼", "Профессии"],
+  ["food", "🍕", "Еда и напитки"],
+  ["celebrities", "🌟", "Знаменитости"],
+  ["objects", "🎒", "Предметы и вещи"],
+];
+
 function defaultSettingsFor() {
   return {
     // Spy
     spyCount: 1,
-    spyTimerMin: 5,
+    spyTimerSec: 300, // 0 = без таймера
     spyChaosMode: false,
     spyElimUntilWin: false,
     spyClassicPools: Object.fromEntries(CLASSIC_SPY_SUBS.map(([k]) => [k, true])),
     spyHsPools: { standard: true, bg: true, heroes: false },
     spyDotaPools: { heroes: true, items: false },
-    // Mafia (Classic morning summary only, manual role distribution is in Next screen)
+    // Mafia (Классическая сводка всегда; ручная раздача - на следующем экране)
     mafiaAutoHost: false,
+    mafiaAutoModId: "",
     mafiaHostIsMod: false,
-    mafiaAutoNightSec: 25,
-    mafiaAutoDiscSec: 90,
-    mafiaAutoNomSec: 30,
-    mafiaAutoVoteSec: 25,
+    mafiaAutoNightSec: 30,
+    mafiaAutoDiscSec: 60,
+    mafiaAutoNomSec: 45,
+    mafiaAutoVoteSec: 30,
+    mafiaAutoPauseSec: 4,
     mafiaAutoFakeDead: true,
     mafiaRevealMode: "choice",
-    mafiaAllowSpectators: true,
     // Bunker
     bunkerExtended: true,
-    bunkerRounds: 5,
-    bunkerAllowSpectators: true,
-    // Crocodile & Alias
+    bunkerExiledCanVote: false,
+    bunkerModPlays: true,
+    bunkerReproduction: false,
+    bunkerPacks: [...BUNKER_PACK_IDS],
+    bunkerSeatsOverride: 0, // 0 = авто
+    // Who Am I
+    whoAmIManual: false,
+    whoAmITheme: "all",
+    // Crocodile
     crocManualWords: false,
-    timerSec: 60,
+    crocDifficulty: "all",
+    crocTimerSec: 60,
+    // Alias
+    aliasTimerSec: 60,
     aliasPenalty: false,
     // Activity
-    activityDrawMode: "canvas",
-    activityTrackLen: 24,
-    activityAllowSpectators: true,
+    activityTeamCount: 2,
+    activityTrackLen: 30,
+    activityTimerSec: 60,
+    activityDrawInApp: true,
   };
 }
 
@@ -273,18 +284,26 @@ function startPoll() {
   }, 2200);
 }
 
-async function patchHub(patch) {
+async function patchHub(patch, skipRerender = false) {
   if (!hubState.room?.code) return;
   const ts = Math.max(Date.now(), (hubState.room.updatedAt || 0) + 1);
   const next = { ...hubState.room, ...patch, updatedAt: ts };
   hubState.room = next;
   hubState.inFlightWrites += 1;
-  deps?.rerender();
+  if (!skipRerender) deps?.rerender();
   try {
     await fbReq("PATCH", `/rooms/hub_${next.code}.json`, { ...patch, updatedAt: ts });
   } catch {} finally {
     hubState.inFlightWrites = Math.max(0, hubState.inFlightWrites - 1);
   }
+}
+
+function formatSpyTimer(sec) {
+  const s = Number(sec || 0);
+  if (s <= 0) return "Без таймера";
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return r > 0 ? `${m} мин ${r} сек` : `${m} мин`;
 }
 
 function openSimpleRulesModal(gameId) {
@@ -315,18 +334,20 @@ function openSimpleRulesModal(gameId) {
   overlayRoot.appendChild(modal);
 }
 
-function renderGameSettingsCard(r, activeCatId, isHost) {
+function renderGameSettingsCard(r, activeCatId, isHost, players) {
   const s = { ...defaultSettingsFor(), ...(r.settings || {}) };
   const dis = isHost ? "" : "disabled";
   const g = r.selectedGame || "spy";
 
   if (g === "spy") {
     const canElim = (s.spyCount || 1) >= 2 || Boolean(s.spyChaosMode);
+    const tSec = Number(s.spyTimerSec ?? 300);
+    const isCustomSpyT = tSec > 0 && ![180, 300, 480, 600, 900].includes(tSec);
     let catSpecificHtml = "";
     if (activeCatId === "classic_spy") {
       const cp = s.spyClassicPools || defaultSettingsFor().spyClassicPools;
       catSpecificHtml = `
-        <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div style="padding:10px 0 4px;border-top:1px solid var(--subtle-border);">
           <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--gold);">📂 Подсписки Обычного Шпиона</div>
           <div style="display:flex;flex-wrap:wrap;gap:5px;">
             ${CLASSIC_SPY_SUBS.map(([k, lbl]) => `<button class="chip ${cp[k] !== false ? "active" : ""}" data-hs-cs="${k}" ${dis} style="font-size:11px;padding:4px 8px;">${lbl}</button>`).join("")}
@@ -336,7 +357,7 @@ function renderGameSettingsCard(r, activeCatId, isHost) {
     } else if (activeCatId === "hearthstone") {
       const hp = s.spyHsPools || { standard: true, bg: true, heroes: false };
       catSpecificHtml = `
-        <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div style="padding:10px 0 4px;border-top:1px solid var(--subtle-border);">
           <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--gold);">🃏 Наборы Hearthstone</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button class="chip ${hp.standard ? "active" : ""}" data-hs-hsp="standard" ${dis}>1 vs 1</button>
@@ -348,7 +369,7 @@ function renderGameSettingsCard(r, activeCatId, isHost) {
     } else if (activeCatId === "dota2") {
       const dp = s.spyDotaPools || { heroes: true, items: false };
       catSpecificHtml = `
-        <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div style="padding:10px 0 4px;border-top:1px solid var(--subtle-border);">
           <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--gold);">⚔️ Наборы Dota 2</div>
           <div style="display:flex;gap:6px;">
             <button class="chip ${dp.heroes ? "active" : ""}" data-hs-dotap="heroes" ${dis}>Герои</button>
@@ -358,7 +379,7 @@ function renderGameSettingsCard(r, activeCatId, isHost) {
       `;
     } else if (activeCatId === "mix") {
       catSpecificHtml = `
-        <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div style="padding:10px 0 4px;border-top:1px solid var(--subtle-border);">
           <button class="btn-outline" id="hs-open-mix-cfg" ${dis} style="height:38px;font-size:13px;">🧩 Настроить категории и подсписки микса</button>
         </div>
       `;
@@ -366,24 +387,37 @@ function renderGameSettingsCard(r, activeCatId, isHost) {
 
     return `
       <div class="row-between" style="padding:7px 0;">
-        <span style="font-size:13.5px;font-weight:700;">🔪 Шпионов: ${s.spyCount || 1}</span>
+        <span style="font-size:13.5px;font-weight:700;">🔪 Количество шпионов: ${s.spyCount || 1}</span>
         <div style="display:flex;gap:6px;">${[1, 2, 3].map((n) => `<button class="chip ${(s.spyCount || 1) === n ? "active" : ""}" data-hs-set="spyCount" data-val="${n}" ${dis}>${n}</button>`).join("")}</div>
       </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
-        <span style="font-size:13.5px;font-weight:700;">⏱ Таймер: ${s.spyTimerMin || 5} мин</span>
-        <div style="display:flex;gap:5px;">${[3, 5, 8, 10].map((m) => `<button class="chip ${(s.spyTimerMin || 5) === m ? "active" : ""}" data-hs-set="spyTimerMin" data-val="${m}" ${dis}>${m}м</button>`).join("")}</div>
+      <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div class="row-between" style="margin-bottom:6px;">
+          <span style="font-size:13.5px;font-weight:700;">⏱ Таймер раунда</span>
+          <span style="font-size:12.5px;font-weight:800;color:var(--gold);">${formatSpyTimer(tSec)}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+          ${[0, 3, 5, 8, 10, 15].map((m) => `<button class="chip ${tSec === m * 60 ? "active" : ""}" data-hs-set="spyTimerSec" data-val="${m * 60}" ${dis} style="font-size:11.5px;padding:4px 8px;">${m === 0 ? "Без таймера" : m + " мин"}</button>`).join("")}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span style="font-size:12px;color:var(--text-sec);">Своё время (мин : сек):</span>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <input id="hs-spy-cmin" type="number" min="0" max="120" placeholder="00" value="${isCustomSpyT ? Math.floor(tSec / 60) : ""}" ${dis} class="input" style="width:58px;height:30px;padding:0 6px;text-align:center;font-size:12px;" />
+            <span>:</span>
+            <input id="hs-spy-csec" type="number" min="0" max="59" placeholder="00" value="${isCustomSpyT ? String(tSec % 60).padStart(2, "0") : ""}" ${dis} class="input" style="width:58px;height:30px;padding:0 6px;text-align:center;font-size:12px;" />
+          </div>
+        </div>
       </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
-        <div>
-          <div style="font-size:13.5px;font-weight:700;">🌀 Режим хаоса</div>
-          <div style="font-size:11.5px;color:var(--text-sec);">Случайное число шпионов (от 0 до всех)</div>
+      <div class="row-between" style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div style="padding-right:8px;">
+          <div style="font-size:13.5px;font-weight:700;">🎲 Режим «Хаос»</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">20% все шпионы, 20% все мирные, 60% обычный</div>
         </div>
         <button class="toggle-switch ${s.spyChaosMode ? "on" : ""}" data-hs-tog="spyChaosMode" ${dis}><span class="toggle-knob"></span></button>
       </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);${canElim ? "" : "opacity:0.45;"}">
-        <div>
+      <div class="row-between" style="padding:8px 0;border-top:1px solid var(--subtle-border);${canElim ? "" : "opacity:0.45;"}">
+        <div style="padding-right:8px;">
           <div style="font-size:13.5px;font-weight:700;">⚖️ Изгнание до победы</div>
-          <div style="font-size:11.5px;color:var(--text-sec);">${canElim ? "Игра идёт, пока не выгонят всех шпионов" : "Доступно при 2+ шпионах или в режиме хаоса"}</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${canElim ? "Роль изгнанного скрыта - игра идёт пока не выгонят всех шпионов" : "Доступно при 2+ шпионах или в режиме хаоса"}</div>
         </div>
         <button class="toggle-switch ${canElim && s.spyElimUntilWin ? "on" : ""}" data-hs-tog="spyElimUntilWin" ${!isHost || !canElim ? "disabled" : ""}><span class="toggle-knob"></span></button>
       </div>
@@ -392,9 +426,23 @@ function renderGameSettingsCard(r, activeCatId, isHost) {
   }
 
   if (g === "mafia") {
+    const selAutoId = (s.mafiaAutoModId && r.players?.[s.mafiaAutoModId]) ? s.mafiaAutoModId : r.hostId;
+    const renderAutoTimerRow = (key, label, val, presets, minV, maxV) => `
+      <div style="margin-top:9px;">
+        <div class="row-between" style="margin-bottom:4px;">
+          <span style="font-size:12px;font-weight:700;">${label}</span>
+          <span style="font-size:12px;font-weight:800;color:var(--gold);">${val} сек</span>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+          ${presets.map((v) => `<button type="button" class="chip ${Number(val) === v ? "active" : ""}" data-hs-set="${key}" data-val="${v}" ${dis} style="font-size:11px;padding:3px 7px;">${v}с</button>`).join("")}
+          <input type="number" min="${minV}" max="${maxV}" value="${val}" data-hs-num="${key}" ${dis} class="input" style="width:62px;height:28px;font-size:11.5px;padding:0 6px;text-align:center;" />
+        </div>
+      </div>
+    `;
+    const revMode = s.mafiaRevealMode || "choice";
     return `
       <div class="row-between" style="padding:7px 0;${s.mafiaHostIsMod ? "opacity:0.45;" : ""}">
-        <div>
+        <div style="padding-right:8px;">
           <div style="font-size:13.5px;font-weight:700;">🤖 Автоведущий (отдельное устройство)</div>
           <div style="font-size:11.5px;color:var(--text-sec);">${s.mafiaHostIsMod ? "Заблокировано при «Ведущий - хост»" : "Озвучивает фазы, имена и ведёт таймеры"}</div>
         </div>
@@ -402,98 +450,209 @@ function renderGameSettingsCard(r, activeCatId, isHost) {
       </div>
       ${
         s.mafiaAutoHost && !s.mafiaHostIsMod
-          ? `<div style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);margin:4px 0 8px;">
-               <div class="row-between" style="padding:4px 0;"><span style="font-size:12px;">🌙 Ход ночи: ${s.mafiaAutoNightSec}с</span><div style="display:flex;gap:4px;">${[15, 25, 40].map((v) => `<button class="chip ${s.mafiaAutoNightSec === v ? "active" : ""}" data-hs-set="mafiaAutoNightSec" data-val="${v}" ${dis} style="font-size:11px;padding:3px 7px;">${v}с</button>`).join("")}</div></div>
-               <div class="row-between" style="padding:4px 0;"><span style="font-size:12px;">☀️ Обсуждение: ${s.mafiaAutoDiscSec}с</span><div style="display:flex;gap:4px;">${[60, 90, 120].map((v) => `<button class="chip ${s.mafiaAutoDiscSec === v ? "active" : ""}" data-hs-set="mafiaAutoDiscSec" data-val="${v}" ${dis} style="font-size:11px;padding:3px 7px;">${v}с</button>`).join("")}</div></div>
-               <div class="row-between" style="padding:4px 0;"><span style="font-size:12px;">🗳 Голосование: ${s.mafiaAutoVoteSec}с</span><div style="display:flex;gap:4px;">${[15, 25, 35].map((v) => `<button class="chip ${s.mafiaAutoVoteSec === v ? "active" : ""}" data-hs-set="mafiaAutoVoteSec" data-val="${v}" ${dis} style="font-size:11px;padding:3px 7px;">${v}с</button>`).join("")}</div></div>
-               <div class="row-between" style="padding:4px 0;"><span style="font-size:12px;">👻 Фейк-ходы выбывших ролей</span><button class="toggle-switch ${s.mafiaAutoFakeDead ? "on" : ""}" data-hs-tog="mafiaAutoFakeDead" ${dis}><span class="toggle-knob"></span></button></div>
+          ? `<div style="padding:10px 11px;border-radius:12px;background:rgba(232,200,114,0.08);border:1px solid rgba(232,200,114,0.28);margin:4px 0 8px;">
+               <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">📱 Устройство Автоведущего (его все слушают):</div>
+               <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">
+                 ${players.map((p) => `<button type="button" class="chip ${selAutoId === p.id ? "active" : ""}" data-hs-set="mafiaAutoModId" data-val="${esc(p.id)}" ${dis} style="padding:4px 9px;font-size:11.5px;">${selAutoId === p.id ? "🔊 " : ""}${esc(p.name)}</button>`).join("")}
+               </div>
+               ${renderAutoTimerRow("mafiaAutoNightSec", "🌙 Выбор роли ночью", s.mafiaAutoNightSec || 30, [15, 30, 45, 60], 5, 180)}
+               ${renderAutoTimerRow("mafiaAutoDiscSec", "☀️ Обсуждение днём", s.mafiaAutoDiscSec || 60, [30, 60, 120, 180], 10, 600)}
+               ${renderAutoTimerRow("mafiaAutoNomSec", "📢 Выставление", s.mafiaAutoNomSec || 45, [20, 30, 45, 60], 10, 300)}
+               ${renderAutoTimerRow("mafiaAutoVoteSec", "🗳 Голосование", s.mafiaAutoVoteSec || 30, [15, 30, 45, 60], 10, 300)}
+               ${renderAutoTimerRow("mafiaAutoPauseSec", "⏳ Пауза между фазами", s.mafiaAutoPauseSec || 4, [2, 4, 6, 10], 1, 30)}
+               <div class="row-between" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+                 <div style="padding-right:8px;">
+                   <div style="font-size:12.5px;font-weight:700;">👻 Ход выбывшей не вскрывшейся роли</div>
+                   <div style="font-size:11px;color:var(--text-sec);">${s.mafiaAutoFakeDead !== false ? "ON: объявляет роль и завершает ход случайно (5-30с)" : "OFF: выбывшие роли сразу пропускаются"}</div>
+                 </div>
+                 <button class="toggle-switch ${s.mafiaAutoFakeDead !== false ? "on" : ""}" data-hs-tog="mafiaAutoFakeDead" ${dis}><span class="toggle-knob"></span></button>
+               </div>
              </div>`
           : ""
       }
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);${s.mafiaAutoHost ? "opacity:0.45;" : ""}">
-        <div>
-          <div style="font-size:13.5px;font-weight:700;">🎩 Ведущий — хост</div>
-          <div style="font-size:11.5px;color:var(--text-sec);">${s.mafiaAutoHost ? "Недоступно при Автоведущем" : "Создатель комнаты становится ведущим"}</div>
+      <div class="row-between" style="padding:8px 0;border-top:1px solid var(--subtle-border);${s.mafiaAutoHost ? "opacity:0.45;" : ""}">
+        <div style="padding-right:8px;">
+          <div style="font-size:13.5px;font-weight:700;">🎩 Ведущий - хост комнаты</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${s.mafiaAutoHost ? "Недоступно при включённом Автоведущем" : s.mafiaHostIsMod ? "ON: ведущим станет хост комнаты" : "OFF: ведущий выбирается случайно"}</div>
         </div>
         <button class="toggle-switch ${s.mafiaHostIsMod && !s.mafiaAutoHost ? "on" : ""}" id="hs-mafia-hostmod" ${!isHost || s.mafiaAutoHost ? "disabled" : ""}><span class="toggle-knob"></span></button>
       </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
-        <span style="font-size:13.5px;font-weight:700;">👁 Раскрытие при выбытии</span>
-        <div style="display:flex;gap:4px;">${[["auto", "Авто"], ["choice", "Выбор"], ["never", "Нет"]].map(([id, lb]) => `<button class="chip ${(s.mafiaRevealMode || "choice") === id ? "active" : ""}" data-hs-set="mafiaRevealMode" data-val="${id}" ${dis} style="font-size:11px;padding:4px 8px;">${lb}</button>`).join("")}</div>
-      </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
-        <span style="font-size:13.5px;font-weight:700;">👀 Режим наблюдателя</span>
-        <button class="toggle-switch ${s.mafiaAllowSpectators !== false ? "on" : ""}" data-hs-tog="mafiaAllowSpectators" ${dis}><span class="toggle-knob"></span></button>
+      <div style="padding:8px 0 2px;border-top:1px solid var(--subtle-border);">
+        <div style="font-size:13.5px;font-weight:700;margin-bottom:3px;">🃏 Показать роль после вылета</div>
+        <div style="font-size:11.5px;color:var(--text-sec);margin-bottom:8px;">
+          ${revMode === "auto" ? "Роль выбывшего игрока сразу открывается всем" : revMode === "never" ? "Роли выбывших скрыты до конца партии" : "Выбывший сам решает, открыть ли свою карту"}
+        </div>
+        <div class="segmented">
+          ${[["auto", "Автоматически"], ["choice", "По желанию"], ["never", "Нет"]].map(([id, lb]) => `<button class="seg-btn ${revMode === id ? "active" : ""}" data-hs-set="mafiaRevealMode" data-val="${id}" ${dis} style="font-size:11.5px;padding:0 4px;">${lb}</button>`).join("")}
+        </div>
       </div>
     `;
   }
 
   if (g === "bunker") {
+    const isExt = activeCatId !== "classic";
+    const selectedPacks = Array.isArray(s.bunkerPacks) ? s.bunkerPacks : [...BUNKER_PACK_IDS];
+    const seats = Number(s.bunkerSeatsOverride || 0);
     return `
       <div class="row-between" style="padding:7px 0;">
-        <span style="font-size:13.5px;font-weight:700;">🔁 Раундов: ${s.bunkerRounds || 5}</span>
-        <div style="display:flex;gap:6px;">${[4, 5, 6].map((n) => `<button class="chip ${(s.bunkerRounds || 5) === n ? "active" : ""}" data-hs-set="bunkerRounds" data-val="${n}" ${dis}>${n}</button>`).join("")}</div>
+        <div style="padding-right:8px;">
+          <div style="font-size:13.5px;font-weight:700;">🃏 Расширенная версия (8 карт)</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${isExt ? "ON: 8 характеристик (+ Характер и Фобия) + 2 Особых" : "OFF: Обычная 3.3 (6 характеристик + 2 Особых)"}</div>
+        </div>
+        <button class="chip ${isExt ? "active" : ""}" id="hs-bk-ext" ${dis}>${isExt ? "8 карт" : "6 карт"}</button>
       </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
-        <span style="font-size:13.5px;font-weight:700;">👀 Режим наблюдателя</span>
-        <button class="toggle-switch ${s.bunkerAllowSpectators !== false ? "on" : ""}" data-hs-tog="bunkerAllowSpectators" ${dis}><span class="toggle-knob"></span></button>
+      <div class="row-between" style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div style="padding-right:8px;">
+          <div style="font-size:13.5px;font-weight:700;">🔥 Изгнанные голосуют («у костра»)</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${s.bunkerExiledCanVote ? "ON: выбывшие тоже голосуют за исход бункера" : "OFF: голосуют только оставшиеся в очереди"}</div>
+        </div>
+        <button class="toggle-switch ${s.bunkerExiledCanVote ? "on" : ""}" data-hs-tog="bunkerExiledCanVote" ${dis}><span class="toggle-knob"></span></button>
+      </div>
+      <div class="row-between" style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div style="padding-right:8px;">
+          <div style="font-size:13.5px;font-weight:700;">🎩 Ведущий играет как участник</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${s.bunkerModPlays !== false ? "ON: хост получает карты и играет со всеми" : "OFF: хост только ведёт игру без карт"}</div>
+        </div>
+        <button class="toggle-switch ${s.bunkerModPlays !== false ? "on" : ""}" data-hs-tog="bunkerModPlays" ${dis}><span class="toggle-knob"></span></button>
+      </div>
+      <div class="row-between" style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div style="padding-right:8px;">
+          <div style="font-size:13.5px;font-weight:700;">👶 Игра с продолжением рода</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${s.bunkerReproduction ? "ON: мин. 8 игроков, нужна плодовитая пара или гермафродит" : "OFF: мин. 6 игроков, без проверки пола"}</div>
+        </div>
+        <button class="toggle-switch ${s.bunkerReproduction ? "on" : ""}" data-hs-tog="bunkerReproduction" ${dis}><span class="toggle-knob"></span></button>
+      </div>
+      <div style="padding:9px 0;border-top:1px solid var(--subtle-border);">
+        <div style="font-size:13.5px;font-weight:700;margin-bottom:3px;">📦 Сборники карт (${selectedPacks.length}/4)</div>
+        <div style="font-size:11.5px;color:var(--text-sec);margin-bottom:6px;">Выберите, какие сборники участвуют в раздаче</div>
+        <div class="bk-pack-grid">
+          ${BUNKER_PACK_IDS.map((pid) => {
+            const pk = BUNKER_PACK_BADGES[pid] || { emoji: "📦", title: pid, color: "#fbbf24" };
+            const on = selectedPacks.includes(pid);
+            return `<button class="bk-pack-btn ${on ? "active" : ""}" data-hs-bkpack="${pid}" ${dis} style="--pk-col:${pk.color};"><span>${pk.emoji} ${esc(pk.title)}</span><span style="font-size:11px;color:${on ? "#4ade80" : "var(--text-muted)"};">${on ? "ON" : "OFF"}</span></button>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="row-between" style="padding:8px 0 2px;border-top:1px solid var(--subtle-border);">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">🏛️ Мест в бункере</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">По умолчанию половина игроков</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="chip" id="hs-bk-seats-minus" ${dis}>−</button>
+          <span style="font-weight:900;min-width:32px;text-align:center;color:var(--gold);">${seats > 0 ? seats : "Авто"}</span>
+          <button class="chip" id="hs-bk-seats-plus" ${dis}>+</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (g === "whoami") {
+    return `
+      <div class="row-between" style="padding:7px 0;">
+        <div style="padding-right:8px;">
+          <div style="font-size:13.5px;font-weight:700;">✍️ Вписывать слова друг другу</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${s.whoAmIManual ? "ON: каждый придумывает слово соседу" : "OFF: автоматические слова из базы (230+ слов)"}</div>
+        </div>
+        <button class="toggle-switch ${s.whoAmIManual ? "on" : ""}" data-hs-tog="whoAmIManual" ${dis}><span class="toggle-knob"></span></button>
+      </div>
+      ${
+        !s.whoAmIManual
+          ? `<div style="padding:8px 0 2px;border-top:1px solid var(--subtle-border);">
+               <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--gold);">📚 Тема слов из базы</div>
+               <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                 ${WHOAMI_THEMES.map(([id, em, title]) => `<button class="chip ${(s.whoAmITheme || "all") === id ? "active" : ""}" data-hs-set="whoAmITheme" data-val="${id}" ${dis} style="font-size:11.5px;padding:4px 9px;">${em} ${title}</button>`).join("")}
+               </div>
+             </div>`
+          : ""
+      }
+    `;
+  }
+
+  if (g === "crocodile") {
+    const diffs = [
+      ["all", "Все"],
+      ["easy", "🟢 Лёгкие"],
+      ["medium", "🟡 Средние"],
+      ["hard", "🔴 Сложные"],
+    ];
+    return `
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button class="chip ${!s.crocManualWords ? "active" : ""}" id="hs-croc-db" ${dis} style="flex:1;">📚 База слов</button>
+        <button class="chip ${s.crocManualWords ? "active" : ""}" id="hs-croc-man" ${dis} style="flex:1;">✍️ Свои слова</button>
+      </div>
+      ${
+        !s.crocManualWords
+          ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">
+               ${diffs.map(([id, lbl]) => `<button class="chip ${(s.crocDifficulty || "all") === id ? "active" : ""}" data-hs-set="crocDifficulty" data-val="${id}" ${dis} style="font-size:11.5px;padding:4px 9px;">${lbl}</button>`).join("")}
+             </div>`
+          : ""
+      }
+      <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">⏱ Таймер (сек.):</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          ${[45, 60, 90].map((t) => `<button class="chip ${(s.crocTimerSec || 60) === t ? "active" : ""}" data-hs-set="crocTimerSec" data-val="${t}" ${dis}>${t} сек</button>`).join("")}
+          <input type="number" min="15" max="300" value="${s.crocTimerSec || 60}" data-hs-num="crocTimerSec" ${dis} class="input" style="width:76px;height:32px;text-align:center;font-size:12.5px;padding:0 6px;" />
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;margin-top:8px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);">
+        <span style="font-size:18px;">🙌</span>
+        <div style="font-size:12px;font-weight:800;color:#34d399;">Только жесты • 1 слово за раунд</div>
       </div>
     `;
   }
 
   if (g === "alias") {
     return `
-      <div class="row-between" style="padding:7px 0;">
-        <span style="font-size:13.5px;font-weight:700;">⏱ Время раунда: ${s.timerSec || 60}с</span>
-        <div style="display:flex;gap:5px;">${[30, 45, 60, 90, 120].map((t) => `<button class="chip ${(s.timerSec || 60) === t ? "active" : ""}" data-hs-set="timerSec" data-val="${t}" ${dis}>${t}с</button>`).join("")}</div>
+      <div style="padding:4px 0 10px;">
+        <div style="font-size:13.5px;font-weight:700;margin-bottom:6px;">⏱ Время раунда: ${s.aliasTimerSec || 60} сек</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${[30, 45, 60, 90, 120].map((t) => `<button class="chip ${(s.aliasTimerSec || 60) === t ? "active" : ""}" data-hs-set="aliasTimerSec" data-val="${t}" ${dis}>${t}с</button>`).join("")}
+        </div>
       </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
+      <div class="row-between" style="padding:8px 0 2px;border-top:1px solid var(--subtle-border);">
         <div>
-          <div style="font-size:13.5px;font-weight:700;">➖ Штраф -1 за пропуск</div>
-          <div style="font-size:11.5px;color:var(--text-sec);">Счёт может уйти в минус</div>
+          <div style="font-size:13.5px;font-weight:700;">➖ Минус балл за пропуск</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">При свайпе влево снимает -1 очко (может уйти в минус)</div>
         </div>
         <button class="toggle-switch ${s.aliasPenalty ? "on" : ""}" data-hs-tog="aliasPenalty" ${dis}><span class="toggle-knob"></span></button>
       </div>
     `;
   }
 
-  if (g === "crocodile") {
-    return `
-      <div class="row-between" style="padding:7px 0;">
-        <div>
-          <div style="font-size:13.5px;font-weight:700;">✍️ Загадывать слова вручную</div>
-          <div style="font-size:11.5px;color:var(--text-sec);">${s.crocManualWords ? "ON: игроки вводят слово сами" : "OFF: слова из готовой базы"}</div>
-        </div>
-        <button class="toggle-switch ${s.crocManualWords ? "on" : ""}" data-hs-tog="crocManualWords" ${dis}><span class="toggle-knob"></span></button>
-      </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
-        <span style="font-size:13.5px;font-weight:700;">⏱ Таймер: ${s.timerSec || 60}с</span>
-        <div style="display:flex;gap:5px;">${[45, 60, 90, 120].map((t) => `<button class="chip ${(s.timerSec || 60) === t ? "active" : ""}" data-hs-set="timerSec" data-val="${t}" ${dis}>${t}с</button>`).join("")}</div>
-      </div>
-      <div style="font-size:12px;color:#34d399;padding-top:6px;">🙌 Только жесты • 1 слово за раунд</div>
-    `;
-  }
-
   if (g === "activity") {
+    const isCircle = activeCatId === "circle";
     return `
-      <div class="row-between" style="padding:7px 0;">
-        <span style="font-size:13.5px;font-weight:700;">🎨 Рисование</span>
-        <div style="display:flex;gap:5px;">
-          <button class="chip ${(s.activityDrawMode || "canvas") === "canvas" ? "active" : ""}" data-hs-set="activityDrawMode" data-val="canvas" ${dis} style="font-size:11.5px;">Холст</button>
-          <button class="chip ${s.activityDrawMode === "paper" ? "active" : ""}" data-hs-set="activityDrawMode" data-val="paper" ${dis} style="font-size:11.5px;">Листочек</button>
+      ${
+        !isCircle
+          ? `<div style="padding:4px 0 10px;">
+               <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">👥 Количество команд:</div>
+               <div style="display:flex;gap:6px;">
+                 ${[2, 3, 4].map((n) => `<button class="chip ${(s.activityTeamCount || 2) === n ? "active" : ""}" data-hs-set="activityTeamCount" data-val="${n}" ${dis}>${n} команды</button>`).join("")}
+               </div>
+             </div>`
+          : `<div style="font-size:12px;color:var(--text-sec);padding-bottom:8px;">🔄 В круговом режиме у каждого своя фишка! Один объясняет, соседняя пара угадывает.</div>`
+      }
+      <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">🎲 Длина дорожки (клеток):</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          ${[25, 40, 50].map((n) => `<button class="chip ${(s.activityTrackLen || 30) === n ? "active" : ""}" data-hs-set="activityTrackLen" data-val="${n}" ${dis}>${n}</button>`).join("")}
+          <input type="number" min="10" max="100" value="${s.activityTrackLen || 30}" data-hs-num="activityTrackLen" ${dis} class="input" style="width:76px;height:32px;text-align:center;font-size:12.5px;padding:0 6px;" />
         </div>
       </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
-        <span style="font-size:13.5px;font-weight:700;">🎲 Клеток: ${s.activityTrackLen || 24}</span>
-        <div style="display:flex;gap:5px;">${[16, 24, 32, 40].map((n) => `<button class="chip ${(s.activityTrackLen || 24) === n ? "active" : ""}" data-hs-set="activityTrackLen" data-val="${n}" ${dis}>${n}</button>`).join("")}</div>
+      <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">⏱ Таймер раунда (сек.):</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          ${[45, 60, 90].map((t) => `<button class="chip ${(s.activityTimerSec || 60) === t ? "active" : ""}" data-hs-set="activityTimerSec" data-val="${t}" ${dis}>${t} сек</button>`).join("")}
+          <input type="number" min="15" max="300" value="${s.activityTimerSec || 60}" data-hs-num="activityTimerSec" ${dis} class="input" style="width:76px;height:32px;text-align:center;font-size:12.5px;padding:0 6px;" />
+        </div>
       </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
-        <span style="font-size:13.5px;font-weight:700;">⏱ Таймер: ${s.timerSec || 60}с</span>
-        <div style="display:flex;gap:5px;">${[45, 60, 90].map((t) => `<button class="chip ${(s.timerSec || 60) === t ? "active" : ""}" data-hs-set="timerSec" data-val="${t}" ${dis}>${t}с</button>`).join("")}</div>
-      </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
-        <span style="font-size:13.5px;font-weight:700;">👀 Режим наблюдателя</span>
-        <button class="toggle-switch ${s.activityAllowSpectators !== false ? "on" : ""}" data-hs-tog="activityAllowSpectators" ${dis}><span class="toggle-knob"></span></button>
+      <div style="padding:8px 0 2px;border-top:1px solid var(--subtle-border);">
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">🎨 Рисование:</div>
+        <div style="display:flex;gap:6px;">
+          <button class="chip ${s.activityDrawInApp !== false ? "active" : ""}" id="hs-act-draw-app" ${dis} style="flex:1;font-size:11.5px;">📱 В приложении (холст)</button>
+          <button class="chip ${s.activityDrawInApp === false ? "active" : ""}" id="hs-act-draw-paper" ${dis} style="flex:1;font-size:11.5px;">📝 На листочке</button>
+        </div>
       </div>
     `;
   }
@@ -655,7 +814,7 @@ export function renderUnifiedServerScreen(appEl) {
           <img src="${activeGame.icon}" alt="" style="width:22px;height:22px;border-radius:6px;object-fit:cover;" />
           <div style="font-weight:800;font-size:14px;">Настройки: ${esc(activeGame.label)}</div>
         </div>
-        ${renderGameSettingsCard(r, activeCatId, isHost)}
+        ${renderGameSettingsCard(r, activeCatId, isHost, players)}
       </div>
 
       <div class="glass-card gold">
@@ -691,9 +850,7 @@ export function renderUnifiedServerScreen(appEl) {
   bindLobbyFriendsInvite(appEl, { code: r.code, mode: "hub" });
 
   const cardsBtn = document.getElementById("hub-open-cards");
-  if (cardsBtn) {
-    cardsBtn.onclick = () => deps?.openCardsForHub?.(activeGame.id, activeCatId);
-  }
+  if (cardsBtn) cardsBtn.onclick = () => deps?.openCardsForHub?.(activeGame.id, activeCatId);
   const rulesBtn = document.getElementById("hub-open-rules");
   if (rulesBtn) {
     rulesBtn.onclick = () => {
@@ -723,7 +880,9 @@ export function renderUnifiedServerScreen(appEl) {
           const nextCat = gObj.categories?.[0]?.id || "";
           patchHub({ selectedGame: val, selectedCategory: nextCat, settings: { ...defaultSettingsFor(), ...(r.settings || {}) } });
         } else if (id === "cat") {
-          patchHub({ selectedCategory: val });
+          const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
+          if (r.selectedGame === "bunker") cur.bunkerExtended = val !== "classic";
+          patchHub({ selectedCategory: val, settings: cur });
         }
       };
     });
@@ -750,6 +909,28 @@ export function renderUnifiedServerScreen(appEl) {
         patchHub({ settings: { ...cur, [key]: !cur[key] } });
       };
     });
+    appEl.querySelectorAll("[data-hs-num]").forEach((inp) => {
+      inp.onchange = () => {
+        const key = inp.dataset.hsNum;
+        const mn = Number(inp.min || 1);
+        const mx = Number(inp.max || 600);
+        const v = Math.max(mn, Math.min(mx, Number(inp.value || mn)));
+        patchHub({ settings: { ...defaultSettingsFor(), ...(r.settings || {}), [key]: v } });
+      };
+    });
+    // Spy custom min:sec
+    const spyMin = document.getElementById("hs-spy-cmin");
+    const spySec = document.getElementById("hs-spy-csec");
+    if (spyMin && spySec) {
+      const applySpyCustomTime = () => {
+        const m = Math.max(0, Math.min(120, Number(spyMin.value || 0)));
+        const sc = Math.max(0, Math.min(59, Number(spySec.value || 0)));
+        patchHub({ settings: { ...defaultSettingsFor(), ...(r.settings || {}), spyTimerSec: m * 60 + sc } });
+      };
+      spyMin.onchange = applySpyCustomTime;
+      spySec.onchange = applySpyCustomTime;
+    }
+    // Spy category pools
     appEl.querySelectorAll("[data-hs-cs]").forEach((btn) => {
       btn.onclick = () => {
         const k = btn.dataset.hsCs;
@@ -780,6 +961,7 @@ export function renderUnifiedServerScreen(appEl) {
     const mixBtn = document.getElementById("hs-open-mix-cfg");
     if (mixBtn) mixBtn.onclick = () => deps?.openMixModal?.();
 
+    // Mafia mutual exclusion
     const mAuto = document.getElementById("hs-mafia-auto");
     if (mAuto) {
       mAuto.onclick = () => {
@@ -796,14 +978,71 @@ export function renderUnifiedServerScreen(appEl) {
         patchHub({ settings: { ...cur, mafiaHostIsMod: nextH, mafiaAutoHost: nextH ? false : cur.mafiaAutoHost } });
       };
     }
+
+    // Bunker controls
+    const bkExt = document.getElementById("hs-bk-ext");
+    if (bkExt) {
+      bkExt.onclick = () => {
+        const nextCat = activeCatId === "classic" ? "extended" : "classic";
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}), bunkerExtended: nextCat !== "classic" };
+        patchHub({ selectedCategory: nextCat, settings: cur });
+      };
+    }
+    appEl.querySelectorAll("[data-hs-bkpack]").forEach((btn) => {
+      btn.onclick = () => {
+        const pid = btn.dataset.hsBkpack;
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
+        const list = Array.isArray(cur.bunkerPacks) ? [...cur.bunkerPacks] : [...BUNKER_PACK_IDS];
+        const idx = list.indexOf(pid);
+        if (idx >= 0) {
+          if (list.length > 1) list.splice(idx, 1);
+        } else {
+          list.push(pid);
+        }
+        patchHub({ settings: { ...cur, bunkerPacks: list } });
+      };
+    });
+    const bkMinus = document.getElementById("hs-bk-seats-minus");
+    if (bkMinus) {
+      bkMinus.onclick = () => {
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
+        const v = Math.max(0, Number(cur.bunkerSeatsOverride || 0) - 1);
+        patchHub({ settings: { ...cur, bunkerSeatsOverride: v } });
+      };
+    }
+    const bkPlus = document.getElementById("hs-bk-seats-plus");
+    if (bkPlus) {
+      bkPlus.onclick = () => {
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
+        const v = Math.min(12, Number(cur.bunkerSeatsOverride || 0) + 1);
+        patchHub({ settings: { ...cur, bunkerSeatsOverride: v } });
+      };
+    }
+
+    // Crocodile word source
+    const crDb = document.getElementById("hs-croc-db");
+    if (crDb) crDb.onclick = () => patchHub({ settings: { ...defaultSettingsFor(), ...(r.settings || {}), crocManualWords: false } });
+    const crMan = document.getElementById("hs-croc-man");
+    if (crMan) crMan.onclick = () => patchHub({ settings: { ...defaultSettingsFor(), ...(r.settings || {}), crocManualWords: true } });
+
+    // Activity drawing mode
+    const actApp = document.getElementById("hs-act-draw-app");
+    if (actApp) actApp.onclick = () => patchHub({ settings: { ...defaultSettingsFor(), ...(r.settings || {}), activityDrawInApp: true } });
+    const actPap = document.getElementById("hs-act-draw-paper");
+    if (actPap) actPap.onclick = () => patchHub({ settings: { ...defaultSettingsFor(), ...(r.settings || {}), activityDrawInApp: false } });
+
     const launchBtn = document.getElementById("hub-launch");
     if (launchBtn) {
       launchBtn.onclick = async () => {
-        const targetCode = await deps?.createGameForHub(activeGame.id, r);
-        if (targetCode) {
-          const nonce = (r.launchNonce || 0) + 1;
-          hubState.lastLaunchNonce = nonce;
-          await fbReq("PATCH", `/rooms/hub_${r.code}.json`, { selectedGame: activeGame.id, selectedCategory: activeCatId, launchCode: targetCode, launchNonce: nonce, updatedAt: Date.now() });
+        try {
+          const launchCode = await deps?.createGameForHub(activeGame.id, activeCatId, r.settings || defaultSettingsFor());
+          if (launchCode) {
+            const nextNonce = (r.launchNonce || 0) + 1;
+            hubState.lastLaunchNonce = nextNonce;
+            await patchHub({ launchCode, launchNonce: nextNonce });
+          }
+        } catch (e) {
+          showTopToast(e.message || "Ошибка запуска", "crimson");
         }
       };
     }
