@@ -1,5 +1,5 @@
 // Web Audio API procedural SFX + Modular New Year festive audio
-import { isNewYearEnabled, isNewYearMusicEnabled, setNewYearMusicEnabled } from "./newyear.js?v=152";
+import { isNewYearEnabled, isNewYearMusicEnabled, setNewYearMusicEnabled } from "./newyear.js?v=153";
 
 let ctx = null;
 let sfxEnabled = (() => {
@@ -482,8 +482,31 @@ export const BUNKER_SOUNDBOARD_ITEMS = [
   { id: "fart", emoji: "💩", label: "Пук" },
 ];
 
+const sbAudioCache = {};
 export function playSoundboardEffect(soundId) {
   if (!sfxEnabled) return;
+  const known = BUNKER_SOUNDBOARD_ITEMS.some((x) => x.id === soundId);
+  if (known) {
+    try {
+      let audio = sbAudioCache[soundId];
+      if (!audio) {
+        audio = new Audio(`assets/sfx/sb_${encodeURIComponent(soundId)}.mp3?v=153`);
+        audio.preload = "auto";
+        sbAudioCache[soundId] = audio;
+      }
+      audio.volume = 0.95;
+      audio.currentTime = 0;
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => playSoundboardSynthFallback(soundId));
+      }
+      return;
+    } catch {}
+  }
+  playSoundboardSynthFallback(soundId);
+}
+
+function playSoundboardSynthFallback(soundId) {
   const ac = getCtx();
   if (!ac) return;
   try {

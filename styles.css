@@ -2800,25 +2800,23 @@ body.theme-light .pool-error-hint {
 .bunker-table-wrap.compact {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px 8px;
+  gap: 22px;
+  padding: 12px 8px 14px;
   align-items: stretch;
+  overflow: visible;
 }
 
 .bunker-compact-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  max-height: 235px;
-  overflow-y: auto;
-  padding-right: 2px;
-  -webkit-overflow-scrolling: touch;
+  gap: 22px 8px;
+  padding-top: 18px;
+  overflow: visible;
 }
 
 @media (min-width: 760px) {
   .bunker-compact-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-height: 280px;
   }
 }
 
@@ -3175,24 +3173,35 @@ body.theme-light .pool-error-hint {
 .bunker-hand-fan {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 2px 6px;
+  gap: 6px;
+  padding: 6px 0;
 }
 
 .bunker-hand-row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
   width: 100%;
 }
 .bunker-hand-row.cols-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.bunker-hand-row.specials-row {
+  display: flex;
+  justify-content: center;
   gap: 6px;
+}
+.bunker-hand-row.specials-row > .bunker-fan-card {
+  width: calc(25% - 3px);
+  flex-shrink: 0;
 }
 
 .bunker-fan-card {
   min-width: 0;
-  height: 118px;
+  width: 100%;
+  aspect-ratio: 420 / 600;
+  height: auto;
   border-radius: 11px;
   border: 1.8px solid var(--gold);
   display: flex;
@@ -3208,7 +3217,8 @@ body.theme-light .pool-error-hint {
   border: none;
   background: transparent;
   box-shadow: none;
-  height: 124px;
+  height: auto !important;
+  aspect-ratio: 420 / 600;
 }
 .bunker-fan-card.flipping-hand {
   z-index: 50;
@@ -3955,10 +3965,10 @@ body.theme-light .pool-error-hint {
 }
 .bunker-react-bubble {
   position: absolute;
-  top: -18px;
+  top: -22px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 6;
+  z-index: 40;
   background: rgba(14, 14, 22, 0.94);
   border: 1.5px solid var(--gold);
   border-radius: 999px;
@@ -4233,22 +4243,22 @@ body.theme-light .btn-public-green {
 .alias-3d-orb {
   width: min(252px, 68vw);
   height: min(252px, 68vw);
-  background: url('assets/3d/alias_circle_3d.png?v=152') center/108% no-repeat;
+  background: url('assets/3d/alias_circle_3d.png?v=153') center/108% no-repeat;
   border: 2.5px solid rgba(148, 163, 184, 0.35);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 .alias-3d-orb.drag-right {
-  background: url('assets/3d/alias_circle_3d.png?v=152') center/108% no-repeat;
+  background: url('assets/3d/alias_circle_3d.png?v=153') center/108% no-repeat;
   border-color: #22c55e;
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55), 0 0 38px rgba(34, 197, 94, 0.72);
 }
 .alias-3d-orb.drag-left-pen {
-  background: url('assets/3d/alias_circle_3d.png?v=152') center/108% no-repeat;
+  background: url('assets/3d/alias_circle_3d.png?v=153') center/108% no-repeat;
   border-color: #ef4444;
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55), 0 0 38px rgba(239, 68, 68, 0.72);
 }
 .alias-3d-orb.drag-left-zero {
-  background: url('assets/3d/alias_circle_3d.png?v=152') center/108% no-repeat;
+  background: url('assets/3d/alias_circle_3d.png?v=153') center/108% no-repeat;
   border-color: #94a3b8;
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55), 0 0 32px rgba(148, 163, 184, 0.6);
 }
@@ -5402,17 +5412,28 @@ body.has-rejoin-banner .screen {
   min-height: 0;
 }
 .bk-pairs-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
+}
+.bk-pairs-grid > .bk-pair-box {
+  flex: 0 0 calc(50% - 4px);
+  box-sizing: border-box;
 }
 .bunker-table-wrap.compact #bk-cat-card {
   max-width: 145px !important;
   margin-bottom: 6px !important;
 }
 .bunker-table-wrap.compact .bk-pairs-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 5px;
+}
+.bunker-table-wrap.compact .bk-pairs-grid > .bk-pair-box {
+  flex: 0 0 calc(33.333% - 4px);
+  box-sizing: border-box;
 }
 .bunker-table-wrap.compact .bk-pair-box {
   padding: 4px;

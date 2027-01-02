@@ -1,8 +1,8 @@
 // Онлайн-режим «Бункер 2.0» (v6.0.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
 import { tr } from "./i18n.js?v=88";
-import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=122";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=152";
+import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=153";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=153";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -15,14 +15,14 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=152";
+} from "./profile.js?v=153";
 import {
   BUNKER_PACK_BADGES,
   renderBunkerTraitBackHtml,
   renderBunkerTraitFaceHtml,
   renderBunkerEventCardHtml,
-} from "./bunker_art.js?v=152";
-import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=152";
+} from "./bunker_art.js?v=153";
+import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=153";
 
 const ALL_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
 
@@ -2364,7 +2364,14 @@ export function renderBunkerRoom(appEl) {
   }
 
   // ===== ИГРОВОЙ СТОЛ БУНКЕРА =====
-  const playingList = players.filter((p) => !p.isSpectatorMod);
+  const rawPlaying = players.filter((p) => !p.isSpectatorMod);
+  const turnIdxMap = new Map((r.turnOrder || []).map((id, i) => [id, i]));
+  const playingList = [...rawPlaying].sort((a, b) => {
+    const ia = turnIdxMap.has(a.id) ? turnIdxMap.get(a.id) : 999;
+    const ib = turnIdxMap.has(b.id) ? turnIdxMap.get(b.id) : 999;
+    if (ia !== ib) return ia - ib;
+    return (a.exiledRound || 99) - (b.exiledRound || 99);
+  });
   const aliveList = playingList.filter((p) => p.alive);
   const activeTurnId = r.phase === "TURNS" ? (r.turnOrder || [])[r.turnIndex] : null;
   const activeTurnPlayer = activeTurnId ? r.players?.[activeTurnId] : null;
@@ -2374,7 +2381,7 @@ export function renderBunkerRoom(appEl) {
   // Компактный стол для больших лобби (авто при 10+ игроках, но можно переключить вручную)
   const isCompactTable = bunkerState.compactTable !== null ? bunkerState.compactTable : playingList.length >= 10;
 
-  // Рассадка вокруг стола: левый столбец + правый столбец
+  // Рассадка вокруг стола в порядке очереди ходов: левый столбец (1..half) + правый столбец (half+1..N)
   const half = Math.ceil(playingList.length / 2);
   const leftSeats = playingList.slice(0, half);
   const rightSeats = playingList.slice(half);
@@ -2433,7 +2440,7 @@ export function renderBunkerRoom(appEl) {
             ${isExiled ? `<div class="bunker-red-x sm">✕</div>` : ""}
           </div>
           <div style="min-width:0;flex:1;">
-            <div class="bunker-cseat-name">${esc(p.name)}</div>
+            <div class="bunker-cseat-name">${turnIdxMap.has(p.id) ? `<span style="color:var(--gold);margin-right:3px;">#${turnIdxMap.get(p.id) + 1}</span>` : ""}${esc(p.name)}</div>
             <div class="bunker-cseat-meta">${isExiled ? "Изгнан" : `${revealedCards.length}/${(p.cards || []).length || 8} карт`}</div>
           </div>
         </div>
@@ -2456,7 +2463,7 @@ export function renderBunkerRoom(appEl) {
           <img src="${avatarImgSrc(p)}" class="bunker-seat-av ${frameClassFor(p)}" alt="" />
           ${isExiled ? `<div class="bunker-red-x">✕</div>` : ""}
         </div>
-        <div class="bunker-seat-name">${esc(p.name)}</div>
+        <div class="bunker-seat-name">${turnIdxMap.has(p.id) ? `<span style="color:var(--gold);margin-right:2px;">#${turnIdxMap.get(p.id) + 1}</span>` : ""}${esc(p.name)}</div>
         <div class="bunker-seat-meta">${isExiled ? "Изгнан" : `${revealedCards.length}/${(p.cards || []).length || 8}`}</div>
         ${renderTableCardsGridHtml(p)}
       </div>
@@ -2777,18 +2784,19 @@ export function renderBunkerRoom(appEl) {
               </div>
             `;
           };
-          const perRow = allHand.length <= 8 ? 4 : 5;
-          const row1 = allHand.slice(0, perRow);
-          const row2 = allHand.slice(perRow);
-          const rowClass = perRow === 4 ? "bunker-hand-row cols-4" : "bunker-hand-row";
+          const traitItems = allHand.filter((x) => x.type === "trait");
+          const specialItems = allHand.filter((x) => x.type === "special");
+          const row1 = traitItems.slice(0, 4);
+          const row2 = traitItems.slice(4, 8);
           return `
             <div class="bunker-hand-section">
               <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);text-align:center;margin-bottom:4px;">
-                Нажми, чтобы открыть
+                Нажми на карту, чтобы перевернуть
               </div>
               <div class="bunker-hand-fan" id="bk-hand-fan">
-                <div class="${rowClass}">${row1.map((it, idx) => renderHandCard(it, idx, row1.length)).join("")}</div>
-                <div class="${rowClass}">${row2.map((it, idx) => renderHandCard(it, idx, row2.length)).join("")}</div>
+                <div class="bunker-hand-row cols-4">${row1.map((it, idx) => renderHandCard(it, idx, row1.length)).join("")}</div>
+                ${row2.length ? `<div class="bunker-hand-row cols-4">${row2.map((it, idx) => renderHandCard(it, idx, row2.length)).join("")}</div>` : ""}
+                ${specialItems.length ? `<div class="bunker-hand-row specials-row">${specialItems.map((it, idx) => renderHandCard(it, idx, specialItems.length)).join("")}</div>` : ""}
               </div>
             </div>
           `;
