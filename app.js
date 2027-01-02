@@ -2,7 +2,7 @@ import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLea
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=96";
 import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=111";
 import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=112";
-import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=108";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=113";
 import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom } from "./activity.js?v=108";
 import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=88";
 import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=88";
@@ -5270,7 +5270,7 @@ function updateActivePublicHeartbeat() {
     meta = { mode: "bunker", code: bunkerState.room.code, players: Object.keys(bunkerState.room.players || {}).length };
   } else if (state.route === "whoami_room" && whoAmIState.room?.isPublic && whoAmIState.room.hostId === whoAmIState.myId && whoAmIState.room.phase === "LOBBY") {
     meta = { mode: "whoami", code: whoAmIState.room.code, players: Object.keys(whoAmIState.room.players || {}).length };
-  } else if (state.route === "crocodile_room" && crocodileState.room?.isPublic && crocodileState.room.hostId === crocodileState.myPlayerId && crocodileState.room.phase === "LOBBY") {
+  } else if (state.route === "crocodile_room" && crocodileState.room?.isPublic && crocodileState.room.hostId === crocodileState.myId && crocodileState.room.phase === "LOBBY") {
     meta = { mode: "crocodile", code: crocodileState.room.code, players: Object.keys(crocodileState.room.players || {}).length };
   } else if (state.route === "activity_room" && activityState.room?.isPublic && activityState.room.hostId === activityState.myPlayerId && activityState.room.phase !== "FINISHED") {
     meta = { mode: "activity", code: activityState.room.code, players: Object.keys(activityState.room.players || {}).length };
@@ -7595,6 +7595,9 @@ async function init() {
       else if (kind === "win") playVictory();
       else if (kind === "lose") playDefeat();
     },
+    triggerVictoryConfetti,
+    openQrRoomModal,
+    showExitConfirmModal,
   };
   initCrocodileModule(sharedGameDeps);
   initActivityModule(sharedGameDeps);

@@ -5,6 +5,10 @@ import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
+  openLobbyPlayerActionsModal,
+  renderLobbyFriendsInviteHtml,
+  bindLobbyFriendsInvite,
+  isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
 } from "./profile.js?v=108";
@@ -25,6 +29,7 @@ export const crocodileState = {
   inFlightWrites: 0,
   writeEpoch: 0,
   awardedRoundKey: "",
+  wordDraft: "",
   // Offline state
   offlinePhase: "setup", // setup | pick | ready | acting | round_end | finished
   offlinePlayers: [
@@ -35,6 +40,11 @@ export const crocodileState = {
   offlineDifficulty: "all", // all | easy | medium | hard
   offlineManual: false,
   offlineTimerSec: 60,
+  offlineMultiWord: false,
+  offlineBonusEnabled: false,
+  offlineBonusSec: 10,
+  offlineTurnBonusSec: 0,
+  offlineTurnGuessedWords: [],
   offlineTurnIdx: 0,
   offlineWord: "",
   offlineWordHidden: false,
@@ -193,7 +203,19 @@ function startPoll(code) {
         return;
       }
       if (JSON.stringify(data) !== JSON.stringify(crocodileState.room)) {
+        const prevPhase = crocodileState.room?.phase || "";
+        const activeInp = document.getElementById("cr-word-inp");
+        if (activeInp) crocodileState.wordDraft = activeInp.value;
         crocodileState.room = data;
+        if (prevPhase && prevPhase !== data.phase) {
+          if (data.phase === "READY" || data.phase === "PICK_WORD") {
+            if (prevPhase === "LOBBY") deps?.playSfx?.("start");
+          } else if (data.phase === "FINISHED") {
+            deps?.playSfx?.("win");
+            deps?.triggerVictoryConfetti?.();
+          }
+          if (data.phase !== "PICK_WORD") crocodileState.wordDraft = "";
+        }
         checkCrocodileFinishXp(data);
         deps?.render?.();
       }
@@ -220,6 +242,11 @@ async function createRoom(isPublic) {
       manualWords: false,
       difficulty: "all",
       timerSec: 60,
+      multiWordMode: false,
+      bonusTimeEnabled: false,
+      bonusTimeSec: 10,
+      timerBonusSec: 0,
+      turnGuessedWords: [],
       round: 0,
       order: [myId],
       turnIdx: 0,
@@ -274,8 +301,33 @@ export async function joinCrocodileByCode(rawCode) {
     await loadCrocodileDb();
     const data = await fbReq("GET", `/rooms/crocodile_${code}.json`);
     if (!data) throw new Error(tr("Комната не найдена", "Room not found"));
-    if (data.phase !== "LOBBY") throw new Error(tr("Игра уже началась", "Game already started"));
     const user = getCurrentUser();
+    const myUid = String(user?.id || "");
+    const existingPlayer = myUid
+      ? Object.values(data.players || {}).find((p) => p && String(p.userId || "") === myUid)
+      : null;
+
+    if (data.phase !== "LOBBY") {
+      if (data.phase === "FINISHED") throw new Error(tr("Партия уже завершилась", "Game already finished"));
+      if (existingPlayer && existingPlayer.id) {
+        crocodileState.myId = existingPlayer.id;
+        crocodileState.room = data;
+        saveActiveRoomSession({ mode: "crocodile", code, myId: existingPlayer.id, autoResume: true });
+        startPoll(code);
+        deps?.goTo?.("crocodile_room");
+        showTopToast("🔄 Вы вернулись в партию на своё место!", "emerald");
+        return;
+      }
+      throw new Error(tr("Игра уже началась", "Game already started"));
+    }
+    if (existingPlayer && existingPlayer.id) {
+      crocodileState.myId = existingPlayer.id;
+      crocodileState.room = data;
+      saveActiveRoomSession({ mode: "crocodile", code, myId: existingPlayer.id });
+      startPoll(code);
+      deps?.goTo?.("crocodile_room");
+      return;
+    }
     const name = user?.nick || deps?.getPlayerName?.() || "Игрок";
     const myId = genId();
     const newPlayer = {
@@ -311,14 +363,21 @@ export async function joinCrocodileByCode(rawCode) {
 
 export async function resumeCrocodileRoom(rawCode, savedMyId) {
   const code = String(rawCode || "").trim().toUpperCase();
-  const pid = String(savedMyId || "");
+  let pid = String(savedMyId || "");
   if (code.length < 4 || !pid) return false;
   try {
     await loadCrocodileDb();
     const existing = await fbReq("GET", `/rooms/crocodile_${code}.json`);
-    if (!existing || (!existing.players?.[pid] && existing.hostId !== pid)) return false;
+    if (!existing) return false;
+    if (!existing.players?.[pid] && existing.hostId !== pid) {
+      const uid = String(getCurrentUser()?.id || "");
+      const byUid = uid ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === uid) : null;
+      if (byUid && byUid.id) pid = byUid.id;
+      else return false;
+    }
     crocodileState.myId = pid;
     crocodileState.room = existing;
+    saveActiveRoomSession({ mode: "crocodile", code, myId: pid, autoResume: true });
     if (existing.isPublic && existing.hostId === pid && existing.phase === "LOBBY") {
       registerPublicRoom({ mode: "crocodile", code, name: existing.roomName || "Крокодил", players: Object.keys(existing.players || {}).length });
     }
@@ -337,6 +396,7 @@ export async function leaveCrocodileRoom() {
   const isActiveGame = Boolean(room && room.phase && room.phase !== "LOBBY" && room.phase !== "FINISHED");
   crocodileState.room = null;
   crocodileState.myId = "";
+  crocodileState.wordDraft = "";
   if (isActiveGame && room && myId) {
     markActiveRoomManualLeave("crocodile", room.code);
     deps?.goTo?.("crocodile_hub");
@@ -345,6 +405,10 @@ export async function leaveCrocodileRoom() {
   clearActiveRoomSession("crocodile", room?.code || "");
   if (room && myId) {
     try {
+      if (room.phase === "FINISHED") {
+        // Не удаляем комнату на экране итогов, чтобы остальные игроки досмотрели счёт
+        if (room.isPublic && room.hostId === myId) unregisterPublicRoom("crocodile", room.code);
+      } else {
         const latest = (await fbReq("GET", `/rooms/crocodile_${room.code}.json`).catch(() => null)) || room;
         const players = { ...(latest.players || {}) };
         delete players[myId];
@@ -360,14 +424,9 @@ export async function leaveCrocodileRoom() {
           }
           const order = (latest.order || rem).filter((id) => id !== myId && players[id]);
           let updated = { ...latest, hostId, players, order, updatedAt: Math.max(Date.now(), Number(latest.updatedAt || 0) + 1) };
-          if (
-            (latest.phase === "PICK_WORD" && latest.setterPlayerId === myId) ||
-            ((latest.phase === "READY" || latest.phase === "ACTING") && latest.activePlayerId === myId)
-          ) {
-            updated = nextTurnRoom(updated, updated.turnIdx || 0, players);
-          }
           await fbReq("PUT", `/rooms/crocodile_${room.code}.json`, updated);
         }
+      }
     } catch {}
   }
   deps?.goTo?.("crocodile_hub");
@@ -412,7 +471,7 @@ function nextTurnRoom(room, nextTurnIdx, playersOverride = null) {
   const setterIdx = (idx - 1 + order.length) % order.length;
   const setterId = order[setterIdx];
   const players = playersOverride || room.players;
-  if (room.manualWords) {
+  if (room.manualWords && !room.multiWordMode) {
     return {
       ...room,
       players,
@@ -423,6 +482,8 @@ function nextTurnRoom(room, nextTurnIdx, playersOverride = null) {
       setterPlayerId: setterId,
       currentWord: "",
       timerStartedAt: 0,
+      timerBonusSec: 0,
+      turnGuessedWords: [],
       phase: "PICK_WORD",
     };
   }
@@ -438,6 +499,8 @@ function nextTurnRoom(room, nextTurnIdx, playersOverride = null) {
     currentWord: word,
     usedWords: [...(room.usedWords || []), word].slice(-180),
     timerStartedAt: 0,
+    timerBonusSec: 0,
+    turnGuessedWords: [],
     phase: "READY",
   };
 }
@@ -596,7 +659,7 @@ export function renderCrocodileOffline(app) {
 
         <div class="lux-card" style="margin-bottom:14px;">
           <div class="section-label">${tr("Таймер (сек.)", "Timer (sec)")}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
             ${[45, 60, 90]
               .map(
                 (sec) => `<button class="chip ${st.offlineTimerSec === sec ? "active" : ""} co-tsec" data-sec="${sec}">${sec} сек</button>`
@@ -604,6 +667,42 @@ export function renderCrocodileOffline(app) {
               .join("")}
             <input class="lux-input" id="co-custom-sec" type="number" min="15" max="300" value="${st.offlineTimerSec}" style="width:90px;text-align:center;height:38px;" />
           </div>
+
+          <div style="height:1px;background:rgba(255,255,255,0.08);margin:10px 0;"></div>
+          <div class="row-between" style="gap:10px;">
+            <div>
+              <div style="font-weight:800;font-size:14px;">⚡ Показывать слова, пока есть время</div>
+              <div style="font-size:12px;color:var(--text-sec);margin-top:2px;">
+                ${st.offlineMultiWord ? "ON: после каждого угаданного слова сразу выдаётся новое (из базы)" : "OFF: 1 слово за ход"}
+              </div>
+            </div>
+            <button class="toggle-switch ${st.offlineMultiWord ? "on" : ""}" id="co-toggle-multi"><span class="toggle-knob"></span></button>
+          </div>
+          ${
+            st.offlineMultiWord
+              ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,0.12);">
+                   <div class="row-between" style="gap:10px;">
+                     <div>
+                       <div style="font-weight:800;font-size:13.5px;">⏱ Добавлять время за угаданное слово</div>
+                       <div style="font-size:11.5px;color:var(--text-sec);margin-top:2px;">
+                         ${st.offlineBonusEnabled ? `ON: +${st.offlineBonusSec} сек за каждое слово` : "OFF: таймер не продлевается"}
+                       </div>
+                     </div>
+                     <button class="toggle-switch ${st.offlineBonusEnabled ? "on" : ""}" id="co-toggle-bonus"><span class="toggle-knob"></span></button>
+                   </div>
+                   ${
+                     st.offlineBonusEnabled
+                       ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+                            ${[5, 10, 15, 20, 30]
+                              .map((s) => `<button class="chip ${st.offlineBonusSec === s ? "active" : ""} co-bsec" data-bsec="${s}">+${s}с</button>`)
+                              .join("")}
+                            <input class="lux-input" id="co-custom-bsec" type="number" min="1" max="120" value="${st.offlineBonusSec}" style="width:82px;text-align:center;height:36px;" placeholder="сек" />
+                          </div>`
+                       : ""
+                   }
+                 </div>`
+              : ""
+          }
         </div>
 
         <button class="btn-gold" id="co-start">🎬 ${tr("Начать игру", "Start Game")}</button>
@@ -637,6 +736,24 @@ export function renderCrocodileOffline(app) {
       st.offlineTimerSec = v;
       deps?.render?.();
     };
+    app.querySelector("#co-toggle-multi").onclick = () => {
+      st.offlineMultiWord = !st.offlineMultiWord;
+      if (st.offlineMultiWord) st.offlineManual = false;
+      deps?.render?.();
+    };
+    const coTogBonus = app.querySelector("#co-toggle-bonus");
+    if (coTogBonus) coTogBonus.onclick = () => {
+      st.offlineBonusEnabled = !st.offlineBonusEnabled;
+      deps?.render?.();
+    };
+    app.querySelectorAll(".co-bsec").forEach((btn) => {
+      btn.onclick = () => { st.offlineBonusSec = Number(btn.dataset.bsec); deps?.render?.(); };
+    });
+    const coCustomB = app.querySelector("#co-custom-bsec");
+    if (coCustomB) coCustomB.onchange = (e) => {
+      st.offlineBonusSec = Math.max(1, Math.min(120, Number(e.target.value) || 10));
+      deps?.render?.();
+    };
     app.querySelector("#co-start").onclick = async () => {
       await loadCrocodileDb();
       st.offlinePlayers.forEach((p, idx) => {
@@ -645,8 +762,10 @@ export function renderCrocodileOffline(app) {
       });
       st.offlineTurnIdx = 0;
       st.offlineUsedWords = [];
+      st.offlineTurnBonusSec = 0;
+      st.offlineTurnGuessedWords = [];
       deps?.playSfx?.("start");
-      if (st.offlineManual) {
+      if (st.offlineManual && !st.offlineMultiWord) {
         st.offlineWord = "";
         st.offlinePhase = "pick";
       } else {
@@ -727,6 +846,8 @@ export function renderCrocodileOffline(app) {
     app.querySelector("#co-go").onclick = () => {
       if (st.offlineWordHidden) return;
       st.offlineTimerStartedAt = Date.now();
+      st.offlineTurnBonusSec = 0;
+      st.offlineTurnGuessedWords = [];
       st.offlinePhase = "acting";
       deps?.render?.();
     };
@@ -734,10 +855,13 @@ export function renderCrocodileOffline(app) {
   }
 
   if (phase === "acting") {
-    const endAt = st.offlineTimerStartedAt + st.offlineTimerSec * 1000;
+    const totalSec = st.offlineTimerSec + (st.offlineTurnBonusSec || 0);
+    const endAt = st.offlineTimerStartedAt + totalSec * 1000;
     const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
     const m = Math.floor(left / 60);
     const s = left % 60;
+    const multi = Boolean(st.offlineMultiWord);
+    const turnCnt = (st.offlineTurnGuessedWords || []).length;
     app.innerHTML = `
       <div class="screen">
         <div class="top-bar">
@@ -746,30 +870,64 @@ export function renderCrocodileOffline(app) {
           <div style="width:38px"></div>
         </div>
         <div class="lux-card" style="text-align:center;">
+          ${multi ? `<div style="margin-bottom:4px;"><span class="pill emerald">⚡ Отгадано за ход: ${turnCnt}${st.offlineBonusEnabled ? ` • +${st.offlineBonusSec}с за слово` : ""}</span></div>` : ""}
           <div id="croc-timer-val" data-end-at="${endAt}" style="font-size:48px;font-weight:900;color:var(--gold);letter-spacing:2px;margin:6px 0;">${m}:${String(s).padStart(2, "0")}</div>
           <div id="croc-timeup-badge" style="display:${left === 0 ? "block" : "none"};color:#ff6b6b;font-weight:800;margin-bottom:8px;">⏰ Время вышло!</div>
           <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--gold-border);margin:10px 0 16px;">
             ${st.offlineWordHidden ? `<div style="color:var(--text-muted);">Слово скрыто</div>` : `<div style="font-size:22px;font-weight:900;color:var(--text);">${esc(st.offlineWord)}</div>`}
             <button class="chip" id="co-toggle-vis" style="margin-top:8px;font-size:12px;">${st.offlineWordHidden ? "👁 Показать" : "🙈 Скрыть"}</button>
           </div>
-          <div style="display:flex;gap:10px;">
-            <button class="btn-save-green" id="co-win" style="flex:1;height:52px;font-size:15px;">✅ Угадали (+1)</button>
-            <button class="btn-outline crimson" id="co-fail" style="flex:1;height:52px;font-size:15px;">❌ Не угадали</button>
-          </div>
+          ${
+            multi
+              ? `<div style="display:flex;gap:10px;margin-bottom:8px;">
+                   <button class="btn-save-green" id="co-win" style="flex:1;height:52px;font-size:15px;">✅ Угадали (+1${st.offlineBonusEnabled ? `, +${st.offlineBonusSec}с` : ""})</button>
+                   <button class="btn-outline" id="co-skip" style="flex:0.75;height:52px;font-size:14px;">⏭ Пропустить</button>
+                 </div>
+                 <button class="btn-outline crimson" id="co-fail" style="width:100%;height:44px;font-size:14px;">⏹ Завершить ход</button>`
+              : `<div style="display:flex;gap:10px;">
+                   <button class="btn-save-green" id="co-win" style="flex:1;height:52px;font-size:15px;">✅ Угадали (+1)</button>
+                   <button class="btn-outline crimson" id="co-fail" style="flex:1;height:52px;font-size:15px;">❌ Не угадали</button>
+                 </div>`
+          }
         </div>
       </div>
     `;
-    app.querySelector("#co-exit").onclick = () => { st.offlinePhase = "setup"; deps?.render?.(); };
+    app.querySelector("#co-exit").onclick = () => {
+      deps?.showExitConfirmModal?.(() => { st.offlinePhase = "setup"; deps?.render?.(); });
+    };
     app.querySelector("#co-toggle-vis").onclick = () => { st.offlineWordHidden = !st.offlineWordHidden; deps?.render?.(); };
     app.querySelector("#co-win").onclick = () => {
       activePlayer.score += 1;
-      st.offlineLastGuessed = true;
-      st.offlinePhase = "round_end";
       deps?.playSfx?.("win");
+      if (multi) {
+        st.offlineTurnGuessedWords.push(st.offlineWord);
+        if (st.offlineBonusEnabled && st.offlineBonusSec > 0) {
+          st.offlineTurnBonusSec = (st.offlineTurnBonusSec || 0) + st.offlineBonusSec;
+          showTopToast(`⏱ +${st.offlineBonusSec} сек!`, "emerald");
+        }
+        const curLeft = Math.max(0, Math.ceil((st.offlineTimerStartedAt + (st.offlineTimerSec + (st.offlineTurnBonusSec || 0)) * 1000 - Date.now()) / 1000));
+        if (curLeft <= 0) {
+          st.offlineLastGuessed = true;
+          st.offlinePhase = "round_end";
+        } else {
+          st.offlineWord = drawWord(st.db, st.offlineDifficulty, st.offlineUsedWords);
+          st.offlineUsedWords.push(st.offlineWord);
+        }
+        deps?.render?.();
+      } else {
+        st.offlineLastGuessed = true;
+        st.offlinePhase = "round_end";
+        deps?.render?.();
+      }
+    };
+    const skipBtn = app.querySelector("#co-skip");
+    if (skipBtn) skipBtn.onclick = () => {
+      st.offlineWord = drawWord(st.db, st.offlineDifficulty, st.offlineUsedWords);
+      st.offlineUsedWords.push(st.offlineWord);
       deps?.render?.();
     };
     app.querySelector("#co-fail").onclick = () => {
-      st.offlineLastGuessed = false;
+      st.offlineLastGuessed = multi ? (st.offlineTurnGuessedWords || []).length > 0 : false;
       st.offlinePhase = "round_end";
       deps?.render?.();
     };
@@ -778,6 +936,7 @@ export function renderCrocodileOffline(app) {
 
   if (phase === "round_end" || phase === "finished") {
     const sorted = [...st.offlinePlayers].sort((a, b) => b.score - a.score);
+    const turnWords = st.offlineTurnGuessedWords || [];
     app.innerHTML = `
       <div class="screen">
         <div class="top-bar">
@@ -788,8 +947,16 @@ export function renderCrocodileOffline(app) {
         ${
           phase === "round_end"
             ? `<div class="lux-card" style="text-align:center;margin-bottom:12px;">
-                <div style="font-size:14px;color:${st.offlineLastGuessed ? "#4ade80" : "#ff8a80"};font-weight:800;">${st.offlineLastGuessed ? "✅ Слово угадано!" : "❌ Слово не угадано"}</div>
-                <div style="font-size:24px;font-weight:900;color:var(--gold);margin-top:6px;">${esc(st.offlineWord)}</div>
+                ${
+                  st.offlineMultiWord
+                    ? `<div style="font-size:15px;color:${turnWords.length ? "#4ade80" : "#ff8a80"};font-weight:900;">
+                         ${turnWords.length ? `⚡ За ход отгадано: ${turnWords.length}` : "❌ Ни одного слова не отгадано"}
+                       </div>
+                       ${turnWords.length ? `<div style="font-size:13px;color:var(--gold);font-weight:700;margin-top:8px;line-height:1.45;">${turnWords.map(esc).join(" • ")}</div>` : ""}
+                       <div style="font-size:12px;color:var(--text-sec);margin-top:6px;">Последнее слово: ${esc(st.offlineWord)}</div>`
+                    : `<div style="font-size:14px;color:${st.offlineLastGuessed ? "#4ade80" : "#ff8a80"};font-weight:800;">${st.offlineLastGuessed ? "✅ Слово угадано!" : "❌ Слово не угадано"}</div>
+                       <div style="font-size:24px;font-weight:900;color:var(--gold);margin-top:6px;">${esc(st.offlineWord)}</div>`
+                }
               </div>`
             : `<div class="lux-card" style="text-align:center;margin-bottom:12px;">
                 <div style="font-size:36px;">🏆</div>
@@ -881,6 +1048,8 @@ export function renderCrocodileRoom(app) {
           <button class="chip" id="cr-copy">${crocodileState.copiedCode ? "✅ Скопировано!" : "📋 Скопировать код"}</button>
         </div>
 
+        <button class="btn-outline" id="cr-show-qr" style="margin-bottom:12px;height:44px;">📱 Показать QR-код для входа</button>
+
         <div class="lux-card" style="margin-bottom:12px;">
           <div class="row-between" style="margin-bottom:8px;">
             <span class="section-label" style="margin:0;">Игроки</span>
@@ -891,17 +1060,26 @@ export function renderCrocodileRoom(app) {
               .map((pid) => {
                 const p = room.players[pid];
                 return `
-                  <div class="row-between" style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);">
-                    <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="row-between lobby-player-row" data-cr-lobby-pid="${esc(p.id)}" style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--subtle-border);cursor:pointer;">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
                       <img src="${avatarImgSrc(p)}" class="avatar-mini ${frameClassFor(p)}" style="width:34px;height:34px;" />
-                      <span style="font-weight:800;color:var(--text);">${esc(p.name || "Игрок")}${p.id === myId ? " (Вы)" : ""}</span>
+                      <span style="font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.name || "Игрок")}${p.id === myId ? " (Вы)" : ""}</span>
+                      ${isFriendUserId(p.userId) ? `<span class="pill emerald" style="font-size:10px;padding:2px 7px;flex-shrink:0;">🤝 Друг</span>` : ""}
                     </div>
-                    ${p.isHost ? `<span class="chip active" style="font-size:11px;padding:3px 8px;">👑 Хост</span>` : ""}
+                    ${
+                      p.isHost
+                        ? `<span class="chip active" style="font-size:11px;padding:3px 8px;">👑 Хост</span>`
+                        : isHost
+                          ? `<button class="back-btn" data-cr-kick="${esc(p.id)}" style="width:32px;height:32px;font-size:14px;color:var(--crimson);border-color:rgba(229,57,53,0.4);">✕</button>`
+                          : ""
+                    }
                   </div>`;
               })
               .join("")}
           </div>
         </div>
+
+        ${renderLobbyFriendsInviteHtml({ lobbyUserIds: players.map((p) => p.userId) })}
 
         <div class="lux-card" style="margin-bottom:14px;${!isHost ? "opacity:0.72;" : ""}">
           <div class="row-between" style="margin-bottom:8px;">
@@ -924,7 +1102,7 @@ export function renderCrocodileRoom(app) {
               : ""
           }
           <div style="font-size:12px;color:var(--text-sec);margin-bottom:6px;">Таймер (сек.):</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
             ${[45, 60, 90]
               .map(
                 (sec) => `<button class="chip ${room.timerSec === sec ? "active" : ""} cr-tsec" data-sec="${sec}" ${!isHost ? "disabled" : ""}>${sec} сек</button>`
@@ -932,6 +1110,42 @@ export function renderCrocodileRoom(app) {
               .join("")}
             <input class="lux-input" id="cr-custom-sec" type="number" min="15" max="300" value="${room.timerSec || 60}" ${!isHost ? "disabled" : ""} style="width:86px;height:36px;text-align:center;" />
           </div>
+
+          <div style="height:1px;background:rgba(255,255,255,0.08);margin:10px 0;"></div>
+          <div class="row-between" style="gap:10px;">
+            <div>
+              <div style="font-weight:800;font-size:14px;">⚡ Показывать слова, пока есть время</div>
+              <div style="font-size:12px;color:var(--text-sec);margin-top:2px;">
+                ${room.multiWordMode ? "ON: после угаданного слова сразу выдаётся новое (из базы)" : "OFF: 1 слово за ход"}
+              </div>
+            </div>
+            <button class="toggle-switch ${room.multiWordMode ? "on" : ""}" id="cr-toggle-multi" ${!isHost ? "disabled" : ""}><span class="toggle-knob"></span></button>
+          </div>
+          ${
+            room.multiWordMode
+              ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,0.12);">
+                   <div class="row-between" style="gap:10px;">
+                     <div>
+                       <div style="font-weight:800;font-size:13.5px;">⏱ Добавлять время за угаданное слово</div>
+                       <div style="font-size:11.5px;color:var(--text-sec);margin-top:2px;">
+                         ${room.bonusTimeEnabled ? `ON: +${room.bonusTimeSec || 10} сек за каждое слово` : "OFF: таймер не продлевается"}
+                       </div>
+                     </div>
+                     <button class="toggle-switch ${room.bonusTimeEnabled ? "on" : ""}" id="cr-toggle-bonus" ${!isHost ? "disabled" : ""}><span class="toggle-knob"></span></button>
+                   </div>
+                   ${
+                     room.bonusTimeEnabled
+                       ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+                            ${[5, 10, 15, 20, 30]
+                              .map((s) => `<button class="chip ${(room.bonusTimeSec || 10) === s ? "active" : ""} cr-bsec" data-bsec="${s}" ${!isHost ? "disabled" : ""}>+${s}с</button>`)
+                              .join("")}
+                            <input class="lux-input" id="cr-custom-bsec" type="number" min="1" max="120" value="${room.bonusTimeSec || 10}" ${!isHost ? "disabled" : ""} style="width:82px;height:36px;text-align:center;" placeholder="сек" />
+                          </div>`
+                       : ""
+                   }
+                 </div>`
+              : ""
+          }
         </div>
 
         ${
@@ -943,8 +1157,36 @@ export function renderCrocodileRoom(app) {
     `;
 
     app.querySelector("#cr-leave").onclick = () => {
-      if (confirm("Выйти из лобби Крокодила?")) leaveCrocodileRoom();
+      deps?.showExitConfirmModal?.(() => leaveCrocodileRoom());
     };
+    app.querySelector("#cr-show-qr").onclick = () => deps?.openQrRoomModal?.(room.code, "crocodile");
+    bindLobbyFriendsInvite(app, { code: room.code, mode: "crocodile" });
+    app.querySelectorAll("[data-cr-lobby-pid]").forEach((row) => {
+      row.onclick = (e) => {
+        if (e.target.closest("[data-cr-kick]")) return;
+        const p = room.players?.[row.dataset.crLobbyPid];
+        if (p) openLobbyPlayerActionsModal(p);
+      };
+    });
+    app.querySelectorAll("[data-cr-kick]").forEach((btn) => {
+      btn.onclick = async () => {
+        const tid = btn.dataset.crKick;
+        if (!tid || !isHost || tid === room.hostId) return;
+        const np = { ...(room.players || {}) };
+        delete np[tid];
+        const ts = Math.max(Date.now(), Number(room.updatedAt || 0) + 1);
+        crocodileState.writeEpoch += 1;
+        crocodileState.inFlightWrites += 1;
+        crocodileState.room = { ...room, players: np, order: (room.order || []).filter((id) => id !== tid), updatedAt: ts };
+        deps?.render?.();
+        try {
+          await fbReq("DELETE", `/rooms/crocodile_${room.code}/players/${tid}.json`);
+          await fbReq("PUT", `/rooms/crocodile_${room.code}/updatedAt.json`, ts).catch(() => {});
+        } catch {} finally {
+          crocodileState.inFlightWrites = Math.max(0, crocodileState.inFlightWrites - 1);
+        }
+      };
+    });
     app.querySelector("#cr-copy").onclick = async () => {
       try { await navigator.clipboard.writeText(room.code); } catch {}
       crocodileState.copiedCode = true;
@@ -953,7 +1195,7 @@ export function renderCrocodileRoom(app) {
     };
     if (isHost) {
       app.querySelector("#cr-src-db").onclick = () => patchCrocSettings(room, { manualWords: false });
-      app.querySelector("#cr-src-man").onclick = () => patchCrocSettings(room, { manualWords: true });
+      app.querySelector("#cr-src-man").onclick = () => patchCrocSettings(room, { manualWords: true, multiWordMode: false });
       app.querySelectorAll(".cr-diff").forEach((b) => {
         b.onclick = () => patchCrocSettings(room, { difficulty: b.dataset.diff });
       });
@@ -963,6 +1205,23 @@ export function renderCrocodileRoom(app) {
       app.querySelector("#cr-custom-sec").onchange = (e) => {
         const v = Math.max(15, Math.min(300, Number(e.target.value) || 60));
         patchCrocSettings(room, { timerSec: v });
+      };
+      const togMulti = app.querySelector("#cr-toggle-multi");
+      if (togMulti) togMulti.onclick = () => {
+        const nextM = !room.multiWordMode;
+        patchCrocSettings(room, nextM ? { multiWordMode: true, manualWords: false } : { multiWordMode: false });
+      };
+      const togBonus = app.querySelector("#cr-toggle-bonus");
+      if (togBonus) togBonus.onclick = () => {
+        patchCrocSettings(room, { bonusTimeEnabled: !room.bonusTimeEnabled });
+      };
+      app.querySelectorAll(".cr-bsec").forEach((b) => {
+        b.onclick = () => patchCrocSettings(room, { bonusTimeSec: Number(b.dataset.bsec) });
+      });
+      const customB = app.querySelector("#cr-custom-bsec");
+      if (customB) customB.onchange = (e) => {
+        const v = Math.max(1, Math.min(120, Number(e.target.value) || 10));
+        patchCrocSettings(room, { bonusTimeSec: v });
       };
       app.querySelector("#cr-start").onclick = async () => {
         if (!minOk) return;
@@ -990,20 +1249,29 @@ export function renderCrocodileRoom(app) {
             isSetter
               ? `<div style="font-size:16px;font-weight:900;color:var(--gold);margin-bottom:6px;">✍️ Загадайте слово для ${esc(activePlayer?.name || "")}</div>
                  <div style="font-size:12.5px;color:var(--text-sec);margin-bottom:12px;">Только вы и показывающий увидите это слово!</div>
-                 <input class="lux-input" id="cr-word-inp" placeholder="Слово или фраза..." style="margin-bottom:12px;text-align:center;" />
+                 <input class="lux-input" id="cr-word-inp" placeholder="Слово или фраза..." value="${esc(crocodileState.wordDraft || "")}" style="margin-bottom:12px;text-align:center;" />
                  <button class="btn-gold" id="cr-word-send">✅ Отправить слово</button>`
               : `<div style="font-size:36px;margin-bottom:8px;">✍️</div>
                  <div style="font-size:16px;font-weight:800;">${esc(setterPlayer?.name || "Игрок")} придумывает слово для <span style="color:var(--gold);">${esc(activePlayer?.name || "")}</span>...</div>`
           }
         </div>
+        ${isHost && !isSetter ? `<button class="btn-outline" id="cr-host-skip" style="margin-top:10px;border-color:rgba(245,158,11,0.55);color:#f59e0b;height:42px;font-size:13px;">⏭ Пропустить ход (если игрок пропал)</button>` : ""}
       </div>
     `;
-    app.querySelector("#cr-leave").onclick = () => { if (confirm("Выйти из игры?")) leaveCrocodileRoom(); };
+    app.querySelector("#cr-leave").onclick = () => deps?.showExitConfirmModal?.(() => leaveCrocodileRoom());
+    const hSkip = app.querySelector("#cr-host-skip");
+    if (hSkip) hSkip.onclick = async () => {
+      await loadCrocodileDb();
+      putRoom(nextTurnRoom(room, (room.turnIdx || 0) + 1));
+    };
     if (isSetter) {
+      const wInp = app.querySelector("#cr-word-inp");
+      if (wInp) wInp.oninput = (e) => { crocodileState.wordDraft = e.target.value; };
       app.querySelector("#cr-word-send").onclick = () => {
-        const w = app.querySelector("#cr-word-inp").value.trim();
+        const w = (app.querySelector("#cr-word-inp")?.value || "").trim();
         if (!w) { showTopToast("Введите слово!", "error"); return; }
-        putRoom({ ...room, currentWord: w, phase: "READY", timerStartedAt: 0 });
+        crocodileState.wordDraft = "";
+        putRoom({ ...room, currentWord: w, phase: "READY", timerStartedAt: 0, timerBonusSec: 0, turnGuessedWords: [] });
       };
     }
     return;
@@ -1022,6 +1290,7 @@ export function renderCrocodileRoom(app) {
           ${
             isActor
               ? `<div style="font-size:13px;color:var(--text-sec);margin-bottom:6px;">Ваша очередь показывать жестами!</div>
+                 ${room.multiWordMode ? `<div style="margin-bottom:8px;"><span class="pill emerald">⚡ Марафон: слова подряд${room.bonusTimeEnabled ? ` (+${room.bonusTimeSec || 10}с за слово)` : ""}</span></div>` : ""}
                  <div style="padding:20px;border-radius:14px;background:rgba(212,175,55,0.1);border:1.5px solid var(--gold-border);margin-bottom:14px;">
                    <div style="font-size:26px;font-weight:900;color:var(--gold);">${esc(room.currentWord)}</div>
                    <div style="font-size:12px;color:var(--text-sec);margin-top:6px;">Без слов и звуков!</div>
@@ -1033,9 +1302,15 @@ export function renderCrocodileRoom(app) {
                  <div style="font-size:13px;color:var(--text-sec);margin-top:6px;">Ждём, пока игрок нажмёт «Начать показ» на своём телефоне...</div>`
           }
         </div>
+        ${isHost && !isActor ? `<button class="btn-outline" id="cr-host-skip" style="margin-top:10px;border-color:rgba(245,158,11,0.55);color:#f59e0b;height:42px;font-size:13px;">⏭ Пропустить ход (если игрок пропал)</button>` : ""}
       </div>
     `;
-    app.querySelector("#cr-leave").onclick = () => { if (confirm("Выйти из игры?")) leaveCrocodileRoom(); };
+    app.querySelector("#cr-leave").onclick = () => deps?.showExitConfirmModal?.(() => leaveCrocodileRoom());
+    const hSkipR = app.querySelector("#cr-host-skip");
+    if (hSkipR) hSkipR.onclick = async () => {
+      await loadCrocodileDb();
+      putRoom(nextTurnRoom(room, (room.turnIdx || 0) + 1));
+    };
     if (isActor) {
       const rr = app.querySelector("#cr-reroll");
       if (rr) rr.onclick = async () => {
@@ -1044,7 +1319,7 @@ export function renderCrocodileRoom(app) {
         putRoom({ ...room, currentWord: w, usedWords: [...(room.usedWords || []), w].slice(-180) });
       };
       app.querySelector("#cr-start-timer").onclick = () => {
-        putRoom({ ...room, phase: "ACTING", timerStartedAt: Date.now() });
+        putRoom({ ...room, phase: "ACTING", timerStartedAt: Date.now(), timerBonusSec: 0, turnGuessedWords: [] });
       };
     }
     return;
@@ -1052,10 +1327,13 @@ export function renderCrocodileRoom(app) {
 
   if (room.phase === "ACTING") {
     const isActor = room.activePlayerId === myId;
-    const endAt = (room.timerStartedAt || Date.now()) + (room.timerSec || 60) * 1000;
+    const totalSec = (room.timerSec || 60) + (room.timerBonusSec || 0);
+    const endAt = (room.timerStartedAt || Date.now()) + totalSec * 1000;
     const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
     const m = Math.floor(left / 60);
     const s = left % 60;
+    const multi = Boolean(room.multiWordMode);
+    const turnWords = Array.isArray(room.turnGuessedWords) ? room.turnGuessedWords : [];
     app.innerHTML = `
       <div class="screen">
         <div class="top-bar">
@@ -1064,6 +1342,7 @@ export function renderCrocodileRoom(app) {
           <div style="width:38px"></div>
         </div>
         <div class="lux-card" style="text-align:center;">
+          ${multi ? `<div style="margin-bottom:4px;"><span class="pill emerald">⚡ Отгадано за ход: ${turnWords.length}${room.bonusTimeEnabled ? ` • +${room.bonusTimeSec || 10}с за слово` : ""}</span></div>` : ""}
           <div id="croc-timer-val" data-end-at="${endAt}" style="font-size:50px;font-weight:900;color:var(--gold);letter-spacing:2px;margin:6px 0;">${m}:${String(s).padStart(2, "0")}</div>
           <div id="croc-timeup-badge" style="display:${left === 0 ? "block" : "none"};color:#ff6b6b;font-weight:800;margin-bottom:8px;">⏰ Время вышло!</div>
           ${
@@ -1071,28 +1350,69 @@ export function renderCrocodileRoom(app) {
               ? `<div style="padding:16px;border-radius:14px;background:rgba(212,175,55,0.08);border:1px solid var(--gold-border);margin:10px 0 16px;">
                    <div style="font-size:24px;font-weight:900;color:var(--text);">${esc(room.currentWord)}</div>
                  </div>
-                 <div style="display:flex;gap:10px;">
-                   <button class="btn-save-green" id="cr-win" style="flex:1;height:52px;">✅ Угадали (+1)</button>
-                   <button class="btn-outline crimson" id="cr-fail" style="flex:1;height:52px;">❌ Не угадали</button>
-                 </div>`
+                 ${
+                   multi
+                     ? `<div style="display:flex;gap:10px;margin-bottom:8px;">
+                          <button class="btn-save-green" id="cr-win" style="flex:1;height:52px;">✅ Угадали (+1${room.bonusTimeEnabled ? `, +${room.bonusTimeSec || 10}с` : ""})</button>
+                          <button class="btn-outline" id="cr-skip-word" style="flex:0.75;height:52px;">⏭ Пропустить</button>
+                        </div>
+                        <button class="btn-outline crimson" id="cr-fail" style="width:100%;height:44px;">⏹ Завершить ход</button>`
+                     : `<div style="display:flex;gap:10px;">
+                          <button class="btn-save-green" id="cr-win" style="flex:1;height:52px;">✅ Угадали (+1)</button>
+                          <button class="btn-outline crimson" id="cr-fail" style="flex:1;height:52px;">❌ Не угадали</button>
+                        </div>`
+                 }`
               : `<div style="font-size:16px;font-weight:800;margin-top:8px;">🤫 ${esc(activePlayer?.name || "")} показывает жестами!</div>
                  <div style="font-size:13px;color:var(--text-sec);margin-top:4px;">Угадывайте слово вслух!</div>`
           }
         </div>
+        ${isHost && !isActor ? `<button class="btn-outline" id="cr-host-skip" style="margin-top:10px;border-color:rgba(245,158,11,0.55);color:#f59e0b;height:42px;font-size:13px;">⏭ Завершить ход (если игрок пропал)</button>` : ""}
       </div>
     `;
-    app.querySelector("#cr-leave").onclick = () => { if (confirm("Выйти из игры?")) leaveCrocodileRoom(); };
+    app.querySelector("#cr-leave").onclick = () => deps?.showExitConfirmModal?.(() => leaveCrocodileRoom());
+    const hSkipA = app.querySelector("#cr-host-skip");
+    if (hSkipA) hSkipA.onclick = () => {
+      putRoom({ ...room, lastGuessed: multi ? turnWords.length > 0 : false, phase: "ROUND_END" });
+    };
     if (isActor) {
-      app.querySelector("#cr-win").onclick = () => {
+      app.querySelector("#cr-win").onclick = async () => {
         const nextPlayers = { ...(room.players || {}) };
         if (nextPlayers[myId]) {
           nextPlayers[myId] = { ...nextPlayers[myId], score: Number(nextPlayers[myId].score || 0) + 1 };
         }
         deps?.playSfx?.("win");
-        putRoom({ ...room, players: nextPlayers, lastGuessed: true, phase: "ROUND_END" });
+        if (multi) {
+          await loadCrocodileDb();
+          const nextGuessed = [...turnWords, room.currentWord];
+          const addSec = room.bonusTimeEnabled ? Number(room.bonusTimeSec || 10) : 0;
+          const nextBonus = Number(room.timerBonusSec || 0) + addSec;
+          if (addSec > 0) showTopToast(`⏱ +${addSec} сек!`, "emerald");
+          const newLeft = Math.max(0, Math.ceil(((room.timerStartedAt || Date.now()) + ((room.timerSec || 60) + nextBonus) * 1000 - Date.now()) / 1000));
+          if (newLeft <= 0) {
+            putRoom({ ...room, players: nextPlayers, turnGuessedWords: nextGuessed, timerBonusSec: nextBonus, lastGuessed: true, phase: "ROUND_END" });
+          } else {
+            const nextW = drawWord(crocodileState.db, room.difficulty, room.usedWords || []);
+            putRoom({
+              ...room,
+              players: nextPlayers,
+              turnGuessedWords: nextGuessed,
+              timerBonusSec: nextBonus,
+              currentWord: nextW,
+              usedWords: [...(room.usedWords || []), nextW].slice(-180),
+            });
+          }
+        } else {
+          putRoom({ ...room, players: nextPlayers, lastGuessed: true, phase: "ROUND_END" });
+        }
+      };
+      const skipWBtn = app.querySelector("#cr-skip-word");
+      if (skipWBtn) skipWBtn.onclick = async () => {
+        await loadCrocodileDb();
+        const nextW = drawWord(crocodileState.db, room.difficulty, room.usedWords || []);
+        putRoom({ ...room, currentWord: nextW, usedWords: [...(room.usedWords || []), nextW].slice(-180) });
       };
       app.querySelector("#cr-fail").onclick = () => {
-        putRoom({ ...room, lastGuessed: false, phase: "ROUND_END" });
+        putRoom({ ...room, lastGuessed: multi ? turnWords.length > 0 : false, phase: "ROUND_END" });
       };
     }
     return;
@@ -1101,6 +1421,7 @@ export function renderCrocodileRoom(app) {
   // ROUND_END or FINISHED
   const sorted = [...players].sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
   const isFinished = room.phase === "FINISHED";
+  const roundWords = Array.isArray(room.turnGuessedWords) ? room.turnGuessedWords : [];
   app.innerHTML = `
     <div class="screen">
       <div class="top-bar">
@@ -1113,8 +1434,14 @@ export function renderCrocodileRoom(app) {
           isFinished
             ? `<div style="font-size:40px;">🏆</div>
                <div style="font-size:20px;font-weight:900;color:var(--gold);">Победитель: ${esc(sorted[0]?.name || "")}</div>`
-            : `<div style="font-size:14px;font-weight:800;color:${room.lastGuessed ? "#4ade80" : "#ff8a80"};">${room.lastGuessed ? "✅ Угадали!" : "❌ Не угадали"}</div>
-               <div style="font-size:24px;font-weight:900;color:var(--gold);margin-top:6px;">${esc(room.currentWord)}</div>`
+            : room.multiWordMode
+              ? `<div style="font-size:15px;font-weight:900;color:${roundWords.length ? "#4ade80" : "#ff8a80"};">
+                   ${roundWords.length ? `⚡ За ход отгадано: ${roundWords.length}` : "❌ Ни одного слова не отгадано"}
+                 </div>
+                 ${roundWords.length ? `<div style="font-size:13px;color:var(--gold);font-weight:700;margin-top:8px;line-height:1.45;">${roundWords.map(esc).join(" • ")}</div>` : ""}
+                 <div style="font-size:12px;color:var(--text-sec);margin-top:6px;">Последнее слово: ${esc(room.currentWord)}</div>`
+              : `<div style="font-size:14px;font-weight:800;color:${room.lastGuessed ? "#4ade80" : "#ff8a80"};">${room.lastGuessed ? "✅ Угадали!" : "❌ Не угадали"}</div>
+                 <div style="font-size:24px;font-weight:900;color:var(--gold);margin-top:6px;">${esc(room.currentWord)}</div>`
         }
       </div>
       <div class="lux-card" style="margin-bottom:14px;">
