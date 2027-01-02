@@ -14,7 +14,7 @@ import {
   isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=127";
+} from "./profile.js?v=129";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },

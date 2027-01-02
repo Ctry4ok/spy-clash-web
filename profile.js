@@ -19,7 +19,7 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=125";
+} from "./progression.js?v=129";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
@@ -1404,9 +1404,77 @@ export function bindLobbyFriendsInvite(container, { code, mode, category = "" })
 function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg", mini = false, imgId = "", style = "", alt = "" } = {}) {
   const fr = getFrameById(frameId || "default");
   const fid = fr.id || "default";
+  let backDecor = "";
   let decor = "";
   if (fid === "turquoise_crystals") {
-    decor = `<span class="av-turq-crystal c1"></span><span class="av-turq-crystal c2"></span><span class="av-turq-crystal c3"></span><span class="av-turq-crystal c4"></span>`;
+    // 3D Gear 5 Hagoromo cloud: back arc behind avatar + front sweeping wisps + white Luffy straw hat with turquoise ribbon
+    backDecor = `
+      <svg class="av-g5-cloud-back" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g5cb" x1="0" y1="0" x2="180" y2="180" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="55%" stop-color="#ccfbf1"/>
+            <stop offset="100%" stop-color="#2dd4bf"/>
+          </linearGradient>
+          <filter id="g5glow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="3.5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <path filter="url(#g5glow)" d="M22 118 C6 92, 12 52, 38 36 C54 25, 72 28, 90 22 C110 26, 128 24, 144 37 C170 54, 174 94, 158 120 C148 134, 134 136, 126 124 C138 106, 142 74, 124 56 C106 42, 74 42, 56 56 C38 74, 42 106, 54 124 C46 136, 32 134, 22 118 Z" fill="url(#g5cb)" stroke="#00f5d4" stroke-width="2" stroke-opacity="0.75"/>
+        <path d="M16 90 C6 76, 10 58, 22 50 C18 64, 20 76, 28 84 Z" fill="#5eead4" opacity="0.82"/>
+        <path d="M164 90 C174 76, 170 58, 158 50 C162 64, 160 76, 152 84 Z" fill="#5eead4" opacity="0.82"/>
+      </svg>
+    `;
+    decor = `
+      <svg class="av-g5-hat" viewBox="0 0 140 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g5hatBody" x1="20" y1="8" x2="115" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="68%" stop-color="#eef7f6"/>
+            <stop offset="100%" stop-color="#cbd5e1"/>
+          </linearGradient>
+          <linearGradient id="g5hatBand" x1="36" y1="36" x2="104" y2="46" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#5eead4"/>
+            <stop offset="50%" stop-color="#00f5d4"/>
+            <stop offset="100%" stop-color="#0d9488"/>
+          </linearGradient>
+        </defs>
+        <!-- Wide straw hat brim -->
+        <path d="M8 48 C18 39, 44 37, 70 37 C96 37, 122 39, 132 48 C136 53, 126 60, 104 63 C82 66, 54 66, 32 62 C14 59, 4 53, 8 48 Z" fill="url(#g5hatBody)" stroke="#134e4a" stroke-width="2.4" stroke-linejoin="round"/>
+        <!-- Brim shadow underside -->
+        <path d="M98 44 C118 45, 130 49, 126 54 C118 60, 96 63, 74 63 C92 59, 104 52, 98 44 Z" fill="#94a3b8" opacity="0.38"/>
+        <!-- Crown dome -->
+        <path d="M38 43 C39 20, 52 9, 70 9 C88 9, 101 20, 102 43 C90 48, 50 48, 38 43 Z" fill="url(#g5hatBody)" stroke="#134e4a" stroke-width="2.4" stroke-linejoin="round"/>
+        <!-- Crown right shading -->
+        <path d="M84 13 C95 19, 100 30, 101 42 C96 44, 92 45, 88 45 C92 33, 91 21, 84 13 Z" fill="#94a3b8" opacity="0.34"/>
+        <!-- Subtle straw stitch lines -->
+        <path d="M48 30 L49 38 M54 27 L55 37 M86 27 L85 37 M92 31 L91 38 M26 51 L34 52 M106 52 L114 51" stroke="#64748b" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+        <!-- Turquoise ribbon band -->
+        <path d="M37 37 C54 43, 86 43, 103 37 L104 45 C86 51, 54 51, 36 45 Z" fill="url(#g5hatBand)" stroke="#0f766e" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M42 40 C58 44, 82 44, 98 40" stroke="#ccfbf1" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+      </svg>
+      <svg class="av-g5-cloud-front" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g5cfL" x1="10" y1="88" x2="72" y2="162" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="60%" stop-color="#99f6e4"/>
+            <stop offset="100%" stop-color="#14b8a6"/>
+          </linearGradient>
+          <linearGradient id="g5cfR" x1="170" y1="88" x2="108" y2="162" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="60%" stop-color="#99f6e4"/>
+            <stop offset="100%" stop-color="#14b8a6"/>
+          </linearGradient>
+        </defs>
+        <!-- Left billowing 3D cloud scarf wrapping forward -->
+        <path class="av-g5-wisp-l" d="M22 104 C10 116, 12 138, 28 148 C38 154, 52 152, 62 146 C68 142, 72 134, 62 130 C52 128, 42 124, 38 114 C35 106, 30 98, 22 104 Z" fill="url(#g5cfL)" stroke="#00f5d4" stroke-width="1.8" stroke-opacity="0.85"/>
+        <path class="av-g5-wisp-l" d="M26 146 C18 156, 22 166, 32 168 C29 161, 32 155, 40 152 Z" fill="#2dd4bf" opacity="0.9"/>
+        <!-- Right billowing 3D cloud scarf wrapping forward -->
+        <path class="av-g5-wisp-r" d="M158 104 C170 116, 168 138, 152 148 C142 154, 128 152, 118 146 C112 142, 108 134, 118 130 C128 128, 138 124, 142 114 C145 106, 150 98, 158 104 Z" fill="url(#g5cfR)" stroke="#00f5d4" stroke-width="1.8" stroke-opacity="0.85"/>
+        <path class="av-g5-wisp-r" d="M154 146 C162 156, 158 166, 148 168 C151 161, 148 155, 140 152 Z" fill="#2dd4bf" opacity="0.9"/>
+      </svg>
+    `;
   } else if (fid === "tape") {
     decor = `<span class="av-tape-strip s1"></span><span class="av-tape-strip s2"></span>`;
   } else if (fid === "poop") {
@@ -1430,6 +1498,7 @@ function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg",
   const styleAttr = style ? `style="${style}"` : "";
   return `
     <div class="av-frame-wrap ${fr.cssClass} ${mini ? "av-mini" : ""}">
+      ${backDecor ? `<span class="av-fx-back">${backDecor}</span>` : ""}
       <span class="av-fx-ring"></span>
       <img src="${src}" class="${sizeClass} ${fr.cssClass}" ${idAttr} ${styleAttr} alt="${esc(alt)}" />
       ${decor ? `<span class="av-fx-decor">${decor}</span>` : ""}
@@ -1446,7 +1515,7 @@ function openFramePickerModal(userObj, lvlInfo, initialFrame, onSave) {
 
   const FRAME_HINTS = {
     default: "Классический золотой контур",
-    turquoise_crystals: "Эксклюзивная бирюзовая рамка с левитирующими кристаллами",
+    turquoise_crystals: "Бирюзовая рамка, белая шляпа с бирюзовой лентой и 3D-облачко",
     tape: "Приклеено полосками малярного скотча",
     poop: "Шоколадный люкс с мушками и ароматом",
     fire: "Пылающее вращающееся кольцо пламени",

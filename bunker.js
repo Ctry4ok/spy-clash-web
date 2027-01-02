@@ -15,7 +15,7 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=127";
+} from "./profile.js?v=129";
 import {
   BUNKER_PACK_BADGES,
   renderBunkerTraitBackHtml,
