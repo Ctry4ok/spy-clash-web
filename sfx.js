@@ -420,3 +420,235 @@ export function playDefeat() {
   }
   playClassicDefeat();
 }
+
+// ============================================================
+// TIMER TICK (ACCELERATING) & PHASE CHIME FOR MAFIA AUTO-HOST
+// ============================================================
+export function playTimerTick(urgency = 0) {
+  // urgency: 0 = normal (>10s), 1 = medium (5..10s), 2 = urgent (<=5s)
+  if (!sfxEnabled) return;
+  const ac = getCtx();
+  if (!ac) return;
+  try {
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    const freq = urgency >= 2 ? 1280 : urgency === 1 ? 980 : 760;
+    const vol = urgency >= 2 ? 0.24 : urgency === 1 ? 0.17 : 0.11;
+    osc.type = urgency >= 2 ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.045);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    osc.connect(g);
+    g.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  } catch {}
+}
+
+export function playTimerEndBell() {
+  if (!sfxEnabled) return;
+  const ac = getCtx();
+  if (!ac) return;
+  try {
+    const now = ac.currentTime;
+    playRichNote(ac, now, 523.25, 0.55, 0.22);
+    playRichNote(ac, now + 0.08, 392.0, 0.72, 0.24, true);
+  } catch {}
+}
+
+// ============================================================
+// BUNKER SOUNDBOARD (8 PROCEDURAL PARTY EFFECTS)
+// ============================================================
+export const BUNKER_SOUNDBOARD_ITEMS = [
+  { id: "drumroll", emoji: "🥁", label: "Дробь" },
+  { id: "trombone", emoji: "🎺", label: "Провал" },
+  { id: "gong", emoji: "🥊", label: "Гонг" },
+  { id: "applause", emoji: "👏", label: "Браво" },
+  { id: "siren", emoji: "🚨", label: "Сирена" },
+  { id: "seagull", emoji: "🐦", label: "Чайка" },
+  { id: "boom", emoji: "💥", label: "Бабах" },
+  { id: "fart", emoji: "💩", label: "Пук" },
+];
+
+export function playSoundboardEffect(soundId) {
+  if (!sfxEnabled) return;
+  const ac = getCtx();
+  if (!ac) return;
+  try {
+    const now = ac.currentTime;
+    if (soundId === "drumroll") {
+      for (let i = 0; i < 16; i++) {
+        const t = now + i * 0.075;
+        const len = Math.floor(ac.sampleRate * 0.055);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 2.2);
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1100 + (i % 2) * 260;
+        const g = ac.createGain();
+        g.gain.value = 0.14 + (i / 16) * 0.22;
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ac.destination);
+        src.start(t);
+      }
+      playRichNote(ac, now + 1.24, 196, 0.55, 0.30, true);
+    } else if (soundId === "trombone") {
+      const notes = [
+        [293.66, 0.0, 0.34],
+        [277.18, 0.36, 0.34],
+        [261.63, 0.72, 0.34],
+        [246.94, 1.08, 0.85],
+      ];
+      notes.forEach(([freq, off, dur], idx) => {
+        const osc = ac.createOscillator();
+        const filt = ac.createBiquadFilter();
+        const g = ac.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now + off);
+        if (idx === 3) {
+          osc.frequency.linearRampToValueAtTime(freq * 0.90, now + off + dur);
+        }
+        filt.type = "lowpass";
+        filt.frequency.value = 920;
+        g.gain.setValueAtTime(0.0001, now + off);
+        g.gain.linearRampToValueAtTime(0.22, now + off + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + off + dur);
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(ac.destination);
+        osc.start(now + off);
+        osc.stop(now + off + dur + 0.04);
+      });
+    } else if (soundId === "gong") {
+      [110, 165, 233, 311, 466].forEach((f, i) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = i === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.97, now + 1.8);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.26 / (i + 1), now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 1.95);
+      });
+    } else if (soundId === "applause") {
+      for (let i = 0; i < 18; i++) {
+        const t = now + i * 0.065 + Math.random() * 0.025;
+        const len = Math.floor(ac.sampleRate * 0.08);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 1.8);
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1400 + Math.random() * 900;
+        bp.Q.value = 0.8;
+        const g = ac.createGain();
+        g.gain.value = 0.22 * (1 - i / 22);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ac.destination);
+        src.start(t);
+      }
+    } else if (soundId === "siren") {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "sawtooth";
+      const filt = ac.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.value = 1400;
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.linearRampToValueAtTime(880, now + 0.45);
+      osc.frequency.linearRampToValueAtTime(440, now + 0.90);
+      osc.frequency.linearRampToValueAtTime(880, now + 1.35);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.18, now + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.55);
+      osc.connect(filt);
+      filt.connect(g);
+      g.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 1.6);
+    } else if (soundId === "seagull") {
+      [0, 0.36].forEach((off) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(1600, now + off);
+        osc.frequency.exponentialRampToValueAtTime(2400, now + off + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(1050, now + off + 0.28);
+        g.gain.setValueAtTime(0.0001, now + off);
+        g.gain.linearRampToValueAtTime(0.24, now + off + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + off + 0.30);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now + off);
+        osc.stop(now + off + 0.32);
+      });
+    } else if (soundId === "boom") {
+      const len = Math.floor(ac.sampleRate * 0.75);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 1.5);
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const lp = ac.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(420, now);
+      lp.frequency.exponentialRampToValueAtTime(65, now + 0.7);
+      const g = ac.createGain();
+      g.gain.value = 0.55;
+      src.connect(lp);
+      lp.connect(g);
+      g.connect(ac.destination);
+      src.start(now);
+      const sub = ac.createOscillator();
+      const sg = ac.createGain();
+      sub.type = "sine";
+      sub.frequency.setValueAtTime(120, now);
+      sub.frequency.exponentialRampToValueAtTime(32, now + 0.6);
+      sg.gain.setValueAtTime(0.36, now);
+      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+      sub.connect(sg);
+      sg.connect(ac.destination);
+      sub.start(now);
+      sub.stop(now + 0.68);
+    } else if (soundId === "fart") {
+      const osc = ac.createOscillator();
+      const lfo = ac.createOscillator();
+      const lfoG = ac.createGain();
+      const lp = ac.createBiquadFilter();
+      const g = ac.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.52);
+      lfo.frequency.value = 26;
+      lfoG.gain.value = 28;
+      lfo.connect(lfoG);
+      lfoG.connect(osc.frequency);
+      lp.type = "lowpass";
+      lp.frequency.value = 340;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.32, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.56);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(ac.destination);
+      lfo.start(now);
+      osc.start(now);
+      lfo.stop(now + 0.58);
+      osc.stop(now + 0.58);
+    }
+  } catch {}
+}

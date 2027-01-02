@@ -1,5 +1,8 @@
 import { tr, isEn } from "./i18n.js?v=88";
+import { playTimerTick, playTimerEndBell } from "./sfx.js?v=122";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
+
+const END_REACTION_EMOJIS = ["🔥", "🧠", "😂", "🤡", "💩", "👏"];
 import {
   isLoggedIn,
   getCurrentUser,
@@ -644,7 +647,455 @@ export const mafiaState = {
   keepChatFocus: false,
   notebookMarks: {},
   awardedNights: {},
+  autoLoopTimer: null,
+  autoLastTickMs: 0,
+  autoLastAnnounceKey: "",
+  autoLastRepeatNonce: 0,
+  autoLastNightRole: "",
+  autoAdvancingKey: "",
+  autoAudioQueue: [],
+  autoAudioPlaying: false,
+  autoCurrentAudio: null,
 };
+
+// ============================================================
+// MAFIA AUTO-HOST: NARRATOR AUDIO QUEUE + RUSSIAN TTS + TIMERS
+// ============================================================
+function stopAutoNarratorAudio() {
+  mafiaState.autoAudioQueue = [];
+  mafiaState.autoAudioPlaying = false;
+  if (mafiaState.autoCurrentAudio) {
+    try { mafiaState.autoCurrentAudio.pause(); } catch {}
+    mafiaState.autoCurrentAudio = null;
+  }
+  try {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  } catch {}
+}
+
+function drainAutoAudioQueue() {
+  if (mafiaState.autoAudioPlaying) return;
+  const item = mafiaState.autoAudioQueue.shift();
+  if (!item) return;
+  mafiaState.autoAudioPlaying = true;
+  const done = () => {
+    mafiaState.autoCurrentAudio = null;
+    mafiaState.autoAudioPlaying = false;
+    setTimeout(drainAutoAudioQueue, 120);
+  };
+  if (item.type === "pause") {
+    setTimeout(done, item.ms || 600);
+    return;
+  }
+  if (item.type === "clip") {
+    try {
+      const a = new Audio(`assets/mafia_voice/${item.name}.m4a?v=122`);
+      a.volume = 0.96;
+      mafiaState.autoCurrentAudio = a;
+      a.onended = done;
+      a.onerror = done;
+      const p = a.play();
+      if (p && typeof p.catch === "function") p.catch(done);
+    } catch {
+      done();
+    }
+    return;
+  }
+  if (item.type === "tts") {
+    try {
+      if (!window.speechSynthesis || !item.text) {
+        done();
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(item.text);
+      u.lang = "ru-RU";
+      u.rate = 0.96;
+      u.pitch = 0.84;
+      const voices = window.speechSynthesis.getVoices?.() || [];
+      const ruVoice = voices.find((v) => /ru/i.test(v.lang) && /milena|yuri|dmitry|google/i.test(v.name)) || voices.find((v) => /ru/i.test(v.lang));
+      if (ruVoice) u.voice = ruVoice;
+      let finished = false;
+      const safeDone = () => {
+        if (finished) return;
+        finished = true;
+        done();
+      };
+      u.onend = safeDone;
+      u.onerror = safeDone;
+      setTimeout(safeDone, Math.max(3500, item.text.length * 115));
+      window.speechSynthesis.speak(u);
+    } catch {
+      done();
+    }
+    return;
+  }
+  done();
+}
+
+function enqueueAutoAudio(items, interrupt = true) {
+  if (interrupt) stopAutoNarratorAudio();
+  mafiaState.autoAudioQueue.push(...items);
+  drainAutoAudioQueue();
+}
+
+function buildAutoAnnounceItems(r, prevNightRole = "") {
+  const items = [];
+  const pauseMs = Math.max(300, Math.min(2500, Number(r.autoPauseBetweenSec || 4) * 280));
+  if (r.phase === "NIGHT") {
+    if (prevNightRole && prevNightRole !== r.activeNightRole) {
+      items.push({ type: "clip", name: `${prevNightRole}_sleep` });
+      items.push({ type: "pause", ms: pauseMs });
+    } else if (!prevNightRole) {
+      items.push({ type: "clip", name: "night_falls" });
+      items.push({ type: "pause", ms: pauseMs });
+    }
+    if (r.activeNightRole) {
+      items.push({ type: "clip", name: `${r.activeNightRole}_wake` });
+    }
+  } else if (r.phase === "NIGHT_SUMMARY") {
+    if (prevNightRole) {
+      items.push({ type: "clip", name: `${prevNightRole}_sleep` });
+      items.push({ type: "pause", ms: 400 });
+    }
+    items.push({ type: "clip", name: "day_falls" });
+    const latest = (r.history || [])[(r.history || []).length - 1];
+    const pubLines = (latest?.publicLines && latest.publicLines.length) ? latest.publicLines : [];
+    const killedNames = (latest?.killedIds || []).map((id) => r.players?.[id]?.name).filter(Boolean);
+    if (pubLines.length) {
+      const spoken = pubLines.map((l) => String(l.text || "").replace(/[🔫🔪🩺🦋🕵️☠️✨🎉]/g, "").trim()).filter(Boolean).join(". ");
+      if (spoken) items.push({ type: "tts", text: spoken });
+    }
+    if (!killedNames.length) {
+      items.push({ type: "clip", name: "day_peaceful" });
+    } else {
+      items.push({ type: "tts", text: `Погибли этой ночью: ${killedNames.join(", ")}.` });
+    }
+  } else if (r.phase === "DAY") {
+    items.push({ type: "clip", name: "discussion_start" });
+  } else if (r.phase === "NOMINATION") {
+    const q = r.turnQueue || [];
+    const curName = r.players?.[q[r.turnIndex || 0]]?.name || "";
+    if ((r.turnIndex || 0) === 0) items.push({ type: "clip", name: "nomination_start" });
+    if (curName) items.push({ type: "tts", text: `Выставляет ${curName}` });
+  } else if (r.phase === "VOTING") {
+    const q = r.turnQueue || [];
+    const curName = r.players?.[q[r.turnIndex || 0]]?.name || "";
+    if ((r.turnIndex || 0) === 0) {
+      items.push({ type: "clip", name: r.isRevote ? "revote_start" : "voting_start" });
+    }
+    if (curName) items.push({ type: "tts", text: `Голосует ${curName}` });
+  } else if (r.phase === "VOTE_TIE") {
+    items.push({ type: "clip", name: "revote_start" });
+  } else if (r.phase === "EXILE_CHOICE" || r.phase === "DAY_DONE") {
+    if (r.dayBanner) {
+      items.push({ type: "tts", text: String(r.dayBanner).replace(/[⚖️🗳️🌙☀️]/g, "") });
+    }
+  } else if (r.phase === "FINISHED") {
+    const w = r.winner || "draw";
+    items.push({ type: "clip", name: `game_over_${["civilians", "mafia", "maniac", "draw"].includes(w) ? w : "draw"}` });
+  }
+  return items;
+}
+
+function autoPhaseStateKey(r) {
+  if (!r) return "";
+  return `${r.phase}|n${r.nightNumber || 0}|r${r.activeNightRole || ""}|d${r.dayNumber || 0}|t${r.turnIndex || 0}|rv${r.isRevote ? 1 : 0}`;
+}
+
+function stampAutoTimer(nextRoom, prevRoom) {
+  if (!nextRoom || !nextRoom.autoModEnabled) return nextRoom;
+  const prevKey = autoPhaseStateKey(prevRoom);
+  const nextKey = autoPhaseStateKey(nextRoom);
+  if (prevRoom && prevKey === nextKey) return nextRoom;
+
+  const now = Date.now();
+  const pauseSec = Math.max(1, Math.min(30, Number(nextRoom.autoPauseBetweenSec || 4)));
+  let room = { ...nextRoom, autoTimerPaused: false, autoTimerRemainingMs: 0, autoFakeEndMs: 0 };
+
+  if (room.phase === "NIGHT") {
+    // Пропускаем выбывшие роли, если имитация выключена или роль уже вскрылась
+    let role = room.activeNightRole;
+    const playersArr = Object.values(room.players || {});
+    while (role) {
+      const rolePlayers = playersArr.filter((p) => p.role === role);
+      const hasAlive = rolePlayers.some((p) => p.alive);
+      if (hasAlive) break;
+      const hasUnrevealedDead = rolePlayers.some((p) => !p.alive && !room.revealedRoles?.[p.id]);
+      if (room.autoFakeDeadRoleTurns !== false && hasUnrevealedDead) {
+        const nightSec = Math.max(5, Math.min(180, Number(room.autoNightSec || 30)));
+        const maxFake = Math.min(30, nightSec);
+        const minFake = Math.min(5, maxFake);
+        const fakeSec = minFake + Math.floor(Math.random() * (maxFake - minFake + 1));
+        room.activeNightRole = role;
+        room.autoTimerTotalSec = nightSec;
+        room.autoTimerEndMs = now + nightSec * 1000;
+        room.autoFakeEndMs = now + fakeSec * 1000;
+        return room;
+      }
+      role = nextAliveNightRole(room, role);
+    }
+    if (!role) {
+      room = resolveNight({ ...room, activeNightRole: "" });
+      const sumSec = Math.max(7, pauseSec + 5);
+      return { ...room, autoTimerPaused: false, autoTimerRemainingMs: 0, autoFakeEndMs: 0, autoTimerTotalSec: sumSec, autoTimerEndMs: now + sumSec * 1000 };
+    }
+    const nightSec = Math.max(5, Math.min(180, Number(room.autoNightSec || 30)));
+    room.activeNightRole = role;
+    room.autoTimerTotalSec = nightSec;
+    room.autoTimerEndMs = now + nightSec * 1000;
+    room.autoFakeEndMs = 0;
+    return room;
+  }
+
+  let durSec = 0;
+  if (room.phase === "ROLE_REVEAL") durSec = Math.max(10, pauseSec + 6);
+  else if (room.phase === "NIGHT_SUMMARY") durSec = Math.max(8, pauseSec + 5);
+  else if (room.phase === "DAY") durSec = Math.max(10, Math.min(600, Number(room.autoDayDiscussSec || 60)));
+  else if (room.phase === "NOMINATION") durSec = Math.max(10, Math.min(300, Number(room.autoNominationSec || 45)));
+  else if (room.phase === "VOTING") durSec = Math.max(10, Math.min(300, Number(room.autoVotingSec || 30)));
+  else if (room.phase === "VOTE_TIE") durSec = Math.max(4, pauseSec);
+  else if (room.phase === "EXILE_CHOICE") durSec = Math.min(20, Math.max(10, Number(room.autoVotingSec || 20)));
+  else if (room.phase === "DAY_DONE") durSec = Math.max(4, pauseSec);
+
+  room.autoTimerTotalSec = durSec;
+  room.autoTimerEndMs = durSec > 0 ? now + durSec * 1000 : 0;
+  return room;
+}
+
+function getAutoRemainingMs(r) {
+  if (!r || !r.autoModEnabled) return 0;
+  if (r.autoTimerPaused) return Math.max(0, Number(r.autoTimerRemainingMs || 0));
+  if (!r.autoTimerEndMs) return 0;
+  return Math.max(0, Number(r.autoTimerEndMs) - Date.now());
+}
+
+async function toggleAutoTimerPause() {
+  const r = mafiaState.room;
+  if (!r || !r.autoModEnabled) return;
+  if (r.autoTimerPaused) {
+    const rem = Math.max(2000, Number(r.autoTimerRemainingMs || 5000));
+    const now = Date.now();
+    const nextFake = r.autoFakeEndMs > 0 ? now + Math.min(rem, 12000) : 0;
+    await patchMafiaRoom({
+      autoTimerPaused: false,
+      autoTimerEndMs: now + rem,
+      autoTimerRemainingMs: 0,
+      autoFakeEndMs: nextFake,
+    });
+  } else {
+    const rem = Math.max(1000, getAutoRemainingMs(r));
+    await patchMafiaRoom({
+      autoTimerPaused: true,
+      autoTimerRemainingMs: rem,
+      autoTimerEndMs: 0,
+    });
+  }
+}
+
+async function addAutoTimerSeconds(extraSec = 15) {
+  const r = mafiaState.room;
+  if (!r || !r.autoModEnabled) return;
+  if (r.autoTimerPaused) {
+    await patchMafiaRoom({
+      autoTimerRemainingMs: Number(r.autoTimerRemainingMs || 0) + extraSec * 1000,
+      autoTimerTotalSec: Number(r.autoTimerTotalSec || 30) + extraSec,
+    });
+  } else if (r.autoTimerEndMs) {
+    await patchMafiaRoom({
+      autoTimerEndMs: Math.max(Date.now(), Number(r.autoTimerEndMs)) + extraSec * 1000,
+      autoTimerTotalSec: Number(r.autoTimerTotalSec || 30) + extraSec,
+    });
+  }
+}
+
+async function resetAutoTimer() {
+  const r = mafiaState.room;
+  if (!r || !r.autoModEnabled) return;
+  const sec = Math.max(5, Number(r.autoTimerTotalSec || 30));
+  await patchMafiaRoom({
+    autoTimerPaused: false,
+    autoTimerRemainingMs: 0,
+    autoTimerEndMs: Date.now() + sec * 1000,
+  });
+}
+
+function advanceAutoModPhase(r) {
+  if (!r || !r.autoModEnabled) return;
+  if (r.phase === "ROLE_REVEAL" || r.phase === "DAY_DONE") {
+    const nextN = (r.nightNumber || 0) + 1;
+    const first = nextAliveNightRole(r, null);
+    const base = {
+      ...r,
+      phase: "NIGHT",
+      nightNumber: nextN,
+      activeNightRole: first,
+      pendingTargets: {},
+      confirmedTargets: {},
+      nightCommissarActor: "",
+      nightCommissarTarget: "",
+      nightCommissarIsMafia: false,
+      nightMafiaActors: [],
+      nightMafiaTarget: "",
+      nightDoctorActor: "",
+      nightDoctorTarget: "",
+      nightButterflyActor: "",
+      nightButterflyTarget: "",
+      nightManiacActor: "",
+      nightManiacTarget: "",
+      lastActionFeedback: {},
+      lastActionColor: {},
+      exiledPlayerId: "",
+      dayBanner: "",
+      updatedAt: Date.now(),
+    };
+    putMafiaRoom(first ? base : resolveNight(base));
+  } else if (r.phase === "NIGHT") {
+    const nr = nextAliveNightRole(r, r.activeNightRole);
+    const nextRoom = nr
+      ? { ...r, activeNightRole: nr, pendingTargets: {}, confirmedTargets: {}, updatedAt: Date.now() }
+      : resolveNight(r);
+    putMafiaRoom(nextRoom);
+  } else if (r.phase === "NIGHT_SUMMARY") {
+    putMafiaRoom({
+      ...r,
+      phase: "DAY",
+      dayNumber: (r.dayNumber || 0) + 1,
+      nominees: [],
+      dayVotes: {},
+      tieCandidates: [],
+      isRevote: false,
+      skipGrantedIds: [],
+      exiledPlayerId: "",
+      dayBanner: "",
+      updatedAt: Date.now(),
+    });
+  } else if (r.phase === "DAY") {
+    const q = buildVotingQueue(r);
+    if (!q.length) {
+      putMafiaRoom({ ...r, phase: "DAY_DONE", dayBanner: "Нет игроков, которые могут голосовать.", updatedAt: Date.now() });
+    } else {
+      putMafiaRoom({ ...r, phase: "NOMINATION", turnQueue: q, turnIndex: 0, nominees: [], dayVotes: {}, tieCandidates: [], updatedAt: Date.now() });
+    }
+  } else if (r.phase === "NOMINATION") {
+    const curNom = [...(r.nominees || [])];
+    const nextIdx = (r.turnIndex || 0) + 1;
+    if (nextIdx < (r.turnQueue || []).length) {
+      putMafiaRoom({ ...r, nominees: curNom, turnIndex: nextIdx, updatedAt: Date.now() });
+    } else if (!curNom.length) {
+      putMafiaRoom({ ...r, phase: "DAY_DONE", nominees: [], dayBanner: "Никто не был выставлен на голосование - город засыпает.", updatedAt: Date.now() });
+    } else {
+      putMafiaRoom({ ...r, phase: "VOTING", nominees: curNom, turnIndex: 0, dayVotes: {}, isRevote: false, skipGrantedIds: [], updatedAt: Date.now() });
+    }
+  } else if (r.phase === "VOTING") {
+    const nextIdx = (r.turnIndex || 0) + 1;
+    if (nextIdx < (r.turnQueue || []).length) {
+      putMafiaRoom({ ...r, turnIndex: nextIdx, updatedAt: Date.now() });
+    } else {
+      putMafiaRoom(resolveDayVotes(r));
+    }
+  } else if (r.phase === "VOTE_TIE") {
+    const q = buildVotingQueue(r);
+    putMafiaRoom({
+      ...r,
+      phase: "VOTING",
+      nominees: (r.tieCandidates || []).length ? r.tieCandidates : r.nominees || [],
+      turnQueue: q,
+      turnIndex: 0,
+      dayVotes: {},
+      tieCandidates: [],
+      isRevote: true,
+      skipGrantedIds: [],
+      updatedAt: Date.now(),
+    });
+  } else if (r.phase === "EXILE_CHOICE") {
+    putMafiaRoom(checkWinner({ ...r, phase: "DAY_DONE", updatedAt: Date.now() }));
+  }
+}
+
+function stopAutoModLoop() {
+  if (mafiaState.autoLoopTimer) {
+    clearInterval(mafiaState.autoLoopTimer);
+    mafiaState.autoLoopTimer = null;
+  }
+  stopAutoNarratorAudio();
+}
+
+function syncAutoModLoop() {
+  const r = mafiaState.room;
+  if (!r || !r.autoModEnabled || deps?.getRoute?.() !== "mafia_room") {
+    stopAutoModLoop();
+    return;
+  }
+  const isAutoModDevice = r.moderatorId === mafiaState.myId;
+  const key = autoPhaseStateKey(r);
+
+  // Озвучиваем смену фазы/роли/хода ТОЛЬКО на устройстве автоведущего
+  if (isAutoModDevice && r.phase !== "LOBBY") {
+    const repeatChanged = Number(r.autoRepeatNonce || 0) !== mafiaState.autoLastRepeatNonce;
+    if (key !== mafiaState.autoLastAnnounceKey || repeatChanged) {
+      const prevRole = repeatChanged ? "" : mafiaState.autoLastNightRole;
+      mafiaState.autoLastAnnounceKey = key;
+      mafiaState.autoLastRepeatNonce = Number(r.autoRepeatNonce || 0);
+      mafiaState.autoLastNightRole = r.phase === "NIGHT" ? (r.activeNightRole || "") : "";
+      const items = buildAutoAnnounceItems(r, prevRole);
+      if (items.length) enqueueAutoAudio(items, true);
+    }
+  }
+
+  if (mafiaState.autoLoopTimer) return;
+  mafiaState.autoLoopTimer = setInterval(() => {
+    const cur = mafiaState.room;
+    if (!cur || !cur.autoModEnabled || deps?.getRoute?.() !== "mafia_room") {
+      stopAutoModLoop();
+      return;
+    }
+    const remMs = getAutoRemainingMs(cur);
+    const remSec = Math.ceil(remMs / 1000);
+    const totalSec = Math.max(1, Number(cur.autoTimerTotalSec || 30));
+    const pct = Math.max(0, Math.min(100, (remMs / (totalSec * 1000)) * 100));
+
+    // Живое обновление DOM-таймера без полного перерендера
+    const txtEl = document.getElementById("m-auto-timer-text");
+    if (txtEl) {
+      const mm = Math.floor(remSec / 60);
+      const ss = String(remSec % 60).padStart(2, "0");
+      txtEl.textContent = cur.autoTimerPaused ? `⏸ ПАУЗА (${mm}:${ss})` : `${mm}:${ss}`;
+      txtEl.style.color = cur.autoTimerPaused ? "#f59e0b" : remSec <= 5 ? "#ff4d5a" : remSec <= 10 ? "#fb923c" : "var(--gold)";
+    }
+    const barEl = document.getElementById("m-auto-timer-bar");
+    if (barEl) {
+      barEl.style.width = `${pct.toFixed(1)}%`;
+      barEl.style.background = cur.autoTimerPaused ? "#f59e0b" : remSec <= 5 ? "#ff4d5a" : remSec <= 10 ? "#fb923c" : "var(--gold)";
+    }
+
+    // Только устройство автоведущего тикает и автоматически переключает фазы
+    if (cur.moderatorId !== mafiaState.myId) return;
+    if (cur.autoTimerPaused || cur.phase === "LOBBY" || cur.phase === "FINISHED" || cur.phase === "MODERATOR_DECISION") return;
+    if (mafiaState.inFlightWrites > 0) return;
+
+    const now = Date.now();
+    const tickPhases = ["NIGHT", "DAY", "NOMINATION", "VOTING", "EXILE_CHOICE"];
+    if (tickPhases.includes(cur.phase) && remMs > 0) {
+      const interval = remSec <= 5 ? 250 : remSec <= 10 ? 500 : 1000;
+      const urgency = remSec <= 5 ? 2 : remSec <= 10 ? 1 : 0;
+      if (now - mafiaState.autoLastTickMs >= interval) {
+        mafiaState.autoLastTickMs = now;
+        playTimerTick(urgency);
+      }
+    }
+
+    const curKey = autoPhaseStateKey(cur);
+    const fakeHit = cur.phase === "NIGHT" && cur.autoFakeEndMs > 0 && now >= Number(cur.autoFakeEndMs);
+    const timerHit = cur.autoTimerEndMs > 0 && now >= Number(cur.autoTimerEndMs);
+    if ((fakeHit || timerHit) && mafiaState.autoAdvancingKey !== curKey) {
+      mafiaState.autoAdvancingKey = curKey;
+      if (timerHit && !fakeHit && tickPhases.includes(cur.phase)) {
+        playTimerEndBell();
+      }
+      advanceAutoModPhase(cur);
+    }
+  }, 125);
+}
 
 let deps = null;
 export function initMafiaModule(d) {
@@ -665,6 +1116,7 @@ function stopPoll() {
     clearTimeout(mafiaState.pollTimer);
     mafiaState.pollTimer = null;
   }
+  stopAutoModLoop();
 }
 
 function handleMafiaPhaseAudio(prevPhase, nextRoom) {
@@ -735,9 +1187,11 @@ function handleMafiaPhaseAudio(prevPhase, nextRoom) {
 }
 
 async function putMafiaRoom(room) {
-  const prevPhase = mafiaState.room?.phase;
-  const maxPrev = Math.max(room.updatedAt || 0, mafiaState.room?.updatedAt || 0);
-  const stamped = { ...room, updatedAt: nextTs(maxPrev) };
+  const prevRoom = mafiaState.room;
+  const prevPhase = prevRoom?.phase;
+  const withAuto = stampAutoTimer(room, prevRoom);
+  const maxPrev = Math.max(withAuto.updatedAt || 0, prevRoom?.updatedAt || 0);
+  const stamped = { ...withAuto, updatedAt: nextTs(maxPrev) };
   mafiaState.writeEpoch += 1;
   mafiaState.inFlightWrites += 1;
   mafiaState.room = stamped;
@@ -840,6 +1294,21 @@ async function mafiaCreateRoom(isPublic = false) {
     isPublic: Boolean(isPublic),
     phase: "LOBBY",
     hostIsModerator: false,
+    autoModEnabled: false,
+    autoModId: "",
+    autoNightSec: 30,
+    autoDayDiscussSec: 60,
+    autoNominationSec: 45,
+    autoVotingSec: 30,
+    autoPauseBetweenSec: 4,
+    autoFakeDeadRoleTurns: true,
+    autoTimerEndMs: 0,
+    autoTimerTotalSec: 0,
+    autoTimerPaused: false,
+    autoTimerRemainingMs: 0,
+    autoFakeEndMs: 0,
+    autoRepeatNonce: 0,
+    endReactions: {},
     revealOnElimination: "choice",
     manualRoles: false,
     moderatorId: "",
@@ -1890,16 +2359,72 @@ export function renderMafiaRoom(appEl) {
             <div class="${ctrlClass}">
               <div class="row-between">
                 <div>
-                  <div style="font-weight:700;font-size:15px;">🎩 Ведущий - хост комнаты</div>
+                  <div style="font-weight:700;font-size:15px;">🤖 Автоведущий (отдельное устройство)</div>
                   <div style="font-size:12.5px;color:var(--text-sec);margin-top:2px;">
-                    ${r.hostIsModerator ? "ON: ведущим станет хост комнаты" : "OFF: ведущий выбирается случайно"}
+                    ${r.autoModEnabled ? "ON: озвучивает фазы и ники, ведёт таймеры без спойлеров" : "OFF: живой ведущий управляет партией вручную"}
                   </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
-                  <span class="hs-pool-state ${r.hostIsModerator ? "on" : ""}">${r.hostIsModerator ? "ON" : "OFF"}</span>
-                  <button class="toggle-switch ${r.hostIsModerator ? "on" : ""}" id="m-toggle-hostmod" ${isHost ? "" : "disabled"}><span class="toggle-knob"></span></button>
+                  <span class="hs-pool-state ${r.autoModEnabled ? "on" : ""}">${r.autoModEnabled ? "ON" : "OFF"}</span>
+                  <button class="toggle-switch ${r.autoModEnabled ? "on" : ""}" id="m-toggle-automod" ${isHost ? "" : "disabled"}><span class="toggle-knob"></span></button>
                 </div>
               </div>
+
+              ${
+                r.autoModEnabled
+                  ? (() => {
+                      const selAutoId = (r.autoModId && r.players?.[r.autoModId]) ? r.autoModId : r.hostId;
+                      const renderTimerRow = (key, label, val, presets, minV, maxV) => `
+                        <div style="margin-top:10px;">
+                          <div class="row-between" style="margin-bottom:5px;">
+                            <span style="font-size:12.5px;font-weight:700;color:var(--text);">${label}</span>
+                            <span style="font-size:12px;font-weight:800;color:var(--gold);">${val} сек</span>
+                          </div>
+                          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                            ${presets.map((s) => `<button type="button" class="chip ${Number(val) === s ? "active" : ""}" data-mautotimer="${key}:${s}" ${isHost ? "" : "disabled"} style="padding:4px 9px;font-size:12px;">${s}с</button>`).join("")}
+                            <input type="number" min="${minV}" max="${maxV}" value="${val}" data-mautocustom="${key}" ${isHost ? "" : "disabled"} class="input" style="width:68px;height:30px;font-size:12px;padding:0 8px;text-align:center;" />
+                          </div>
+                        </div>
+                      `;
+                      return `
+                        <div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(232,200,114,0.08);border:1px solid rgba(232,200,114,0.28);">
+                          <div style="font-size:12.5px;font-weight:800;color:var(--gold);margin-bottom:6px;">📱 Устройство Автоведущего (его все слушают):</div>
+                          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            ${players.map((p) => `<button type="button" class="chip ${selAutoId === p.id ? "active" : ""}" data-mautodev="${esc(p.id)}" ${isHost ? "" : "disabled"} style="padding:5px 10px;font-size:12px;">${selAutoId === p.id ? "🔊 " : ""}${esc(p.name)}</button>`).join("")}
+                          </div>
+                          ${renderTimerRow("autoNightSec", "🌙 Выбор роли ночью", r.autoNightSec || 30, [15, 30, 45, 60], 5, 180)}
+                          ${renderTimerRow("autoDayDiscussSec", "☀️ Обсуждение днём", r.autoDayDiscussSec || 60, [30, 60, 120, 180], 10, 600)}
+                          ${renderTimerRow("autoNominationSec", "📢 Выставление", r.autoNominationSec || 45, [20, 30, 45, 60], 10, 300)}
+                          ${renderTimerRow("autoVotingSec", "🗳 Голосование", r.autoVotingSec || 30, [15, 30, 45, 60], 10, 300)}
+                          ${renderTimerRow("autoPauseBetweenSec", "⏳ Пауза между фазами", r.autoPauseBetweenSec || 4, [2, 4, 6, 10], 1, 30)}
+                          <div class="row-between" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
+                            <div style="padding-right:8px;">
+                              <div style="font-weight:700;font-size:13px;">👻 Ход выбывшей не вскрывшейся роли</div>
+                              <div style="font-size:11.5px;color:var(--text-sec);margin-top:2px;">
+                                ${r.autoFakeDeadRoleTurns !== false ? "ON: объявляет роль и завершает ход случайно (5-30с)" : "OFF: выбывшие роли сразу пропускаются"}
+                              </div>
+                            </div>
+                            <button class="toggle-switch ${r.autoFakeDeadRoleTurns !== false ? "on" : ""}" id="m-toggle-autofake" ${isHost ? "" : "disabled"}><span class="toggle-knob"></span></button>
+                          </div>
+                        </div>
+                      `;
+                    })()
+                  : `
+                    <div style="height:1px;background:rgba(255,255,255,0.08);margin:14px 0;"></div>
+                    <div class="row-between">
+                      <div>
+                        <div style="font-weight:700;font-size:15px;">🎩 Ведущий - хост комнаты</div>
+                        <div style="font-size:12.5px;color:var(--text-sec);margin-top:2px;">
+                          ${r.hostIsModerator ? "ON: ведущим станет хост комнаты" : "OFF: ведущий выбирается случайно"}
+                        </div>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="hs-pool-state ${r.hostIsModerator ? "on" : ""}">${r.hostIsModerator ? "ON" : "OFF"}</span>
+                        <button class="toggle-switch ${r.hostIsModerator ? "on" : ""}" id="m-toggle-hostmod" ${isHost ? "" : "disabled"}><span class="toggle-knob"></span></button>
+                      </div>
+                    </div>
+                  `
+              }
 
               <div style="height:1px;background:rgba(255,255,255,0.08);margin:14px 0;"></div>
 
@@ -2038,7 +2563,19 @@ export function renderMafiaRoom(appEl) {
       `;
     }
   } else if (r.phase === "ROLE_REVEAL") {
-    if (isMod) {
+    if (isMod && r.autoModEnabled) {
+      bodyHtml = `
+        <div class="glass-card gold" style="text-align:center;padding:22px;">
+          <span class="pill">🤖 АВТОВЕДУЩИЙ • БЕЗ СПОЙЛЕРОВ</span>
+          <div style="font-size:52px;margin-top:10px;">🔊</div>
+          <div style="font-size:21px;font-weight:900;color:var(--gold);margin-top:6px;">Раздача ролей</div>
+          <div style="color:var(--text-sec);font-size:13.5px;margin-top:6px;line-height:1.45;">
+            Игроки смотрят свои роли на экранах. Роли здесь скрыты, чтобы никто случайно не увидел спойлер.
+          </div>
+        </div>
+        <button class="btn-gold" id="m-start-night">🌙 Начать 1-ю ночь сейчас</button>
+      `;
+    } else if (isMod) {
       const hostArt = pickMafiaRoleArt("host_mod", `${r.code}:${r.moderatorId || myId}`);
       bodyHtml = `
         <div class="glass-card gold" style="text-align:center;padding:18px;">
@@ -2118,7 +2655,20 @@ export function renderMafiaRoom(appEl) {
       `;
     };
 
-    if (isMod) {
+    if (isMod && r.autoModEnabled) {
+      bodyHtml = `
+        <div class="glass-card gold" style="text-align:center;padding:22px;">
+          <span class="pill">🤖 АВТОВЕДУЩИЙ • 🌙 НОЧЬ ${r.nightNumber}</span>
+          <div style="font-size:56px;margin-top:10px;">${activeRole.emoji}</div>
+          <div style="font-size:22px;font-weight:900;color:${activeRole.color};margin-top:6px;">
+            Сейчас ходит: ${activeRole.title}
+          </div>
+          <div style="color:var(--text-sec);font-size:13px;margin-top:6px;">
+            Роли и выборы скрыты (режим без спойлеров). Слушайте диктора.
+          </div>
+        </div>
+      `;
+    } else if (isMod) {
       const pendingEntries = Object.entries(r.pendingTargets || {});
       const pendingSet = new Set(Object.values(r.pendingTargets || {}));
       const roleHasAlive = players.some((p) => p.alive && p.role === r.activeNightRole);
@@ -2321,8 +2871,36 @@ export function renderMafiaRoom(appEl) {
         <div class="glass-card gold" style="text-align:center;padding:24px;">
           <div style="font-size:54px;">🌅</div>
           <div style="font-size:22px;font-weight:800;color:var(--gold);margin-top:8px;">Ночь ${r.nightNumber} завершилась</div>
-          <div style="color:var(--text-sec);margin-top:6px;">Ведущий читает итоги ночи и скоро объявит утро...</div>
+          <div style="color:var(--text-sec);margin-top:6px;">${r.autoModEnabled ? "Автоведущий зачитывает итоги ночи..." : "Ведущий читает итоги ночи и скоро объявит утро..."}</div>
         </div>
+      `;
+    } else if (r.autoModEnabled) {
+      const latest = (r.history || [])[(r.history || []).length - 1];
+      const killedNames = (latest?.killedIds || []).map((id) => r.players?.[id]?.name).filter(Boolean);
+      const readLines = (latest?.publicLines && latest.publicLines.length) ? latest.publicLines : [];
+      bodyHtml = `
+        <div class="glass-card gold">
+          <span class="pill">🤖 АВТОВЕДУЩИЙ • ИТОГИ ${r.nightNumber}-Й НОЧИ</span>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+            ${
+              readLines.length
+                ? readLines
+                    .map(
+                      (l) => `
+                    <div class="mafia-summary-line" style="color:${summaryLineHex(l.color)};border-color:${summaryLineHex(l.color)}55;background:${summaryLineHex(l.color)}18;">
+                      ${esc(l.text)}
+                    </div>
+                  `
+                    )
+                    .join("")
+                : `<div style="color:var(--text-sec);">Этой ночью никто не совершал действий.</div>`
+            }
+          </div>
+          <div style="margin-top:12px;font-weight:800;color:${killedNames.length ? "#ff4d5a" : "#4ade80"};">
+            ${killedNames.length ? `☠️ Погибли этой ночью: ${esc(killedNames.join(", "))}` : "✨ Этой ночью никто не погиб!"}
+          </div>
+        </div>
+        <button class="btn-gold" id="m-start-day">☀️ Перейти ко дню ${(r.dayNumber || 0) + 1}</button>
       `;
     } else {
       const latest = (r.history || [])[(r.history || []).length - 1];
@@ -2375,7 +2953,7 @@ export function renderMafiaRoom(appEl) {
     const isComm = me?.role === "commissar";
     const isGhost = Boolean(me && !me.alive && !isMod);
     const isSpec = String(myId || "").startsWith("spec_");
-    const canSeeAllRoles = isMod || isGhost || isSpec;
+    const canSeeAllRoles = (isMod && !r.autoModEnabled) || isGhost || isSpec;
     bodyHtml = `
       ${
         isGhost
@@ -2619,14 +3197,50 @@ export function renderMafiaRoom(appEl) {
         <span class="pill" style="color:${accent};border-color:${accent};">${banner}</span>
         <div style="margin-top:12px;line-height:1.45;">${esc(r.winnerReason)}</div>
       </div>
-      <div class="glass-card">
-        <div style="font-weight:700;margin-bottom:8px;">Все роли партии</div>
-        ${players
-          .map((p) => {
-            const ro = MAFIA_ROLES[p.role] || MAFIA_ROLES.civilian;
-            return `<div class="row-between" style="padding:6px 0;"><span style="color:${p.alive ? "var(--text)" : "var(--text-muted)"};">${p.alive ? "" : "☠️ "}${esc(p.name)}</span><span class="pill" style="color:${ro.color};border-color:${ro.color}66;">${ro.emoji} ${ro.title}</span></div>`;
-          })
-          .join("")}
+      <div class="glass-card" style="padding:12px;">
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px;">🎭 Карты игроков и реакции</div>
+        <div style="font-size:12px;color:var(--text-sec);margin-bottom:10px;">Нажмите на эмодзи под картой любого игрока или ведущего (1 реакция, можно менять)</div>
+        <div class="mafia-end-grid">
+          ${players
+            .map((p) => {
+              const roleKey = p.id === r.moderatorId ? "host_mod" : (p.role || "civilian");
+              const ro = MAFIA_ROLES[roleKey] || MAFIA_ROLES.civilian;
+              const art = pickMafiaRoleArt(roleKey, `${r.code}:${p.id}`);
+              const targetReacts = r.endReactions?.[p.id] || {};
+              const myPick = targetReacts[myId] || "";
+              const isSelf = p.id === myId;
+              const counts = {};
+              Object.values(targetReacts).forEach((em) => {
+                if (em) counts[em] = (counts[em] || 0) + 1;
+              });
+              return `
+                <div class="mafia-end-card" style="border-color:${ro.color}66;">
+                  <div class="mafia-end-card-art-wrap" style="border-color:${ro.color}88;">
+                    ${art ? `<img src="${art}" class="mafia-end-card-art" alt="${esc(ro.title)}" />` : `<div style="font-size:34px;padding:18px 0;">${ro.emoji}</div>`}
+                    <span class="mafia-end-role-badge" style="background:${ro.color};">${ro.emoji} ${ro.title}</span>
+                    ${!p.alive && p.id !== r.moderatorId ? `<span class="mafia-end-dead-badge">☠️</span>` : ""}
+                  </div>
+                  <div class="mafia-end-card-nick" title="${esc(p.name)}">
+                    <img src="${avatarImgSrc(p)}" class="profile-avatar-xs" style="width:18px;height:18px;" alt="" />
+                    <span>${esc(p.name)}</span>
+                  </div>
+                  <div class="mafia-end-react-row">
+                    ${END_REACTION_EMOJIS.map((em) => {
+                      const cnt = counts[em] || 0;
+                      const picked = myPick === em;
+                      return `
+                        <button type="button" class="mafia-end-react-btn ${picked ? "picked" : ""} ${isSelf ? "self" : ""}" data-mendreact="${esc(p.id)}|${em}" ${isSelf ? "disabled" : ""}>
+                          <span class="mafia-end-react-em">${em}</span>
+                          <span class="mafia-end-react-cnt">${cnt > 0 ? cnt : "&nbsp;"}</span>
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
       </div>
       <button class="btn-outline" id="m-open-history">📜 История всех ночей (${(r.history || []).length})</button>
       ${isHost || isMod ? `<button class="btn-gold" id="m-back-lobby" style="margin-top:10px;">🔄 Новая партия (в лобби)</button>` : ""}
@@ -2658,7 +3272,7 @@ export function renderMafiaRoom(appEl) {
   const mafiaCornerHtml =
     r.phase !== "LOBBY" && r.phase !== "FINISHED"
       ? `<div class="topbar-settings-badge">
-          <div>⚙ Вед.: ${r.hostIsModerator ? "Хост" : "Случ."}</div>
+          <div>${r.autoModEnabled ? "🤖 Автовед." : `⚙ Вед.: ${r.hostIsModerator ? "Хост" : "Случ."}`}</div>
           <div>🃏 Вылет: ${
             (r.revealOnElimination || "choice") === "auto"
               ? "Авто"
@@ -2668,6 +3282,48 @@ export function renderMafiaRoom(appEl) {
           }</div>
         </div>`
       : "";
+
+  const autoTimerBannerHtml = (() => {
+    if (!r.autoModEnabled || r.phase === "LOBBY" || r.phase === "FINISHED" || r.phase === "MODERATOR_DECISION") return "";
+    const remMs = getAutoRemainingMs(r);
+    const remSec = Math.ceil(remMs / 1000);
+    const totalSec = Math.max(1, Number(r.autoTimerTotalSec || 30));
+    const pct = Math.max(0, Math.min(100, (remMs / (totalSec * 1000)) * 100));
+    const mm = Math.floor(remSec / 60);
+    const ss = String(remSec % 60).padStart(2, "0");
+    const timerCol = r.autoTimerPaused ? "#f59e0b" : remSec <= 5 ? "#ff4d5a" : remSec <= 10 ? "#fb923c" : "var(--gold)";
+    const canPause = isHost || isMod;
+    return `
+      <div class="glass-card" style="padding:10px 12px;margin-bottom:10px;border-color:rgba(232,200,114,0.45);">
+        <div class="row-between" style="gap:8px;margin-bottom:6px;">
+          <span style="font-size:12px;font-weight:800;color:var(--text-sec);">🤖 Таймер Автоведущего</span>
+          <span id="m-auto-timer-text" style="font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;color:${timerCol};">
+            ${r.autoTimerPaused ? `⏸ ПАУЗА (${mm}:${ss})` : `${mm}:${ss}`}
+          </span>
+        </div>
+        <div style="height:6px;border-radius:99px;background:rgba(255,255,255,0.1);overflow:hidden;">
+          <div id="m-auto-timer-bar" style="height:100%;width:${pct.toFixed(1)}%;background:${timerCol};transition:width 0.15s linear;"></div>
+        </div>
+        ${
+          canPause
+            ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="chip" id="m-auto-pause" style="flex:1;justify-content:center;font-weight:800;border-color:${r.autoTimerPaused ? "#4ade80" : "#f59e0b"};color:${r.autoTimerPaused ? "#4ade80" : "#f59e0b"};">
+                  ${r.autoTimerPaused ? "▶ Продолжить" : "⏸ Пауза"}
+                </button>
+                <button type="button" class="chip" id="m-auto-plus15" style="font-weight:700;">⏱ +15с</button>
+                ${
+                  isMod
+                    ? `<button type="button" class="chip" id="m-auto-repeat" style="font-weight:700;">🔊 Повтор</button>
+                       <button type="button" class="chip" id="m-auto-reset" style="font-weight:700;">↺ Сброс</button>
+                       <button type="button" class="chip" id="m-auto-skip" style="font-weight:700;border-color:rgba(245,158,11,0.55);color:#f59e0b;">⏭ Далее</button>`
+                    : ""
+                }
+              </div>`
+            : ""
+        }
+      </div>
+    `;
+  })();
 
   const hadChatFocus = document.activeElement?.id === "m-night-chat-inp" || mafiaState.keepChatFocus;
   appEl.innerHTML = `
@@ -2681,6 +3337,7 @@ export function renderMafiaRoom(appEl) {
         ${mafiaCornerHtml}
       </div>
       ${myHeaderHtml}
+      ${autoTimerBannerHtml}
       ${
         String(myId || "").startsWith("spec_") && r.phase !== "LOBBY"
           ? `
@@ -2692,7 +3349,7 @@ export function renderMafiaRoom(appEl) {
             <button class="btn-outline" id="m-top-history" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">📜 Хроника (${(r.history || []).length})</button>
           </div>
         `
-          : isMod && r.phase !== "LOBBY" && r.phase !== "ROLE_SETUP" && r.phase !== "FINISHED"
+          : isMod && !r.autoModEnabled && r.phase !== "LOBBY" && r.phase !== "ROLE_SETUP" && r.phase !== "FINISHED"
             ? r.phase === "NIGHT_SUMMARY"
               ? `
                 <div style="margin-bottom:12px;">
@@ -2903,6 +3560,88 @@ export function renderMafiaRoom(appEl) {
       }
     };
   });
+  const togAutoMod = document.getElementById("m-toggle-automod");
+  if (togAutoMod && isHost) {
+    togAutoMod.onclick = () => {
+      const nextOn = !r.autoModEnabled;
+      patchMafiaRoom({
+        autoModEnabled: nextOn,
+        autoModId: nextOn ? (r.autoModId && r.players?.[r.autoModId] ? r.autoModId : r.hostId) : r.autoModId || "",
+      });
+    };
+  }
+  const togAutoFake = document.getElementById("m-toggle-autofake");
+  if (togAutoFake && isHost) {
+    togAutoFake.onclick = () => patchMafiaRoom({ autoFakeDeadRoleTurns: r.autoFakeDeadRoleTurns === false ? true : false });
+  }
+  if (isHost) {
+    appEl.querySelectorAll("[data-mautodev]").forEach((btn) => {
+      btn.onclick = () => patchMafiaRoom({ autoModId: btn.dataset.mautodev });
+    });
+    appEl.querySelectorAll("[data-mautotimer]").forEach((btn) => {
+      btn.onclick = () => {
+        const [k, v] = String(btn.dataset.mautotimer || "").split(":");
+        const num = parseInt(v, 10);
+        if (k && !Number.isNaN(num)) patchMafiaRoom({ [k]: num });
+      };
+    });
+    appEl.querySelectorAll("[data-mautocustom]").forEach((inp) => {
+      inp.onchange = () => {
+        const k = inp.dataset.mautocustom;
+        const minV = parseInt(inp.min || "1", 10);
+        const maxV = parseInt(inp.max || "600", 10);
+        const val = Math.max(minV, Math.min(maxV, parseInt(inp.value, 10) || minV));
+        inp.value = String(val);
+        patchMafiaRoom({ [k]: val });
+      };
+    });
+  }
+  const autoPauseBtn = document.getElementById("m-auto-pause");
+  if (autoPauseBtn && (isHost || isMod)) autoPauseBtn.onclick = () => toggleAutoTimerPause();
+  const autoPlus15Btn = document.getElementById("m-auto-plus15");
+  if (autoPlus15Btn && (isHost || isMod)) autoPlus15Btn.onclick = () => addAutoTimerSeconds(15);
+  const autoResetBtn = document.getElementById("m-auto-reset");
+  if (autoResetBtn && isMod) autoResetBtn.onclick = () => resetAutoTimer();
+  const autoRepeatBtn = document.getElementById("m-auto-repeat");
+  if (autoRepeatBtn && isMod) {
+    autoRepeatBtn.onclick = () => patchMafiaRoom({ autoRepeatNonce: Number(r.autoRepeatNonce || 0) + 1 });
+  }
+  const autoSkipBtn = document.getElementById("m-auto-skip");
+  if (autoSkipBtn && isMod) {
+    autoSkipBtn.onclick = () => {
+      const cur = mafiaState.room;
+      if (cur && cur.autoModEnabled) advanceAutoModPhase(cur);
+    };
+  }
+  appEl.querySelectorAll("[data-mendreact]").forEach((btn) => {
+    btn.onclick = async () => {
+      if (btn.disabled) return;
+      const [tid, emoji] = String(btn.dataset.mendreact || "").split("|");
+      if (!tid || !emoji || tid === myId) return;
+      const cur = mafiaState.room;
+      if (!cur) return;
+      const curTargetMap = { ...(cur.endReactions?.[tid] || {}) };
+      const removing = curTargetMap[myId] === emoji;
+      if (removing) delete curTargetMap[myId];
+      else curTargetMap[myId] = emoji;
+      const nextEnd = { ...(cur.endReactions || {}), [tid]: curTargetMap };
+      const ts = nextTs(cur.updatedAt);
+      mafiaState.writeEpoch += 1;
+      mafiaState.inFlightWrites += 1;
+      mafiaState.room = { ...cur, endReactions: nextEnd, updatedAt: ts };
+      renderHostApp();
+      try {
+        if (removing) {
+          await fbReq("DELETE", `/rooms/mafia_${cur.code}/endReactions/${tid}/${myId}.json`);
+        } else {
+          await fbReq("PUT", `/rooms/mafia_${cur.code}/endReactions/${tid}/${myId}.json`, emoji);
+        }
+        await fbReq("PUT", `/rooms/mafia_${cur.code}/updatedAt.json`, ts);
+      } catch {} finally {
+        mafiaState.inFlightWrites = Math.max(0, mafiaState.inFlightWrites - 1);
+      }
+    };
+  });
   const togHost = document.getElementById("m-toggle-hostmod");
   if (togHost && isHost) {
     togHost.onclick = () => patchMafiaRoom({ hostIsModerator: !r.hostIsModerator });
@@ -2938,19 +3677,46 @@ export function renderMafiaRoom(appEl) {
     startLobby.onclick = (ev) => {
       const launch = () => {
         const ids = Object.keys(r.players || {});
-        const modId = r.hostIsModerator ? r.hostId : ids[Math.floor(Math.random() * ids.length)];
+        const isAuto = Boolean(r.autoModEnabled);
+        const modId = isAuto
+          ? (r.autoModId && r.players?.[r.autoModId] ? r.autoModId : r.hostId)
+          : r.hostIsModerator
+            ? r.hostId
+            : ids[Math.floor(Math.random() * ids.length)];
         const up = {};
-        Object.entries(r.players || {}).forEach(([id, p]) => {
-          up[id] = { ...p, role: id === modId ? "host_mod" : "", alive: true, elimNote: "" };
-        });
+        if (isAuto) {
+          const nonMods = ids.filter((id) => id !== modId);
+          const pool = rolesForPlayerCount(ids.length).filter((x) => x !== "host_mod");
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          Object.entries(r.players || {}).forEach(([id, p]) => {
+            up[id] = { ...p, role: id === modId ? "host_mod" : "", alive: true, elimNote: "" };
+          });
+          nonMods.forEach((pid, i) => {
+            up[pid] = { ...up[pid], role: pool[i] || "civilian", alive: true };
+          });
+        } else {
+          Object.entries(r.players || {}).forEach(([id, p]) => {
+            up[id] = { ...p, role: id === modId ? "host_mod" : "", alive: true, elimNote: "" };
+          });
+        }
         mafiaState.manualMode = false;
         mafiaState.manualAssignments = {};
+        mafiaState.autoLastAnnounceKey = "";
+        mafiaState.autoLastNightRole = "";
+        mafiaState.autoAdvancingKey = "";
         putMafiaRoom({
           ...r,
-          phase: "ROLE_SETUP",
+          phase: isAuto ? "ROLE_REVEAL" : "ROLE_SETUP",
           moderatorId: modId,
           manualRoles: false,
           players: up,
+          endReactions: {},
+          autoTimerPaused: false,
+          autoTimerRemainingMs: 0,
+          autoFakeEndMs: 0,
           nightNumber: 0,
           dayNumber: 0,
           activeNightRole: "",
@@ -3378,12 +4144,19 @@ export function renderMafiaRoom(appEl) {
         exiledPlayerId: "",
         dayBanner: "",
         revealedRoles: {},
+        endReactions: {},
+        autoTimerEndMs: 0,
+        autoTimerTotalSec: 0,
+        autoTimerPaused: false,
+        autoTimerRemainingMs: 0,
+        autoFakeEndMs: 0,
         winner: "",
         winnerReason: "",
         updatedAt: Date.now(),
       });
     };
   }
+  syncAutoModLoop();
 }
 
 export async function mafiaAdminBotStep(botIds) {

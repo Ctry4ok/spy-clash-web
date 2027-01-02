@@ -1,6 +1,7 @@
 // Онлайн-режим «Бункер 2.0» (v6.0.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
 import { tr } from "./i18n.js?v=88";
+import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=122";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 import {
   isLoggedIn,
@@ -73,6 +74,11 @@ export const bunkerState = {
   lastFinishedStamp: 0,
   lastSpecialStamp: 0,
   lastDiceStamp: 0,
+  lastSoundboardStamp: 0,
+  lastSoundboardSendMs: 0,
+  soundboardOpen: false,
+  soundboardWarnText: "",
+  soundboardWarnTimer: null,
   activeDiceEvent: null,
   localFlipped: {}, // { [slot]: true }
   compactTable: null, // null = auto (>=10 игроков), boolean = ручной выбор
@@ -356,6 +362,13 @@ function handleBunkerPhaseFx(prevRoom, nextRoom) {
     bunkerState.lastDiceStamp = diceTs;
     if (!isFreshMount || Date.now() - diceTs < 12000) {
       triggerBunkerDiceAnimation(nextRoom.diceEvent);
+    }
+  }
+  const sbTs = Number(nextRoom.soundboardEvent?.ts || 0);
+  if (sbTs > 0 && sbTs !== bunkerState.lastSoundboardStamp) {
+    bunkerState.lastSoundboardStamp = sbTs;
+    if (!isFreshMount && Date.now() - sbTs < 10000) {
+      playSoundboardEffect(nextRoom.soundboardEvent.soundId);
     }
   }
   if (prevPhase !== "FINISHED" && nextRoom.phase === "FINISHED" && nextRoom.updatedAt !== bunkerState.lastFinishedStamp) {
@@ -2849,6 +2862,31 @@ export function renderBunkerRoom(appEl) {
         ${BUNKER_REACTIONS.map((em) => `<button class="bunker-react-btn" data-bk-react="${em}" title="Реакция ${em}">${em}</button>`).join("")}
       </div>
 
+      ${(() => {
+        const sbEv = r.soundboardEvent;
+        const sbRecent = sbEv && sbEv.ts && Date.now() - Number(sbEv.ts) < 4500;
+        const sbItem = sbRecent ? BUNKER_SOUNDBOARD_ITEMS.find((x) => x.id === sbEv.soundId) : null;
+        return `
+          <div class="bk-soundboard-card">
+            <div class="row-between" style="cursor:pointer;" id="bk-sb-toggle">
+              <span style="font-size:12.5px;font-weight:800;color:var(--gold);">🔊 Саундборд Бункера</span>
+              <span style="font-size:11.5px;color:var(--text-sec);font-weight:700;">${bunkerState.soundboardOpen ? "Свернуть ▲" : "Открыть ▼"}</span>
+            </div>
+            ${sbItem ? `<div class="bk-sb-live">🔊 ${esc(sbEv.senderName || "Игрок")}: ${sbItem.emoji} ${sbItem.label}</div>` : ""}
+            ${bunkerState.soundboardWarnText ? `<div class="bk-sb-warn" id="bk-sb-warn">${esc(bunkerState.soundboardWarnText)}</div>` : ""}
+            ${
+              bunkerState.soundboardOpen
+                ? `<div class="bk-soundboard-grid">
+                    ${BUNKER_SOUNDBOARD_ITEMS.map(
+                      (it) => `<button type="button" class="bk-sb-btn" data-bk-sb="${it.id}"><span class="em">${it.emoji}</span><span>${it.label}</span></button>`
+                    ).join("")}
+                  </div>`
+                : ""
+            }
+          </div>
+        `;
+      })()}
+
       <div class="glass-card" style="padding:12px 14px;">${actionPanelHtml}</div>
 
       ${handHtml}
@@ -2856,6 +2894,51 @@ export function renderBunkerRoom(appEl) {
   `;
 
   // Навигация / выход
+  const sbToggle = document.getElementById("bk-sb-toggle");
+  if (sbToggle) {
+    sbToggle.onclick = () => {
+      bunkerState.soundboardOpen = !bunkerState.soundboardOpen;
+      renderHostApp();
+    };
+  }
+  appEl.querySelectorAll("[data-bk-sb]").forEach((btn) => {
+    btn.onclick = async () => {
+      const soundId = btn.dataset.bkSb;
+      if (!soundId) return;
+      const now = Date.now();
+      const elapsed = now - Number(bunkerState.lastSoundboardSendMs || 0);
+      if (elapsed < 5000) {
+        const leftSec = Math.max(1, Math.ceil((5000 - elapsed) / 1000));
+        bunkerState.soundboardWarnText = `⏳ Подожди ещё ${leftSec} сек. перед следующим звуком!`;
+        if (bunkerState.soundboardWarnTimer) clearTimeout(bunkerState.soundboardWarnTimer);
+        bunkerState.soundboardWarnTimer = setTimeout(() => {
+          bunkerState.soundboardWarnText = "";
+          renderHostApp();
+        }, 2200);
+        renderHostApp();
+        return;
+      }
+      bunkerState.lastSoundboardSendMs = now;
+      bunkerState.soundboardWarnText = "";
+      bunkerState.lastSoundboardStamp = now;
+      playSoundboardEffect(soundId);
+      const cur = bunkerState.room;
+      if (!cur) return;
+      const senderName = cur.players?.[bunkerState.myPlayerId]?.name || getCurrentUser()?.nick || "Игрок";
+      const ev = { soundId, senderId: bunkerState.myPlayerId, senderName, ts: now };
+      const ts = nextTs(cur.updatedAt);
+      bunkerState.writeEpoch = (bunkerState.writeEpoch || 0) + 1;
+      bunkerState.inFlightWrites += 1;
+      bunkerState.room = { ...cur, soundboardEvent: ev, updatedAt: ts };
+      renderHostApp();
+      try {
+        await fbReq("PUT", `/rooms/bunker_${cur.code}/soundboardEvent.json`, ev);
+        await fbReq("PUT", `/rooms/bunker_${cur.code}/updatedAt.json`, ts);
+      } catch {} finally {
+        bunkerState.inFlightWrites = Math.max(0, bunkerState.inFlightWrites - 1);
+      }
+    };
+  });
   document.getElementById("bk-exit-btn").onclick = () => {
     deps?.showExitConfirmModal?.(async () => {
       await bunkerLeaveRoom();
