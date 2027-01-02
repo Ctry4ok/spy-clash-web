@@ -1,14 +1,14 @@
-import { initMafiaModule, mafiaState, mafiaCreateRoom, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=153";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=153";
-import { initBunkerModule, bunkerState, loadBunkerCardsDb, bunkerCreateRoom, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=153";
-import { initWhoAmIModule, whoAmIState, whoAmICreateRoom, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=153";
-import { initCrocodileModule, crocodileState, createCrocodileRoom, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=153";
-import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=153";
-import { initUnifiedServer, hubState, leaveUnifiedServer, joinUnifiedRoom, resumeUnifiedRoom, resumeUnifiedPoll, stopUnifiedPoll, renderUnifiedServerScreen } from "./unified_server.js?v=153";
-import { initActivityModule, activityState, createActivityRoom, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=153";
-import { initAdminModule, syncAdminOverlay } from "./admin.js?v=153";
-import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=153";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=153";
+import { initMafiaModule, mafiaState, mafiaCreateRoom, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=154";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=154";
+import { initBunkerModule, bunkerState, loadBunkerCardsDb, bunkerCreateRoom, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=154";
+import { initWhoAmIModule, whoAmIState, whoAmICreateRoom, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=154";
+import { initCrocodileModule, crocodileState, createCrocodileRoom, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=154";
+import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=154";
+import { initUnifiedServer, hubState, leaveUnifiedServer, joinUnifiedRoom, resumeUnifiedRoom, resumeUnifiedPoll, stopUnifiedPoll, renderUnifiedServerScreen } from "./unified_server.js?v=154";
+import { initActivityModule, activityState, createActivityRoom, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=154";
+import { initAdminModule, syncAdminOverlay } from "./admin.js?v=154";
+import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, MENU_MUSIC_TRACKS, getMenuMusicTrackId, setMenuMusicTrackId, isGameMusicEnabled, setGameMusicEnabled, syncRouteMusic, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=154";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=154";
 import { renderQrToDataUrl } from "./qr.js?v=88";
 import {
   initProfileModule,
@@ -24,7 +24,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=153";
+} from "./profile.js?v=154";
 import {
   getAppLang,
   isEn,
@@ -5623,6 +5623,7 @@ function updateActivePublicHeartbeat() {
 function render() {
   updateActivePublicHeartbeat();
   syncAdminOverlay();
+  syncRouteMusic(state.route, mafiaState.room?.phase || "");
   const prevRoute = lastRenderedRoute;
   const nextRoute = state.route;
   const routeChanged = Boolean(prevRoute) && prevRoute !== nextRoute;
@@ -5765,7 +5766,7 @@ function renderGamesMenu() {
         <div class="glass-card gold clickable card-3d-hover" id="btn-start-alias" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/alias_circle_3d.png?v=153" alt="Элиас" class="game-3d-icon" style="background:#0f172a;padding:2px;" />
+              <img src="assets/3d/alias_circle_3d.png?v=154" alt="Элиас" class="game-3d-icon" style="background:#0f172a;padding:2px;" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Элиас (Alias)", "Alias")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Объясняй словами • Свайп-круг (+1 / пропуск)", "Explain with words • Swipe circle")}</div>
@@ -6136,10 +6137,43 @@ function renderSettings() {
           <div>
             <div style="font-size:17px;font-weight:700;">🎵 ${tr("Музыка в меню", "Menu Music")}</div>
             <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">
-              ${tr("Новогодняя фоновая музыка в главном меню", "Festive background music in the menu")}
+              ${tr("Выберите мелодию для главного меню и лобби", "Choose background music for menu and lobby")}
             </div>
           </div>
           <button class="toggle-switch ${isMenuMusicEnabled() ? "on" : ""}" id="toggle-menu-music" aria-label="${tr("Музыка в меню", "Menu Music")}">
+            <span class="toggle-knob"></span>
+          </button>
+        </div>
+        ${
+          isMenuMusicEnabled()
+            ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--subtle-border);">
+                ${MENU_MUSIC_TRACKS.map((t) => {
+                  const act = getMenuMusicTrackId() === t.id;
+                  return `<button type="button" data-menu-track="${t.id}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:12px;border:1.5px solid ${act ? "var(--gold)" : "var(--subtle-border)"};background:${act ? "rgba(251,191,36,0.14)" : "transparent"};color:var(--text);cursor:pointer;text-align:left;width:100%;">
+                    <span style="display:flex;align-items:center;gap:9px;min-width:0;">
+                      <span style="font-size:18px;">${t.emoji}</span>
+                      <span>
+                        <div style="font-weight:800;font-size:13.5px;color:${act ? "var(--gold)" : "var(--text)"};">${t.label}</div>
+                        <div style="font-size:11.5px;color:var(--text-sec);">${t.desc}</div>
+                      </span>
+                    </span>
+                    <span style="font-weight:900;color:var(--gold);font-size:13px;">${act ? "🔊 Играет" : "▶"}</span>
+                  </button>`;
+                }).join("")}
+              </div>`
+            : ""
+        }
+      </div>
+
+      <div class="glass-card gold">
+        <div class="row-between">
+          <div>
+            <div style="font-size:17px;font-weight:700;">🎧 ${tr("Музыка в режимах игр", "In-Game Music")}</div>
+            <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">
+              ${tr("Своя атмосферная музыка для Бункера, Шпиона, Мафии, Кто я?, Крокодила, Элиаса и Активити", "Dedicated soundtrack for each game mode")}
+            </div>
+          </div>
+          <button class="toggle-switch ${isGameMusicEnabled() ? "on" : ""}" id="toggle-game-music" aria-label="${tr("Музыка в играх", "Game Music")}">
             <span class="toggle-knob"></span>
           </button>
         </div>
@@ -6188,6 +6222,16 @@ function renderSettings() {
   document.getElementById("toggle-menu-music").onclick = () => {
     const next = !isMenuMusicEnabled();
     setMenuMusicEnabled(next);
+    renderSettings();
+  };
+  appEl.querySelectorAll("[data-menu-track]").forEach((btn) => {
+    btn.onclick = () => {
+      setMenuMusicTrackId(btn.dataset.menuTrack);
+      renderSettings();
+    };
+  });
+  document.getElementById("toggle-game-music").onclick = () => {
+    setGameMusicEnabled(!isGameMusicEnabled());
     renderSettings();
   };
   document.getElementById("toggle-vibration").onclick = () => {
@@ -8384,7 +8428,7 @@ async function init() {
       swReloading = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register("./sw.js?v=153", { updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=154", { updateViaCache: "none" })
       .then((reg) => { try { reg.update(); } catch {} })
       .catch(() => {});
   }
@@ -8408,7 +8452,7 @@ async function init() {
     safeFetchJson("assets/minecraft.json?v=88"),
     safeFetchJson("assets/dota2.json?v=88"),
     safeFetchJson("assets/dota2_items.json?v=88"),
-    safeFetchJson("assets/gibdd_cards.json?v=153"),
+    safeFetchJson("assets/gibdd_cards.json?v=154"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.gibdd = gibdd.map((c) => ({ ...c, _folder: "gibdd", file: c.imageFile }));

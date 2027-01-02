@@ -1,28 +1,28 @@
-const CACHE_NAME = "spy-clash-v153";
+const CACHE_NAME = "spy-clash-v154";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./styles.css?v=153",
-  "./app.js?v=153",
+  "./styles.css?v=154",
+  "./app.js?v=154",
   "./i18n.js?v=88",
-  "./sfx.js?v=153",
-  "./newyear.js?v=153",
+  "./sfx.js?v=154",
+  "./newyear.js?v=154",
   "./qr.js?v=88",
-  "./progression.js?v=153",
-  "./public_rooms.js?v=153",
-  "./profile.js?v=153",
-  "./mafia.js?v=153",
+  "./progression.js?v=154",
+  "./public_rooms.js?v=154",
+  "./profile.js?v=154",
+  "./mafia.js?v=154",
   "./mafia_names.js?v=124",
-  "./bunker.js?v=153",
-  "./bunker_art.js?v=153",
-  "./bunker_recap.js?v=153",
+  "./bunker.js?v=154",
+  "./bunker_art.js?v=154",
+  "./bunker_recap.js?v=154",
   "./assets/bunker_cards.json?v=103",
-  "./whoami.js?v=153",
-  "./crocodile.js?v=153",
-  "./alias.js?v=153",
-  "./unified_server.js?v=153",
-  "./activity.js?v=153",
-  "./assets/gibdd_cards.json?v=153",
+  "./whoami.js?v=154",
+  "./crocodile.js?v=154",
+  "./alias.js?v=154",
+  "./unified_server.js?v=154",
+  "./activity.js?v=154",
+  "./assets/gibdd_cards.json?v=154",
   "./assets/whoami_words.json?v=88",
   "./assets/crocodile_words.json?v=118",
   "./lib/three.min.js?v=88",
@@ -35,10 +35,10 @@ const PRECACHE_URLS = [
   "./assets/3d/icon_spy_3d.jpg",
   "./assets/3d/icon_whoami_3d.jpg",
   "./assets/3d/icon_crocodile_3d.jpg",
-  "./assets/3d/alias_circle_3d.png?v=153",
-  "./assets/frames/g5_cloud_white.png?v=153",
-  "./assets/frames/g5_cloud_turq.png?v=153",
-  "./assets/frames/g5_hat.png?v=153",
+  "./assets/3d/alias_circle_3d.png?v=154",
+  "./assets/frames/g5_cloud_white.png?v=154",
+  "./assets/frames/g5_cloud_turq.png?v=154",
+  "./assets/frames/g5_hat.png?v=154",
 ];
 
 self.addEventListener("install", (event) => {
@@ -92,6 +92,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.includes("/assets/dota2_voices_ru/") ||
     url.pathname.includes("/assets/variants/") ||
     url.pathname.includes("/assets/sfx/") ||
+    url.pathname.includes("/assets/music/") ||
     url.pathname.includes("/assets/avatars/") ||
     /\/assets\/cat_[^/]+\.png$/i.test(url.pathname) ||
     url.pathname.endsWith("/spy.jpg")

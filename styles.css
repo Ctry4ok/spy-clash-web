@@ -4243,22 +4243,22 @@ body.theme-light .btn-public-green {
 .alias-3d-orb {
   width: min(252px, 68vw);
   height: min(252px, 68vw);
-  background: url('assets/3d/alias_circle_3d.png?v=153') center/108% no-repeat;
+  background: url('assets/3d/alias_circle_3d.png?v=154') center/108% no-repeat;
   border: 2.5px solid rgba(148, 163, 184, 0.35);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 .alias-3d-orb.drag-right {
-  background: url('assets/3d/alias_circle_3d.png?v=153') center/108% no-repeat;
+  background: url('assets/3d/alias_circle_3d.png?v=154') center/108% no-repeat;
   border-color: #22c55e;
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55), 0 0 38px rgba(34, 197, 94, 0.72);
 }
 .alias-3d-orb.drag-left-pen {
-  background: url('assets/3d/alias_circle_3d.png?v=153') center/108% no-repeat;
+  background: url('assets/3d/alias_circle_3d.png?v=154') center/108% no-repeat;
   border-color: #ef4444;
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55), 0 0 38px rgba(239, 68, 68, 0.72);
 }
 .alias-3d-orb.drag-left-zero {
-  background: url('assets/3d/alias_circle_3d.png?v=153') center/108% no-repeat;
+  background: url('assets/3d/alias_circle_3d.png?v=154') center/108% no-repeat;
   border-color: #94a3b8;
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55), 0 0 32px rgba(148, 163, 184, 0.6);
 }

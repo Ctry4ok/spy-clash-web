@@ -1,5 +1,5 @@
 // Web Audio API procedural SFX + Modular New Year festive audio
-import { isNewYearEnabled, isNewYearMusicEnabled, setNewYearMusicEnabled } from "./newyear.js?v=153";
+import { isNewYearEnabled, isNewYearMusicEnabled, setNewYearMusicEnabled } from "./newyear.js?v=154";
 
 let ctx = null;
 let sfxEnabled = (() => {
@@ -7,8 +7,124 @@ let sfxEnabled = (() => {
   return saved === null ? true : saved === "true";
 })();
 
-let nyMusicAudio = null;
-let nyMusicUnlocked = false;
+export const MENU_MUSIC_TRACKS = [
+  { id: "menu_newyear", emoji: "🎄", label: "Новогодняя", desc: "Уютная праздничная классика", url: "assets/sfx/ny_music.m4a" },
+  { id: "menu_lofi",    emoji: "☕", label: "Лоу-фай Чилл", desc: "Мягкий уютный лаунж", url: "assets/music/menu_lofi.m4a" },
+  { id: "menu_synth",   emoji: "🌌", label: "Ретро Синтвейв", desc: "Неоновый бит 80-х", url: "assets/music/menu_synth.m4a" },
+  { id: "menu_jazz",    emoji: "🎷", label: "Вечерний Джаз", desc: "Стильный клубный саксофон", url: "assets/music/menu_jazz.m4a" },
+  { id: "menu_epic",    emoji: "✨", label: "Кино-Атмосфера", desc: "Глубокий атмосферный эмбиент", url: "assets/music/menu_epic.m4a" },
+];
+
+const GAME_MUSIC_URLS = {
+  spy:       { url: "assets/music/game_spy.m4a", vol: 0.22 },
+  mafia:     { url: "assets/music/game_mafia.m4a", vol: 0.20 },
+  bunker:    { url: "assets/music/game_bunker.m4a", vol: 0.20 },
+  whoami:    { url: "assets/music/game_whoami.m4a", vol: 0.22 },
+  crocodile: { url: "assets/music/game_crocodile.m4a", vol: 0.22 },
+  alias:     { url: "assets/music/game_alias.m4a", vol: 0.22 },
+  activity:  { url: "assets/music/game_activity.m4a", vol: 0.22 },
+};
+
+let bgmAudio = null;
+let bgmCurrentUrl = "";
+let bgmUnlocked = false;
+let currentRouteForMusic = "start";
+let currentMafiaPhaseForMusic = "";
+
+let selectedMenuTrackId = (() => {
+  const saved = localStorage.getItem("variety_menu_music_track");
+  if (saved && MENU_MUSIC_TRACKS.some((t) => t.id === saved)) return saved;
+  return "menu_lofi";
+})();
+
+let gameMusicEnabled = (() => {
+  const saved = localStorage.getItem("variety_game_music_enabled");
+  return saved === null ? true : saved === "true";
+})();
+
+export function getMenuMusicTrackId() {
+  return selectedMenuTrackId;
+}
+
+export function setMenuMusicTrackId(id) {
+  if (!MENU_MUSIC_TRACKS.some((t) => t.id === id)) return;
+  selectedMenuTrackId = id;
+  localStorage.setItem("variety_menu_music_track", id);
+  bgmUnlocked = true;
+  if (!isMenuMusicEnabled()) setNewYearMusicEnabled(true);
+  syncRouteMusic(currentRouteForMusic, currentMafiaPhaseForMusic);
+}
+
+export function isGameMusicEnabled() {
+  return gameMusicEnabled;
+}
+
+export function setGameMusicEnabled(val) {
+  gameMusicEnabled = Boolean(val);
+  localStorage.setItem("variety_game_music_enabled", String(gameMusicEnabled));
+  bgmUnlocked = true;
+  syncRouteMusic(currentRouteForMusic, currentMafiaPhaseForMusic);
+}
+
+function resolveMusicForRoute(route, mafiaPhase = "") {
+  if (route === "online_room" || route === "pass_count" || route === "pass_names" || route === "pass_reveal" || route === "pass_play" || route === "pass_result") {
+    return gameMusicEnabled ? GAME_MUSIC_URLS.spy : null;
+  }
+  if (route === "mafia_room") {
+    // В Мафии во время ночи/голосования играет собственная фазовая музыка
+    if (["NIGHT", "VOTING", "NOMINATION", "EXILE_CHOICE", "VOTE_TIE"].includes(mafiaPhase)) return null;
+    return gameMusicEnabled ? GAME_MUSIC_URLS.mafia : null;
+  }
+  if (route === "bunker_room") return gameMusicEnabled ? GAME_MUSIC_URLS.bunker : null;
+  if (route === "whoami_room" || route === "whoami_offline") return gameMusicEnabled ? GAME_MUSIC_URLS.whoami : null;
+  if (route === "crocodile_room" || route === "crocodile_offline") return gameMusicEnabled ? GAME_MUSIC_URLS.crocodile : null;
+  if (route === "alias_room" || route === "alias_offline") return gameMusicEnabled ? GAME_MUSIC_URLS.alias : null;
+  if (route === "activity_room") return gameMusicEnabled ? GAME_MUSIC_URLS.activity : null;
+
+  // Меню / Лобби / Настройки / Профиль
+  if (!isNewYearMusicEnabled()) return null;
+  const track = MENU_MUSIC_TRACKS.find((t) => t.id === selectedMenuTrackId) || MENU_MUSIC_TRACKS[0];
+  return { url: track.url, vol: 0.24 };
+}
+
+export function syncRouteMusic(route = currentRouteForMusic, mafiaPhase = "") {
+  currentRouteForMusic = route || "start";
+  currentMafiaPhaseForMusic = mafiaPhase || "";
+  if (document.hidden) {
+    if (bgmAudio && !bgmAudio.paused) {
+      try { bgmAudio.pause(); } catch {}
+    }
+    return;
+  }
+  const target = resolveMusicForRoute(currentRouteForMusic, currentMafiaPhaseForMusic);
+  if (!target) {
+    if (bgmAudio && !bgmAudio.paused) {
+      try { bgmAudio.pause(); } catch {}
+    }
+    return;
+  }
+  if (!bgmUnlocked) return;
+  try {
+    if (!bgmAudio || bgmCurrentUrl !== target.url) {
+      if (bgmAudio) {
+        try { bgmAudio.pause(); } catch {}
+      }
+      bgmCurrentUrl = target.url;
+      bgmAudio = new Audio(target.url);
+      bgmAudio.loop = true;
+      bgmAudio.volume = target.vol;
+      bgmAudio.play().catch(() => {});
+    } else {
+      bgmAudio.volume = target.vol;
+      if (bgmAudio.paused) bgmAudio.play().catch(() => {});
+    }
+  } catch {}
+}
+
+export function syncNewYearMusic() {
+  syncRouteMusic(currentRouteForMusic, currentMafiaPhaseForMusic);
+}
+
 const nyClipUrls = {
   start: "assets/sfx/ny_start.m4a",
   victory: "assets/sfx/ny_victory.m4a",
@@ -33,29 +149,8 @@ function playNyClip(kind, volume = 0.92, fallbackFn = null) {
   }
 }
 
-export function syncNewYearMusic() {
-  const shouldPlay = isNewYearEnabled() && isNewYearMusicEnabled() && !document.hidden;
-  if (!shouldPlay) {
-    if (nyMusicAudio && !nyMusicAudio.paused) {
-      try { nyMusicAudio.pause(); } catch {}
-    }
-    return;
-  }
-  if (!nyMusicUnlocked) return;
-  try {
-    if (!nyMusicAudio) {
-      nyMusicAudio = new Audio("assets/sfx/ny_music.m4a");
-      nyMusicAudio.loop = true;
-      nyMusicAudio.volume = 0.24;
-    }
-    if (nyMusicAudio.paused) {
-      nyMusicAudio.play().catch(() => {});
-    }
-  } catch {}
-}
-
 document.addEventListener("visibilitychange", () => {
-  syncNewYearMusic();
+  syncRouteMusic(currentRouteForMusic, currentMafiaPhaseForMusic);
 });
 
 function getCtx() {
@@ -74,9 +169,9 @@ function getCtx() {
 function unlockOnce() {
   const c = getCtx();
   if (c && c.state === "suspended") c.resume().catch(() => {});
-  if (!nyMusicUnlocked) {
-    nyMusicUnlocked = true;
-    syncNewYearMusic();
+  if (!bgmUnlocked) {
+    bgmUnlocked = true;
+    syncRouteMusic(currentRouteForMusic, currentMafiaPhaseForMusic);
   }
 }
 ["pointerdown", "touchstart", "click"].forEach((ev) => {
@@ -98,8 +193,8 @@ export function isMenuMusicEnabled() {
 
 export function setMenuMusicEnabled(val) {
   setNewYearMusicEnabled(Boolean(val));
-  nyMusicUnlocked = true;
-  syncNewYearMusic();
+  bgmUnlocked = true;
+  syncRouteMusic(currentRouteForMusic, currentMafiaPhaseForMusic);
 }
 
 function playRichNote(ac, startAt, freq, dur, gainPeak, darker = false) {
@@ -490,7 +585,7 @@ export function playSoundboardEffect(soundId) {
     try {
       let audio = sbAudioCache[soundId];
       if (!audio) {
-        audio = new Audio(`assets/sfx/sb_${encodeURIComponent(soundId)}.mp3?v=153`);
+        audio = new Audio(`assets/sfx/sb_${encodeURIComponent(soundId)}.mp3?v=154`);
         audio.preload = "auto";
         sbAudioCache[soundId] = audio;
       }
