@@ -19,7 +19,7 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=131";
+} from "./progression.js?v=132";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
@@ -1411,12 +1411,12 @@ function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg",
     // + Blender 3D White Luffy Straw Hat with turquoise ribbon tilted right & levitating
     backDecor = `
       <div class="av-g5-cloud-wrap">
-        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png" alt="" draggable="false" />
-        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=132" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=132" alt="" draggable="false" />
       </div>
     `;
     decor = `
-      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png" alt="" draggable="false" />
+      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=132" alt="" draggable="false" />
     `;
   } else if (fid === "tape") {
     decor = `<span class="av-tape-strip s1"></span><span class="av-tape-strip s2"></span>`;
