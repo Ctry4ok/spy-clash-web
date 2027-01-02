@@ -361,7 +361,7 @@ export function renderBunkerTraitBackHtml(slotKey, opts = {}) {
   const th = BUNKER_FRAME_THEMES[slotKey] || BUNKER_FRAME_THEMES.profession;
   const mini = opts.mini ? "mini" : "";
   const dim = opts.dim ? "dim" : "";
-  const imgSrc = `assets/bunker_cards/back_${encodeURIComponent(slotKey || "profession")}.webp?v=109`;
+  const imgSrc = `assets/bunker_cards/back_${encodeURIComponent(slotKey || "profession")}.webp?v=110`;
   return `
     <div class="bk-poster-card bk-img-card back ${mini} ${dim}" style="--bk-frame:${th.frame};--bk-frame-dark:${th.frameDark};--bk-hdr:${th.headerBg};--bk-acc:${th.textAccent};">
       <img src="${imgSrc}" class="bk-fullcard-img" loading="lazy" decoding="async" alt="${esc(th.label)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
@@ -399,7 +399,7 @@ export function renderBunkerTraitFaceHtml(card, slotKey, opts = {}) {
     extraPill = `<div class="bk-fullcard-extra-pill">${gTxt}</div>`;
   }
   if (cardId && BUNKER_READY_CARD_IDS.has(cardId)) {
-    const imgSrc = `assets/bunker_cards/${encodeURIComponent(cardId)}.webp?v=109`;
+    const imgSrc = `assets/bunker_cards/${encodeURIComponent(cardId)}.webp?v=110`;
     return `
       <div class="bk-poster-card bk-img-card face ${mini} ${dim} ${isSpecial ? "special" : ""}" style="--bk-frame:${th.frame};--bk-frame-dark:${th.frameDark};--bk-hdr:${th.headerBg};--bk-acc:${th.textAccent};--bk-p1:${th.plate1};--bk-p2:${th.plate2};">
         ${openBadge}
@@ -449,7 +449,7 @@ export function renderBunkerEventCardHtml(item, kind, opts = {}) {
   const packMeta = BUNKER_PACK_BADGES[item?.pack || "classic"] || BUNKER_PACK_BADGES.classic;
   const compact = opts.compact ? "compact" : "";
   if (!revealed) {
-    const backSrc = `assets/bunker_cards/back_${encodeURIComponent(kind || "finding")}.webp?v=109`;
+    const backSrc = `assets/bunker_cards/back_${encodeURIComponent(kind || "finding")}.webp?v=110`;
     return `
       <div class="bk-event-card bk-event-img-card closed ${kind} ${compact} ${ready ? "glow-ready" : ""}" style="--bk-ev-acc:${accent};">
         <img src="${backSrc}" class="bk-fullcard-img" loading="lazy" decoding="async" alt="${badgeText}" onerror="this.style.display='none';" />
@@ -463,7 +463,7 @@ export function renderBunkerEventCardHtml(item, kind, opts = {}) {
   }
   const cardId = String(item?.id || "").trim();
   if (cardId && BUNKER_READY_CARD_IDS.has(cardId)) {
-    const imgSrc = `assets/bunker_cards/${encodeURIComponent(cardId)}.webp?v=109`;
+    const imgSrc = `assets/bunker_cards/${encodeURIComponent(cardId)}.webp?v=110`;
     return `
       <div class="bk-event-card bk-event-img-card open ${kind} ${compact}" style="--bk-ev-acc:${accent};">
         <img src="${imgSrc}" class="bk-fullcard-img" loading="lazy" decoding="async" alt="${esc(item?.title || "")}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
