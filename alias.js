@@ -13,7 +13,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=139";
+} from "./profile.js?v=140";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -423,7 +423,7 @@ export function renderAliasOffline(appEl) {
         <button class="btn-gold" id="al-off-start">▶ Начать игру</button>
       </div>
     `;
-    document.getElementById("al-off-back").onclick = () => deps?.goRoute("alias_hub");
+    document.getElementById("al-off-back").onclick = () => deps?.goRoute("games");
     appEl.querySelectorAll("[data-al-pidx]").forEach((inp) => {
       inp.oninput = () => { s.offlinePlayers[Number(inp.dataset.alPidx)].name = inp.value; };
     });

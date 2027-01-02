@@ -11,7 +11,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=139";
+} from "./profile.js?v=140";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -793,7 +793,7 @@ export function renderCrocodileOffline(app) {
       </div>
     `;
 
-    app.querySelector("#co-back").onclick = () => { stopCrocodilePoll(); deps?.goTo?.("crocodile_hub"); };
+    app.querySelector("#co-back").onclick = () => { stopCrocodilePoll(); deps?.goTo?.("games"); };
     app.querySelectorAll(".co-pname").forEach((inp) => {
       inp.oninput = (e) => { st.offlinePlayers[Number(inp.dataset.idx)].name = e.target.value; };
     });

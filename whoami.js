@@ -11,7 +11,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=139";
+} from "./profile.js?v=140";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -732,7 +732,7 @@ export function renderWhoAmIOffline(appEl) {
       </div>
     `;
 
-    document.getElementById("wa-off-back").onclick = () => { deps?.setRoute?.("whoami_hub"); deps?.render?.(); };
+    document.getElementById("wa-off-back").onclick = () => { deps?.setRoute?.("games"); deps?.render?.(); };
     document.getElementById("wa-pl-minus").onclick = () => {
       if (whoAmIState.offlinePlayers.length > 2) { whoAmIState.offlinePlayers.pop(); deps?.render?.(); }
     };

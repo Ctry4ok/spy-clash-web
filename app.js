@@ -1,14 +1,14 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=139";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=140";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=96";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=139";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=139";
-import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=139";
-import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=139";
-import { initUnifiedServer, hubState, leaveUnifiedServer, renderUnifiedServerScreen } from "./unified_server.js?v=139";
-import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=139";
-import { initAdminModule, syncAdminOverlay } from "./admin.js?v=139";
-import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=139";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=139";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=140";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=140";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=140";
+import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=140";
+import { initUnifiedServer, hubState, leaveUnifiedServer, renderUnifiedServerScreen } from "./unified_server.js?v=140";
+import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=140";
+import { initAdminModule, syncAdminOverlay } from "./admin.js?v=140";
+import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=140";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=140";
 import { renderQrToDataUrl } from "./qr.js?v=88";
 import {
   initProfileModule,
@@ -24,7 +24,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=139";
+} from "./profile.js?v=140";
 import {
   getAppLang,
   isEn,
@@ -5553,8 +5553,8 @@ function renderGamesMenu() {
       <div class="topbar">
         <button class="back-btn" id="games-back">←</button>
         <div>
-          <div class="topbar-sub">${tr("Выбор режима", "Choose Mode")}</div>
-          <div class="topbar-title">${tr("Выберите игру", "Select Game")}</div>
+          <div class="topbar-sub">${tr("На одном устройстве", "Pass & Play")}</div>
+          <div class="topbar-title">📱 ${tr("Оффлайн-режимы", "Offline Modes")}</div>
         </div>
       </div>
 
@@ -5565,33 +5565,7 @@ function renderGamesMenu() {
               <img src="assets/3d/icon_spy_3d.jpg?v=88" alt="Шпион" class="game-3d-icon" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Шпион", "Spy")}</div>
-                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${catCount} ${catWord} • ${tr("Выбор вселенной", "Choose a universe")}</div>
-              </div>
-            </div>
-            <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
-          </div>
-        </div>
-
-        <div class="glass-card gold clickable card-3d-hover" id="btn-start-mafia" style="margin:0;padding:16px 18px;text-align:left;">
-          <div class="row-between">
-            <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/icon_mafia_3d.jpg?v=88" alt="Мафия" class="game-3d-icon" />
-              <div>
-                <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Мафия", "Mafia")}</div>
-                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Онлайн по коду • от 4 игроков • 7 ролей", "Online by code • 4+ players • 7 roles")}</div>
-              </div>
-            </div>
-            <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
-          </div>
-        </div>
-
-        <div class="glass-card gold clickable card-3d-hover" id="btn-start-bunker" style="margin:0;padding:16px 18px;text-align:left;">
-          <div class="row-between">
-            <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/icon_bunker_3d.jpg?v=88" alt="Бункер" class="game-3d-icon" />
-              <div>
-                <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Бункер", "Bunker")}</div>
-                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Онлайн по коду • от 6 игроков • 436 карт", "Online by code • 6+ players • 436 cards")}</div>
+                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${catCount} ${catWord} • ${tr("Выбор категории → сразу игра", "Pick category → play")}</div>
               </div>
             </div>
             <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
@@ -5604,7 +5578,7 @@ function renderGamesMenu() {
               <img src="assets/3d/icon_whoami_3d.jpg?v=88" alt="Кто я?" class="game-3d-icon" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Кто я?", "Who Am I?")}</div>
-                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Стикер на лоб • 1 устройство и онлайн • 230 слов", "Forehead sticker • Pass & Play + Online • 230 words")}</div>
+                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Стикер на лоб • 1 устройство • 230 слов", "Forehead sticker • Pass & Play • 230 words")}</div>
               </div>
             </div>
             <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
@@ -5617,20 +5591,7 @@ function renderGamesMenu() {
               <img src="assets/3d/icon_crocodile_3d.jpg?v=88" alt="Крокодил" class="game-3d-icon" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Крокодил", "Crocodile")}</div>
-                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Только жесты • 1 устройство и онлайн • 200 слов", "Gestures only • Pass & Play + Online • 200 words")}</div>
-              </div>
-            </div>
-            <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
-          </div>
-        </div>
-
-        <div class="glass-card gold clickable card-3d-hover" id="btn-start-activity" style="margin:0;padding:16px 18px;text-align:left;">
-          <div class="row-between">
-            <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/icon_activity_3d.jpg?v=88" alt="Активити" class="game-3d-icon" />
-              <div>
-                <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Активити", "Activity")}</div>
-                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Поле, команды/круг, холст, наблюдатели • 720 заданий", "Board, teams/circle, canvas, spectators • 720 tasks")}</div>
+                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Только жесты • 1 слово за раунд", "Gestures only • 1 word per round")}</div>
               </div>
             </div>
             <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
@@ -5649,64 +5610,35 @@ function renderGamesMenu() {
             <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
           </div>
         </div>
-
-        <div class="glass-card gold clickable card-3d-hover" id="btn-start-hub" style="margin:0;padding:16px 18px;text-align:left;border:1.5px solid #2dd4bf;">
-          <div class="row-between">
-            <div style="display:flex;align-items:center;gap:14px;">
-              <div class="game-3d-icon" style="display:grid;place-items:center;font-size:32px;background:linear-gradient(135deg,#14b8a6,#0f766e);border-radius:14px;">🌐</div>
-              <div>
-                <div style="font-weight:900;font-size:20px;color:#2dd4bf;">${tr("Общий сервер", "Shared Server")}</div>
-                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Одна комната — выбор любой игры из списка", "One lobby — pick any game from dropdown")}</div>
-              </div>
-            </div>
-            <span style="color:#2dd4bf;font-size:24px;font-weight:900;">›</span>
-          </div>
-        </div>
       </div>
     </div>
   `;
 
   document.getElementById("games-back").onclick = () => {
-    state.route = "start";
+    state.route = "unified_server";
     render();
   };
   document.getElementById("btn-start-categories").onclick = () => {
+    state.offlineDirectPlay = true;
     state.route = "categories";
-    render();
-  };
-  document.getElementById("btn-start-mafia").onclick = () => {
-    mafiaState.error = "";
-    state.route = "mafia_hub";
-    render();
-  };
-  document.getElementById("btn-start-bunker").onclick = () => {
-    bunkerState.error = "";
-    state.route = "bunker_hub";
     render();
   };
   document.getElementById("btn-start-whoami").onclick = () => {
     whoAmIState.error = "";
-    state.route = "whoami_hub";
+    whoAmIState.offlinePhase = "setup";
+    state.route = "whoami_offline";
     render();
   };
   document.getElementById("btn-start-crocodile").onclick = () => {
     crocodileState.error = "";
-    state.route = "crocodile_hub";
-    render();
-  };
-  document.getElementById("btn-start-activity").onclick = () => {
-    activityState.error = "";
-    state.route = "activity_hub";
+    crocodileState.offlinePhase = "setup";
+    state.route = "crocodile_offline";
     render();
   };
   document.getElementById("btn-start-alias").onclick = () => {
     aliasState.error = "";
-    state.route = "alias_hub";
-    render();
-  };
-  document.getElementById("btn-start-hub").onclick = () => {
-    hubState.error = "";
-    state.route = "unified_server";
+    aliasState.offlinePhase = "setup";
+    state.route = "alias_offline";
     render();
   };
 }
@@ -5779,7 +5711,7 @@ function openMixConfigModal() {
     modal.querySelector("#mix-apply-btn").onclick = () => {
       modal.remove();
       state.category = "mix";
-      state.route = "home";
+      state.route = state.offlineDirectPlay ? "pass_play" : "home";
       render();
     };
   };
@@ -5896,7 +5828,7 @@ function renderCategories() {
   document.getElementById("cat-classic").onclick = () => {
     state.category = "classic_spy";
     state.classicGroup = null;
-    state.route = "home";
+    state.route = state.offlineDirectPlay ? "pass_play" : "home";
     render();
   };
   document.getElementById("cat-clash").onclick = () => {
@@ -5905,13 +5837,13 @@ function renderCategories() {
     state.crArenaFilter.clear();
     state.crFilterOpen = false;
     state.deckSort = "name";
-    state.route = "home";
+    state.route = state.offlineDirectPlay ? "pass_play" : "home";
     render();
   };
   document.getElementById("cat-brawl").onclick = () => {
     state.category = "brawl_stars";
     state.deckSort = "name";
-    state.route = "home";
+    state.route = state.offlineDirectPlay ? "pass_play" : "home";
     render();
   };
   document.getElementById("cat-hs").onclick = () => {
@@ -5919,20 +5851,20 @@ function renderCategories() {
     resetHsFilter();
     state.hsPoolTab = "standard";
     state.hsFilterOpen = false;
-    state.route = "home";
+    state.route = state.offlineDirectPlay ? "pass_play" : "home";
     render();
   };
   document.getElementById("cat-mc").onclick = () => {
     state.category = "minecraft";
     state.mcTab = "all";
     state.deckSort = "name";
-    state.route = "home";
+    state.route = state.offlineDirectPlay ? "pass_play" : "home";
     render();
   };
   document.getElementById("cat-gibdd").onclick = () => {
     state.category = "gibdd";
     state.deckSort = "name";
-    state.route = "home";
+    state.route = state.offlineDirectPlay ? "pass_play" : "home";
     render();
   };
   document.getElementById("cat-mix").onclick = () => openMixConfigModal();
@@ -5947,7 +5879,7 @@ function renderCategories() {
     state.dotaFilter.roles.clear();
     state.dotaFilter.complexities.clear();
     state.deckSort = "name";
-    state.route = "home";
+    state.route = state.offlineDirectPlay ? "pass_play" : "home";
     render();
   };
 }
@@ -8113,7 +8045,7 @@ async function init() {
       swReloading = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register("./sw.js?v=139", { updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=140", { updateViaCache: "none" })
       .then((reg) => { try { reg.update(); } catch {} })
       .catch(() => {});
   }
@@ -8137,7 +8069,7 @@ async function init() {
     safeFetchJson("assets/minecraft.json?v=88"),
     safeFetchJson("assets/dota2.json?v=88"),
     safeFetchJson("assets/dota2_items.json?v=88"),
-    safeFetchJson("assets/gibdd_cards.json?v=139"),
+    safeFetchJson("assets/gibdd_cards.json?v=140"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.gibdd = gibdd.map((c) => ({ ...c, _folder: "gibdd", file: c.imageFile }));

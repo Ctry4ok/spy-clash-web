@@ -2,8 +2,8 @@
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites,
 // XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
 import { tr } from "./i18n.js?v=88";
-import { playAchievementUnlock } from "./sfx.js?v=139";
-import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=139";
+import { playAchievementUnlock } from "./sfx.js?v=140";
+import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=140";
 import {
   AVATAR_FRAMES,
   PLAYER_TITLES,
@@ -19,14 +19,14 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=139";
+} from "./progression.js?v=140";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com/rooms/_accounts";
 const SESSION_KEY = "spy_profile_session_v1";
 
-export const MEME_AVATARS = Array.from({ length: 44 }, (_, i) => `real_${String(i + 1).padStart(2, "0")}.jpg`);
+export const MEME_AVATARS = Array.from({ length: 96 }, (_, i) => `real_${String(i + 1).padStart(2, "0")}.jpg`);
 export const MALE_AVATARS = MEME_AVATARS;
 export const FEMALE_AVATARS = MEME_AVATARS;
 
@@ -1427,12 +1427,12 @@ function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg",
     // + Blender 3D White Luffy Straw Hat with turquoise ribbon tilted right & levitating
     backDecor = `
       <div class="av-g5-cloud-wrap">
-        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=139" alt="" draggable="false" />
-        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=139" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=140" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=140" alt="" draggable="false" />
       </div>
     `;
     decor = `
-      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=139" alt="" draggable="false" />
+      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=140" alt="" draggable="false" />
     `;
   } else if (fid === "tape") {
     decor = `<span class="av-tape-strip s1"></span><span class="av-tape-strip s2"></span>`;
@@ -1604,7 +1604,7 @@ function openAvatarPickerModal(onPick) {
   const draw = () => {
     modal.innerHTML = `
       <div class="modal-card" style="max-height:85vh;overflow-y:auto;">
-        <div style="font-size:19px;font-weight:800;color:var(--gold);margin-bottom:10px;text-align:center;">${tr("Выбор аватара (44 мемных)", "Choose Avatar (44 memes)")}</div>
+        <div style="font-size:19px;font-weight:800;color:var(--gold);margin-bottom:10px;text-align:center;">${tr("Выбор аватара (96 мемных)", "Choose Avatar (96 memes)")}</div>
         <label class="btn-gold" style="margin-bottom:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
           📷 ${tr("Выбрать фото из галереи", "Choose from Gallery")}
           <input type="file" accept="image/*" id="av-gallery-input" style="display:none;" />

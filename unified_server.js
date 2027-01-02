@@ -3,7 +3,7 @@
 // Внутри лобби хост в любой момент выбирает игру и (если есть) её категорию из выпадающих списков —
 // лобби не сбрасывается, а подтягиваются настройки выбранного режима!
 import { tr } from "./i18n.js?v=88";
-import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=139";
+import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=140";
 import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=96";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
@@ -302,22 +302,28 @@ export function renderUnifiedServerScreen(appEl) {
         ${
           user
             ? `
-          <button class="btn-gold" id="hub-create" style="font-size:17px;padding:15px;">✨ ${tr("Создать лобби", "Create Lobby")}</button>
           <div class="glass-card gold">
-            <div style="font-size:13.5px;font-weight:800;margin-bottom:6px;">🔑 ${tr("Присоединиться по коду", "Join by Code")}</div>
-            <div style="display:flex;gap:8px;">
-              <input class="input" id="hub-code-inp" placeholder="A1B2C3" value="${esc(hubState.joinCode)}" maxlength="8" style="text-transform:uppercase;" />
-              <button class="btn-gold" id="hub-join-btn" style="width:auto;padding:0 18px;">${tr("Войти", "Join")}</button>
-            </div>
+            <button class="btn-gold" id="hub-create">＋ ${tr("Создать лобби", "Create Lobby")}</button>
+
+            <button class="btn-outline" id="hub-public" style="margin-top:10px;background:linear-gradient(135deg,rgba(34,197,94,0.28),rgba(16,185,129,0.22));border:1.5px solid #4ade80;color:#dcfce7;font-weight:800;box-shadow:0 4px 16px rgba(34,197,94,0.25);">
+              🌐 ${tr("Публичные комнаты", "Public Rooms")}
+            </button>
+
+            <fieldset class="join-code-fieldset" style="margin-top:14px;">
+              <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
+              <div class="code-input-row">
+                <input class="input" id="hub-code-inp" placeholder="A1B2C3" value="${esc(hubState.joinCode)}" maxlength="8" style="text-transform:uppercase;" />
+                <button class="btn-gold" id="hub-join-btn" style="width:auto;padding:0 18px;">${tr("Войти", "Join")}</button>
+              </div>
+            </fieldset>
           </div>
-          <button class="btn-outline" id="hub-public">🔎 ${tr("Публичные комнаты", "Public Rooms")}</button>
         `
             : `<button class="btn-gold" id="hub-login">👤 ${tr("Войти в профиль для онлайн-лобби", "Sign in for Online Lobby")}</button>`
         }
 
-        <div class="glass-card" style="margin-top:6px;">
-          <div style="font-size:13px;color:var(--text-sec);margin-bottom:8px;">${tr("Хотите играть на одном устройстве или сразу выбрать отдельную игру?", "Want Pass & Play or jump straight into a game?")}</div>
-          <button class="btn-outline" id="hub-all-games">📱 ${tr("Все режимы и оффлайн-игра", "All Games & Pass & Play")}</button>
+        <div class="glass-card" style="margin-top:10px;">
+          <div style="font-size:13px;color:var(--text-sec);margin-bottom:8px;">${tr("Игра без интернета на одном телефоне:", "Pass & Play on a single device:")}</div>
+          <button class="btn-outline" id="hub-all-games">📱 ${tr("Оффлайн-режим (на одном устройстве)", "Offline Mode (Pass & Play)")}</button>
         </div>
       </div>
     `;
