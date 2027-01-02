@@ -3,8 +3,8 @@
 // Внутри лобби хост в любой момент выбирает игру и (если есть) её категорию из выпадающих списков —
 // лобби не сбрасывается, а подтягиваются настройки выбранного режима!
 import { tr } from "./i18n.js?v=88";
-import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=140";
-import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=96";
+import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=141";
+import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=141";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -123,6 +123,7 @@ async function createUnifiedRoom(isPublic = false) {
   const pid = String(user.id);
   const room = {
     code,
+    phase: "LOBBY",
     hostId: pid,
     selectedGame: "mafia",
     selectedCategory: "",
@@ -332,9 +333,8 @@ export function renderUnifiedServerScreen(appEl) {
     const cBtn = document.getElementById("hub-create");
     if (cBtn) {
       cBtn.onclick = () => {
-        openRoomPrivacyChoiceModal({
-          title: "Общее лобби",
-          onPick: async (isPublic) => { try { await createUnifiedRoom(isPublic); } catch (e) { hubState.error = e.message; deps?.rerender(); } },
+        openRoomPrivacyChoiceModal(async (isPublic) => {
+          try { await createUnifiedRoom(isPublic); } catch (e) { hubState.error = e.message; deps?.rerender(); }
         });
       };
     }

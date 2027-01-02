@@ -190,7 +190,8 @@ export function clearActiveRoomSession(mode = "", code = "") {
   } catch {}
 }
 
-export function openRoomPrivacyChoiceModal(onChoose) {
+export function openRoomPrivacyChoiceModal(onChooseOrOpts) {
+  const onChoose = typeof onChooseOrOpts === "function" ? onChooseOrOpts : (onChooseOrOpts?.onPick || (() => {}));
   const overlayRoot = document.getElementById("overlay-root");
   if (!overlayRoot) {
     onChoose(false);
@@ -260,14 +261,18 @@ export async function fetchPublicRooms(mode, category = "") {
               ? `whoami_${it.code}`
               : mode === "crocodile"
                 ? `crocodile_${it.code}`
-                : mode === "activity"
-                  ? `activity_${it.code}`
-                  : it.code;
+                : mode === "alias"
+                  ? `alias_${it.code}`
+                  : mode === "hub"
+                    ? `hub_${it.code}`
+                    : mode === "activity"
+                      ? `activity_${it.code}`
+                      : it.code;
       try {
         const rr = await fetch(`${FIREBASE_DB_URL}/rooms/${roomPath}.json`);
         if (!rr.ok) return null;
         const room = await rr.json();
-        const allowSpectate = mode === "mafia" || mode === "bunker" || mode === "activity";
+        const allowSpectate = mode === "mafia" || mode === "bunker" || mode === "activity" || mode === "hub";
         if (!room || room.phase === "FINISHED" || (!allowSpectate && room.phase !== "LOBBY")) {
           unregisterPublicRoom(mode, it.code);
           return null;
@@ -294,9 +299,13 @@ export async function fetchPublicRooms(mode, category = "") {
                 ? `🎭 Кто я? • ${pCount} игр.`
                 : mode === "crocodile"
                   ? `🐊 Крокодил • ${pCount} игр.`
-                  : mode === "activity"
-                    ? `🎨 Активити • ${pCount} игр.${inProgress ? " • Идёт игра" : ""}`
-                    : `🕵️ ${catLbl} • ${pCount} игр.`;
+                  : mode === "alias"
+                    ? `💬 Элиас • ${pCount} игр.`
+                    : mode === "hub"
+                      ? `🌐 Общее лобби • ${pCount} игр.`
+                      : mode === "activity"
+                        ? `🎨 Активити • ${pCount} игр.${inProgress ? " • Идёт игра" : ""}`
+                        : `🕵️ ${catLbl} • ${pCount} игр.`;
         return {
           code: it.code,
           name: room.roomName || it.name || it.code,
@@ -326,8 +335,12 @@ export function openPublicRoomsModal(mode, onJoinCode, category = "") {
           ? "Кто я?"
           : mode === "crocodile"
             ? "Крокодил"
-            : mode === "activity"
-              ? "Активити"
+            : mode === "alias"
+              ? "Элиас"
+              : mode === "hub"
+                ? "Общее лобби"
+                : mode === "activity"
+                  ? "Активити"
               : category && SPY_CAT_NAMES[category]
                 ? SPY_CAT_NAMES[category]
                 : "Шпион";
