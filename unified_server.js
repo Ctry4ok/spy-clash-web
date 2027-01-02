@@ -3,8 +3,8 @@
 // Внутри лобби хост в любой момент выбирает игру и (если есть) её категорию из выпадающих списков —
 // лобби не сбрасывается, а подтягиваются настройки выбранного режима!
 import { tr } from "./i18n.js?v=88";
-import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=141";
-import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=141";
+import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=142";
+import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=142";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -52,19 +52,34 @@ function defaultSettingsFor(gameId) {
     // Spy
     spyCount: 1,
     spyTimerMin: 5,
+    spyChaosMode: false,
     spyElimUntilWin: false,
     // Mafia
     mafiaAutoHost: false,
+    mafiaHostIsMod: false,
+    mafiaAutoNightSec: 25,
+    mafiaAutoDiscSec: 90,
+    mafiaAutoNomSec: 30,
+    mafiaAutoVoteSec: 25,
+    mafiaAutoFakeDead: true,
     mafiaSummaryMode: "classic",
     mafiaRevealMode: "choice",
+    mafiaManualRoles: false,
+    mafiaAllowSpectators: true,
     // Bunker
+    bunkerExtended: true,
     bunkerRounds: 5,
     bunkerAllowSpectators: true,
-    // WhoAmI / Croc / Alias / Activity
+    // WhoAmI
+    whoManualWords: false,
+    // Crocodile & Alias
+    crocManualWords: false,
     timerSec: 60,
     aliasPenalty: false,
+    // Activity
     activityDrawMode: "canvas",
     activityTrackLen: 24,
+    activityAllowSpectators: true,
   };
 }
 
@@ -184,6 +199,9 @@ function startPoll() {
       const fresh = await fbReq("GET", `/rooms/hub_${hubState.room.code}.json`);
       if (!fresh || !fresh.code) return;
       const prevNonce = hubState.lastLaunchNonce;
+      const prevUpdated = hubState.room?.updatedAt || 0;
+      const prevPlayerCount = Object.keys(hubState.room?.players || {}).length;
+      const nextPlayerCount = Object.keys(fresh.players || {}).length;
       hubState.room = fresh;
       if (fresh.launchNonce && fresh.launchNonce > prevNonce && fresh.launchCode && fresh.selectedGame) {
         hubState.lastLaunchNonce = fresh.launchNonce;
@@ -191,7 +209,12 @@ function startPoll() {
         deps?.joinLaunchedGame(fresh.selectedGame, fresh.launchCode);
         return;
       }
-      deps?.rerender();
+      // Do NOT rerender if nothing changed or if user currently has a dropdown/input open!
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === "SELECT" || activeTag === "INPUT") return;
+      if ((fresh.updatedAt || 0) !== prevUpdated || nextPlayerCount !== prevPlayerCount) {
+        deps?.rerender();
+      }
     } catch {}
   }, 2200);
 }
@@ -205,79 +228,161 @@ async function patchHub(patch) {
 }
 
 function renderGameSettingsCard(r, isHost) {
-  const s = r.settings || defaultSettingsFor(r.selectedGame);
+  const s = { ...defaultSettingsFor(r.selectedGame), ...(r.settings || {}) };
   const dis = isHost ? "" : "disabled";
   const g = r.selectedGame || "mafia";
   if (g === "spy") {
+    const canElim = (s.spyCount || 1) >= 2 || Boolean(s.spyChaosMode);
     return `
-      <div class="row-between" style="padding:6px 0;">
+      <div class="row-between" style="padding:7px 0;">
         <span style="font-size:13.5px;font-weight:700;">🔪 Шпионов: ${s.spyCount || 1}</span>
         <div style="display:flex;gap:6px;">${[1, 2, 3].map((n) => `<button class="chip ${(s.spyCount || 1) === n ? "active" : ""}" data-hs-set="spyCount" data-val="${n}" ${dis}>${n}</button>`).join("")}</div>
       </div>
-      <div class="row-between" style="padding:6px 0;">
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
         <span style="font-size:13.5px;font-weight:700;">⏱ Таймер: ${s.spyTimerMin || 5} мин</span>
-        <div style="display:flex;gap:6px;">${[3, 5, 8, 10].map((m) => `<button class="chip ${(s.spyTimerMin || 5) === m ? "active" : ""}" data-hs-set="spyTimerMin" data-val="${m}" ${dis}>${m}м</button>`).join("")}</div>
+        <div style="display:flex;gap:5px;">${[3, 5, 8, 10].map((m) => `<button class="chip ${(s.spyTimerMin || 5) === m ? "active" : ""}" data-hs-set="spyTimerMin" data-val="${m}" ${dis}>${m}м</button>`).join("")}</div>
+      </div>
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">🌀 Режим хаоса</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">Случайное число шпионов (от 0 до всех)</div>
+        </div>
+        <button class="toggle-switch ${s.spyChaosMode ? "on" : ""}" data-hs-tog="spyChaosMode" ${dis}><span class="toggle-knob"></span></button>
+      </div>
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);${canElim ? "" : "opacity:0.45;"}">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">⚖️ Изгнание до победы</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${canElim ? "Игра идёт, пока не выгонят всех шпионов" : "Доступно при 2+ шпионах или в режиме хаоса"}</div>
+        </div>
+        <button class="toggle-switch ${canElim && s.spyElimUntilWin ? "on" : ""}" data-hs-tog="spyElimUntilWin" ${!isHost || !canElim ? "disabled" : ""}><span class="toggle-knob"></span></button>
       </div>
     `;
   }
   if (g === "mafia") {
     return `
-      <div class="row-between" style="padding:6px 0;">
-        <span style="font-size:13.5px;font-weight:700;">🤖 Автоведущий</span>
-        <button class="toggle-switch ${s.mafiaAutoHost ? "on" : ""}" data-hs-tog="mafiaAutoHost" ${dis}><span class="toggle-knob"></span></button>
+      <div class="row-between" style="padding:7px 0;${s.mafiaHostIsMod ? "opacity:0.45;" : ""}">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">🤖 Автоведущий (отдельное устройство)</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${s.mafiaHostIsMod ? "Заблокировано при «Ведущий - хост»" : "Озвучивает фазы, имена и ведёт таймеры"}</div>
+        </div>
+        <button class="toggle-switch ${s.mafiaAutoHost && !s.mafiaHostIsMod ? "on" : ""}" id="hs-mafia-auto" ${!isHost || s.mafiaHostIsMod ? "disabled" : ""}><span class="toggle-knob"></span></button>
       </div>
-      <div class="row-between" style="padding:6px 0;">
+      ${
+        s.mafiaAutoHost && !s.mafiaHostIsMod
+          ? `<div style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);margin:4px 0 8px;">
+               <div class="row-between" style="padding:4px 0;"><span style="font-size:12px;">🌙 Ход ночи: ${s.mafiaAutoNightSec}с</span><div style="display:flex;gap:4px;">${[15, 25, 40].map((v) => `<button class="chip ${s.mafiaAutoNightSec === v ? "active" : ""}" data-hs-set="mafiaAutoNightSec" data-val="${v}" ${dis} style="font-size:11px;padding:3px 7px;">${v}с</button>`).join("")}</div></div>
+               <div class="row-between" style="padding:4px 0;"><span style="font-size:12px;">☀️ Обсуждение: ${s.mafiaAutoDiscSec}с</span><div style="display:flex;gap:4px;">${[60, 90, 120].map((v) => `<button class="chip ${s.mafiaAutoDiscSec === v ? "active" : ""}" data-hs-set="mafiaAutoDiscSec" data-val="${v}" ${dis} style="font-size:11px;padding:3px 7px;">${v}с</button>`).join("")}</div></div>
+               <div class="row-between" style="padding:4px 0;"><span style="font-size:12px;">🗳 Голосование: ${s.mafiaAutoVoteSec}с</span><div style="display:flex;gap:4px;">${[15, 25, 35].map((v) => `<button class="chip ${s.mafiaAutoVoteSec === v ? "active" : ""}" data-hs-set="mafiaAutoVoteSec" data-val="${v}" ${dis} style="font-size:11px;padding:3px 7px;">${v}с</button>`).join("")}</div></div>
+               <div class="row-between" style="padding:4px 0;"><span style="font-size:12px;">👻 Фейк-ходы выбывших ролей</span><button class="toggle-switch ${s.mafiaAutoFakeDead ? "on" : ""}" data-hs-tog="mafiaAutoFakeDead" ${dis}><span class="toggle-knob"></span></button></div>
+             </div>`
+          : ""
+      }
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);${s.mafiaAutoHost ? "opacity:0.45;" : ""}">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">🎩 Ведущий — хост</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${s.mafiaAutoHost ? "Недоступно при Автоведущем" : "Создатель комнаты становится ведущим"}</div>
+        </div>
+        <button class="toggle-switch ${s.mafiaHostIsMod && !s.mafiaAutoHost ? "on" : ""}" id="hs-mafia-hostmod" ${!isHost || s.mafiaAutoHost ? "disabled" : ""}><span class="toggle-knob"></span></button>
+      </div>
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
         <span style="font-size:13.5px;font-weight:700;">📜 Утренняя сводка</span>
         <button class="chip ${s.mafiaSummaryMode !== "detailed" ? "active" : ""}" id="hs-mafia-sum" ${dis}>${s.mafiaSummaryMode === "detailed" ? "Подробная" : "Классическая"}</button>
       </div>
-      <div class="row-between" style="padding:6px 0;">
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
         <span style="font-size:13.5px;font-weight:700;">👁 Раскрытие при выбытии</span>
         <div style="display:flex;gap:4px;">${[["auto", "Авто"], ["choice", "Выбор"], ["never", "Нет"]].map(([id, lb]) => `<button class="chip ${(s.mafiaRevealMode || "choice") === id ? "active" : ""}" data-hs-set="mafiaRevealMode" data-val="${id}" ${dis} style="font-size:11px;padding:4px 8px;">${lb}</button>`).join("")}</div>
+      </div>
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
+        <span style="font-size:13.5px;font-weight:700;">🎭 Ручная раздача ролей</span>
+        <button class="toggle-switch ${s.mafiaManualRoles ? "on" : ""}" data-hs-tog="mafiaManualRoles" ${dis}><span class="toggle-knob"></span></button>
+      </div>
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
+        <span style="font-size:13.5px;font-weight:700;">👀 Режим наблюдателя</span>
+        <button class="toggle-switch ${s.mafiaAllowSpectators !== false ? "on" : ""}" data-hs-tog="mafiaAllowSpectators" ${dis}><span class="toggle-knob"></span></button>
       </div>
     `;
   }
   if (g === "bunker") {
     return `
-      <div class="row-between" style="padding:6px 0;">
+      <div class="row-between" style="padding:7px 0;">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">☢️ Расширенная версия (Бункер 2.0)</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">Карты угроз, находок, баллы и история выживания</div>
+        </div>
+        <button class="toggle-switch ${s.bunkerExtended !== false ? "on" : ""}" data-hs-tog="bunkerExtended" ${dis}><span class="toggle-knob"></span></button>
+      </div>
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
         <span style="font-size:13.5px;font-weight:700;">🔁 Раундов: ${s.bunkerRounds || 5}</span>
         <div style="display:flex;gap:6px;">${[4, 5, 6].map((n) => `<button class="chip ${(s.bunkerRounds || 5) === n ? "active" : ""}" data-hs-set="bunkerRounds" data-val="${n}" ${dis}>${n}</button>`).join("")}</div>
       </div>
-      <div class="row-between" style="padding:6px 0;">
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
         <span style="font-size:13.5px;font-weight:700;">👀 Режим наблюдателя</span>
         <button class="toggle-switch ${s.bunkerAllowSpectators !== false ? "on" : ""}" data-hs-tog="bunkerAllowSpectators" ${dis}><span class="toggle-knob"></span></button>
       </div>
     `;
   }
+  if (g === "whoami") {
+    return `
+      <div class="row-between" style="padding:7px 0;">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">✍️ Игроки пишут слова друг другу</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${s.whoManualWords ? "ON: каждый загадывает слово соседу" : "OFF: автоматическая раздача из базы"}</div>
+        </div>
+        <button class="toggle-switch ${s.whoManualWords ? "on" : ""}" data-hs-tog="whoManualWords" ${dis}><span class="toggle-knob"></span></button>
+      </div>
+    `;
+  }
   if (g === "alias") {
     return `
-      <div class="row-between" style="padding:6px 0;">
-        <span style="font-size:13.5px;font-weight:700;">⏱ Таймер: ${s.timerSec || 60}с</span>
-        <div style="display:flex;gap:5px;">${[30, 45, 60, 90].map((t) => `<button class="chip ${(s.timerSec || 60) === t ? "active" : ""}" data-hs-set="timerSec" data-val="${t}" ${dis}>${t}с</button>`).join("")}</div>
+      <div class="row-between" style="padding:7px 0;">
+        <span style="font-size:13.5px;font-weight:700;">⏱ Время раунда: ${s.timerSec || 60}с</span>
+        <div style="display:flex;gap:5px;">${[30, 45, 60, 90, 120].map((t) => `<button class="chip ${(s.timerSec || 60) === t ? "active" : ""}" data-hs-set="timerSec" data-val="${t}" ${dis}>${t}с</button>`).join("")}</div>
       </div>
-      <div class="row-between" style="padding:6px 0;">
-        <span style="font-size:13.5px;font-weight:700;">➖ Штраф -1 за пропуск</span>
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">➖ Штраф -1 за пропуск</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">Счёт может уйти в минус</div>
+        </div>
         <button class="toggle-switch ${s.aliasPenalty ? "on" : ""}" data-hs-tog="aliasPenalty" ${dis}><span class="toggle-knob"></span></button>
       </div>
     `;
   }
   if (g === "crocodile") {
     return `
-      <div class="row-between" style="padding:6px 0;">
+      <div class="row-between" style="padding:7px 0;">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">✍️ Загадывать слова вручную</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${s.crocManualWords ? "ON: игроки вводят слово сами" : "OFF: слова из готовой базы"}</div>
+        </div>
+        <button class="toggle-switch ${s.crocManualWords ? "on" : ""}" data-hs-tog="crocManualWords" ${dis}><span class="toggle-knob"></span></button>
+      </div>
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
         <span style="font-size:13.5px;font-weight:700;">⏱ Таймер: ${s.timerSec || 60}с</span>
         <div style="display:flex;gap:5px;">${[45, 60, 90, 120].map((t) => `<button class="chip ${(s.timerSec || 60) === t ? "active" : ""}" data-hs-set="timerSec" data-val="${t}" ${dis}>${t}с</button>`).join("")}</div>
       </div>
-      <div style="font-size:12px;color:#34d399;padding-top:4px;">🙌 Только жесты • 1 слово за раунд</div>
+      <div style="font-size:12px;color:#34d399;padding-top:6px;">🙌 Только жесты • 1 слово за раунд</div>
     `;
   }
   if (g === "activity") {
     return `
-      <div class="row-between" style="padding:6px 0;">
-        <span style="font-size:13.5px;font-weight:700;">🎲 Клеток на поле: ${s.activityTrackLen || 24}</span>
+      <div class="row-between" style="padding:7px 0;">
+        <span style="font-size:13.5px;font-weight:700;">🎨 Рисование</span>
+        <div style="display:flex;gap:5px;">
+          <button class="chip ${(s.activityDrawMode || "canvas") === "canvas" ? "active" : ""}" data-hs-set="activityDrawMode" data-val="canvas" ${dis} style="font-size:11.5px;">Холст</button>
+          <button class="chip ${s.activityDrawMode === "paper" ? "active" : ""}" data-hs-set="activityDrawMode" data-val="paper" ${dis} style="font-size:11.5px;">Листочек</button>
+        </div>
+      </div>
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
+        <span style="font-size:13.5px;font-weight:700;">🎲 Клеток: ${s.activityTrackLen || 24}</span>
         <div style="display:flex;gap:5px;">${[16, 24, 32, 40].map((n) => `<button class="chip ${(s.activityTrackLen || 24) === n ? "active" : ""}" data-hs-set="activityTrackLen" data-val="${n}" ${dis}>${n}</button>`).join("")}</div>
       </div>
-      <div class="row-between" style="padding:6px 0;">
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
         <span style="font-size:13.5px;font-weight:700;">⏱ Таймер: ${s.timerSec || 60}с</span>
         <div style="display:flex;gap:5px;">${[45, 60, 90].map((t) => `<button class="chip ${(s.timerSec || 60) === t ? "active" : ""}" data-hs-set="timerSec" data-val="${t}" ${dis}>${t}с</button>`).join("")}</div>
+      </div>
+      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
+        <span style="font-size:13.5px;font-weight:700;">👀 Режим наблюдателя</span>
+        <button class="toggle-switch ${s.activityAllowSpectators !== false ? "on" : ""}" data-hs-tog="activityAllowSpectators" ${dis}><span class="toggle-knob"></span></button>
       </div>
     `;
   }
@@ -372,9 +477,11 @@ export function renderUnifiedServerScreen(appEl) {
         <button class="back-btn" id="hub-leave">←</button>
         <div>
           <div class="topbar-sub">Общее лобби • Не сбрасывается при смене игры</div>
-          <div class="topbar-title">Код: ${esc(r.code)}</div>
+          <div class="topbar-title" style="display:flex;align-items:center;gap:8px;">
+            <span>Код: ${esc(r.code)}</span>
+            <button class="chip" id="hub-copy" style="padding:3px 9px;font-size:13px;" title="Скопировать код">📋</button>
+          </div>
         </div>
-        <button class="chip" id="hub-copy">📋</button>
       </div>
 
       <div class="glass-card gold">
@@ -457,6 +564,22 @@ export function renderUnifiedServerScreen(appEl) {
       mSum.onclick = () => {
         const cur = r.settings || defaultSettingsFor("mafia");
         patchHub({ settings: { ...cur, mafiaSummaryMode: cur.mafiaSummaryMode === "detailed" ? "classic" : "detailed" } });
+      };
+    }
+    const mAuto = document.getElementById("hs-mafia-auto");
+    if (mAuto) {
+      mAuto.onclick = () => {
+        const cur = r.settings || defaultSettingsFor("mafia");
+        const nextA = !cur.mafiaAutoHost;
+        patchHub({ settings: { ...cur, mafiaAutoHost: nextA, mafiaHostIsMod: nextA ? false : cur.mafiaHostIsMod } });
+      };
+    }
+    const mHostMod = document.getElementById("hs-mafia-hostmod");
+    if (mHostMod) {
+      mHostMod.onclick = () => {
+        const cur = r.settings || defaultSettingsFor("mafia");
+        const nextH = !cur.mafiaHostIsMod;
+        patchHub({ settings: { ...cur, mafiaHostIsMod: nextH, mafiaAutoHost: nextH ? false : cur.mafiaAutoHost } });
       };
     }
     const launchBtn = document.getElementById("hub-launch");

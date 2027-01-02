@@ -2,7 +2,7 @@
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
 import { tr } from "./i18n.js?v=88";
 import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=122";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=141";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=142";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -15,7 +15,7 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=141";
+} from "./profile.js?v=142";
 import {
   BUNKER_PACK_BADGES,
   renderBunkerTraitBackHtml,
