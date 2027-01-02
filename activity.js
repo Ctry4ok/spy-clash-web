@@ -8,7 +8,7 @@ import {
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=108";
+} from "./profile.js?v=115";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

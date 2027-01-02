@@ -14,13 +14,13 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=108";
+} from "./profile.js?v=115";
 import {
   BUNKER_PACK_BADGES,
   renderBunkerTraitBackHtml,
   renderBunkerTraitFaceHtml,
   renderBunkerEventCardHtml,
-} from "./bunker_art.js?v=110";
+} from "./bunker_art.js?v=115";
 import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=106";
 
 const ALL_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
