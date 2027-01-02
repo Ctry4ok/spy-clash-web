@@ -3,9 +3,9 @@ export const ADMIN_USER_ID = "-1";
 const ADMIN_STORAGE_KEY = "sc_admin_mode_v1";
 
 const BOT_AVATARS = [
-  "av_m01.png", "av_f01.png", "av_m02.png", "av_f02.png",
-  "av_m03.png", "av_f03.png", "av_m04.png", "av_f04.png",
-  "av_m05.png", "av_f05.png", "av_m06.png", "av_f06.png",
+  "real_01.jpg", "real_02.jpg", "real_03.jpg", "real_04.jpg",
+  "real_05.jpg", "real_06.jpg", "real_07.jpg", "real_08.jpg",
+  "real_09.jpg", "real_10.jpg", "real_11.jpg", "real_12.jpg",
 ];
 
 const BOT_NAMES = [
@@ -89,6 +89,44 @@ function esc(s) {
 function getActiveContext() {
   if (!deps) return null;
   const route = deps.getRoute?.();
+  if (route === "unified_server") {
+    const ctx = deps.getHubCtx?.();
+    if (!ctx?.room) return null;
+    const g = ctx.room.selectedGame || "spy";
+    const s = ctx.room.settings || {};
+    const minP =
+      g === "spy" ? 3
+      : g === "mafia" ? (s.mafiaAutoHost && !s.mafiaHostIsMod ? 5 : 4)
+      : g === "bunker" ? ((s.bunkerReproduction ? 8 : 6) + (s.bunkerModPlays === false ? 1 : 0))
+      : g === "activity" ? (ctx.room.selectedCategory === "circle" ? 3 : Math.max(4, Number(s.activityTeamCount || 2) * 2))
+      : 2;
+    return {
+      mode: "hub",
+      label: "Общее лобби",
+      room: ctx.room,
+      code: ctx.room.code,
+      myId: ctx.getMyId(),
+      setMyId: ctx.setMyId,
+      fbPath: `/rooms/hub_${ctx.room.code}`,
+      minPlayers: minP,
+      runBotStep: null,
+    };
+  }
+  if (route === "alias_room") {
+    const ctx = deps.getAliasCtx?.();
+    if (!ctx?.room) return null;
+    return {
+      mode: "alias",
+      label: "Элиас",
+      room: ctx.room,
+      code: ctx.room.code,
+      myId: ctx.getMyId(),
+      setMyId: ctx.setMyId,
+      fbPath: `/rooms/alias_${ctx.room.code}`,
+      minPlayers: 2,
+      runBotStep: null,
+    };
+  }
   if (route === "online_room") {
     const ctx = deps.getSpyCtx?.();
     if (!ctx?.room) return null;
@@ -267,8 +305,11 @@ function buildBotPlayer(mode, room, idx) {
   if (mode === "whoami") {
     return { ...base, word: "", guessed: false, submitted: false };
   }
-  if (mode === "crocodile") {
+  if (mode === "crocodile" || mode === "alias") {
     return { ...base, score: 0 };
+  }
+  if (mode === "hub") {
+    return { ...base, voiceName: "" };
   }
   if (mode === "activity") {
     const teamCount = Math.max(2, room.teamCount || 2);

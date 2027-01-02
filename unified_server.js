@@ -13,7 +13,7 @@ import {
   bindLobbyFriendsInvite,
   isFriendUserId,
   showTopToast,
-} from "./profile.js?v=150";
+} from "./profile.js?v=151";
 import {
   openPublicRoomsModal,
   openRoomPrivacyChoiceModal,
@@ -21,8 +21,8 @@ import {
   unregisterPublicRoom,
   saveActiveRoomSession,
   clearActiveRoomSession,
-} from "./public_rooms.js?v=150";
-import { BUNKER_PACK_BADGES } from "./bunker_art.js?v=150";
+} from "./public_rooms.js?v=151";
+import { BUNKER_PACK_BADGES } from "./bunker_art.js?v=151";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -69,7 +69,7 @@ export const UNIFIED_GAMES = [
   {
     id: "alias",
     label: "Элиас (словами)",
-    icon: "assets/3d/alias_circle_3d.png?v=150",
+    icon: "assets/3d/alias_circle_3d.png?v=151",
     hasCards: false,
     categories: [],
   },
