@@ -1,14 +1,14 @@
 // Игра «Активити» - Поле со случайными цветами, командный и круговой режимы, 6-цветные карточки 3/4/5,
 // открытый раунд, встроенный холст (16 цветов + ластик + отмена) с синхронизацией, режим наблюдателя.
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=155";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession, copyTextSafe, readClipboardSafe } from "./public_rooms.js?v=156";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=155";
+} from "./profile.js?v=156";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -124,6 +124,7 @@ function genId(prefix = "a_") {
 async function fbReq(method, path, body = null) {
   const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
     method,
+    cache: "no-store",
     headers: body !== null ? { "Content-Type": "application/json" } : undefined,
     body: body !== null ? JSON.stringify(body) : undefined,
   });
@@ -228,11 +229,19 @@ async function syncStrokesToFirebase(code, strokes) {
   } catch {}
 }
 
+let _actPollBusy = false;
+
 function startPoll(code) {
   stopActivityPoll();
   ensureTickTimer();
+  _actPollBusy = false;
   activityState.pollTimer = setInterval(async () => {
-    if (activityState.inFlightWrites > 0) return;
+    if (_actPollBusy || activityState.inFlightWrites > 0) return;
+    if (deps?.getRoute && deps.getRoute() !== "activity_room") {
+      stopActivityPoll();
+      return;
+    }
+    _actPollBusy = true;
     const startEpoch = activityState.writeEpoch;
     try {
       const data = await fbReq("GET", `/rooms/activity_${code}.json`);
@@ -240,11 +249,22 @@ function startPoll(code) {
       if (!data) {
         activityState.error = tr("Комната была закрыта", "Room was closed");
         stopActivityPoll();
+        clearActiveRoomSession("activity", code);
         disposeActivity3D();
         activityState.room = null;
         deps?.goTo?.("activity_hub");
         return;
       }
+      if (!activityState.isSpectator && activityState.myId && activityState.myId !== data.hostId && !data.players?.[activityState.myId]) {
+        activityState.error = "Вы были исключены из комнаты организатором.";
+        stopActivityPoll();
+        clearActiveRoomSession("activity", code);
+        disposeActivity3D();
+        activityState.room = null;
+        deps?.goTo?.("activity_hub");
+        return;
+      }
+      if (activityState.room && Number(data.updatedAt || 0) < Number(activityState.room.updatedAt || 0)) return;
       if (JSON.stringify(data) !== JSON.stringify(activityState.room)) {
         const prevRound = activityState.room?.round;
         const prevPhase = activityState.room?.phase;
@@ -258,7 +278,9 @@ function startPoll(code) {
         checkActivityFinishXp(data);
         deps?.render?.();
       }
-    } catch {}
+    } catch {} finally {
+      _actPollBusy = false;
+    }
   }, 1400);
 
   // Live canvas polling for non-actors & spectators during drawing
@@ -309,7 +331,7 @@ export async function createActivityRoom(isPublic = false, opts = {}) {
         name,
         isHost: true,
         teamIdx: 0,
-        userId: user?.id || "",
+        userId: String(user?.id || ""),
         avatarType: user?.avatarType || "default",
         avatarValue: user?.avatarValue || "real_01.jpg",
         selectedFrame: user?.selectedFrame || "default",
@@ -326,6 +348,7 @@ export async function createActivityRoom(isPublic = false, opts = {}) {
           id: spid,
           name: sp.name || "Игрок",
           isHost: false,
+          isBot: Boolean(sp.isBot),
           teamIdx: idx % tCount,
           userId: suid,
           avatarType: sp.avatarType || "default",
@@ -417,7 +440,7 @@ export async function joinActivityByCode(rawCode) {
   if (code.length < 4) {
     activityState.error = tr("Введите код комнаты", "Enter room code");
     deps?.render?.();
-    return;
+    return false;
   }
   activityState.loading = true;
   activityState.error = "";
@@ -445,8 +468,8 @@ export async function joinActivityByCode(rawCode) {
         saveActiveRoomSession({ mode: "activity", code, myId: existingPlayer.id, isSpectator: false, autoResume: true });
         startPoll(code);
         deps?.goTo?.("activity_room");
-        showTopToast("🔄 Вы вернулись в игру на своё место!", "emerald");
-        return;
+        showTopToast("🔄 Вы вошли в игру!", "emerald");
+        return true;
       }
       // Join as Spectator using targeted PUT (never clobber live game room!)
       const specId = genId("spec_");
@@ -460,7 +483,7 @@ export async function joinActivityByCode(rawCode) {
       startPoll(code);
       deps?.goTo?.("activity_room");
       showTopToast("👁 Вы вошли как наблюдатель", "info");
-      return;
+      return true;
     }
 
     const myUidLobby = String(user?.id || "");
@@ -475,7 +498,7 @@ export async function joinActivityByCode(rawCode) {
       saveActiveRoomSession({ mode: "activity", code, myId: existingInLobby.id, isSpectator: false });
       startPoll(code);
       deps?.goTo?.("activity_room");
-      return;
+      return true;
     }
 
     const myId = genId("a_");
@@ -494,7 +517,7 @@ export async function joinActivityByCode(rawCode) {
       name,
       isHost: false,
       teamIdx: bestTeam,
-      userId: user?.id || "",
+      userId: String(user?.id || ""),
       avatarType: user?.avatarType || "default",
       avatarValue: user?.avatarValue || "real_01.jpg",
       selectedFrame: user?.selectedFrame || "default",
@@ -514,8 +537,11 @@ export async function joinActivityByCode(rawCode) {
     saveActiveRoomSession({ mode: "activity", code, myId, isSpectator: false });
     startPoll(code);
     deps?.goTo?.("activity_room");
+    return true;
   } catch (e) {
     activityState.error = e.message || "Ошибка входа";
+    showTopToast(activityState.error, "crimson");
+    return false;
   } finally {
     activityState.loading = false;
     deps?.render?.();
@@ -1041,15 +1067,17 @@ export function renderActivityHub(app) {
     errEl?.classList.remove("show");
   };
   app.querySelector("#act-paste-btn").onclick = async () => {
-    try {
-      const txt = (await navigator.clipboard.readText()).trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-      if (txt) {
-        activityState.joinCode = txt;
-        codeInp.value = txt;
-        codeInp.classList.remove("code-input-err");
-        errEl?.classList.remove("show");
-      }
-    } catch {}
+    const raw = await readClipboardSafe();
+    const txt = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    if (txt) {
+      activityState.joinCode = txt;
+      codeInp.value = txt;
+      codeInp.classList.remove("code-input-err");
+      errEl?.classList.remove("show");
+      showTopToast("Код вставлен!", "emerald");
+    } else {
+      showTopToast("Буфер обмена пуст", "crimson");
+    }
   };
   joinBtn.onclick = () => {
     if (codeInp.value.trim().length < 4) {
@@ -1102,7 +1130,10 @@ export function renderActivityRoom(app) {
         <div class="lux-card" style="text-align:center;margin-bottom:12px;">
           <div style="font-size:12px;color:var(--text-sec);">${room.isPublic ? "🌐 Публичная комната" : "🔒 Закрытая комната"}</div>
           <div style="font-size:30px;font-weight:900;letter-spacing:5px;color:var(--gold);margin:4px 0;">${esc(room.code)}</div>
-          <button class="chip" id="ar-copy">${activityState.copiedCode ? "✅ Скопировано!" : "📋 Скопировать код"}</button>
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+            <button class="chip" id="ar-copy">${activityState.copiedCode ? "✅ Скопировано!" : "📋 Скопировать код"}</button>
+            <button class="chip" id="ar-qr">📱 QR-код</button>
+          </div>
         </div>
 
         <div class="lux-card" style="margin-bottom:12px;${!isHost ? "opacity:0.75;" : ""}">
@@ -1185,11 +1216,17 @@ export function renderActivityRoom(app) {
       deps?.showExitConfirmModal ? deps.showExitConfirmModal(() => leaveActivityRoom()) : leaveActivityRoom();
     };
     app.querySelector("#ar-copy").onclick = async () => {
-      try { await navigator.clipboard.writeText(room.code); } catch {}
-      activityState.copiedCode = true;
-      deps?.render?.();
-      setTimeout(() => { activityState.copiedCode = false; deps?.render?.(); }, 1800);
+      const ok = await copyTextSafe(room.code);
+      if (ok) {
+        activityState.copiedCode = true;
+        deps?.render?.();
+        setTimeout(() => { activityState.copiedCode = false; deps?.render?.(); }, 1800);
+      } else {
+        showTopToast("Не удалось скопировать", "crimson");
+      }
     };
+    const arQr = app.querySelector("#ar-qr");
+    if (arQr) arQr.onclick = () => deps?.openQrRoomModal?.(room.code, "activity");
     app.querySelectorAll(".ar-switch-team").forEach((btn) => {
       btn.onclick = () => {
         const pid = btn.dataset.pid;

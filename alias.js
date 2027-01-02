@@ -2,7 +2,7 @@
 // Свайп-круг (+1 вправо / пропуск влево: -1 или 0), неограниченно слов за раунд, тумблер штрафа за пропуск.
 // Поддерживает игру на одном устройстве + Онлайн по коду (Firebase /rooms/alias_<CODE>.json).
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=155";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession, copyTextSafe, readClipboardSafe } from "./public_rooms.js?v=156";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -13,7 +13,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=155";
+} from "./profile.js?v=156";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -28,6 +28,8 @@ export const aliasState = {
   copiedCode: false,
   pollTimer: null,
   tickTimer: null,
+  inFlightWrites: 0,
+  writeEpoch: 0,
   // Offline state
   offlinePhase: "setup", // setup | ready | acting | round_end | finished
   offlinePlayers: [
@@ -71,6 +73,7 @@ function genId() {
 async function fbReq(method, path, body = null) {
   const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
     method,
+    cache: "no-store",
     headers: body !== null ? { "Content-Type": "application/json" } : undefined,
     body: body !== null ? JSON.stringify(body) : undefined,
   });
@@ -250,6 +253,7 @@ export async function createAliasRoom({ isPublic = false, settings = null, seedP
           selectedFrame: sp.selectedFrame || "default",
           score: 0,
           isHost: false,
+          isBot: Boolean(sp.isBot),
         };
         turnOrder.push(spid);
       }
@@ -298,7 +302,10 @@ export async function joinAliasByCode(rawCode) {
   await loadAliasDb().catch(() => {});
   const room = await fbReq("GET", `/rooms/alias_${code}.json`);
   if (!room || !room.code) throw new Error(tr("Комната не найдена", "Room not found"));
-  const existing = Object.values(room.players || {}).find((p) => String(p.userId) === String(user.id));
+  const existing = Object.values(room.players || {}).find((p) => p && String(p.userId || "") === String(user.id));
+  if (!existing && room.phase !== "LOBBY") {
+    throw new Error(room.phase === "FINISHED" ? tr("Партия уже завершилась", "Game already finished") : tr("Игра уже началась", "Game already started"));
+  }
   const pid = existing ? existing.id : genId();
   if (!existing) {
     const me = {
@@ -321,9 +328,10 @@ export async function joinAliasByCode(rawCode) {
   }
   aliasState.room = room;
   aliasState.myId = pid;
-  saveActiveRoomSession({ mode: "alias", code, myId: pid });
+  saveActiveRoomSession({ mode: "alias", code, myId: pid, autoResume: true });
   startPolling();
   deps?.goRoute("alias_room");
+  return true;
 }
 
 export async function resumeAliasRoom(code, myId) {
@@ -334,12 +342,13 @@ export async function resumeAliasRoom(code, myId) {
     let resolvedId = String(myId || "");
     if (!room.players?.[resolvedId]) {
       const uid = String(getCurrentUser()?.id || "");
-      const byUid = uid ? Object.values(room.players || {}).find((p) => String(p.userId) === uid) : null;
+      const byUid = uid ? Object.values(room.players || {}).find((p) => p && String(p.userId || "") === uid) : null;
       if (byUid) resolvedId = byUid.id;
       else { clearActiveRoomSession("alias", code); return false; }
     }
     aliasState.room = room;
     aliasState.myId = resolvedId;
+    saveActiveRoomSession({ mode: "alias", code, myId: resolvedId, autoResume: true });
     startPolling();
     deps?.goRoute("alias_room");
     return true;
@@ -348,12 +357,22 @@ export async function resumeAliasRoom(code, myId) {
   }
 }
 
+let _alPollBusy = false;
+
 function startPolling() {
   stopTimers();
+  _alPollBusy = false;
   aliasState.pollTimer = setInterval(async () => {
-    if (!aliasState.room?.code || document.hidden) return;
+    if (_alPollBusy || !aliasState.room?.code || document.hidden || aliasState.inFlightWrites > 0) return;
+    if (deps?.getRoute && deps.getRoute() !== "alias_room") {
+      stopTimers();
+      return;
+    }
+    _alPollBusy = true;
+    const ep = aliasState.writeEpoch || 0;
     try {
       const fresh = await fbReq("GET", `/rooms/alias_${aliasState.room.code}.json`);
+      if (aliasState.inFlightWrites > 0 || (aliasState.writeEpoch || 0) !== ep || !aliasState.room) return;
       if (!fresh || !fresh.code) {
         stopTimers();
         clearActiveRoomSession("alias", aliasState.room?.code || "");
@@ -373,6 +392,7 @@ function startPolling() {
         return;
       }
       const prevUpd = aliasState.room.updatedAt || 0;
+      if ((fresh.updatedAt || 0) < prevUpd) return;
       const prevCnt = Object.keys(aliasState.room.players || {}).length;
       const nextCnt = Object.keys(fresh.players || {}).length;
       if ((fresh.updatedAt || 0) > prevUpd || nextCnt !== prevCnt) {
@@ -384,17 +404,25 @@ function startPolling() {
         }
         deps?.rerender();
       }
-    } catch {}
-  }, 2200);
+    } catch {} finally {
+      _alPollBusy = false;
+    }
+  }, 1800);
 }
 
 async function patchAlias(patch) {
   if (!aliasState.room?.code) return;
   const ts = Math.max(Date.now(), (aliasState.room.updatedAt || 0) + 1);
   const next = { ...aliasState.room, ...patch, updatedAt: ts };
+  aliasState.writeEpoch = (aliasState.writeEpoch || 0) + 1;
+  aliasState.inFlightWrites = (aliasState.inFlightWrites || 0) + 1;
   aliasState.room = next;
   deps?.rerender();
-  try { await fbReq("PATCH", `/rooms/alias_${next.code}.json`, { ...patch, updatedAt: ts }); } catch {}
+  try {
+    await fbReq("PATCH", `/rooms/alias_${next.code}.json`, { ...patch, updatedAt: ts });
+  } catch {} finally {
+    aliasState.inFlightWrites = Math.max(0, (aliasState.inFlightWrites || 1) - 1);
+  }
 }
 
 export function renderAliasHub(appEl) {
@@ -430,6 +458,7 @@ export function renderAliasHub(appEl) {
           <div style="font-size:13px;font-weight:700;margin-bottom:6px;">${tr("Вход по коду", "Join by Code")}</div>
           <div style="display:flex;gap:8px;">
             <input class="input" id="al-join-code" placeholder="A1B2C3" value="${esc(aliasState.joinCode)}" maxlength="8" style="text-transform:uppercase;" />
+            <button class="chip" id="al-paste-btn" type="button" title="Вставить" style="height:44px;padding:0 10px;">📋</button>
             <button class="btn-gold" id="al-join-btn" style="width:auto;padding:0 18px;">${tr("Войти", "Join")}</button>
           </div>
         </div>
@@ -453,6 +482,21 @@ export function renderAliasHub(appEl) {
   }
   const pubBtn = document.getElementById("al-public-btn");
   if (pubBtn) pubBtn.onclick = () => openPublicRoomsModal("alias", (c) => joinAliasByCode(c));
+  const alPasteBtn = document.getElementById("al-paste-btn");
+  if (alPasteBtn) {
+    alPasteBtn.onclick = async () => {
+      const raw = await readClipboardSafe();
+      const txt = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+      const inp = document.getElementById("al-join-code");
+      if (txt && inp) {
+        aliasState.joinCode = txt;
+        inp.value = txt;
+        showTopToast("Код вставлен!", "emerald");
+      } else {
+        showTopToast("Буфер обмена пуст", "crimson");
+      }
+    };
+  }
   const joinBtn = document.getElementById("al-join-btn");
   if (joinBtn) {
     joinBtn.onclick = async () => {
@@ -613,7 +657,7 @@ export function renderAliasOffline(appEl) {
   if (s.offlinePhase === "acting") {
     const leftSec = Math.max(0, Math.ceil(s.offlineTimerSec - (Date.now() - s.offlineTimerStartedAt) / 1000));
     appEl.innerHTML = `
-      <div class="screen" style="display:flex;flex-direction:column;min-height:100vh;">
+      <div class="screen" style="display:flex;flex-direction:column;min-height:100dvh;">
         <div class="topbar">
           <button class="back-btn" id="al-act-stop">✕</button>
           <div style="flex:1;">
@@ -842,7 +886,10 @@ export function renderAliasRoom(appEl) {
       </div>
     `;
     document.getElementById("al-rm-leave").onclick = doLeave;
-    document.getElementById("al-rm-copy").onclick = async () => { try { await navigator.clipboard.writeText(r.code); } catch {} showTopToast(`Код ${r.code} скопирован!`); };
+    document.getElementById("al-rm-copy").onclick = async () => {
+      const ok = await copyTextSafe(r.code);
+      showTopToast(ok ? `Код ${r.code} скопирован!` : "Не удалось скопировать", ok ? "emerald" : "crimson");
+    };
     document.getElementById("al-rm-qr").onclick = () => deps?.openQrRoomModal?.(r.code, "alias");
     bindLobbyFriendsInvite(appEl, { code: r.code, mode: "alias" });
     appEl.querySelectorAll("[data-al-pid]").forEach((row) => {
@@ -912,7 +959,7 @@ export function renderAliasRoom(appEl) {
   if (r.phase === "ACTING") {
     const leftSec = Math.max(0, Math.ceil((r.timerSec || 60) - (Date.now() - (r.timerStartedAt || Date.now())) / 1000));
     appEl.innerHTML = `
-      <div class="screen" style="display:flex;flex-direction:column;min-height:100vh;">
+      <div class="screen" style="display:flex;flex-direction:column;min-height:100dvh;">
         <div class="topbar">
           <button class="back-btn" id="al-rm-leave">←</button>
           <div style="flex:1;">

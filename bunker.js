@@ -1,8 +1,8 @@
 // Онлайн-режим «Бункер 2.0» (v6.0.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
 import { tr } from "./i18n.js?v=88";
-import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=155";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=155";
+import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=156";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession, copyTextSafe, readClipboardSafe } from "./public_rooms.js?v=156";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -15,14 +15,14 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=155";
+} from "./profile.js?v=156";
 import {
   BUNKER_PACK_BADGES,
   renderBunkerTraitBackHtml,
   renderBunkerTraitFaceHtml,
   renderBunkerEventCardHtml,
-} from "./bunker_art.js?v=155";
-import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=155";
+} from "./bunker_art.js?v=156";
+import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=156";
 
 const ALL_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
 
@@ -151,7 +151,8 @@ function shuffle(arr) {
 async function fbReq(method, path, body = null) {
   const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
     method,
-    headers: { "Content-Type": "application/json" },
+    cache: "no-store",
+    headers: body !== null ? { "Content-Type": "application/json" } : undefined,
     body: body !== null ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -433,16 +434,24 @@ async function patchBunkerRoom(patchObj) {
   }
 }
 
+let _bkPollBusy = false;
+
 function startBunkerPoll(code) {
   stopBunkerPoll();
   bunkerState.pollTimer = setInterval(async () => {
-    if (bunkerState.inFlightWrites > 0) return;
+    if (_bkPollBusy || bunkerState.inFlightWrites > 0) return;
+    if (deps?.getRoute && deps.getRoute() !== "bunker_room") {
+      stopBunkerPoll();
+      return;
+    }
+    _bkPollBusy = true;
     try {
       const epochAtStart = bunkerState.writeEpoch || 0;
       const latest = await fbReq("GET", `/rooms/bunker_${code}.json`);
       if (bunkerState.inFlightWrites > 0 || (bunkerState.writeEpoch || 0) !== epochAtStart) return;
       if (!latest) {
         stopBunkerPoll();
+        clearActiveRoomSession("bunker", code);
         disposeBunker3D();
         bunkerState.room = null;
         bunkerState.error = "Организатор закрыл комнату.";
@@ -454,6 +463,7 @@ function startBunkerPoll(code) {
       const isSpec = String(me || "").startsWith("spec_");
       if (me && !isSpec && me !== latest.hostId && !(latest.players && latest.players[me])) {
         stopBunkerPoll();
+        clearActiveRoomSession("bunker", code);
         disposeBunker3D();
         bunkerState.room = null;
         bunkerState.error = "Вы были исключены из комнаты организатором.";
@@ -481,7 +491,9 @@ function startBunkerPoll(code) {
       } else if (reactChanged) {
         patchBunkerReactionsFast(latest);
       }
-    } catch {}
+    } catch {} finally {
+      _bkPollBusy = false;
+    }
   }, 1000);
 }
 
@@ -490,6 +502,7 @@ export function stopBunkerPoll() {
     clearInterval(bunkerState.pollTimer);
     bunkerState.pollTimer = null;
   }
+  _bkPollBusy = false;
 }
 
 export async function bunkerCreateRoom(isPublic = false, opts = {}) {
@@ -508,7 +521,7 @@ export async function bunkerCreateRoom(isPublic = false, opts = {}) {
         id: pid,
         name: user.nick,
         isHost: true,
-        userId: user.id,
+        userId: String(user.id),
         avatarType: user.avatarType || "default",
         avatarValue: user.avatarValue || "real_01.jpg",
         selectedFrame: user.selectedFrame || "default",
@@ -529,6 +542,7 @@ export async function bunkerCreateRoom(isPublic = false, opts = {}) {
           id: spid,
           name: sp.name || "Игрок",
           isHost: false,
+          isBot: Boolean(sp.isBot),
           userId: suid,
           avatarType: sp.avatarType || "default",
           avatarValue: sp.avatarValue || "real_01.jpg",
@@ -590,7 +604,7 @@ export async function bunkerCreateRoom(isPublic = false, opts = {}) {
     bunkerState.localFlipped = {};
     await putBunkerRoom(room);
     if (isPublic) {
-      registerPublicRoom({ mode: "bunker", code, name: room.roomName, players: 1 });
+      registerPublicRoom({ mode: "bunker", code, name: room.roomName, players: Object.keys(players).length });
     }
     saveActiveRoomSession({ mode: "bunker", code, myId: pid });
     startBunkerPoll(code);
@@ -611,7 +625,7 @@ export async function bunkerCreateRoom(isPublic = false, opts = {}) {
 export async function bunkerJoinByCode(rawCode) {
   const user = getCurrentUser();
   const code = String(rawCode || "").trim().toUpperCase();
-  if (!user || code.length < 4) return;
+  if (!user || code.length < 4) return false;
   bunkerState.loading = true;
   bunkerState.error = "";
   deps?.render?.();
@@ -621,13 +635,13 @@ export async function bunkerJoinByCode(rawCode) {
     if (!existing) {
       bunkerState.error = `Комната ${code} не найдена.`;
       showTopToast(bunkerState.error, "crimson");
-      return;
+      return false;
     }
     if (existing.phase !== "LOBBY") {
       if (existing.phase === "FINISHED") {
         bunkerState.error = `В комнате ${code} партия уже завершилась.`;
         showTopToast(bunkerState.error, "crimson");
-        return;
+        return false;
       }
       // Сначала проверяем, был ли этот игрок уже в партии (по userId) -> возвращаем на его место с картами!
       const myUid = String(user.id || "");
@@ -642,9 +656,9 @@ export async function bunkerJoinByCode(rawCode) {
         bunkerState.room = existing;
         saveActiveRoomSession({ mode: "bunker", code, myId: existingPlayer.id, autoResume: true });
         startBunkerPoll(code);
-        showTopToast("🔄 Вы вернулись в игру на своё место!", "emerald");
+        showTopToast("🔄 Вы вошли в игру!", "emerald");
         deps?.setRoute?.("bunker_room");
-        return;
+        return true;
       }
       // Вход в идущую партию в режиме Наблюдателя!
       const specId = "spec_" + genId();
@@ -657,7 +671,7 @@ export async function bunkerJoinByCode(rawCode) {
       startBunkerPoll(code);
       showTopToast("👁 Вы вошли как наблюдатель!", "emerald");
       deps?.setRoute?.("bunker_room");
-      return;
+      return true;
     }
     const myUidLobby = String(user.id || "");
     const existingInLobby = myUidLobby
@@ -672,16 +686,16 @@ export async function bunkerJoinByCode(rawCode) {
       saveActiveRoomSession({ mode: "bunker", code, myId: existingInLobby.id });
       startBunkerPoll(code);
       deps?.setRoute?.("bunker_room");
-      return;
+      return true;
     }
     const pid = genId();
     const me = {
       id: pid,
       name: user.nick,
       isHost: false,
-      userId: user.id,
+      userId: String(user.id),
       avatarType: user.avatarType || "default",
-      avatarValue: user.avatarValue || "av_m01.png",
+      avatarValue: user.avatarValue || "real_01.jpg",
       selectedFrame: user.selectedFrame || "default",
       isSpectatorMod: false,
       alive: true,
@@ -701,9 +715,11 @@ export async function bunkerJoinByCode(rawCode) {
     saveActiveRoomSession({ mode: "bunker", code, myId: pid });
     startBunkerPoll(code);
     deps?.setRoute?.("bunker_room");
+    return true;
   } catch (e) {
     bunkerState.error = `Ошибка входа: ${e.message}`;
     showTopToast(bunkerState.error, "crimson");
+    return false;
   } finally {
     bunkerState.loading = false;
     deps?.render?.();
@@ -798,11 +814,15 @@ export async function bunkerLeaveRoom() {
   clearActiveRoomSession("bunker", r?.code || "");
   if (r && pid && !isSpec) {
     try {
-      if (r.hostId === pid) {
+      if (r.phase === "FINISHED") {
+        // На экране итогов не удаляем комнату, чтобы остальные спокойно дочитали историю выживания
+        if (r.isPublic && r.hostId === pid) unregisterPublicRoom("bunker", r.code);
+      } else if (r.hostId === pid) {
         await fbReq("DELETE", `/rooms/bunker_${r.code}.json`);
         if (r.isPublic) unregisterPublicRoom("bunker", r.code);
+      } else {
+        await fbReq("DELETE", `/rooms/bunker_${r.code}/players/${pid}.json`);
       }
-      else await fbReq("DELETE", `/rooms/bunker_${r.code}/players/${pid}.json`);
     } catch {}
   }
 }
@@ -1947,12 +1967,16 @@ export function renderBunkerHub(appEl) {
   const pasteBtn = document.getElementById("bk-paste-code");
   if (pasteBtn) {
     pasteBtn.onclick = async () => {
-      try {
-        const txt = (await navigator.clipboard.readText()).trim().replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+      const raw = await readClipboardSafe();
+      const txt = raw.trim().replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+      if (txt) {
         bunkerState.joinCode = txt;
         if (codeInp) { codeInp.value = txt; codeInp.classList.remove("code-input-err"); }
         bkErr?.classList.remove("show");
-      } catch {}
+        showTopToast("Код вставлен!", "emerald");
+      } else {
+        showTopToast("Буфер обмена пуст", "crimson");
+      }
     };
   }
   const joinBtn = document.getElementById("bk-join-btn");
@@ -2290,9 +2314,13 @@ export function renderBunkerRoom(appEl) {
       });
     };
     document.getElementById("bk-copy-code").onclick = async () => {
-      try { await navigator.clipboard.writeText(r.code); } catch {}
-      bunkerState.copiedCode = true;
-      deps?.render?.();
+      const ok = await copyTextSafe(r.code);
+      if (ok) {
+        bunkerState.copiedCode = true;
+        deps?.render?.();
+      } else {
+        showTopToast("Не удалось скопировать", "crimson");
+      }
     };
     document.getElementById("bk-qr-btn").onclick = () => deps?.openQrRoomModal?.(r.code, "bunker");
     appEl.querySelectorAll("[data-bk-player]").forEach((row) => {
@@ -3029,7 +3057,7 @@ export function renderBunkerRoom(appEl) {
   document.getElementById("bk-exit-btn").onclick = () => {
     deps?.showExitConfirmModal?.(async () => {
       await bunkerLeaveRoom();
-      deps?.setRoute?.("start");
+      deps?.setRoute?.(deps?.hasActiveHub?.() ? "bunker_hub" : "start");
       deps?.render?.();
     });
   };

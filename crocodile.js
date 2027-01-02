@@ -1,6 +1,6 @@
 // Игра «Крокодил» (жесты) - На одном устройстве + Онлайн (Firebase /rooms/crocodile_<CODE>.json)
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=155";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession, copyTextSafe, readClipboardSafe } from "./public_rooms.js?v=156";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -11,7 +11,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=155";
+} from "./profile.js?v=156";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -82,6 +82,7 @@ function genId() {
 async function fbReq(method, path, body = null) {
   const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
     method,
+    cache: "no-store",
     headers: body !== null ? { "Content-Type": "application/json" } : undefined,
     body: body !== null ? JSON.stringify(body) : undefined,
   });
@@ -269,11 +270,19 @@ async function putRoom(room) {
   }
 }
 
+let _crPollBusy = false;
+
 function startPoll(code) {
   stopCrocodilePoll();
   ensureTickTimer();
+  _crPollBusy = false;
   crocodileState.pollTimer = setInterval(async () => {
-    if (crocodileState.inFlightWrites > 0) return;
+    if (_crPollBusy || crocodileState.inFlightWrites > 0) return;
+    if (deps?.getRoute && deps.getRoute() !== "crocodile_room") {
+      stopCrocodilePoll();
+      return;
+    }
+    _crPollBusy = true;
     const startEpoch = crocodileState.writeEpoch;
     try {
       const data = await fbReq("GET", `/rooms/crocodile_${code}.json`);
@@ -281,10 +290,20 @@ function startPoll(code) {
       if (!data) {
         crocodileState.error = tr("Комната была закрыта", "Room was closed");
         stopCrocodilePoll();
+        clearActiveRoomSession("crocodile", code);
         crocodileState.room = null;
         deps?.goTo?.("crocodile_hub");
         return;
       }
+      if (crocodileState.myId && crocodileState.myId !== data.hostId && !data.players?.[crocodileState.myId]) {
+        crocodileState.error = "Вы были исключены из комнаты организатором.";
+        stopCrocodilePoll();
+        clearActiveRoomSession("crocodile", code);
+        crocodileState.room = null;
+        deps?.goTo?.("crocodile_hub");
+        return;
+      }
+      if (crocodileState.room && Number(data.updatedAt || 0) < Number(crocodileState.room.updatedAt || 0)) return;
       if (JSON.stringify(data) !== JSON.stringify(crocodileState.room)) {
         const prevPhase = crocodileState.room?.phase || "";
         const activeInp = document.getElementById("cr-word-inp");
@@ -302,7 +321,9 @@ function startPoll(code) {
         checkCrocodileFinishXp(data);
         deps?.render?.();
       }
-    } catch {}
+    } catch {} finally {
+      _crPollBusy = false;
+    }
   }, 1400);
 }
 
@@ -323,7 +344,7 @@ export async function createCrocodileRoom(isPublic = false, opts = {}) {
         name,
         isHost: true,
         score: 0,
-        userId: user?.id || "",
+        userId: String(user?.id || ""),
         avatarType: user?.avatarType || "default",
         avatarValue: user?.avatarValue || "real_01.jpg",
         selectedFrame: user?.selectedFrame || "default",
@@ -339,6 +360,7 @@ export async function createCrocodileRoom(isPublic = false, opts = {}) {
           id: spid,
           name: sp.name || "Игрок",
           isHost: false,
+          isBot: Boolean(sp.isBot),
           score: 0,
           userId: suid,
           avatarType: sp.avatarType || "default",
@@ -406,7 +428,7 @@ export async function joinCrocodileByCode(rawCode) {
   if (code.length < 4) {
     crocodileState.error = tr("Введите код комнаты", "Enter room code");
     deps?.render?.();
-    return;
+    return false;
   }
   crocodileState.loading = true;
   crocodileState.error = "";
@@ -429,8 +451,8 @@ export async function joinCrocodileByCode(rawCode) {
         saveActiveRoomSession({ mode: "crocodile", code, myId: existingPlayer.id, autoResume: true });
         startPoll(code);
         deps?.goTo?.("crocodile_room");
-        showTopToast("🔄 Вы вернулись в партию на своё место!", "emerald");
-        return;
+        showTopToast("🔄 Вы вошли в партию!", "emerald");
+        return true;
       }
       throw new Error(tr("Игра уже началась", "Game already started"));
     }
@@ -440,7 +462,7 @@ export async function joinCrocodileByCode(rawCode) {
       saveActiveRoomSession({ mode: "crocodile", code, myId: existingPlayer.id });
       startPoll(code);
       deps?.goTo?.("crocodile_room");
-      return;
+      return true;
     }
     const name = user?.nick || deps?.getPlayerName?.() || "Игрок";
     const myId = genId();
@@ -449,9 +471,9 @@ export async function joinCrocodileByCode(rawCode) {
       name,
       isHost: false,
       score: 0,
-      userId: user?.id || "",
+      userId: String(user?.id || ""),
       avatarType: user?.avatarType || "default",
-      avatarValue: user?.avatarValue || "av_m01.png",
+      avatarValue: user?.avatarValue || "real_01.jpg",
       selectedFrame: user?.selectedFrame || "default",
     };
     const players = { ...(data.players || {}), [myId]: newPlayer };
@@ -467,8 +489,11 @@ export async function joinCrocodileByCode(rawCode) {
     saveActiveRoomSession({ mode: "crocodile", code, myId });
     startPoll(code);
     deps?.goTo?.("crocodile_room");
+    return true;
   } catch (e) {
     crocodileState.error = e.message || "Ошибка входа";
+    showTopToast(crocodileState.error, "crimson");
+    return false;
   } finally {
     crocodileState.loading = false;
     deps?.render?.();
@@ -714,15 +739,17 @@ export function renderCrocodileHub(app) {
     errEl?.classList.remove("show");
   };
   app.querySelector("#croc-paste-btn").onclick = async () => {
-    try {
-      const txt = (await navigator.clipboard.readText()).trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-      if (txt) {
-        crocodileState.joinCode = txt;
-        codeInp.value = txt;
-        codeInp.classList.remove("code-input-err");
-        errEl?.classList.remove("show");
-      }
-    } catch {}
+    const raw = await readClipboardSafe();
+    const txt = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    if (txt) {
+      crocodileState.joinCode = txt;
+      codeInp.value = txt;
+      codeInp.classList.remove("code-input-err");
+      errEl?.classList.remove("show");
+      showTopToast("Код вставлен!", "emerald");
+    } else {
+      showTopToast("Буфер обмена пуст", "crimson");
+    }
   };
   joinBtn.onclick = () => {
     if (codeInp.value.trim().length < 4) {
@@ -1245,10 +1272,14 @@ export function renderCrocodileRoom(app) {
       };
     });
     app.querySelector("#cr-copy").onclick = async () => {
-      try { await navigator.clipboard.writeText(room.code); } catch {}
-      crocodileState.copiedCode = true;
-      deps?.render?.();
-      setTimeout(() => { crocodileState.copiedCode = false; deps?.render?.(); }, 1800);
+      const ok = await copyTextSafe(room.code);
+      if (ok) {
+        crocodileState.copiedCode = true;
+        deps?.render?.();
+        setTimeout(() => { crocodileState.copiedCode = false; deps?.render?.(); }, 1800);
+      } else {
+        showTopToast("Не удалось скопировать", "crimson");
+      }
     };
     if (isHost) {
       app.querySelector("#cr-src-db").onclick = () => patchCrocSettings(room, { manualWords: false });

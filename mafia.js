@@ -1,7 +1,7 @@
 import { tr, isEn } from "./i18n.js?v=88";
-import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=155";
+import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=156";
 import { resolveVoiceNameKey } from "./mafia_names.js?v=124";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=155";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession, copyTextSafe, readClipboardSafe } from "./public_rooms.js?v=156";
 
 const END_REACTION_EMOJIS = ["🔥", "🧠", "😂", "🤡", "💩", "👏"];
 import {
@@ -14,7 +14,8 @@ import {
   isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=155";
+  showTopToast,
+} from "./profile.js?v=156";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -76,7 +77,8 @@ function genId() {
 async function fbReq(method, path, body = null) {
   const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
     method,
-    headers: { "Content-Type": "application/json" },
+    cache: "no-store",
+    headers: body !== null ? { "Content-Type": "application/json" } : undefined,
     body: body !== null ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -693,7 +695,7 @@ function preloadAutoVoiceClips() {
   mafiaState.autoPreloaded = true;
   PRELOAD_CLIPS.forEach((name) => {
     try {
-      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=155`);
+      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=156`);
       a.preload = "auto";
     } catch {}
   });
@@ -725,6 +727,29 @@ function cleanSpeechText(raw) {
   return s;
 }
 
+let _mafiaVisBound = false;
+function ensureMafiaVisibilityAudioHook() {
+  if (_mafiaVisBound || typeof document === "undefined") return;
+  _mafiaVisBound = true;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (mafiaState.bgmAudio) {
+        try { mafiaState.bgmAudio.pause(); } catch {}
+      }
+      if (mafiaState.autoCurrentAudio) {
+        try { mafiaState.autoCurrentAudio.pause(); } catch {}
+      }
+    } else {
+      if (mafiaState.room && deps?.getRoute?.() === "mafia_room") {
+        syncMafiaPhaseBgm(mafiaState.room);
+      }
+      if (mafiaState.autoCurrentAudio && mafiaState.autoCurrentAudio.paused && mafiaState.autoAudioPlaying) {
+        try { mafiaState.autoCurrentAudio.play().catch(() => {}); } catch {}
+      }
+    }
+  });
+}
+
 function stopMafiaBgm() {
   if (mafiaState.bgmAudio) {
     try { mafiaState.bgmAudio.pause(); } catch {}
@@ -739,8 +764,9 @@ function updateMafiaBgmVolume() {
 }
 
 function syncMafiaPhaseBgm(r) {
-  if (!r || !isSoundEnabled() || deps?.getRoute?.() !== "mafia_room") {
-    stopMafiaBgm();
+  ensureMafiaVisibilityAudioHook();
+  if (!r || !isSoundEnabled() || deps?.getRoute?.() !== "mafia_room" || document.hidden) {
+    if (!r || !isSoundEnabled() || deps?.getRoute?.() !== "mafia_room") stopMafiaBgm();
     return;
   }
   // В режиме Автоведущего музыка играет только на устройстве автоведущего (без эха по комнате)
@@ -774,6 +800,17 @@ function syncMafiaPhaseBgm(r) {
   } catch {}
 }
 
+const _nativeTtsPending = new Map();
+if (typeof window !== "undefined") {
+  window.__VARIETY_TTS_DONE__ = (reqId) => {
+    const fn = _nativeTtsPending.get(reqId);
+    if (fn) {
+      _nativeTtsPending.delete(reqId);
+      fn();
+    }
+  };
+}
+
 function stopAutoNarratorAudio() {
   mafiaState.autoAudioQueue = [];
   mafiaState.autoAudioPlaying = false;
@@ -781,6 +818,12 @@ function stopAutoNarratorAudio() {
     try { mafiaState.autoCurrentAudio.pause(); } catch {}
     mafiaState.autoCurrentAudio = null;
   }
+  _nativeTtsPending.clear();
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.stopTts === "function") {
+      window.AndroidBridge.stopTts();
+    }
+  } catch {}
   try {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   } catch {}
@@ -813,8 +856,8 @@ function drainAutoAudioQueue() {
   if (item.type === "clip" || item.type === "name") {
     try {
       const url = item.type === "name"
-        ? `assets/mafia_voice/names/${item.name}.m4a?v=155`
-        : `assets/mafia_voice/${item.name}.m4a?v=155`;
+        ? `assets/mafia_voice/names/${item.name}.m4a?v=156`
+        : `assets/mafia_voice/${item.name}.m4a?v=156`;
       const a = new Audio(url);
       a.volume = 0.98;
       mafiaState.autoCurrentAudio = a;
@@ -837,15 +880,37 @@ function drainAutoAudioQueue() {
   if (item.type === "tts") {
     try {
       const spokenText = cleanSpeechText(item.text);
-      if (!window.speechSynthesis || !spokenText) {
+      if (!spokenText) {
         done();
         return;
       }
+      // На Android APK используем нативный TextToSpeech (в WebView speechSynthesis часто отсутствует или немой)
+      if (window.AndroidBridge && typeof window.AndroidBridge.speakRu === "function") {
+        const reqId = "mtts_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        let finished = false;
+        const safeDone = () => {
+          if (finished) return;
+          finished = true;
+          _nativeTtsPending.delete(reqId);
+          done();
+        };
+        _nativeTtsPending.set(reqId, safeDone);
+        const started = window.AndroidBridge.speakRu(spokenText, 0.96, 0.82, reqId);
+        if (started) {
+          setTimeout(safeDone, Math.max(4500, spokenText.length * 140));
+          return;
+        }
+        _nativeTtsPending.delete(reqId);
+      }
+      if (!window.speechSynthesis) {
+        done();
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices?.() || [];
       const u = new SpeechSynthesisUtterance(spokenText);
       u.lang = "ru-RU";
       u.rate = 0.96;
-      u.pitch = 0.72;
-      const voices = window.speechSynthesis.getVoices?.() || [];
+      u.pitch = 0.78;
       const ruVoice = voices.find((v) => /ru/i.test(v.lang) && /yuri|dmitry|pavel|ruslan|google/i.test(v.name)) || voices.find((v) => /ru/i.test(v.lang));
       if (ruVoice) u.voice = ruVoice;
       let finished = false;
@@ -1044,7 +1109,7 @@ function stampAutoTimer(nextRoom, prevRoom) {
   }
 
   let durSec = 0;
-  if (room.phase === "ROLE_REVEAL") durSec = Math.max(10, pauseSec + 6);
+  if (room.phase === "ROLE_REVEAL") durSec = Math.max(room.autoLaunchGrace ? 15 : 10, pauseSec + (room.autoLaunchGrace ? 11 : 6));
   else if (room.phase === "NIGHT_SUMMARY") {
     const latest = (room.history || [])[(room.history || []).length - 1];
     const chars = (latest?.publicLines || []).reduce((acc, l) => acc + String(l.text || "").length, 0);
@@ -1449,6 +1514,7 @@ function startPoll(code) {
           // Игнорируем ответ, если за время GET пошла наша запись - 0 откатов кадров!
         } else if (!latest) {
           stopPoll();
+          clearActiveRoomSession("mafia", code);
           mafiaState.room = null;
           mafiaState.error = "Организатор закрыл комнату.";
           deps.setRoute("mafia_hub");
@@ -1456,6 +1522,7 @@ function startPoll(code) {
           return;
         } else if (mafiaState.myId && !String(mafiaState.myId).startsWith("spec_") && mafiaState.myId !== latest.hostId && !latest.players?.[mafiaState.myId]) {
           stopPoll();
+          clearActiveRoomSession("mafia", code);
           mafiaState.room = null;
           mafiaState.error = "Вы были исключены из комнаты организатором.";
           deps.setRoute("mafia_hub");
@@ -1532,6 +1599,7 @@ export async function mafiaCreateRoom(isPublic = false, opts = {}) {
         avatarValue: sp.avatarValue || "real_01.jpg",
         selectedFrame: sp.selectedFrame || "default",
         isHost: false,
+        isBot: Boolean(sp.isBot),
         role: "",
         alive: true,
       };
@@ -1591,7 +1659,7 @@ export async function mafiaCreateRoom(isPublic = false, opts = {}) {
   try {
     await fbReq("PUT", `/rooms/mafia_${code}.json`, room);
     if (isPublic) {
-      registerPublicRoom({ mode: "mafia", code, name: room.roomName, players: 1 });
+      registerPublicRoom({ mode: "mafia", code, name: room.roomName, players: Object.keys(players).length });
     }
     mafiaState.myId = pid;
     mafiaState.room = room;
@@ -1635,6 +1703,7 @@ export async function mafiaCreateRoom(isPublic = false, opts = {}) {
         await putMafiaRoom({
           ...room,
           phase: isAuto ? "ROLE_REVEAL" : "ROLE_SETUP",
+          autoLaunchGrace: isAuto,
           moderatorId: modId,
           manualRoles: false,
           players: up,
@@ -1674,7 +1743,8 @@ async function mafiaJoinRoom() {
     const existing = await fbReq("GET", `/rooms/mafia_${code}.json`);
     if (!existing) {
       mafiaState.error = `Комната ${code} не найдена.`;
-      return;
+      showTopToast(mafiaState.error, "crimson");
+      return false;
     }
     const myUid = String(user.id || "");
     const existingPlayer = myUid
@@ -1684,7 +1754,8 @@ async function mafiaJoinRoom() {
     if (existing.phase !== "LOBBY") {
       if (existing.phase === "FINISHED") {
         mafiaState.error = `В комнате ${code} партия уже завершилась.`;
-        return;
+        showTopToast(mafiaState.error, "crimson");
+        return false;
       }
       // Сначала проверяем, был ли этот игрок уже в партии (по userId) -> возвращаем на его место!
       if (existingPlayer && existingPlayer.id) {
@@ -1693,8 +1764,8 @@ async function mafiaJoinRoom() {
         saveActiveRoomSession({ mode: "mafia", code, myId: existingPlayer.id, autoResume: true });
         deps.setRoute("mafia_room");
         startPoll(code);
-        showTopToast("🔄 Вы вернулись в партию на своё место!", "emerald");
-        return;
+        showTopToast("🔄 Вы вошли в партию!", "emerald");
+        return true;
       }
       // Вход в идущую партию в режиме Наблюдателя (видит все роли!)
       const specId = "spec_" + genId();
@@ -1703,7 +1774,7 @@ async function mafiaJoinRoom() {
       saveActiveRoomSession({ mode: "mafia", code, myId: specId, isSpectator: true, autoResume: true });
       deps.setRoute("mafia_room");
       startPoll(code);
-      return;
+      return true;
     }
     // Если уже в лобби по userId - возвращаем на своё место без дубликата!
     if (existingPlayer && existingPlayer.id) {
@@ -1712,7 +1783,7 @@ async function mafiaJoinRoom() {
       saveActiveRoomSession({ mode: "mafia", code, myId: existingPlayer.id });
       deps.setRoute("mafia_room");
       startPoll(code);
-      return;
+      return true;
     }
     const pid = genId();
     const me = {
@@ -1721,7 +1792,8 @@ async function mafiaJoinRoom() {
       voiceName: String(user.realName || "").trim(),
       userId: String(user.id),
       avatarType: user.avatarType || "default",
-      avatarValue: user.avatarValue || "av_m01.png",
+      avatarValue: user.avatarValue || "real_01.jpg",
+      selectedFrame: user.selectedFrame || "default",
       isHost: false,
       role: "",
       alive: true,
@@ -1734,8 +1806,11 @@ async function mafiaJoinRoom() {
     saveActiveRoomSession({ mode: "mafia", code, myId: pid });
     deps.setRoute("mafia_room");
     startPoll(code);
+    return true;
   } catch (e) {
     mafiaState.error = `Ошибка входа: ${e.message}`;
+    showTopToast(mafiaState.error, "crimson");
+    return false;
   } finally {
     mafiaState.loading = false;
     renderHostApp();
@@ -2178,21 +2253,20 @@ export function renderMafiaHub(appEl) {
   const pasteBtn = document.getElementById("mhub-paste");
   if (pasteBtn) {
     pasteBtn.onclick = async () => {
-      try {
-        const text = await navigator.clipboard.readText();
-        const cleaned = (text || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
-        if (cleaned) {
-          mafiaState.joinCode = cleaned;
-          syncMCode();
-          pasteBtn.classList.add("pasted");
-          pasteBtn.innerHTML = `<span>✓</span><span>${tr("Готово", "Done")}</span>`;
-          setTimeout(() => {
-            pasteBtn.classList.remove("pasted");
-            pasteBtn.innerHTML = `<span>📋</span><span>${tr("Вставить", "Paste")}</span>`;
-          }, 1200);
-          return;
-        }
-      } catch {}
+      const text = await readClipboardSafe();
+      const cleaned = (text || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+      if (cleaned) {
+        mafiaState.joinCode = cleaned;
+        syncMCode();
+        pasteBtn.classList.add("pasted");
+        pasteBtn.innerHTML = `<span>✓</span><span>${tr("Готово", "Done")}</span>`;
+        setTimeout(() => {
+          pasteBtn.classList.remove("pasted");
+          pasteBtn.innerHTML = `<span>📋</span><span>${tr("Вставить", "Paste")}</span>`;
+        }, 1200);
+        return;
+      }
+      showTopToast("Буфер обмена пуст", "crimson");
       codeInp?.focus();
     };
   }
@@ -3716,7 +3790,7 @@ export function renderMafiaRoom(appEl) {
   `;
 
   document.getElementById("m-leave").onclick = () => {
-    deps.showExitConfirmModal(() => mafiaLeaveRoom(r.phase !== "LOBBY"));
+    deps.showExitConfirmModal(() => mafiaLeaveRoom(!deps.hasActiveHub?.() && r.phase !== "LOBBY"));
   };
   const openNb = document.getElementById("m-open-notebook");
   if (openNb) openNb.onclick = () => showMafiaNotebookModal(r);
@@ -3821,9 +3895,13 @@ export function renderMafiaRoom(appEl) {
   const copyEl = document.getElementById("m-copy-code");
   if (copyEl) {
     copyEl.onclick = async () => {
-      try { await navigator.clipboard.writeText(r.code); } catch {}
-      mafiaState.copiedCode = true;
-      renderHostApp();
+      const ok = await copyTextSafe(r.code);
+      if (ok) {
+        mafiaState.copiedCode = true;
+        renderHostApp();
+      } else {
+        showTopToast("Не удалось скопировать", "crimson");
+      }
     };
   }
   const mQrBtn = document.getElementById("m-show-qr");

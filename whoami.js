@@ -1,6 +1,6 @@
 // Игра «Кто я?» (Стикер на лоб) - На одном устройстве + Онлайн (Firebase /rooms/whoami_<CODE>.json)
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=155";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession, copyTextSafe, readClipboardSafe } from "./public_rooms.js?v=156";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -11,7 +11,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=155";
+} from "./profile.js?v=156";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -76,6 +76,7 @@ function shuffle(arr) {
 async function fbReq(method, path, body = null) {
   const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
     method,
+    cache: "no-store",
     headers: body !== null ? { "Content-Type": "application/json" } : undefined,
     body: body !== null ? JSON.stringify(body) : undefined,
   });
@@ -100,11 +101,14 @@ function getPoolWords(db, catId) {
   return found ? found.words || [] : cats.flatMap((c) => c.words || []);
 }
 
+let _waPollBusy = false;
+
 export function stopWhoAmIPoll() {
   if (whoAmIState.pollTimer) {
     clearInterval(whoAmIState.pollTimer);
     whoAmIState.pollTimer = null;
   }
+  _waPollBusy = false;
 }
 
 async function putRoom(room) {
@@ -123,20 +127,37 @@ async function putRoom(room) {
 
 function startPoll(code) {
   stopWhoAmIPoll();
+  _waPollBusy = false;
   whoAmIState.pollTimer = setInterval(async () => {
-    if (whoAmIState.inFlightWrites > 0) return;
+    if (_waPollBusy || whoAmIState.inFlightWrites > 0) return;
+    if (deps?.getRoute && deps.getRoute() !== "whoami_room") {
+      stopWhoAmIPoll();
+      return;
+    }
+    _waPollBusy = true;
     try {
       const ep = whoAmIState.writeEpoch;
       const latest = await fbReq("GET", `/rooms/whoami_${code}.json`);
       if (whoAmIState.inFlightWrites > 0 || whoAmIState.writeEpoch !== ep) return;
       if (!latest) {
         stopWhoAmIPoll();
+        clearActiveRoomSession("whoami", code);
         whoAmIState.room = null;
         whoAmIState.error = "Организатор закрыл комнату.";
         deps?.setRoute?.("whoami_hub");
         deps?.render?.();
         return;
       }
+      if (whoAmIState.myId && whoAmIState.myId !== latest.hostId && !latest.players?.[whoAmIState.myId]) {
+        stopWhoAmIPoll();
+        clearActiveRoomSession("whoami", code);
+        whoAmIState.room = null;
+        whoAmIState.error = "Вы были исключены из комнаты организатором.";
+        deps?.setRoute?.("whoami_hub");
+        deps?.render?.();
+        return;
+      }
+      if (whoAmIState.room && Number(latest.updatedAt || 0) < Number(whoAmIState.room.updatedAt || 0)) return;
       const prevStr = JSON.stringify(whoAmIState.room);
       const prevPhase = whoAmIState.room?.phase || "";
       whoAmIState.room = latest;
@@ -158,7 +179,9 @@ function startPoll(code) {
         if (activeInp) whoAmIState.wordDraft = activeInp.value;
         deps?.render?.();
       }
-    } catch {}
+    } catch {} finally {
+      _waPollBusy = false;
+    }
   }, 1000);
 }
 
@@ -200,6 +223,7 @@ export async function whoAmICreateRoom(isPublic = false, opts = {}) {
           id: spid,
           name: sp.name || "Игрок",
           isHost: false,
+          isBot: Boolean(sp.isBot),
           userId: suid,
           avatarType: sp.avatarType || "default",
           avatarValue: sp.avatarValue || "real_01.jpg",
@@ -251,10 +275,10 @@ export async function whoAmIJoinByCode(rawCode) {
   if (!user) {
     deps?.setRoute?.("profile");
     deps?.render?.();
-    return;
+    return false;
   }
   const code = String(rawCode || "").trim().toUpperCase();
-  if (code.length < 4) return;
+  if (code.length < 4) return false;
   whoAmIState.loading = true;
   whoAmIState.error = "";
   deps?.render?.();
@@ -264,7 +288,7 @@ export async function whoAmIJoinByCode(rawCode) {
     if (!existing) {
       whoAmIState.error = `Комната ${code} не найдена.`;
       showTopToast(whoAmIState.error, "crimson");
-      return;
+      return false;
     }
     const myUid = String(user.id || "");
     const existingPlayer = myUid
@@ -275,7 +299,7 @@ export async function whoAmIJoinByCode(rawCode) {
       if (existing.phase === "FINISHED") {
         whoAmIState.error = `В комнате ${code} партия уже завершилась.`;
         showTopToast(whoAmIState.error, "crimson");
-        return;
+        return false;
       }
       if (existingPlayer && existingPlayer.id) {
         whoAmIState.myId = existingPlayer.id;
@@ -285,12 +309,12 @@ export async function whoAmIJoinByCode(rawCode) {
         startPoll(code);
         deps?.setRoute?.("whoami_room");
         deps?.render?.();
-        showTopToast("🔄 Вы вернулись в партию на своё место!", "emerald");
-        return;
+        showTopToast("🔄 Вы вошли в партию!", "emerald");
+        return true;
       }
       whoAmIState.error = `В комнате ${code} партия уже началась.`;
       showTopToast(whoAmIState.error, "crimson");
-      return;
+      return false;
     }
     // Если уже в лобби по userId - возвращаем на своё место без дубликата!
     if (existingPlayer && existingPlayer.id) {
@@ -301,7 +325,7 @@ export async function whoAmIJoinByCode(rawCode) {
       startPoll(code);
       deps?.setRoute?.("whoami_room");
       deps?.render?.();
-      return;
+      return true;
     }
     const pid = genId();
     const me = {
@@ -310,7 +334,7 @@ export async function whoAmIJoinByCode(rawCode) {
       isHost: false,
       userId: String(user.id),
       avatarType: user.avatarType || "default",
-      avatarValue: user.avatarValue || "av_m01.png",
+      avatarValue: user.avatarValue || "real_01.jpg",
       selectedFrame: user.selectedFrame || "default",
       word: "",
       guessed: false,
@@ -326,9 +350,11 @@ export async function whoAmIJoinByCode(rawCode) {
     startPoll(code);
     deps?.setRoute?.("whoami_room");
     deps?.render?.();
+    return true;
   } catch (e) {
     whoAmIState.error = `Ошибка входа: ${e.message}`;
     showTopToast(whoAmIState.error, "crimson");
+    return false;
   } finally {
     whoAmIState.loading = false;
     deps?.render?.();
@@ -626,12 +652,16 @@ export function renderWhoAmIHub(appEl) {
   const pasteBtn = document.getElementById("wa-paste-code");
   if (pasteBtn) {
     pasteBtn.onclick = async () => {
-      try {
-        const txt = (await navigator.clipboard.readText()).trim().replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+      const raw = await readClipboardSafe();
+      const txt = raw.trim().replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+      if (txt) {
         whoAmIState.joinCode = txt;
         if (inp) { inp.value = txt; inp.classList.remove("code-input-err"); }
         errEl?.classList.remove("show");
-      } catch {}
+        showTopToast("Код вставлен!", "emerald");
+      } else {
+        showTopToast("Буфер обмена пуст", "crimson");
+      }
     };
   }
   const jb = document.getElementById("wa-join-btn");
@@ -1107,9 +1137,13 @@ export function renderWhoAmIRoom(appEl) {
   const copyEl = document.getElementById("wa-copy-code");
   if (copyEl) {
     copyEl.onclick = async () => {
-      try { await navigator.clipboard.writeText(r.code); } catch {}
-      whoAmIState.copiedCode = true;
-      deps?.render?.();
+      const ok = await copyTextSafe(r.code);
+      if (ok) {
+        whoAmIState.copiedCode = true;
+        deps?.render?.();
+      } else {
+        showTopToast("Не удалось скопировать", "crimson");
+      }
     };
   }
   const qrBtn = document.getElementById("wa-show-qr");

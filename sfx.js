@@ -1,5 +1,5 @@
 // Web Audio API procedural SFX + Modular New Year festive audio
-import { isNewYearEnabled, isNewYearMusicEnabled, setNewYearMusicEnabled } from "./newyear.js?v=155";
+import { isNewYearEnabled, isNewYearMusicEnabled, setNewYearMusicEnabled } from "./newyear.js?v=156";
 
 let ctx = null;
 let sfxEnabled = (() => {
@@ -585,7 +585,7 @@ export function playSoundboardEffect(soundId) {
     try {
       let audio = sbAudioCache[soundId];
       if (!audio) {
-        audio = new Audio(`assets/sfx/sb_${encodeURIComponent(soundId)}.mp3?v=155`);
+        audio = new Audio(`assets/sfx/sb_${encodeURIComponent(soundId)}.mp3?v=156`);
         audio.preload = "auto";
         sbAudioCache[soundId] = audio;
       }

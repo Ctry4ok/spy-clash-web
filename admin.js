@@ -160,7 +160,7 @@ function getActiveContext() {
   if (route === "bunker_room") {
     const ctx = deps.getBunkerCtx?.();
     if (!ctx?.room) return null;
-    const minP = ctx.room.reproductionMode ? 8 : 6;
+    const minP = (ctx.room.reproductionMode ? 8 : 6) + (ctx.room.moderatorPlays === false ? 1 : 0);
     return {
       mode: "bunker",
       label: "Бункер",
@@ -206,7 +206,7 @@ function getActiveContext() {
   if (route === "activity_room") {
     const ctx = deps.getActivityCtx?.();
     if (!ctx?.room) return null;
-    const minP = ctx.room.mode === "circular" ? 3 : 4;
+    const minP = ctx.room.circularMode ? 3 : Math.max(4, Number(ctx.room.teamCount || 2) * 2);
     return {
       mode: "activity",
       label: "Активити",

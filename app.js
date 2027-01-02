@@ -1,14 +1,14 @@
-import { initMafiaModule, mafiaState, mafiaCreateRoom, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=155";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=155";
-import { initBunkerModule, bunkerState, loadBunkerCardsDb, bunkerCreateRoom, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=155";
-import { initWhoAmIModule, whoAmIState, whoAmICreateRoom, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=155";
-import { initCrocodileModule, crocodileState, createCrocodileRoom, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=155";
-import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=155";
-import { initUnifiedServer, hubState, leaveUnifiedServer, joinUnifiedRoom, resumeUnifiedRoom, resumeUnifiedPoll, stopUnifiedPoll, renderUnifiedServerScreen } from "./unified_server.js?v=155";
-import { initActivityModule, activityState, createActivityRoom, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=155";
-import { initAdminModule, syncAdminOverlay } from "./admin.js?v=155";
-import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, MENU_MUSIC_TRACKS, getMenuMusicTrackId, setMenuMusicTrackId, isGameMusicEnabled, setGameMusicEnabled, syncRouteMusic, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=155";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=155";
+import { initMafiaModule, mafiaState, mafiaCreateRoom, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=156";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS, copyTextSafe, readClipboardSafe } from "./public_rooms.js?v=156";
+import { initBunkerModule, bunkerState, loadBunkerCardsDb, bunkerCreateRoom, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=156";
+import { initWhoAmIModule, whoAmIState, whoAmICreateRoom, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=156";
+import { initCrocodileModule, crocodileState, createCrocodileRoom, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=156";
+import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=156";
+import { initUnifiedServer, hubState, leaveUnifiedServer, joinUnifiedRoom, resumeUnifiedRoom, resumeUnifiedPoll, stopUnifiedPoll, renderUnifiedServerScreen } from "./unified_server.js?v=156";
+import { initActivityModule, activityState, createActivityRoom, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=156";
+import { initAdminModule, syncAdminOverlay } from "./admin.js?v=156";
+import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, MENU_MUSIC_TRACKS, getMenuMusicTrackId, setMenuMusicTrackId, isGameMusicEnabled, setGameMusicEnabled, syncRouteMusic, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=156";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=156";
 import { renderQrToDataUrl } from "./qr.js?v=88";
 import {
   initProfileModule,
@@ -24,7 +24,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=155";
+} from "./profile.js?v=156";
 import {
   getAppLang,
   isEn,
@@ -322,6 +322,11 @@ function loadVibrationPref() {
 function vibratePattern(pattern) {
   if (!state.vibrationEnabled) return;
   try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
+      const arr = Array.isArray(pattern) ? pattern : [Number(pattern || 40)];
+      window.AndroidBridge.vibrate(JSON.stringify(arr));
+      return;
+    }
     if (navigator.vibrate) navigator.vibrate(pattern);
   } catch {}
 }
@@ -1403,7 +1408,8 @@ function randomId() {
 async function fbReq(method, path, body = null) {
   const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
     method,
-    headers: { "Content-Type": "application/json" },
+    cache: "no-store",
+    headers: body !== null ? { "Content-Type": "application/json" } : undefined,
     body: body !== null ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1486,6 +1492,7 @@ async function onlineCreateRoom(isPublic = false, opts = {}) {
         avatarValue: sp.avatarValue || "real_01.jpg",
         selectedFrame: sp.selectedFrame || "default",
         isHost: false,
+        isBot: Boolean(sp.isBot),
       };
     }
   }
@@ -1553,20 +1560,43 @@ async function onlineJoinRoom(overrideCode = null) {
     if (code.length >= 4) state.pendingJoin = { code, mode: "spy" };
     state.route = "profile";
     render();
-    return;
+    return false;
   }
   const name = user.nick.trim();
-  if (!name || code.length < 4) return;
+  if (!name || code.length < 4) return false;
   state.joinCode = code;
   state.onlineError = "";
   state.onlineLoading = true;
   render();
 
+  const syncSpyRoomPools = (existing) => {
+    if (existing.category && CATEGORIES[existing.category]) state.category = existing.category;
+    if (existing.category === "hearthstone" && Array.isArray(existing.hsPools)) {
+      state.hsPools = {
+        standard: existing.hsPools.includes("standard"),
+        bg: existing.hsPools.includes("bg"),
+        heroes: existing.hsPools.includes("heroes"),
+      };
+    }
+    if (existing.category === "dota2" && (Array.isArray(existing.dotaPools) || existing.dotaPoolsConfigured)) {
+      const dp = Array.isArray(existing.dotaPools) ? existing.dotaPools : [];
+      state.dotaPools = { heroes: dp.includes("heroes"), items: dp.includes("items") };
+    }
+    if (existing.category === "classic_spy" && Array.isArray(existing.classicPools) && existing.classicPools.length) {
+      const nextCp = {};
+      Object.keys(state.classicPools || {}).forEach((k) => { nextCp[k] = existing.classicPools.includes(k); });
+      state.classicPools = { ...(state.classicPools || {}), ...nextCp };
+    }
+    if (existing.category === "mix" && existing.mixPools && typeof existing.mixPools === "object") {
+      state.mixPools = existing.mixPools;
+    }
+  };
+
   try {
     const existing = await fbReq("GET", `/rooms/${code}.json`);
     if (!existing) {
       state.onlineError = `Комната ${code} не найдена.`;
-      return;
+      return false;
     }
     const myUid = String(user.id || "");
     const existingPlayer = myUid
@@ -1574,19 +1604,18 @@ async function onlineJoinRoom(overrideCode = null) {
       : null;
     if (existingPlayer && existingPlayer.id) {
       state.myPlayerId = existingPlayer.id;
-      if (existing.category && CATEGORIES[existing.category]) state.category = existing.category;
+      syncSpyRoomPools(existing);
       state.onlineRoom = existing;
       state.onlineCardFlipped = false;
       saveActiveRoomSession({ mode: "spy", code, myId: existingPlayer.id, category: existing.category || state.category, autoResume: true });
       state.route = "online_room";
       startOnlinePoll(code);
-      showTopToast("🔄 Вы вернулись в комнату на своё место!", "emerald");
-      return;
+      showTopToast("🔄 Вы вошли в комнату!", "emerald");
+      return true;
     }
     if (existing.phase !== "LOBBY") {
       state.onlineError = `В комнате ${code} раунд уже начался.`;
-      if (state.route !== "online_hub") showTopToast(state.onlineError, "crimson");
-      return;
+      return false;
     }
     const pid = randomId();
     const me = {
@@ -1594,14 +1623,13 @@ async function onlineJoinRoom(overrideCode = null) {
       name,
       userId: String(user.id),
       avatarType: user.avatarType || "default",
-      avatarValue: user.avatarValue || "av_m01.png",
+      avatarValue: user.avatarValue || "real_01.jpg",
+      selectedFrame: user.selectedFrame || "default",
       isHost: false,
     };
     await fbReq("PUT", `/rooms/${code}/players/${pid}.json`, me);
     state.myPlayerId = pid;
-    if (existing.category && CATEGORIES[existing.category]) {
-      state.category = existing.category;
-    }
+    syncSpyRoomPools(existing);
     state.onlineRoom = {
       ...existing,
       players: { ...(existing.players || {}), [pid]: me },
@@ -1610,9 +1638,10 @@ async function onlineJoinRoom(overrideCode = null) {
     saveActiveRoomSession({ mode: "spy", code, myId: pid, category: existing.category || state.category });
     state.route = "online_room";
     startOnlinePoll(code);
+    return true;
   } catch (e) {
     state.onlineError = `Ошибка входа: ${e.message}`;
-    if (state.route !== "online_hub") showTopToast(state.onlineError, "crimson");
+    return false;
   } finally {
     if (state.onlineError && state.route !== "online_hub") {
       showTopToast(state.onlineError, "crimson");
@@ -1639,7 +1668,13 @@ function startOnlinePoll(code) {
         clearActiveRoomSession("spy", code);
         state.onlineRoom = null;
         state.onlineError = "Организатор закрыл комнату.";
-        state.route = "online_hub";
+        if (hubState.room?.code) {
+          resumeUnifiedPoll();
+          state.route = "unified_server";
+        } else {
+          state.route = "online_hub";
+        }
+        showTopToast(state.onlineError, "crimson");
         render();
         return;
       }
@@ -1652,7 +1687,13 @@ function startOnlinePoll(code) {
         clearActiveRoomSession("spy", code);
         state.onlineRoom = null;
         state.onlineError = "Вы были исключены из комнаты организатором.";
-        state.route = "online_hub";
+        if (hubState.room?.code) {
+          resumeUnifiedPoll();
+          state.route = "unified_server";
+        } else {
+          state.route = "online_hub";
+        }
+        showTopToast(state.onlineError, "crimson");
         render();
         return;
       }
@@ -2211,12 +2252,17 @@ async function onlineBackToLobby() {
 
 async function onlineResumeRoom(rawCode, savedMyId, savedCat = "") {
   const code = String(rawCode || "").trim().toUpperCase();
-  const pid = String(savedMyId || "");
+  let pid = String(savedMyId || "");
   if (code.length < 4 || !pid) return false;
   try {
     const existing = await fbReq("GET", `/rooms/${code}.json`);
     if (!existing) return false;
-    if (!existing.players?.[pid] && existing.hostId !== pid) return false;
+    if (!existing.players?.[pid] && existing.hostId !== pid) {
+      const uid = String(getCurrentUser()?.id || "");
+      const byUid = uid ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === uid) : null;
+      if (byUid && byUid.id) pid = byUid.id;
+      else return false;
+    }
     const cat = existing.category || savedCat;
     if (cat && CATEGORIES[cat]) state.category = cat;
     if (cat === "hearthstone" && Array.isArray(existing.hsPools)) {
@@ -2237,6 +2283,7 @@ async function onlineResumeRoom(rawCode, savedMyId, savedCat = "") {
     state.onlineRoom = existing;
     state.onlineCardFlipped = false;
     state.copiedCode = false;
+    saveActiveRoomSession({ mode: "spy", code, myId: pid, category: state.category, autoResume: true });
     if (existing.isPublic && existing.hostId === pid && existing.phase === "LOBBY") {
       registerPublicRoom({
         mode: "spy",
@@ -2282,7 +2329,10 @@ async function onlineLeaveRoom(targetRoute = "online_hub") {
   render();
   if (r) {
     try {
-      if (r.hostId === pid) {
+      if (r.phase === "FINISHED") {
+        // На экране итогов не удаляем комнату, чтобы гости спокойно досмотрели результаты
+        if (r.isPublic && r.hostId === pid) unregisterPublicRoom("spy", r.code);
+      } else if (r.hostId === pid) {
         await fbReq("DELETE", `/rooms/${r.code}.json`);
         if (r.isPublic) unregisterPublicRoom("spy", r.code);
       } else {
@@ -5453,9 +5503,39 @@ function syncRejoinTopBanner() {
   }
 }
 
+async function handleDeepLinkJoin(joinCode, joinMode) {
+  const code = String(joinCode || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+  const mode = String(joinMode || "spy").toLowerCase();
+  if (code.length < 4) return false;
+  if (!isLoggedIn()) {
+    state.pendingJoin = { code, mode };
+    state.route = "profile";
+    render();
+    return false;
+  }
+  try {
+    if (mode === "hub") { await joinUnifiedRoom(code); return true; }
+    if (mode === "mafia") return Boolean(await mafiaJoinByCode(code));
+    if (mode === "bunker") return Boolean(await bunkerJoinByCode(code));
+    if (mode === "whoami") return Boolean(await whoAmIJoinByCode(code));
+    if (mode === "crocodile") return Boolean(await joinCrocodileByCode(code));
+    if (mode === "alias") { await joinAliasByCode(code); return true; }
+    if (mode === "activity") return Boolean(await joinActivityByCode(code));
+    return Boolean(await onlineJoinRoom(code));
+  } catch (e) {
+    showTopToast(e.message || "Не удалось войти в комнату", "crimson");
+    return false;
+  }
+}
+
 function renderImmediate() {
   cleanupDeckScrollHelpers();
   syncRejoinTopBanner();
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.setKeepScreenOn === "function") {
+      window.AndroidBridge.setKeepScreenOn(ACTIVE_ROOM_ROUTES.has(state.route));
+    }
+  } catch {}
   document.body.classList.toggle("bunker-wide-mode", state.route === "bunker_room" && bunkerState.room && bunkerState.room.phase !== "LOBBY");
   switch (state.route) {
     case "start":
@@ -5477,26 +5557,14 @@ function renderImmediate() {
           state.route = state.prevRouteBeforeProfile || "start";
           render();
         },
-        () => {
+        async () => {
           const pj = state.pendingJoin;
           state.pendingJoin = null;
           if (pj && pj.code) {
-            if (pj.mode === "hub") {
-              joinUnifiedRoom(pj.code).catch((e) => showTopToast(e.message, "crimson"));
-            } else if (pj.mode === "mafia") {
-              mafiaJoinByCode(pj.code);
-            } else if (pj.mode === "bunker") {
-              bunkerJoinByCode(pj.code);
-            } else if (pj.mode === "whoami") {
-              whoAmIJoinByCode(pj.code);
-            } else if (pj.mode === "crocodile") {
-              joinCrocodileByCode(pj.code);
-            } else if (pj.mode === "alias") {
-              joinAliasByCode(pj.code).catch((e) => showTopToast(e.message, "crimson"));
-            } else if (pj.mode === "activity") {
-              joinActivityByCode(pj.code);
-            } else {
-              onlineJoinRoom(pj.code);
+            const ok = await handleDeepLinkJoin(pj.code, pj.mode);
+            if (!ok) {
+              state.route = state.prevRouteBeforeProfile || "start";
+              render();
             }
           } else {
             state.route = state.prevRouteBeforeProfile || "start";
@@ -5766,7 +5834,7 @@ function renderGamesMenu() {
         <div class="glass-card gold clickable card-3d-hover" id="btn-start-alias" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/alias_circle_3d.png?v=155" alt="Элиас" class="game-3d-icon" style="background:#0f172a;padding:2px;" />
+              <img src="assets/3d/alias_circle_3d.png?v=156" alt="Элиас" class="game-3d-icon" style="background:#0f172a;padding:2px;" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Элиас (Alias)", "Alias")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Объясняй словами • Свайп-круг (+1 / пропуск)", "Explain with words • Swipe circle")}</div>
@@ -6079,6 +6147,11 @@ function setAppTheme(theme) {
   document.body.classList.toggle("theme-light", clean === "light");
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", clean === "light" ? "#fff8f8" : "#050507");
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.setTheme === "function") {
+      window.AndroidBridge.setTheme(clean === "light");
+    }
+  } catch {}
 }
 setAppTheme(getAppTheme());
 
@@ -6339,10 +6412,16 @@ function renderHome() {
   const pBtn = document.getElementById("home-paste-code");
   if (pBtn) {
     pBtn.onclick = async () => {
-      try {
-        const txt = (await navigator.clipboard.readText()).trim().replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
-        if (txt) { state.joinCode = txt; if (codeInp) { codeInp.value = txt; codeInp.classList.remove("code-input-err"); } errEl?.classList.remove("show"); }
-      } catch {}
+      const raw = await readClipboardSafe();
+      const txt = raw.trim().replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+      if (txt) {
+        state.joinCode = txt;
+        if (codeInp) { codeInp.value = txt; codeInp.classList.remove("code-input-err"); }
+        errEl?.classList.remove("show");
+        showTopToast("Код вставлен!", "emerald");
+      } else {
+        showTopToast("Буфер обмена пуст", "crimson");
+      }
     };
   }
   if (jBtn) {
@@ -7170,21 +7249,20 @@ function renderOnlineHub() {
   const pasteBtn = document.getElementById("btn-paste-online-code");
   if (pasteBtn) {
     pasteBtn.onclick = async () => {
-      try {
-        const text = await navigator.clipboard.readText();
-        const cleaned = (text || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
-        if (cleaned) {
-          state.joinCode = cleaned;
-          syncCodeUi();
-          pasteBtn.classList.add("pasted");
-          pasteBtn.innerHTML = `<span>✓</span><span>${tr("Готово", "Done")}</span>`;
-          setTimeout(() => {
-            pasteBtn.classList.remove("pasted");
-            pasteBtn.innerHTML = `<span>📋</span><span>${tr("Вставить", "Paste")}</span>`;
-          }, 1200);
-          return;
-        }
-      } catch {}
+      const text = await readClipboardSafe();
+      const cleaned = (text || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+      if (cleaned) {
+        state.joinCode = cleaned;
+        syncCodeUi();
+        pasteBtn.classList.add("pasted");
+        pasteBtn.innerHTML = `<span>✓</span><span>${tr("Готово", "Done")}</span>`;
+        setTimeout(() => {
+          pasteBtn.classList.remove("pasted");
+          pasteBtn.innerHTML = `<span>📋</span><span>${tr("Вставить", "Paste")}</span>`;
+        }, 1200);
+        return;
+      }
+      showTopToast("Буфер обмена пуст", "crimson");
       codeInp?.focus();
     };
   }
@@ -7563,7 +7641,7 @@ function renderOnlineRoom() {
 
   document.getElementById("online-leave").onclick = () => {
     showExitConfirmModal(() => {
-      onlineLeaveRoom(r.phase === "LOBBY" ? "online_hub" : "start");
+      onlineLeaveRoom((hubState.room?.code || r.phase === "LOBBY") ? "online_hub" : "start");
     });
   };
 
@@ -7574,11 +7652,13 @@ function renderOnlineRoom() {
   const copyCard = document.getElementById("copy-code-card");
   if (copyCard) {
     copyCard.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(r.code);
-      } catch {}
-      state.copiedCode = true;
-      renderOnlineRoom();
+      const ok = await copyTextSafe(r.code);
+      if (ok) {
+        state.copiedCode = true;
+        renderOnlineRoom();
+      } else {
+        showTopToast("Не удалось скопировать", "crimson");
+      }
     };
   }
   appEl.querySelectorAll("[data-ospy]").forEach((btn) => {
@@ -8214,6 +8294,7 @@ async function init() {
     render,
     getRoute: () => state.route,
     setRoute: setRouteSafe,
+    hasActiveHub: () => Boolean(hubState.room?.code),
     getPlayerName: () => state.onlineName,
     savePlayerName: (n) => {
       state.onlineName = n;
@@ -8233,7 +8314,9 @@ async function init() {
   });
   initBunkerModule({
     render,
+    getRoute: () => state.route,
     setRoute: setRouteSafe,
+    hasActiveHub: () => Boolean(hubState.room?.code),
     vibrateRoundStart,
     vibrateRoundEnd,
     playCardFlip,
@@ -8248,7 +8331,9 @@ async function init() {
   });
   initWhoAmIModule({
     render,
+    getRoute: () => state.route,
     setRoute: setRouteSafe,
+    hasActiveHub: () => Boolean(hubState.room?.code),
     playGameStart,
     playVictory,
     playUiDrop,
@@ -8258,6 +8343,8 @@ async function init() {
   });
   const sharedGameDeps = {
     render,
+    getRoute: () => state.route,
+    hasActiveHub: () => Boolean(hubState.room?.code),
     goTo: (r) => {
       setRouteSafe(r);
       render();
@@ -8275,6 +8362,7 @@ async function init() {
   initCrocodileModule(sharedGameDeps);
   initActivityModule(sharedGameDeps);
   initAliasModule({
+    getRoute: () => state.route,
     goRoute: (rt) => { setRouteSafe(rt); render(); },
     rerender: () => render(),
     playSfx: sharedGameDeps.playSfx,
@@ -8339,15 +8427,20 @@ async function init() {
         state.offlineDirectPlay = false;
         if (gameId === "spy") {
           if (catId && CATEGORIES[catId]) state.category = catId;
-          await onlineJoinRoom(code);
-        } else if (gameId === "alias") await joinAliasByCode(code);
-        else if (gameId === "mafia") await mafiaJoinByCode(code);
-        else if (gameId === "bunker") await bunkerJoinByCode(code);
-        else if (gameId === "whoami") await whoAmIJoinByCode(code);
-        else if (gameId === "crocodile") await joinCrocodileByCode(code);
-        else if (gameId === "activity") await joinActivityByCode(code);
+          return Boolean(await onlineJoinRoom(code));
+        } else if (gameId === "alias") {
+          await joinAliasByCode(code);
+          return true;
+        }
+        else if (gameId === "mafia") return Boolean(await mafiaJoinByCode(code));
+        else if (gameId === "bunker") return Boolean(await bunkerJoinByCode(code));
+        else if (gameId === "whoami") return Boolean(await whoAmIJoinByCode(code));
+        else if (gameId === "crocodile") return Boolean(await joinCrocodileByCode(code));
+        else if (gameId === "activity") return Boolean(await joinActivityByCode(code));
+        return false;
       } catch (e) {
         showTopToast(e.message || "Не удалось подключиться", "crimson");
+        return false;
       }
     },
   });
@@ -8421,17 +8514,64 @@ async function init() {
       runBotStep: activityAdminBotStep,
     }),
   });
-  if ("serviceWorker" in navigator) {
+  const isAndroidWebView =
+    window.location.hostname === "appassets.androidplatform.net" ||
+    Boolean(window.AndroidBridge);
+  if ("serviceWorker" in navigator && !isAndroidWebView) {
     let swReloading = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (swReloading) return;
+      if (swReloading || ACTIVE_ROOM_ROUTES.has(state.route)) return;
       swReloading = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register("./sw.js?v=155", { updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=156", { updateViaCache: "none" })
       .then((reg) => { try { reg.update(); } catch {} })
       .catch(() => {});
   }
+  // Единый обработчик аппаратной кнопки «Назад» для Android APK
+  window.__VARIETY_HANDLE_BACK__ = () => {
+    const adminBack = document.getElementById("sc-admin-backdrop");
+    if (adminBack) {
+      const cls = adminBack.querySelector("#sc-admin-close");
+      if (cls) cls.click();
+      else adminBack.remove();
+      return "handled";
+    }
+    const bkPrev = document.getElementById("bunker-card-preview-overlay");
+    if (bkPrev) {
+      const cls = bkPrev.querySelector("#bk-prev-close, .back-btn");
+      if (cls) cls.click();
+      else bkPrev.remove();
+      return "handled";
+    }
+    const modals = document.querySelectorAll(".modal-backdrop");
+    if (modals.length > 0) {
+      stopBrawlerVoice();
+      const last = modals[modals.length - 1];
+      const closeBtn = last.querySelector(
+        ".preview-close-trigger, #qr-modal-close, #confirm-exit-no, #guess-close, #self-cf-no, #mh-close, #m-nb-close, #mr-close, #bk-pmodal-close, #adisc-close, #apawn-close, #wa-cf-no, #hub-rules-ok, #rpc-cancel, #pr-close, #mh-detail-close, #bh-detail-close, #av-lb-close, #pub-prof-close, #lpa-close, #tp-cancel, #av-close, #logout-cancel, #bgf-done, #pwr-done, #tav-done, #hf-done, #hsf-done, #dip-done, .back-btn"
+      );
+      if (closeBtn) closeBtn.click();
+      else last.remove();
+      if (document.querySelectorAll(".modal-backdrop").length === 0) {
+        cleanupDeckScrollHelpers();
+      }
+      return "handled";
+    }
+    const deckBack = document.getElementById("deck-overlay-back");
+    if (deckBack && deckBack.offsetParent !== null) {
+      deckBack.click();
+      return "handled";
+    }
+    const backBtn = document.querySelector(
+      "button.back-btn:not([data-kick-id]):not([data-cr-kick]):not([data-mkick]):not([data-wa-kick])"
+    );
+    if (backBtn && backBtn.offsetParent !== null) {
+      backBtn.click();
+      return "handled";
+    }
+    return "exit";
+  };
   const safeFetchJson = async (url) => {
     try {
       const res = await fetch(url);
@@ -8452,7 +8592,7 @@ async function init() {
     safeFetchJson("assets/minecraft.json?v=88"),
     safeFetchJson("assets/dota2.json?v=88"),
     safeFetchJson("assets/dota2_items.json?v=88"),
-    safeFetchJson("assets/gibdd_cards.json?v=155"),
+    safeFetchJson("assets/gibdd_cards.json?v=156"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.gibdd = gibdd.map((c) => ({ ...c, _folder: "gibdd", file: c.imageFile }));
@@ -8511,6 +8651,22 @@ async function init() {
   });
   await initProfileModule({
     onJoinInvite: async (inv) => {
+      const targetCode = String(inv.code || "").trim().toUpperCase();
+      const targetMode = String(inv.mode || "spy").toLowerCase();
+      // Не удаляем свою же комнату, если приглашение в ту же комнату, где игрок уже находится!
+      const alreadyInSame =
+        (targetMode === "hub" && hubState.room?.code === targetCode) ||
+        (targetMode === "spy" && state.onlineRoom?.code === targetCode) ||
+        (targetMode === "mafia" && mafiaState.room?.code === targetCode) ||
+        (targetMode === "bunker" && bunkerState.room?.code === targetCode) ||
+        (targetMode === "whoami" && whoAmIState.room?.code === targetCode) ||
+        (targetMode === "crocodile" && crocodileState.room?.code === targetCode) ||
+        (targetMode === "alias" && aliasState.room?.code === targetCode) ||
+        (targetMode === "activity" && activityState.room?.code === targetCode);
+      if (alreadyInSame) {
+        showTopToast("Вы уже в этой комнате!", "emerald");
+        return;
+      }
       // Всегда корректно выходим из любых активных комнат перед входом по приглашению!
       if (hubState.room) await leaveUnifiedServer(true);
       if (state.onlineRoom) await onlineLeaveRoom();
@@ -8520,23 +8676,27 @@ async function init() {
       if (crocodileState.room) await leaveCrocodileRoom();
       if (aliasState.room) await leaveAliasRoom(true);
       if (activityState.room) await leaveActivityRoom();
-      if (inv.mode === "hub") {
-        joinUnifiedRoom(inv.code).catch((e) => showTopToast(e.message, "crimson"));
-      } else if (inv.mode === "mafia") {
-        mafiaJoinByCode(inv.code);
-      } else if (inv.mode === "bunker") {
-        bunkerJoinByCode(inv.code);
-      } else if (inv.mode === "whoami") {
-        whoAmIJoinByCode(inv.code);
-      } else if (inv.mode === "crocodile") {
-        joinCrocodileByCode(inv.code);
-      } else if (inv.mode === "alias") {
-        joinAliasByCode(inv.code).catch((e) => showTopToast(e.message, "crimson"));
-      } else if (inv.mode === "activity") {
-        joinActivityByCode(inv.code);
-      } else {
-        if (inv.category && CATEGORIES[inv.category]) state.category = inv.category;
-        onlineJoinRoom(inv.code);
+      try {
+        if (targetMode === "hub") {
+          await joinUnifiedRoom(targetCode);
+        } else if (targetMode === "mafia") {
+          await mafiaJoinByCode(targetCode);
+        } else if (targetMode === "bunker") {
+          await bunkerJoinByCode(targetCode);
+        } else if (targetMode === "whoami") {
+          await whoAmIJoinByCode(targetCode);
+        } else if (targetMode === "crocodile") {
+          await joinCrocodileByCode(targetCode);
+        } else if (targetMode === "alias") {
+          await joinAliasByCode(targetCode);
+        } else if (targetMode === "activity") {
+          await joinActivityByCode(targetCode);
+        } else {
+          if (inv.category && CATEGORIES[inv.category]) state.category = inv.category;
+          await onlineJoinRoom(targetCode);
+        }
+      } catch (e) {
+        showTopToast(e.message || "Не удалось войти по приглашению", "crimson");
       }
     },
     onOpenRequests: () => {
@@ -8548,6 +8708,12 @@ async function init() {
     },
   });
 
+  window.__VARIETY_HANDLE_DEEP_LINK__ = (code, mode) => {
+    handleDeepLinkJoin(code, mode).then((ok) => {
+      if (!ok) render();
+    });
+  };
+
   // Handle direct QR code join link (?join=CODE&mode=hub|spy|mafia|bunker|whoami|crocodile|alias|activity)
   try {
     const params = new URLSearchParams(window.location.search);
@@ -8555,20 +8721,8 @@ async function init() {
     const joinMode = (params.get("mode") || "spy").toLowerCase();
     if (joinCode.length >= 4) {
       window.history.replaceState({}, "", window.location.pathname);
-      if (isLoggedIn()) {
-        if (joinMode === "hub") joinUnifiedRoom(joinCode).catch((e) => showTopToast(e.message, "crimson"));
-        else if (joinMode === "mafia") mafiaJoinByCode(joinCode);
-        else if (joinMode === "bunker") bunkerJoinByCode(joinCode);
-        else if (joinMode === "whoami") whoAmIJoinByCode(joinCode);
-        else if (joinMode === "crocodile") joinCrocodileByCode(joinCode);
-        else if (joinMode === "alias") joinAliasByCode(joinCode).catch((e) => showTopToast(e.message, "crimson"));
-        else if (joinMode === "activity") joinActivityByCode(joinCode);
-        else onlineJoinRoom(joinCode);
-        return;
-      } else {
-        state.pendingJoin = { code: joinCode, mode: joinMode };
-        state.route = "profile";
-      }
+      const joinedOk = await handleDeepLinkJoin(joinCode, joinMode);
+      if (joinedOk) return;
     }
   } catch {}
 

@@ -23,6 +23,52 @@ const SPY_CAT_NAMES = {
   dota2: "Dota 2",
 };
 
+export async function copyTextSafe(text) {
+  const value = String(text ?? "");
+  if (!value) return false;
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.copyText === "function") {
+      if (window.AndroidBridge.copyText(value)) return true;
+    }
+  } catch {}
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = value;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
+}
+
+export async function readClipboardSafe() {
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.readClipboard === "function") {
+      const txt = window.AndroidBridge.readClipboard();
+      if (txt) return String(txt);
+    }
+  } catch {}
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+      const txt = await navigator.clipboard.readText();
+      if (txt) return String(txt);
+    }
+  } catch {}
+  return "";
+}
+
 export async function registerPublicRoom({ mode, code, name, category = "", players = 1 }) {
   if (!mode || !code) return;
   const key = `${mode}_${String(code).toUpperCase()}`;
@@ -67,7 +113,7 @@ async function sendPublicHeartbeat(meta) {
   const key = `${meta.mode}_${String(meta.code).toUpperCase()}`;
   const now = Date.now();
   try {
-    const check = await fetch(`${FIREBASE_DB_URL}/rooms/_public/${key}.json`);
+    const check = await fetch(`${FIREBASE_DB_URL}/rooms/_public/${key}.json`, { cache: "no-store" });
     if (!check.ok) return;
     const cur = await check.json();
     if (!cur || !cur.mode || !cur.code) return;
@@ -226,7 +272,7 @@ export function openRoomPrivacyChoiceModal(onChooseOrOpts) {
 }
 
 export async function fetchPublicRooms(mode, category = "") {
-  const res = await fetch(`${FIREBASE_DB_URL}/rooms/_public.json`);
+  const res = await fetch(`${FIREBASE_DB_URL}/rooms/_public.json`, { cache: "no-store" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
   if (!data || typeof data !== "object") return [];
@@ -269,7 +315,7 @@ export async function fetchPublicRooms(mode, category = "") {
                       ? `activity_${it.code}`
                       : it.code;
       try {
-        const rr = await fetch(`${FIREBASE_DB_URL}/rooms/${roomPath}.json`);
+        const rr = await fetch(`${FIREBASE_DB_URL}/rooms/${roomPath}.json`, { cache: "no-store" });
         if (!rr.ok) return null;
         const room = await rr.json();
         const allowSpectate = mode === "mafia" || mode === "bunker" || mode === "activity" || mode === "hub";

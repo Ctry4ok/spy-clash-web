@@ -13,7 +13,7 @@ import {
   bindLobbyFriendsInvite,
   isFriendUserId,
   showTopToast,
-} from "./profile.js?v=155";
+} from "./profile.js?v=156";
 import {
   openPublicRoomsModal,
   openRoomPrivacyChoiceModal,
@@ -21,8 +21,10 @@ import {
   unregisterPublicRoom,
   saveActiveRoomSession,
   clearActiveRoomSession,
-} from "./public_rooms.js?v=155";
-import { BUNKER_PACK_BADGES } from "./bunker_art.js?v=155";
+  copyTextSafe,
+  readClipboardSafe,
+} from "./public_rooms.js?v=156";
+import { BUNKER_PACK_BADGES } from "./bunker_art.js?v=156";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -69,7 +71,7 @@ export const UNIFIED_GAMES = [
   {
     id: "alias",
     label: "Элиас (словами)",
-    icon: "assets/3d/alias_circle_3d.png?v=155",
+    icon: "assets/3d/alias_circle_3d.png?v=156",
     hasCards: false,
     categories: [],
   },
@@ -190,6 +192,7 @@ function genCode() {
 async function fbReq(method, path, body = null) {
   const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
     method,
+    cache: "no-store",
     headers: body !== null ? { "Content-Type": "application/json" } : undefined,
     body: body !== null ? JSON.stringify(body) : undefined,
   });
@@ -197,11 +200,18 @@ async function fbReq(method, path, body = null) {
   return res.json();
 }
 
+let _hubPollBusy = false;
+let _hubVisBound = false;
+
 export function stopUnifiedPoll() {
   if (hubState.pollTimer) { clearInterval(hubState.pollTimer); hubState.pollTimer = null; }
+  _hubPollBusy = false;
 }
 
 export function resumeUnifiedPoll() {
+  if (hubState.room?.code && hubState.myId) {
+    saveActiveRoomSession({ mode: "hub", code: hubState.room.code, myId: hubState.myId, autoResume: true });
+  }
   if (hubState.room?.code && !hubState.pollTimer) startPoll();
 }
 
@@ -318,52 +328,71 @@ export async function resumeUnifiedRoom(code) {
   }
 }
 
-function startPoll() {
-  stopUnifiedPoll();
-  hubState.pollTimer = setInterval(async () => {
-    if (!hubState.room?.code || document.hidden || hubState.inFlightWrites > 0) return;
-    try {
-      const fresh = await fbReq("GET", `/rooms/hub_${hubState.room.code}.json`);
-      if (hubState.inFlightWrites > 0) return;
-      if (!fresh || !fresh.code) {
-        stopUnifiedPoll();
-        clearActiveRoomSession("hub", hubState.room?.code || "");
-        hubState.room = null;
-        hubState.myId = "";
-        showTopToast("Лобби было закрыто", "crimson");
-        if (deps?.getRoute?.() === "unified_server") deps?.rerender();
-        return;
-      }
-      if (hubState.myId && !fresh.players?.[hubState.myId]) {
-        stopUnifiedPoll();
-        clearActiveRoomSession("hub", hubState.room?.code || "");
-        hubState.room = null;
-        hubState.myId = "";
-        showTopToast("Вы были исключены из лобби", "crimson");
-        if (deps?.getRoute?.() === "unified_server") deps?.rerender();
-        return;
-      }
-      const prevNonce = hubState.lastLaunchNonce;
-      const prevUpdated = hubState.room?.updatedAt || 0;
-      const prevPlayerCount = Object.keys(hubState.room?.players || {}).length;
-      const nextPlayerCount = Object.keys(fresh.players || {}).length;
-      if ((fresh.updatedAt || 0) < prevUpdated) return;
-      hubState.room = fresh;
-      if (fresh.launchNonce && fresh.launchNonce > prevNonce && fresh.launchCode && fresh.selectedGame) {
-        hubState.lastLaunchNonce = fresh.launchNonce;
-        stopUnifiedPoll();
-        deps?.joinLaunchedGame(fresh.selectedGame, fresh.launchCode, fresh.selectedCategory || "");
-        return;
-      }
-      if (deps?.getRoute?.() !== "unified_server") return;
-      if (hubState.openDropdown) return;
-      const activeTag = document.activeElement?.tagName;
-      if (activeTag === "SELECT" || activeTag === "INPUT") return;
-      if ((fresh.updatedAt || 0) !== prevUpdated || nextPlayerCount !== prevPlayerCount) {
+async function pollUnifiedOnce() {
+  if (_hubPollBusy || !hubState.room?.code || document.hidden || hubState.inFlightWrites > 0 || hubState.launching) return;
+  _hubPollBusy = true;
+  try {
+    const fresh = await fbReq("GET", `/rooms/hub_${hubState.room.code}.json`);
+    if (hubState.inFlightWrites > 0 || hubState.launching || !hubState.room) return;
+    if (!fresh || !fresh.code) {
+      stopUnifiedPoll();
+      clearActiveRoomSession("hub", hubState.room?.code || "");
+      hubState.room = null;
+      hubState.myId = "";
+      showTopToast("Лобби было закрыто", "crimson");
+      if (deps?.getRoute?.() === "unified_server") deps?.rerender();
+      return;
+    }
+    if (hubState.myId && !fresh.players?.[hubState.myId]) {
+      stopUnifiedPoll();
+      clearActiveRoomSession("hub", hubState.room?.code || "");
+      hubState.room = null;
+      hubState.myId = "";
+      showTopToast("Вы были исключены из лобби", "crimson");
+      if (deps?.getRoute?.() === "unified_server") deps?.rerender();
+      return;
+    }
+    const prevNonce = hubState.lastLaunchNonce;
+    const prevUpdated = hubState.room?.updatedAt || 0;
+    const prevPlayerCount = Object.keys(hubState.room?.players || {}).length;
+    const nextPlayerCount = Object.keys(fresh.players || {}).length;
+    if ((fresh.updatedAt || 0) < prevUpdated) return;
+    hubState.room = fresh;
+    if (fresh.launchNonce && fresh.launchNonce > prevNonce && fresh.launchCode && fresh.selectedGame) {
+      hubState.lastLaunchNonce = fresh.launchNonce;
+      stopUnifiedPoll();
+      const joined = await deps?.joinLaunchedGame(fresh.selectedGame, fresh.launchCode, fresh.selectedCategory || "");
+      if (joined === false) {
+        // Не удалось войти - остаёмся в лобби и продолжаем поллинг!
+        hubState.lastLaunchNonce = prevNonce;
+        startPoll();
         deps?.rerender();
       }
-    } catch {}
-  }, 2200);
+      return;
+    }
+    if (deps?.getRoute?.() !== "unified_server") return;
+    if (hubState.openDropdown) return;
+    const activeTag = document.activeElement?.tagName;
+    if (activeTag === "SELECT" || activeTag === "INPUT") return;
+    if ((fresh.updatedAt || 0) !== prevUpdated || nextPlayerCount !== prevPlayerCount) {
+      deps?.rerender();
+    }
+  } catch {} finally {
+    _hubPollBusy = false;
+  }
+}
+
+function startPoll() {
+  stopUnifiedPoll();
+  if (!_hubVisBound && typeof document !== "undefined") {
+    _hubVisBound = true;
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && hubState.pollTimer && hubState.room?.code) {
+        pollUnifiedOnce();
+      }
+    });
+  }
+  hubState.pollTimer = setInterval(pollUnifiedOnce, 1800);
 }
 
 async function patchHub(patch, skipRerender = false) {
@@ -853,10 +882,15 @@ export function renderUnifiedServerScreen(appEl) {
     const pasteBtn = document.getElementById("hub-paste-btn");
     if (pasteBtn) {
       pasteBtn.onclick = async () => {
-        try {
-          const txt = (await navigator.clipboard.readText()).trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-          if (txt && inpEl) { inpEl.value = txt; hubState.joinCode = txt; }
-        } catch {}
+        const raw = await readClipboardSafe();
+        const txt = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+        if (txt && inpEl) {
+          inpEl.value = txt;
+          hubState.joinCode = txt;
+          showTopToast("Код вставлен!", "emerald");
+        } else {
+          showTopToast("Буфер обмена пуст", "crimson");
+        }
       };
     }
     const jBtn = document.getElementById("hub-join-btn");
@@ -973,7 +1007,10 @@ export function renderUnifiedServerScreen(appEl) {
     const doExit = async () => { await leaveUnifiedServer(true); deps?.goRoute("start"); };
     deps?.showExitConfirmModal ? deps.showExitConfirmModal(doExit) : doExit();
   };
-  document.getElementById("hub-copy").onclick = async () => { try { await navigator.clipboard.writeText(r.code); } catch {} showTopToast(`Код ${r.code} скопирован!`); };
+  document.getElementById("hub-copy").onclick = async () => {
+    const ok = await copyTextSafe(r.code);
+    showTopToast(ok ? `Код ${r.code} скопирован!` : "Не удалось скопировать", ok ? "emerald" : "crimson");
+  };
   document.getElementById("hub-qr-btn").onclick = () => deps?.openQrRoomModal?.(r.code, "hub");
   bindLobbyFriendsInvite(appEl, { code: r.code, mode: "hub" });
 
@@ -1033,10 +1070,19 @@ export function renderUnifiedServerScreen(appEl) {
     appEl.querySelectorAll("[data-hub-kick]").forEach((btn) => {
       btn.onclick = async () => {
         const kid = btn.dataset.hubKick;
-        const nextPlayers = { ...(r.players || {}) };
-        delete nextPlayers[kid];
-        await fbReq("DELETE", `/rooms/hub_${r.code}/players/${kid}.json`).catch(() => {});
-        patchHub({ players: nextPlayers });
+        const curPlayers = { ...(hubState.room?.players || r.players || {}) };
+        delete curPlayers[kid];
+        if (hubState.room) hubState.room = { ...hubState.room, players: curPlayers };
+        hubState.inFlightWrites += 1;
+        deps?.rerender();
+        try {
+          const ts = Math.max(Date.now(), (hubState.room?.updatedAt || 0) + 1);
+          await fbReq("DELETE", `/rooms/hub_${r.code}/players/${kid}.json`).catch(() => {});
+          await fbReq("PATCH", `/rooms/hub_${r.code}.json`, { updatedAt: ts }).catch(() => {});
+          if (hubState.room) hubState.room.updatedAt = ts;
+        } finally {
+          hubState.inFlightWrites = Math.max(0, hubState.inFlightWrites - 1);
+        }
       };
     });
     appEl.querySelectorAll("[data-hs-automod]").forEach((btn) => {
@@ -1199,20 +1245,46 @@ export function renderUnifiedServerScreen(appEl) {
       launchBtn.onclick = async () => {
         if (!canLaunch) return;
         hubState.launching = true;
+        stopUnifiedPoll();
         deps?.rerender();
+        let launchedOk = false;
         try {
-          const seedPlayers = Object.values(r.players || {});
-          const launchCode = await deps?.createGameForHub(activeGame.id, activeCatId, r.settings || defaultSettingsFor(), seedPlayers);
+          // Всегда забираем свежий снимок лобби из Firebase, чтобы гости, вошедшие за последние 2с, гарантированно попали в seedPlayers!
+          const freshHub = await fbReq("GET", `/rooms/hub_${r.code}.json`).catch(() => null);
+          const liveRoom = freshHub && freshHub.code ? freshHub : r;
+          hubState.room = liveRoom;
+          const seedPlayers = Object.values(liveRoom.players || {});
+          const freshMinNeed = getMinPlayersForHub(activeGame.id, activeCatId, liveRoom.settings);
+          if (seedPlayers.length < freshMinNeed) {
+            showTopToast(`Нужно минимум ${freshMinNeed} игроков (сейчас ${seedPlayers.length})`, "crimson");
+            return;
+          }
+          const launchCode = await deps?.createGameForHub(activeGame.id, activeCatId, liveRoom.settings || defaultSettingsFor(), seedPlayers);
           if (launchCode) {
-            const nextNonce = (r.launchNonce || 0) + 1;
+            const nextNonce = Math.max(Number(liveRoom.launchNonce || 0), Number(r.launchNonce || 0)) + 1;
             hubState.lastLaunchNonce = nextNonce;
-            stopUnifiedPoll();
-            await patchHub({ launchCode, launchNonce: nextNonce }, true);
+            const ts = Math.max(Date.now(), Number(liveRoom.updatedAt || 0) + 1);
+            const launchPatch = { launchCode, launchNonce: nextNonce, updatedAt: ts };
+            hubState.room = { ...liveRoom, ...launchPatch };
+            // Повторяем до 3 попыток, чтобы гости гарантированно получили сигнал запуска!
+            for (let attempt = 0; attempt < 3; attempt++) {
+              try {
+                await fbReq("PATCH", `/rooms/hub_${liveRoom.code}.json`, launchPatch);
+                break;
+              } catch {
+                if (attempt < 2) await new Promise((res) => setTimeout(res, 350));
+              }
+            }
+            launchedOk = true;
           }
         } catch (e) {
           showTopToast(e.message || "Ошибка запуска", "crimson");
         } finally {
           hubState.launching = false;
+          if (!launchedOk) {
+            resumeUnifiedPoll();
+            deps?.rerender();
+          }
         }
       };
     }

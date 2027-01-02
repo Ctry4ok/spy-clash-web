@@ -2,8 +2,9 @@
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites,
 // XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
 import { tr } from "./i18n.js?v=88";
-import { playAchievementUnlock } from "./sfx.js?v=155";
-import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=155";
+import { copyTextSafe } from "./public_rooms.js?v=156";
+import { playAchievementUnlock } from "./sfx.js?v=156";
+import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=156";
 import {
   AVATAR_FRAMES,
   PLAYER_TITLES,
@@ -19,7 +20,7 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=155";
+} from "./progression.js?v=156";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
@@ -62,6 +63,7 @@ function esc(str) {
 async function fbReq(method, path, body = null) {
   const res = await fetch(`${FIREBASE_DB_URL}${path}`, {
     method,
+    cache: "no-store",
     headers: body !== null ? { "Content-Type": "application/json" } : undefined,
     body: body !== null ? JSON.stringify(body) : undefined,
   });
@@ -1429,12 +1431,12 @@ function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg",
     // + Blender 3D White Luffy Straw Hat with turquoise ribbon tilted right & levitating
     backDecor = `
       <div class="av-g5-cloud-wrap">
-        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=155" alt="" draggable="false" />
-        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=155" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=156" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=156" alt="" draggable="false" />
       </div>
     `;
     decor = `
-      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=155" alt="" draggable="false" />
+      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=156" alt="" draggable="false" />
     `;
   } else if (fid === "tape") {
     decor = `<span class="av-tape-strip s1"></span><span class="av-tape-strip s2"></span>`;
@@ -1628,6 +1630,7 @@ function openAvatarPickerModal(onPick) {
     modal.querySelector("#av-close").onclick = () => modal.remove();
     modal.querySelector("#av-gallery-input").onchange = async (e) => {
       const file = e.target.files && e.target.files[0];
+      e.target.value = "";
       if (!file) return;
       try {
         const dataUrl = await compressGalleryFile(file);
@@ -2024,8 +2027,8 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
     const achBtn = document.getElementById("prof-open-ach");
     if (achBtn) achBtn.onclick = () => goSubView("achievements");
     document.getElementById("prof-copy-id").onclick = async () => {
-      try { await navigator.clipboard.writeText(String(u.id)); } catch {}
-      showTopToast(`ID ${u.id} ${tr("скопирован!", "copied!")}`);
+      const ok = await copyTextSafe(String(u.id));
+      showTopToast(ok ? `ID ${u.id} ${tr("скопирован!", "copied!")}` : tr("Не удалось скопировать", "Copy failed"), ok ? "emerald" : "crimson");
     };
     document.getElementById("prof-nick-input").oninput = (e) => {
       state.draft.nick = e.target.value;
