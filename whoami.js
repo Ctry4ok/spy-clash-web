@@ -512,65 +512,64 @@ export function renderWhoAmIHub(appEl) {
       <div class="topbar">
         <button class="back-btn" id="wa-hub-back">←</button>
         <div>
-          <div class="topbar-sub">Стикер на лоб • 230 слов</div>
-          <div class="topbar-title">🎭 Кто я?</div>
+          <div class="topbar-sub">${tr("Стикер на лоб • 230 слов", "Forehead Sticker • 230 words")}</div>
+          <div class="topbar-title">🎭 ${tr("Кто я?", "Who Am I?")}</div>
         </div>
       </div>
 
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div style="width:46px;height:46px;border-radius:12px;border:1px solid var(--gold-border);display:grid;place-items:center;font-size:26px;background:rgba(212,175,55,0.12);">🎭</div>
-        <span class="pill">КТО Я? EDITION</span>
-      </div>
-      <h1 class="hero-title">${tr("КТО Я?", "WHO AM I?")}</h1>
-      <p class="hero-sub">${tr("Угадайте загаданного персонажа или предмет, задавая вопросы «да/нет». Все видят ваше слово, кроме вас!", "Guess the secret character or object on your forehead by asking yes/no questions.")}</p>
+      ${whoAmIState.error ? `<div class="error-box">${esc(whoAmIState.error)}</div>` : ""}
 
-      ${whoAmIState.error ? `<div class="glass-card" style="border-color:rgba(229,57,53,0.6);color:#ff8a80;font-weight:700;">${esc(whoAmIState.error)}</div>` : ""}
-
-      <p class="eyebrow">${tr("Выберите режим", "Choose Mode")}</p>
-
-      <div class="glass-card gold" style="display:flex;flex-direction:column;gap:12px;">
-        <div class="mode-row">
-          <div class="mode-icon">📱</div>
-          <div style="flex:1;">
-            <div class="mode-title">${tr("На одном телефоне", "Pass & Play")}</div>
-            <div class="mode-desc">${tr("Приложи телефон ко лбу или передавай по кругу • Автовыдача или свои слова", "Hold phone to forehead or pass around • Auto or custom words")}</div>
+      ${
+        !user
+          ? `
+          <div class="glass-card gold" style="text-align:center;padding:24px 18px;">
+            <div style="font-size:34px;margin-bottom:8px;">👤</div>
+            <div style="font-size:19px;font-weight:800;margin-bottom:6px;">${tr("Войдите в аккаунт", "Sign In Required")}</div>
+            <div style="font-size:13.5px;color:var(--text-sec);margin-bottom:16px;">
+              ${tr("Для онлайн-игры в «Кто я?» войдите или создайте профиль - ник и аватар подтянутся автоматически.", "Sign in or create a profile to play Who Am I online.")}
+            </div>
+            <button class="btn-gold" id="wa-go-profile">👤 ${tr("Войти / Создать аккаунт", "Sign In / Create Account")}</button>
           </div>
-        </div>
-        <button class="btn-gold" id="wa-open-offline">📱 ${tr("Играть на одном устройстве", "Play Pass & Play")}</button>
-      </div>
-
-      <div class="glass-card gold" style="display:flex;flex-direction:column;gap:12px;">
-        <div class="mode-row">
-          <div class="mode-icon">🌐</div>
-          <div style="flex:1;">
-            <div class="mode-title">${tr("Онлайн по коду", "Online by Code")}</div>
-            <div class="mode-desc">${tr("Можно играть на расстоянии • каждый видит слова остальных, но не своё", "Play remotely • everyone sees others' words except their own")}</div>
-          </div>
-        </div>
-        ${
-          !user
-            ? `<button class="btn-gold" id="wa-go-profile">👤 ${tr("Войти в аккаунт для онлайна", "Sign in for Online")}</button>`
-            : `
-              <button class="btn-gold" id="wa-create" ${whoAmIState.loading ? "disabled" : ""}>
-                ${whoAmIState.loading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
-              </button>
-              <button class="btn-gold" id="wa-public">
-                🌐 ${tr("Публичные комнаты «Кто я?»", "Public Rooms")}
-              </button>
-              <fieldset class="join-code-fieldset" style="margin-top:4px;">
-                <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
-                <div class="code-input-row">
-                  <input class="input code-input" id="wa-join-code" maxlength="8" placeholder="A1B2C3" value="${esc(whoAmIState.joinCode)}" />
-                  <button type="button" class="paste-code-btn" id="wa-paste-code">
-                    <span>📋</span><span>${tr("Вставить", "Paste")}</span>
-                  </button>
+        `
+          : `
+          <div class="glass-card gold clickable" id="wa-open-profile" style="padding:14px 16px;">
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img src="${avatarImgSrc(user)}" class="profile-avatar-sm" alt="" />
+                <div>
+                  <div style="font-weight:800;font-size:16px;color:var(--gold);">${esc(user.nick)}</div>
+                  <div style="font-size:12px;color:var(--text-sec);">ID: ${esc(user.id)}</div>
                 </div>
-                <div class="code-err-hint" id="wa-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
-                <button class="btn-gold" id="wa-join-btn" style="margin-top:12px;" ${whoAmIState.loading ? "disabled" : ""}>🔑 ${tr("Войти в комнату", "Join Room")}</button>
-              </fieldset>
-            `
-        }
-      </div>
+              </div>
+              <span class="pill" style="font-size:11px;">${tr("Профиль", "Profile")} ›</span>
+            </div>
+          </div>
+
+          <p class="eyebrow" style="margin-top:10px;">${tr("Выберите действие", "Choose Action")}</p>
+
+          <button class="btn-gold" id="wa-create" ${whoAmIState.loading ? "disabled" : ""}>
+            ${whoAmIState.loading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
+          </button>
+
+          <button class="btn-outline" id="wa-public" style="margin-top:10px;border-color:rgba(74,222,128,0.55);color:#4ade80;">
+            🌐 ${tr("Публичные комнаты", "Public Rooms")}
+          </button>
+
+          <fieldset class="join-code-fieldset">
+            <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
+            <div class="code-input-row">
+              <input class="input code-input" id="wa-join-code" maxlength="8" placeholder="A1B2C3" value="${esc(whoAmIState.joinCode)}" />
+              <button type="button" class="paste-code-btn" id="wa-paste-code">
+                <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+              </button>
+            </div>
+            <div class="code-err-hint" id="wa-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
+            <button class="btn-gold" id="wa-join-btn" style="margin-top:12px;" ${whoAmIState.loading ? "disabled" : ""}>🔑 ${tr("Войти в комнату", "Join Room")}</button>
+          </fieldset>
+        `
+      }
+
+      <button class="btn-outline" id="wa-open-offline" style="margin-top:14px;">📱 ${tr("Играть на одном устройстве", "Play Pass & Play")}</button>
     </div>
   `;
 
@@ -582,7 +581,7 @@ export function renderWhoAmIHub(appEl) {
     deps?.setRoute?.("whoami_offline");
     deps?.render?.();
   };
-  const gp = document.getElementById("wa-go-profile");
+  const gp = document.getElementById("wa-go-profile") || document.getElementById("wa-open-profile");
   if (gp) gp.onclick = () => { deps?.setRoute?.("profile"); deps?.render?.(); };
   const cr = document.getElementById("wa-create");
   if (cr) cr.onclick = () => openRoomPrivacyChoiceModal((isPub) => whoAmICreateRoom(isPub));

@@ -507,46 +507,71 @@ function nextTurnRoom(room, nextTurnIdx, playersOverride = null) {
 
 // ---------- RENDER: HUB ----------
 export function renderCrocodileHub(app) {
+  const user = getCurrentUser();
   const codeVal = esc(crocodileState.joinCode);
   app.innerHTML = `
     <div class="screen">
-      <div class="top-bar">
+      <div class="topbar">
         <button class="back-btn" id="croc-back">←</button>
-        <div class="top-bar-title">🐊 ${tr("Крокодил", "Crocodile")}</div>
-        <div style="width:38px"></div>
-      </div>
-
-      <div class="lux-card" style="text-align:center;margin-bottom:14px;">
-        <div style="font-size:44px;margin-bottom:6px;">🐊</div>
-        <div style="font-size:19px;font-weight:900;color:var(--gold);">${tr("Крокодил - только жесты!", "Crocodile - gestures only!")}</div>
-        <div style="font-size:13px;color:var(--text-sec);margin-top:6px;line-height:1.45;">
-          ${tr("Показывайте загаданное слово или фразу без слов и звуков. Таймер запускается в момент нажатия кнопки у показывающего!", "Act out the secret word or phrase using only gestures. The timer starts when the actor taps Start!")}
+        <div>
+          <div class="topbar-sub">${tr("Только жесты • 200 слов", "Gestures only • 200 words")}</div>
+          <div class="topbar-title">🐊 ${tr("Крокодил", "Crocodile")}</div>
         </div>
       </div>
 
-      ${crocodileState.error ? `<div class="error-banner" style="margin-bottom:12px;">${esc(crocodileState.error)}</div>` : ""}
+      ${crocodileState.error ? `<div class="error-box">${esc(crocodileState.error)}</div>` : ""}
 
-      <div class="lux-card" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
-        <button class="btn-gold" id="croc-offline-btn">📱 ${tr("На одном устройстве", "Pass & Play (1 device)")}</button>
-        <button class="btn-outline" id="croc-create-btn" style="border-color:rgba(74,222,128,0.65);color:#4ade80;">
-          ➕ ${tr("Создать онлайн-комнату", "Create Online Room")}
-        </button>
-        <button class="btn-outline" id="croc-public-btn">
-          🌐 ${tr("Публичные комнаты", "Public Rooms")}
-        </button>
-      </div>
+      ${
+        !user
+          ? `
+          <div class="glass-card gold" style="text-align:center;padding:24px 18px;">
+            <div style="font-size:34px;margin-bottom:8px;">👤</div>
+            <div style="font-size:19px;font-weight:800;margin-bottom:6px;">${tr("Войдите в аккаунт", "Sign In Required")}</div>
+            <div style="font-size:13.5px;color:var(--text-sec);margin-bottom:16px;">
+              ${tr("Для онлайн-игры в Крокодил войдите или создайте профиль - ник и аватар подтянутся автоматически.", "Sign in or create a profile to play Crocodile online.")}
+            </div>
+            <button class="btn-gold" id="croc-go-profile">👤 ${tr("Войти / Создать аккаунт", "Sign In / Create Account")}</button>
+          </div>
+        `
+          : `
+          <div class="glass-card gold clickable" id="croc-open-profile" style="padding:14px 16px;">
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img src="${avatarImgSrc(user)}" class="profile-avatar-sm" alt="" />
+                <div>
+                  <div style="font-weight:800;font-size:16px;color:var(--gold);">${esc(user.nick)}</div>
+                  <div style="font-size:12px;color:var(--text-sec);">ID: ${esc(user.id)}</div>
+                </div>
+              </div>
+              <span class="pill" style="font-size:11px;">${tr("Профиль", "Profile")} ›</span>
+            </div>
+          </div>
 
-      <fieldset class="join-code-fieldset">
-        <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
-        <div class="code-input-row">
-          <input class="input code-input" id="croc-code-input" maxlength="8" placeholder="A1B2C3" value="${codeVal}" />
-          <button type="button" class="paste-code-btn" id="croc-paste-btn" title="Вставить">
-            <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+          <p class="eyebrow" style="margin-top:10px;">${tr("Выберите действие", "Choose Action")}</p>
+
+          <button class="btn-gold" id="croc-create-btn" ${crocodileState.loading ? "disabled" : ""}>
+            ${crocodileState.loading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
           </button>
-        </div>
-        <div class="code-err-hint" id="croc-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
-        <button class="btn-gold" id="croc-join-btn" style="margin-top:12px;">🔑 ${tr("Войти в комнату", "Join Room")}</button>
-      </fieldset>
+
+          <button class="btn-outline" id="croc-public-btn" style="margin-top:10px;border-color:rgba(74,222,128,0.55);color:#4ade80;">
+            🌐 ${tr("Публичные комнаты", "Public Rooms")}
+          </button>
+
+          <fieldset class="join-code-fieldset">
+            <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
+            <div class="code-input-row">
+              <input class="input code-input" id="croc-code-input" maxlength="8" placeholder="A1B2C3" value="${codeVal}" />
+              <button type="button" class="paste-code-btn" id="croc-paste-btn" title="Вставить">
+                <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+              </button>
+            </div>
+            <div class="code-err-hint" id="croc-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
+            <button class="btn-gold" id="croc-join-btn" style="margin-top:12px;" ${crocodileState.loading ? "disabled" : ""}>🔑 ${tr("Войти в комнату", "Join Room")}</button>
+          </fieldset>
+        `
+      }
+
+      <button class="btn-outline" id="croc-offline-btn" style="margin-top:14px;">📱 ${tr("Играть на одном устройстве", "Play Pass & Play")}</button>
     </div>
   `;
 
@@ -557,15 +582,16 @@ export function renderCrocodileHub(app) {
     ensureTickTimer();
     deps?.goTo?.("crocodile_offline");
   };
-  app.querySelector("#croc-create-btn").onclick = () => {
-    openRoomPrivacyChoiceModal((isPub) => createRoom(isPub));
-  };
-  app.querySelector("#croc-public-btn").onclick = () => {
-    openPublicRoomsModal("crocodile", (code) => joinCrocodileByCode(code));
-  };
+  const profBtn = app.querySelector("#croc-go-profile") || app.querySelector("#croc-open-profile");
+  if (profBtn) profBtn.onclick = () => deps?.goTo?.("profile");
+  const createBtn = app.querySelector("#croc-create-btn");
+  if (createBtn) createBtn.onclick = () => openRoomPrivacyChoiceModal((isPub) => createRoom(isPub));
+  const pubBtn = app.querySelector("#croc-public-btn");
+  if (pubBtn) pubBtn.onclick = () => openPublicRoomsModal("crocodile", (code) => joinCrocodileByCode(code));
   const codeInp = app.querySelector("#croc-code-input");
   const errEl = app.querySelector("#croc-code-err");
   const joinBtn = app.querySelector("#croc-join-btn");
+  if (!codeInp || !joinBtn) return;
   codeInp.oninput = (e) => {
     crocodileState.joinCode = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
     codeInp.value = crocodileState.joinCode;

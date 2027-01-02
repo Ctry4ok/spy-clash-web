@@ -879,56 +879,85 @@ function bindInteractiveCanvas(room, canDraw) {
 // ---------- RENDER: HUB ----------
 export function renderActivityHub(app) {
   const codeVal = esc(activityState.joinCode);
+  const user = getCurrentUser();
   app.innerHTML = `
     <div class="screen">
-      <div class="top-bar">
+      <div class="topbar">
         <button class="back-btn" id="act-back">←</button>
-        <div class="top-bar-title">🎨 ${tr("Активити", "Activity")}</div>
-        <div style="width:38px"></div>
-      </div>
-
-      <div class="lux-card" style="text-align:center;margin-bottom:14px;">
-        <div style="font-size:44px;margin-bottom:6px;">🎨</div>
-        <div style="font-size:19px;font-weight:900;color:var(--gold);">${tr("Активити - рисуй, объясняй, показывай!", "Activity - draw, explain, mime!")}</div>
-        <div style="font-size:13px;color:var(--text-sec);margin-top:6px;line-height:1.45;">
-          ${tr("Случайное цветное поле каждую партию, карточки на 3/4/5 очков, открытые раунды, командный и круговой режимы, встроенный холст для рисования и режим наблюдателя!", "Random colored board every match, 3/4/5 point cards, Open Rounds, Team & Circular modes, live drawing canvas and Spectator mode!")}
+        <div>
+          <div class="topbar-sub">${tr("Командный и круговой • от 3 игроков", "Team & Circular • 3+ players")}</div>
+          <div class="topbar-title">🎨 ${tr("Активити", "Activity")}</div>
         </div>
       </div>
 
-      ${activityState.error ? `<div class="error-banner" style="margin-bottom:12px;">${esc(activityState.error)}</div>` : ""}
+      ${activityState.error ? `<div class="error-box">${esc(activityState.error)}</div>` : ""}
 
-      <div class="lux-card" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
-        <button class="btn-gold" id="act-create-btn">➕ ${tr("Создать комнату", "Create Room")}</button>
-        <button class="btn-outline" id="act-public-btn">🌐 ${tr("Публичные комнаты", "Public Rooms")}</button>
-      </div>
+      ${
+        !user
+          ? `
+          <div class="glass-card gold" style="text-align:center;padding:24px 18px;">
+            <div style="font-size:34px;margin-bottom:8px;">👤</div>
+            <div style="font-size:19px;font-weight:800;margin-bottom:6px;">${tr("Войдите в аккаунт", "Sign In Required")}</div>
+            <div style="font-size:13.5px;color:var(--text-sec);margin-bottom:16px;">
+              ${tr("Для онлайн-игры в Активити войдите или создайте профиль - ник и аватар подтянутся автоматически.", "Sign in or create a profile to play Activity online.")}
+            </div>
+            <button class="btn-gold" id="act-go-profile">👤 ${tr("Войти / Создать аккаунт", "Sign In / Create Account")}</button>
+          </div>
+        `
+          : `
+          <div class="glass-card gold clickable" id="act-open-profile" style="padding:14px 16px;">
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img src="${avatarImgSrc(user)}" class="profile-avatar-sm" alt="" />
+                <div>
+                  <div style="font-weight:800;font-size:16px;color:var(--gold);">${esc(user.nick)}</div>
+                  <div style="font-size:12px;color:var(--text-sec);">ID: ${esc(user.id)}</div>
+                </div>
+              </div>
+              <span class="pill" style="font-size:11px;">${tr("Профиль", "Profile")} ›</span>
+            </div>
+          </div>
 
-      <fieldset class="join-code-fieldset">
-        <legend class="join-code-legend">${tr("Вход по коду / Наблюдатель", "Join by Code / Spectate")}</legend>
-        <div class="code-input-row">
-          <input class="input code-input" id="act-code-input" maxlength="8" placeholder="A1B2C3" value="${codeVal}" />
-          <button type="button" class="paste-code-btn" id="act-paste-btn" title="Вставить">
-            <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+          <p class="eyebrow" style="margin-top:10px;">${tr("Выберите действие", "Choose Action")}</p>
+
+          <button class="btn-gold" id="act-create-btn" ${activityState.loading ? "disabled" : ""}>
+            ${activityState.loading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
           </button>
-        </div>
-        <div class="code-err-hint" id="act-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
-        <button class="btn-gold" id="act-join-btn" style="margin-top:12px;">🔑 ${tr("Войти в комнату", "Join Room")}</button>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;text-align:center;">
-          👁 Если игра уже идёт, вы подключитесь как наблюдатель!
-        </div>
-      </fieldset>
+
+          <button class="btn-outline" id="act-public-btn" style="margin-top:10px;border-color:rgba(74,222,128,0.55);color:#4ade80;">
+            🌐 ${tr("Публичные комнаты", "Public Rooms")}
+          </button>
+
+          <fieldset class="join-code-fieldset">
+            <legend class="join-code-legend">${tr("Вход по коду / Наблюдатель", "Join by Code / Spectate")}</legend>
+            <div class="code-input-row">
+              <input class="input code-input" id="act-code-input" maxlength="8" placeholder="A1B2C3" value="${codeVal}" />
+              <button type="button" class="paste-code-btn" id="act-paste-btn" title="Вставить">
+                <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+              </button>
+            </div>
+            <div class="code-err-hint" id="act-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
+            <button class="btn-gold" id="act-join-btn" style="margin-top:12px;" ${activityState.loading ? "disabled" : ""}>🔑 ${tr("Войти в комнату", "Join Room")}</button>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;text-align:center;">
+              👁 Если игра уже идёт, вы подключитесь как наблюдатель!
+            </div>
+          </fieldset>
+        `
+      }
     </div>
   `;
 
   app.querySelector("#act-back").onclick = () => deps?.goTo?.("games");
-  app.querySelector("#act-create-btn").onclick = () => {
-    openRoomPrivacyChoiceModal((isPub) => createRoom(isPub));
-  };
-  app.querySelector("#act-public-btn").onclick = () => {
-    openPublicRoomsModal("activity", (code) => joinActivityByCode(code));
-  };
+  const profBtn = app.querySelector("#act-go-profile") || app.querySelector("#act-open-profile");
+  if (profBtn) profBtn.onclick = () => deps?.goTo?.("profile");
+  const createBtn = app.querySelector("#act-create-btn");
+  if (createBtn) createBtn.onclick = () => openRoomPrivacyChoiceModal((isPub) => createRoom(isPub));
+  const pubBtn = app.querySelector("#act-public-btn");
+  if (pubBtn) pubBtn.onclick = () => openPublicRoomsModal("activity", (code) => joinActivityByCode(code));
   const codeInp = app.querySelector("#act-code-input");
   const errEl = app.querySelector("#act-code-err");
   const joinBtn = app.querySelector("#act-join-btn");
+  if (!codeInp || !joinBtn) return;
   codeInp.oninput = (e) => {
     activityState.joinCode = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
     codeInp.value = activityState.joinCode;

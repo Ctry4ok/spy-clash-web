@@ -1817,22 +1817,27 @@ export function renderBunkerHub(appEl) {
             </div>
           `
           : `
-            <div class="glass-card gold" id="bk-profile-card" style="cursor:pointer;">
-              <div style="display:flex;align-items:center;gap:12px;">
-                <img src="${avatarImgSrc(user)}" class="profile-avatar-sm" style="width:44px;height:44px;" alt="" />
-                <div>
-                  <div style="font-weight:900;color:var(--gold);font-size:16px;">${esc(user.nick)}</div>
-                  <div style="font-size:12px;color:var(--text-muted);">ID: ${esc(user.id)} • Ник подставится автоматически</div>
+            <div class="glass-card gold clickable" id="bk-profile-card" style="padding:14px 16px;">
+              <div class="row-between">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <img src="${avatarImgSrc(user)}" class="profile-avatar-sm" alt="" />
+                  <div>
+                    <div style="font-weight:800;font-size:16px;color:var(--gold);">${esc(user.nick)}</div>
+                    <div style="font-size:12px;color:var(--text-sec);">ID: ${esc(user.id)}</div>
+                  </div>
                 </div>
+                <span class="pill" style="font-size:11px;">Профиль ›</span>
               </div>
             </div>
 
+            <p class="eyebrow" style="margin-top:10px;">Выберите действие</p>
+
             <button class="btn-gold" id="bk-create" ${bunkerState.loading ? "disabled" : ""}>
-              ${bunkerState.loading ? "Загрузка..." : "➕ Создать комнату Бункера"}
+              ${bunkerState.loading ? "Загрузка..." : "＋ Создать комнату"}
             </button>
 
             <button class="btn-outline" id="bk-public-rooms" style="border-color:rgba(74,222,128,0.55);color:#4ade80;">
-              🌐 Публичные комнаты Бункера
+              🌐 Публичные комнаты
             </button>
 
             <fieldset class="join-code-fieldset">
@@ -2929,15 +2934,23 @@ export function renderBunkerRoom(appEl) {
       document.body.appendChild(el);
     }
     el.innerHTML = `
-      <div class="bunker-preview-card" style="border-color:#eab308;max-height:88vh;overflow-y:auto;width:min(420px,94vw);">
-        <div style="font-size:11.5px;font-weight:900;letter-spacing:1.1px;color:#facc15;text-transform:uppercase;margin-bottom:10px;">
+      <div class="bunker-preview-card" style="border-color:#eab308;max-height:90vh;overflow-y:auto;width:min(680px,95vw);">
+        <div style="font-size:11.5px;font-weight:900;letter-spacing:1.1px;color:#facc15;text-transform:uppercase;margin-bottom:12px;">
           РАУНД ${rn} • НАХОДКА И УГРОЗА БУНКЕРА
         </div>
-        <div style="display:flex;flex-direction:column;gap:10px;text-align:left;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:start;text-align:left;">
           ${cardsToShow
             .map((bc) => {
               const kind = bc.kind === "bad" ? "threat" : "finding";
-              return renderBunkerEventCardHtml(bc, kind, { revealed: true, showDesc: true });
+              const badgeColor = kind === "threat" ? "#f97316" : "#eab308";
+              const badgeLabel = kind === "threat" ? "⚡ УГРОЗА" : "🛡️ НАХОДКА";
+              return `
+                <div style="display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,0.04);border:1px solid ${badgeColor}55;border-radius:16px;padding:10px;">
+                  ${renderBunkerEventCardHtml(bc, kind, { revealed: true, showDesc: false })}
+                  <div style="font-size:11px;font-weight:900;color:${badgeColor};letter-spacing:0.6px;">${badgeLabel} • ${esc(bc.title || "")}</div>
+                  <div style="font-size:12.5px;line-height:1.45;color:var(--text-sec);">${esc(bc.desc || "")}</div>
+                </div>
+              `;
             })
             .join("")}
         </div>
