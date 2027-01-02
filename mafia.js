@@ -641,6 +641,7 @@ export const mafiaState = {
   manualMode: false,
   manualAssignments: {},
   chatDraft: "",
+  keepChatFocus: false,
   notebookMarks: {},
   awardedNights: {},
 };
@@ -1298,6 +1299,7 @@ function showMafiaRolesModal(room) {
 
 export function renderMafiaHub(appEl) {
   const user = getCurrentUser();
+  const hadChatFocus = document.activeElement?.id === "m-night-chat-inp" || mafiaState.keepChatFocus;
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -1465,6 +1467,7 @@ export function renderMafiaCards(appEl) {
     { ...MAFIA_ROLES.maniac, team: tr("Нейтрал (сам за себя)", "Neutral Solo"), minP: tr("От 7 игроков", "7+ players") },
   ];
 
+  const hadChatFocus = document.activeElement?.id === "m-night-chat-inp" || mafiaState.keepChatFocus;
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -1741,6 +1744,7 @@ export function renderMafiaCards(appEl) {
 }
 
 export function renderMafiaRules(appEl) {
+  const hadChatFocus = document.activeElement?.id === "m-night-chat-inp" || mafiaState.keepChatFocus;
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -2098,17 +2102,17 @@ export function renderMafiaRoom(appEl) {
       const msgs = (r.nightChat || []).filter((m) => Number(m.night || 0) === Number(r.nightNumber || 0));
       return `
         <div class="glass-card" style="margin-top:10px;border-color:rgba(229,57,53,0.45);padding:12px;">
-          <div style="font-weight:800;font-size:13px;color:#ff6b6b;margin-bottom:6px;">💬 Чат Мафии (видят только Мафия и Ведущий)</div>
+          <div style="font-weight:800;font-size:13px;color:#ff6b6b;margin-bottom:6px;">💬 Чат Мафии (видит только Мафия)</div>
           <div id="m-night-chat-list" style="max-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin-bottom:8px;">
             ${
               msgs.length
-                ? msgs.map((m) => `<div style="font-size:12.5px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.05);"><b style="color:${m.isMod ? "var(--gold)" : "#ff8a80"};">${esc(m.senderName)}:</b> ${esc(m.text)}</div>`).join("")
+                ? msgs.map((m) => `<div style="font-size:12.5px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.05);"><b style="color:#ff8a80;">${esc(m.senderName)}:</b> ${esc(m.text)}</div>`).join("")
                 : `<div style="font-size:12px;color:var(--text-muted);">Сообщений пока нет - обсудите, кого убрать этой ночью...</div>`
             }
           </div>
           <div style="display:flex;gap:6px;">
             <input class="input" id="m-night-chat-inp" maxlength="120" placeholder="Написать мафии..." value="${esc(mafiaState.chatDraft || "")}" style="flex:1;height:38px;font-size:13px;" />
-            <button class="btn-gold" id="m-night-chat-send" style="width:auto;padding:0 14px;height:38px;font-size:13px;">➤</button>
+            <button type="button" class="btn-gold" id="m-night-chat-send" style="width:auto;padding:0 14px;height:38px;font-size:13px;">➤</button>
           </div>
         </div>
       `;
@@ -2180,7 +2184,6 @@ export function renderMafiaRoom(appEl) {
               .join("")}
           </div>
         </div>
-        ${renderMafiaNightChatHtml()}
       `;
     } else if (!me || !me.alive || me.role !== r.activeNightRole) {
       const myRo = me ? MAFIA_ROLES[me.role] : null;
@@ -2666,6 +2669,7 @@ export function renderMafiaRoom(appEl) {
         </div>`
       : "";
 
+  const hadChatFocus = document.activeElement?.id === "m-night-chat-inp" || mafiaState.keepChatFocus;
   appEl.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -2818,30 +2822,47 @@ export function renderMafiaRoom(appEl) {
     };
   }
 
+  const chatList = document.getElementById("m-night-chat-list");
+  if (chatList) chatList.scrollTop = chatList.scrollHeight;
   const chatInp = document.getElementById("m-night-chat-inp");
   const chatSend = document.getElementById("m-night-chat-send");
   if (chatInp) {
+    if (hadChatFocus) {
+      mafiaState.keepChatFocus = false;
+      chatInp.focus();
+      try { chatInp.setSelectionRange(chatInp.value.length, chatInp.value.length); } catch {}
+    }
     chatInp.oninput = (e) => { mafiaState.chatDraft = e.target.value; };
     const sendChat = async () => {
       const txt = (chatInp.value || "").trim();
-      if (!txt) return;
+      if (!txt) { chatInp.focus(); return; }
       mafiaState.chatDraft = "";
+      mafiaState.keepChatFocus = true;
+      chatInp.value = "";
       const nextChat = [
         ...(r.nightChat || []),
         {
           id: "c_" + Date.now().toString(36),
           night: Number(r.nightNumber || 1),
           senderId: myId,
-          senderName: isMod ? `🎩 ${me?.name || "Ведущий"}` : (me?.name || "Мафия"),
-          isMod,
+          senderName: me?.name || "Мафия",
+          isMod: false,
           text: txt.slice(0, 120),
           ts: Date.now(),
         },
       ].slice(-40);
       await patchMafiaRoom({ nightChat: nextChat });
     };
-    if (chatSend) chatSend.onclick = sendChat;
-    chatInp.onkeydown = (e) => { if (e.key === "Enter") sendChat(); };
+    if (chatSend) {
+      chatSend.onmousedown = (e) => e.preventDefault();
+      chatSend.onclick = sendChat;
+    }
+    chatInp.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendChat();
+      }
+    };
   }
 
   const copyEl = document.getElementById("m-copy-code");
