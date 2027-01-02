@@ -21,16 +21,7 @@ export const BUNKER_FRAME_THEMES = {
 };
 
 // Набор готовых цельных Nano Banana WebP-карт (остальные без 404 рисуются в постерном стиле)
-export const BUNKER_READY_CARD_IDS = new Set([
-  "bk_armory", "bk_comm", "bk_cryo", "bk_door", "bk_farm", "bk_food", "bk_gym", "bk_hydro", "bk_lab", "bk_leak",
-  "bk_lib", "bk_med", "bk_mold", "bk_power", "bk_rats", "bk_rover", "bk_solar", "bk_vent", "bk_water", "bk_workshop",
-  "cat_acid_rain", "cat_ai", "cat_alien_trial", "cat_aliens", "cat_amnesia", "cat_asteroid", "cat_cryo_fog",
-  "cat_cyber_blackout", "cat_darkness", "cat_drought", "cat_dust_storm", "cat_earth_stop", "cat_flood", "cat_fungi",
-  "cat_ice", "cat_insects", "cat_magic", "cat_magnetic", "cat_moon_fall", "cat_nanobots", "cat_nature_revolt",
-  "cat_nuclear", "cat_ocean", "cat_pandemic_dark", "cat_sun", "cat_time", "cat_volcano", "cat_zombie",
-  "pr_agronomist", "pr_chemist", "pr_cook", "pr_electrician", "pr_engineer", "pr_psychologist", "pr_soldier",
-  "pr_surgeon", "pr_virologist",
-]);
+export const BUNKER_READY_CARD_IDS = new Set(["bk_3d_printer", "bk_3dprint", "bk_apiary", "bk_armory", "bk_camera", "bk_coffee", "bk_cold", "bk_comm", "bk_cryo", "bk_distillery", "bk_door", "bk_farm", "bk_filter", "bk_fire", "bk_food", "bk_food_book", "bk_gym", "bk_hydro", "bk_jammed_door", "bk_lab", "bk_leak", "bk_lib", "bk_med", "bk_med_empty", "bk_mold", "bk_mystic_room", "bk_noise", "bk_power", "bk_raiders", "bk_rats", "bk_robot_psych", "bk_rover", "bk_sewage", "bk_shortcircuit", "bk_solar", "bk_th_arcade", "bk_th_ball_lightning", "bk_th_chores", "bk_th_cyber_lock", "bk_th_flood_wing", "bk_th_mushrooms", "bk_th_raiders", "bk_th_stress_virus", "bk_throne", "bk_tight", "bk_underground_river", "bk_vent", "bk_water", "bk_workshop", "cat_acid_rain", "cat_ai", "cat_alien_trial", "cat_aliens", "cat_amnesia", "cat_asteroid", "cat_cryo_fog", "cat_cyber_blackout", "cat_darkness", "cat_drought", "cat_dust_storm", "cat_earth_stop", "cat_flood", "cat_fungi", "cat_ice", "cat_insects", "cat_magic", "cat_magnetic", "cat_moon_fall", "cat_nanobots", "cat_nature_revolt", "cat_nuclear", "cat_ocean", "cat_pandemic_dark", "cat_sun", "cat_time", "cat_volcano", "cat_zombie", "pr_actor", "pr_agronomist", "pr_archaeologist", "pr_astronomer", "pr_athlete", "pr_barista", "pr_bartender", "pr_beekeeper", "pr_bioengineer", "pr_biologist", "pr_blogger", "pr_builder", "pr_chemist", "pr_cook", "pr_cryptographer", "pr_detective", "pr_dispatcher", "pr_driver", "pr_electrician", "pr_engineer", "pr_firefighter", "pr_gamer", "pr_geologist", "pr_glassblower", "pr_hunter", "pr_k9", "pr_lawyer", "pr_librarian", "pr_miner", "pr_musician", "pr_perfumer", "pr_pharmacist", "pr_pilot", "pr_plumber", "pr_politician", "pr_priest", "pr_programmer", "pr_psychologist", "pr_seamstress_med", "pr_seismologist", "pr_smith", "pr_soldier", "pr_speleologist", "pr_stuntman", "pr_submariner", "pr_surgeon", "pr_tailor", "pr_tattoo", "pr_teacher", "pr_thief", "pr_unemployed", "pr_vet", "pr_virologist", "pr_watchmaker"]);
 
 function formatAgeYearsRu(n) {
   const abs = Math.abs(Math.trunc(Number(n) || 0));
