@@ -1,25 +1,25 @@
-const CACHE_NAME = "spy-clash-v132";
+const CACHE_NAME = "spy-clash-v133";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./styles.css?v=132",
-  "./app.js?v=113",
+  "./styles.css?v=133",
+  "./app.js?v=133",
   "./i18n.js?v=88",
-  "./sfx.js?v=122",
-  "./newyear.js?v=88",
+  "./sfx.js?v=133",
+  "./newyear.js?v=133",
   "./qr.js?v=88",
-  "./progression.js?v=132",
+  "./progression.js?v=133",
   "./public_rooms.js?v=96",
-  "./profile.js?v=132",
-  "./mafia.js?v=132",
+  "./profile.js?v=133",
+  "./mafia.js?v=133",
   "./mafia_names.js?v=124",
-  "./bunker.js?v=132",
+  "./bunker.js?v=133",
   "./bunker_art.js?v=110",
   "./bunker_recap.js?v=106",
   "./assets/bunker_cards.json?v=103",
-  "./whoami.js?v=112",
-  "./crocodile.js?v=113",
-  "./activity.js?v=108",
+  "./whoami.js?v=133",
+  "./crocodile.js?v=133",
+  "./activity.js?v=133",
   "./lib/three.min.js?v=88",
   "./lib/scene3d.js?v=106",
   "./icon-512.png?v=11",
@@ -28,6 +28,9 @@ const PRECACHE_URLS = [
   "./assets/3d/activity_felt_3d.jpg",
   "./assets/3d/card_back_3d.jpg",
   "./assets/3d/icon_spy_3d.jpg",
+  "./assets/frames/g5_cloud_white.png?v=133",
+  "./assets/frames/g5_cloud_turq.png?v=133",
+  "./assets/frames/g5_hat.png?v=133",
 ];
 
 self.addEventListener("install", (event) => {
@@ -99,9 +102,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Для HTML/JS/CSS - Network-First (обновления видны сразу с первого обновления страницы!)
+  // Для HTML/JS/CSS - Network-First с cache: "no-store" (чтобы браузер никогда не держал старую версию)
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-store" })
       .then((resp) => {
         if (resp.ok) {
           const clone = resp.clone();
