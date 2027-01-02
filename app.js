@@ -1,14 +1,14 @@
-import { initMafiaModule, mafiaState, mafiaCreateRoom, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=149";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=149";
-import { initBunkerModule, bunkerState, loadBunkerCardsDb, bunkerCreateRoom, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=149";
-import { initWhoAmIModule, whoAmIState, whoAmICreateRoom, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=149";
-import { initCrocodileModule, crocodileState, createCrocodileRoom, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=149";
-import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=149";
-import { initUnifiedServer, hubState, leaveUnifiedServer, joinUnifiedRoom, resumeUnifiedRoom, resumeUnifiedPoll, stopUnifiedPoll, renderUnifiedServerScreen } from "./unified_server.js?v=149";
-import { initActivityModule, activityState, createActivityRoom, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=149";
-import { initAdminModule, syncAdminOverlay } from "./admin.js?v=149";
-import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=149";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=149";
+import { initMafiaModule, mafiaState, mafiaCreateRoom, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=150";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=150";
+import { initBunkerModule, bunkerState, loadBunkerCardsDb, bunkerCreateRoom, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=150";
+import { initWhoAmIModule, whoAmIState, whoAmICreateRoom, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=150";
+import { initCrocodileModule, crocodileState, createCrocodileRoom, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=150";
+import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=150";
+import { initUnifiedServer, hubState, leaveUnifiedServer, joinUnifiedRoom, resumeUnifiedRoom, resumeUnifiedPoll, stopUnifiedPoll, renderUnifiedServerScreen } from "./unified_server.js?v=150";
+import { initActivityModule, activityState, createActivityRoom, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=150";
+import { initAdminModule, syncAdminOverlay } from "./admin.js?v=150";
+import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=150";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=150";
 import { renderQrToDataUrl } from "./qr.js?v=88";
 import {
   initProfileModule,
@@ -24,7 +24,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=149";
+} from "./profile.js?v=150";
 import {
   getAppLang,
   isEn,
@@ -5762,7 +5762,7 @@ function renderGamesMenu() {
         <div class="glass-card gold clickable card-3d-hover" id="btn-start-alias" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/alias_circle_3d.png?v=149" alt="Элиас" class="game-3d-icon" style="background:#0f172a;padding:2px;" />
+              <img src="assets/3d/alias_circle_3d.png?v=150" alt="Элиас" class="game-3d-icon" style="background:#0f172a;padding:2px;" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Элиас (Alias)", "Alias")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Объясняй словами • Свайп-круг (+1 / пропуск)", "Explain with words • Swipe circle")}</div>
@@ -8371,7 +8371,7 @@ async function init() {
       swReloading = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register("./sw.js?v=149", { updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=150", { updateViaCache: "none" })
       .then((reg) => { try { reg.update(); } catch {} })
       .catch(() => {});
   }
@@ -8395,7 +8395,7 @@ async function init() {
     safeFetchJson("assets/minecraft.json?v=88"),
     safeFetchJson("assets/dota2.json?v=88"),
     safeFetchJson("assets/dota2_items.json?v=88"),
-    safeFetchJson("assets/gibdd_cards.json?v=149"),
+    safeFetchJson("assets/gibdd_cards.json?v=150"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.gibdd = gibdd.map((c) => ({ ...c, _folder: "gibdd", file: c.imageFile }));

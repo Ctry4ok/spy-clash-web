@@ -1,7 +1,7 @@
 import { tr, isEn } from "./i18n.js?v=88";
-import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=149";
+import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=150";
 import { resolveVoiceNameKey } from "./mafia_names.js?v=124";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=149";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=150";
 
 const END_REACTION_EMOJIS = ["🔥", "🧠", "😂", "🤡", "💩", "👏"];
 import {
@@ -14,7 +14,7 @@ import {
   isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=149";
+} from "./profile.js?v=150";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -693,7 +693,7 @@ function preloadAutoVoiceClips() {
   mafiaState.autoPreloaded = true;
   PRELOAD_CLIPS.forEach((name) => {
     try {
-      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=149`);
+      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=150`);
       a.preload = "auto";
     } catch {}
   });
@@ -813,8 +813,8 @@ function drainAutoAudioQueue() {
   if (item.type === "clip" || item.type === "name") {
     try {
       const url = item.type === "name"
-        ? `assets/mafia_voice/names/${item.name}.m4a?v=149`
-        : `assets/mafia_voice/${item.name}.m4a?v=149`;
+        ? `assets/mafia_voice/names/${item.name}.m4a?v=150`
+        : `assets/mafia_voice/${item.name}.m4a?v=150`;
       const a = new Audio(url);
       a.volume = 0.98;
       mafiaState.autoCurrentAudio = a;
