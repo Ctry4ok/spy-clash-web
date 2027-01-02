@@ -1,5 +1,6 @@
 import { tr, isEn } from "./i18n.js?v=88";
 import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=122";
+import { resolveVoiceNameKey } from "./mafia_names.js?v=124";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 
 const END_REACTION_EMOJIS = ["🔥", "🧠", "😂", "🤡", "💩", "👏"];
@@ -772,9 +773,12 @@ function drainAutoAudioQueue() {
     setTimeout(done, item.ms || 600);
     return;
   }
-  if (item.type === "clip") {
+  if (item.type === "clip" || item.type === "name") {
     try {
-      const a = new Audio(`assets/mafia_voice/${item.name}.m4a?v=123`);
+      const url = item.type === "name"
+        ? `assets/mafia_voice/names/${item.name}.m4a?v=124`
+        : `assets/mafia_voice/${item.name}.m4a?v=124`;
+      const a = new Audio(url);
       a.volume = 0.98;
       mafiaState.autoCurrentAudio = a;
       a.onended = done;
@@ -824,6 +828,34 @@ function enqueueAutoAudio(items, interrupt = true) {
   drainAutoAudioQueue();
 }
 
+function pushVoiceName(items, rawName) {
+  const key = resolveVoiceNameKey(rawName);
+  if (key) items.push({ type: "name", name: key });
+  else if (rawName) items.push({ type: "tts", text: rawName });
+}
+
+function pushSummaryLineAudio(items, rawLine) {
+  const txt = String(rawLine || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ").replace(/\s+/g, " ").trim();
+  if (!txt) return;
+  const rules = [
+    [/Мафия\s+(?:убила|выбрала|атаковала)\s+(?:игрока\s+)?(.+?)(?:[.!]|$)/i, "tpl_mafia_killed"],
+    [/Маньяк\s+(?:убил|атаковал)\s+(?:игрока\s+)?(.+?)(?:[.!]|$)/i, "tpl_maniac_killed"],
+    [/Доктор\s+(?:спас|вылечил)\s+(?:игрока\s+)?(.+?)(?:[.!]|$)/i, "tpl_doctor_saved"],
+    [/Ночная бабочка\s+(?:забрала|провела ночь с)\s+(?:игроком\s+|игрока\s+)?(.+?)(?:[.!]|$)/i, "tpl_butterfly_took"],
+  ];
+  for (const [re, tpl] of rules) {
+    const m = txt.match(re);
+    if (m && m[1]) {
+      const targetName = m[1].trim();
+      items.push({ type: "clip", name: tpl });
+      pushVoiceName(items, targetName);
+      items.push({ type: "pause", ms: 260 });
+      return;
+    }
+  }
+  items.push({ type: "tts", text: txt });
+}
+
 function buildAutoAnnounceItems(r, prevNightRole = "") {
   const items = [];
   const pauseMs = Math.max(300, Math.min(2500, Number(r.autoPauseBetweenSec || 4) * 280));
@@ -847,14 +879,15 @@ function buildAutoAnnounceItems(r, prevNightRole = "") {
     const latest = (r.history || [])[(r.history || []).length - 1];
     const pubLines = (latest?.publicLines && latest.publicLines.length) ? latest.publicLines : [];
     const killedNames = (latest?.killedIds || []).map((id) => r.players?.[id]?.name).filter(Boolean);
-    if (pubLines.length) {
-      const spoken = pubLines.map((l) => String(l.text || "").replace(/[🔫🔪🩺🦋🕵️☠️✨🎉]/g, "").trim()).filter(Boolean).join(". ");
-      if (spoken) items.push({ type: "tts", text: spoken });
-    }
+    pubLines.forEach((l) => pushSummaryLineAudio(items, l.text));
     if (!killedNames.length) {
       items.push({ type: "clip", name: "day_peaceful" });
     } else {
-      items.push({ type: "tts", text: `Погибли этой ночью: ${killedNames.join(", ")}.` });
+      items.push({ type: "clip", name: "tpl_died_tonight" });
+      killedNames.forEach((nm) => {
+        pushVoiceName(items, nm);
+        items.push({ type: "pause", ms: 200 });
+      });
     }
   } else if (r.phase === "DAY") {
     items.push({ type: "clip", name: "discussion_start" });
@@ -862,19 +895,33 @@ function buildAutoAnnounceItems(r, prevNightRole = "") {
     const q = r.turnQueue || [];
     const curName = r.players?.[q[r.turnIndex || 0]]?.name || "";
     if ((r.turnIndex || 0) === 0) items.push({ type: "clip", name: "nomination_start" });
-    if (curName) items.push({ type: "tts", text: `Выставляет ${curName}` });
+    if (curName) {
+      items.push({ type: "clip", name: "tpl_nom_turn" });
+      pushVoiceName(items, curName);
+    }
   } else if (r.phase === "VOTING") {
     const q = r.turnQueue || [];
     const curName = r.players?.[q[r.turnIndex || 0]]?.name || "";
     if ((r.turnIndex || 0) === 0) {
       items.push({ type: "clip", name: r.isRevote ? "revote_start" : "voting_start" });
     }
-    if (curName) items.push({ type: "tts", text: `Голосует ${curName}` });
+    if (curName) {
+      items.push({ type: "clip", name: "tpl_vote_turn" });
+      pushVoiceName(items, curName);
+    }
   } else if (r.phase === "VOTE_TIE") {
     items.push({ type: "clip", name: "revote_start" });
   } else if (r.phase === "EXILE_CHOICE" || r.phase === "DAY_DONE") {
-    if (r.dayBanner) {
-      items.push({ type: "tts", text: String(r.dayBanner).replace(/[⚖️🗳️🌙☀️]/g, "") });
+    const exiled = r.exiledPlayerId ? r.players?.[r.exiledPlayerId] : null;
+    if (exiled?.name) {
+      items.push({ type: "clip", name: "tpl_exiled" });
+      pushVoiceName(items, exiled.name);
+      if (r.phase === "DAY_DONE" && !r.revealedRoles?.[exiled.id]) {
+        items.push({ type: "pause", ms: 240 });
+        items.push({ type: "clip", name: "tpl_role_hidden" });
+      }
+    } else if (r.dayBanner) {
+      items.push({ type: "tts", text: r.dayBanner });
     }
   } else if (r.phase === "FINISHED") {
     const w = r.winner || "draw";

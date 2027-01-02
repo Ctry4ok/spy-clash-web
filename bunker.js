@@ -21,7 +21,7 @@ import {
   renderBunkerTraitBackHtml,
   renderBunkerTraitFaceHtml,
   renderBunkerEventCardHtml,
-} from "./bunker_art.js?v=115";
+} from "./bunker_art.js?v=124";
 import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=106";
 
 const ALL_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
