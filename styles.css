@@ -3411,21 +3411,232 @@ body.theme-light .pool-error-hint {
 
 /* Unlockable Avatar Frames */
 .frame-default { border-color: var(--gold) !important; }
-.frame-tape { border: 3px dashed #e5dec9 !important; box-shadow: 0 0 10px rgba(229, 222, 201, 0.45); }
-.frame-poop { border: 3px solid #9c6644 !important; box-shadow: 0 0 14px rgba(156, 102, 68, 0.7); }
-.frame-fire { border: 3px solid #ff6b00 !important; box-shadow: 0 0 16px rgba(255, 69, 0, 0.8), 0 0 6px #ff1e56; }
-.frame-rad { border: 3px solid #84cc16 !important; box-shadow: 0 0 16px rgba(132, 204, 22, 0.75); }
-.frame-neon { border: 3px solid #38bdf8 !important; box-shadow: 0 0 16px rgba(56, 189, 248, 0.8), 0 0 8px #a855f7; }
-.frame-velvet { border: 3px solid #dc2626 !important; box-shadow: 0 0 16px rgba(220, 38, 38, 0.8); }
-.frame-ice { border: 3px solid #67e8f9 !important; box-shadow: 0 0 16px rgba(103, 232, 249, 0.8); }
-.frame-crown { border: 3.5px solid #fde047 !important; box-shadow: 0 0 18px rgba(253, 224, 71, 0.85); }
-@keyframes rainbowFramePulse {
-  0% { border-color: #ec4899; box-shadow: 0 0 16px rgba(236, 72, 153, 0.8); }
-  33% { border-color: #facc15; box-shadow: 0 0 16px rgba(250, 204, 21, 0.8); }
-  66% { border-color: #06b6d4; box-shadow: 0 0 16px rgba(6, 182, 212, 0.8); }
-  100% { border-color: #ec4899; box-shadow: 0 0 16px rgba(236, 72, 153, 0.8); }
+/* === Animated Themed Avatar Frames (v6.4.3) === */
+@keyframes avSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
+@keyframes avSpinRev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes avPulseGlow {
+  0%, 100% { filter: brightness(1) saturate(1.05); }
+  50% { filter: brightness(1.22) saturate(1.3); }
+}
+@keyframes avCrownBob {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(-4deg); }
+  50% { transform: translateX(-50%) translateY(-3px) rotate(4deg); }
+}
+@keyframes avFlyOrbit1 {
+  0% { transform: rotate(0deg) translateX(52px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(52px) rotate(-360deg); }
+}
+@keyframes avFlyOrbit2 {
+  0% { transform: rotate(180deg) translateX(48px) rotate(-180deg); }
+  100% { transform: rotate(540deg) translateX(48px) rotate(-540deg); }
+}
+@keyframes avFloatUp {
+  0% { opacity: 0; transform: translateY(4px) scale(0.85); }
+  45% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-14px) scale(1.1); }
+}
+@keyframes rainbowFramePulse {
+  0% { border-color: #ec4899; box-shadow: 0 0 18px rgba(236, 72, 153, 0.85); }
+  33% { border-color: #facc15; box-shadow: 0 0 18px rgba(250, 204, 21, 0.85); }
+  66% { border-color: #06b6d4; box-shadow: 0 0 18px rgba(6, 182, 212, 0.85); }
+  100% { border-color: #ec4899; box-shadow: 0 0 18px rgba(236, 72, 153, 0.85); }
+}
+
+.av-frame-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  padding: 5px;
+  isolation: isolate;
+}
+.av-frame-wrap.av-mini {
+  padding: 3px;
+}
+.av-frame-wrap > img {
+  position: relative;
+  z-index: 2;
+  display: block;
+}
+.av-frame-wrap .av-fx-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 1;
+  pointer-events: none;
+}
+.av-frame-wrap .av-fx-decor {
+  position: absolute;
+  inset: -6px;
+  z-index: 4;
+  pointer-events: none;
+}
+.av-frame-wrap.av-mini .av-fx-decor {
+  inset: -4px;
+}
+
+/* 1. Default */
+.frame-default { border: 2.5px solid var(--gold) !important; }
+
+/* 2. Tape (Бумажный скотч) */
+.frame-tape { border: 3px dashed #e7dfc6 !important; box-shadow: 0 0 12px rgba(229, 222, 201, 0.55); }
+.av-frame-wrap.frame-tape .av-fx-ring {
+  background: repeating-linear-gradient(45deg, rgba(235, 226, 198, 0.35) 0 6px, rgba(186, 173, 138, 0.2) 6px 12px);
+}
+.av-tape-strip {
+  position: absolute;
+  width: 44%;
+  height: 15px;
+  background: linear-gradient(180deg, rgba(244, 236, 206, 0.94), rgba(217, 204, 165, 0.9));
+  border-left: 2px dotted rgba(120, 106, 74, 0.55);
+  border-right: 2px dotted rgba(120, 106, 74, 0.55);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  opacity: 0.95;
+}
+.av-frame-wrap.av-mini .av-tape-strip { height: 9px; width: 48%; }
+.av-tape-strip.s1 { top: 4px; left: -4px; transform: rotate(-34deg); }
+.av-tape-strip.s2 { bottom: 5px; right: -5px; transform: rotate(-32deg); }
+
+/* 3. Poop (Коричневый люкс - какашка + мушки + аромат) */
+.frame-poop { border: 3px solid #9c6644 !important; box-shadow: 0 0 18px rgba(156, 102, 68, 0.8), 0 0 8px rgba(132, 204, 22, 0.45); }
+.av-frame-wrap.frame-poop .av-fx-ring {
+  background: conic-gradient(#7f4f24, #b08968, #582f0e, #84cc16aa, #7f4f24);
+  animation: avSpinSlow 7s linear infinite;
+}
+.av-poop-fly {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 11px;
+  line-height: 1;
+  margin: -6px 0 0 -6px;
+}
+.av-poop-fly.f1 { animation: avFlyOrbit1 3.6s linear infinite; }
+.av-poop-fly.f2 { animation: avFlyOrbit2 4.8s linear infinite; }
+.av-frame-wrap.av-mini .av-poop-fly { font-size: 8px; }
+.av-poop-steam {
+  position: absolute;
+  top: -8px;
+  font-size: 11px;
+  color: #a3e635;
+  font-weight: 900;
+  animation: avFloatUp 2.1s ease-in-out infinite;
+}
+.av-poop-steam.st1 { left: 26%; animation-delay: 0s; }
+.av-poop-steam.st2 { right: 24%; animation-delay: 0.9s; }
+
+/* 4. Fire (Огненная) */
+.frame-fire { border: 3px solid #ff6b00 !important; box-shadow: 0 0 20px rgba(255, 69, 0, 0.9), 0 0 8px #ff1e56; }
+.av-frame-wrap.frame-fire .av-fx-ring {
+  background: conic-gradient(#fde047, #f97316, #dc2626, #ff6b00, #fde047);
+  animation: avSpinSlow 2.4s linear infinite, avPulseGlow 1.5s ease-in-out infinite;
+}
+
+/* 5. Radiation (Радиация - ядерная штриховка) */
+.frame-rad { border: 3px solid #84cc16 !important; box-shadow: 0 0 20px rgba(132, 204, 22, 0.85); }
+.av-frame-wrap.frame-rad .av-fx-ring {
+  background: repeating-conic-gradient(#111827 0deg 18deg, #a3e635 18deg 36deg);
+  animation: avSpinSlow 5.5s linear infinite;
+}
+
+/* 6. Neon Spy (Неон-шпион - радар) */
+.frame-neon { border: 3px solid #38bdf8 !important; box-shadow: 0 0 20px rgba(56, 189, 248, 0.9), 0 0 10px #a855f7; }
+.av-frame-wrap.frame-neon .av-fx-ring {
+  background: conic-gradient(from 0deg, transparent 0deg 220deg, #38bdf8 290deg, #a855f7 355deg, transparent 360deg);
+  animation: avSpinSlow 2.2s linear infinite;
+}
+
+/* 7. Velvet Mafia (Бархат мафии) */
+.frame-velvet { border: 3px solid #dc2626 !important; box-shadow: 0 0 18px rgba(220, 38, 38, 0.85), inset 0 0 8px rgba(251, 191, 36, 0.5); }
+.av-frame-wrap.frame-velvet .av-fx-ring {
+  background: conic-gradient(#7f1d1d, #dc2626, #fbbf24, #991b1b, #7f1d1d);
+  animation: avSpinSlow 6s linear infinite;
+}
+
+/* 8. Ice (Ледяной кристалл) */
+.frame-ice { border: 3px solid #67e8f9 !important; box-shadow: 0 0 20px rgba(103, 232, 249, 0.9), 0 0 8px #3b82f6; }
+.av-frame-wrap.frame-ice .av-fx-ring {
+  background: conic-gradient(#e0f2fe, #38bdf8, #0284c7, #a5f3fc, #e0f2fe);
+  animation: avSpinRev 4.5s linear infinite;
+}
+
+/* 9. Crown (Золотая корона) */
+.frame-crown { border: 3.5px solid #fde047 !important; box-shadow: 0 0 22px rgba(253, 224, 71, 0.92); }
+.av-frame-wrap.frame-crown .av-fx-ring {
+  background: conic-gradient(#fef08a, #f59e0b, #fffbeb, #d97706, #fef08a);
+  animation: avSpinSlow 3.5s linear infinite;
+}
+
+/* 10. Rainbow (Переливающаяся легенда) */
 .frame-rainbow { border: 3.5px solid #ec4899 !important; animation: rainbowFramePulse 2.8s infinite linear; }
+.av-frame-wrap.frame-rainbow .av-fx-ring {
+  background: conic-gradient(#ec4899, #f97316, #facc15, #22c55e, #06b6d4, #6366f1, #a855f7, #ec4899);
+  animation: avSpinSlow 2.6s linear infinite;
+}
+
+/* Top thematic emblem badge */
+.av-top-emblem {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 18px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+.av-frame-wrap.av-mini .av-top-emblem {
+  top: -7px;
+  font-size: 12px;
+}
+.av-top-emblem.bob {
+  animation: avCrownBob 2.2s ease-in-out infinite;
+}
+.av-corner-spark {
+  position: absolute;
+  font-size: 12px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+}
+.av-frame-wrap.av-mini .av-corner-spark { font-size: 8px; }
+.av-corner-spark.tl { top: 2px; left: 2px; }
+.av-corner-spark.br { bottom: 2px; right: 2px; }
+
+/* Frame picker visual grid */
+.frame-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.frame-picker-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.frame-picker-tile.active {
+  border-color: var(--gold);
+  background: rgba(250, 204, 21, 0.14);
+  transform: scale(1.02);
+}
+.frame-picker-tile:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
 
 /* Bunker Tabletop Reactions */
 .bunker-react-bar {

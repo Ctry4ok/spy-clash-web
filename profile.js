@@ -1196,7 +1196,7 @@ export async function openPublicProfileModal(userId, fallbackName = "") {
         </div>
         <div class="level-bar-track"><div class="level-bar-fill" style="width:${lvl.pct}%;"></div></div>
       </div>
-      <img src="${avatarImgSrc(prof)}" class="profile-avatar-lg ${frameClassFor(prof)}" alt="${esc(prof.nick)}" />
+      ${renderFramedAvatarHtml(avatarImgSrc(prof), prof.selectedFrame, { sizeClass: "profile-avatar-lg", alt: prof.nick })}
       <div style="font-size:22px;font-weight:900;color:var(--gold);margin-top:10px;">${esc(prof.nick)}</div>
       ${pTitle ? `<div class="player-title-pill" style="margin-top:4px;">«${esc(pTitle)}»</div>` : ""}
       <div style="font-size:12.5px;color:var(--text-sec);margin-top:4px;">ID: ${esc(prof.id)}</div>
@@ -1356,6 +1356,40 @@ export function bindLobbyFriendsInvite(container, { code, mode, category = "" })
   });
 }
 
+function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg", mini = false, imgId = "", style = "", alt = "" } = {}) {
+  const fr = getFrameById(frameId || "default");
+  const fid = fr.id || "default";
+  let decor = "";
+  if (fid === "tape") {
+    decor = `<span class="av-tape-strip s1"></span><span class="av-tape-strip s2"></span>`;
+  } else if (fid === "poop") {
+    decor = `<span class="av-top-emblem bob">💩</span><span class="av-poop-steam st1">~</span><span class="av-poop-steam st2">~</span><span class="av-poop-fly f1">🪰</span><span class="av-poop-fly f2">🪰</span>`;
+  } else if (fid === "fire") {
+    decor = `<span class="av-top-emblem bob">🔥</span><span class="av-corner-spark tl">🔥</span><span class="av-corner-spark br">🔥</span>`;
+  } else if (fid === "rad") {
+    decor = `<span class="av-top-emblem">☢️</span>`;
+  } else if (fid === "neon") {
+    decor = `<span class="av-top-emblem">🕵️</span><span class="av-corner-spark br">⚡</span>`;
+  } else if (fid === "velvet") {
+    decor = `<span class="av-top-emblem bob">🎩</span>`;
+  } else if (fid === "ice") {
+    decor = `<span class="av-top-emblem">❄️</span><span class="av-corner-spark tl">❄️</span><span class="av-corner-spark br">💎</span>`;
+  } else if (fid === "crown") {
+    decor = `<span class="av-top-emblem bob">👑</span><span class="av-corner-spark tl">✨</span><span class="av-corner-spark br">✨</span>`;
+  } else if (fid === "rainbow") {
+    decor = `<span class="av-top-emblem bob">🌈</span><span class="av-corner-spark tl">✨</span><span class="av-corner-spark br">⭐</span>`;
+  }
+  const idAttr = imgId ? `id="${imgId}"` : "";
+  const styleAttr = style ? `style="${style}"` : "";
+  return `
+    <div class="av-frame-wrap ${fr.cssClass} ${mini ? "av-mini" : ""}">
+      <span class="av-fx-ring"></span>
+      <img src="${src}" class="${sizeClass} ${fr.cssClass}" ${idAttr} ${styleAttr} alt="${esc(alt)}" />
+      ${decor ? `<span class="av-fx-decor">${decor}</span>` : ""}
+    </div>
+  `;
+}
+
 function openFramePickerModal(userObj, lvlInfo, initialFrame, onSave) {
   const overlayRoot = document.getElementById("overlay-root");
   if (!overlayRoot) return;
@@ -1363,20 +1397,41 @@ function openFramePickerModal(userObj, lvlInfo, initialFrame, onSave) {
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
 
+  const FRAME_HINTS = {
+    default: "Классический золотой контур",
+    tape: "Приклеено полосками малярного скотча",
+    poop: "Шоколадный люкс с мушками и ароматом",
+    fire: "Пылающее вращающееся кольцо пламени",
+    rad: "Ядерная чёрно-кислотная штриховка",
+    neon: "Кибер-радар с неоновым лучом",
+    velvet: "Бордовый бархат и цилиндр мафиози",
+    ice: "Морозный кристалл со снежинками",
+    crown: "Двойное золото и королевская корона",
+    rainbow: "360° радужная призма легенды",
+  };
+
   const draw = () => {
     const frObj = getFrameById(picked);
+    const avSrc = avatarImgSrc(userObj);
     modal.innerHTML = `
-      <div class="modal-card pop-from-point" style="text-align:center;max-height:84vh;overflow-y:auto;">
+      <div class="modal-card pop-from-point" style="text-align:center;max-height:86vh;overflow-y:auto;">
         <div style="font-size:18px;font-weight:900;color:var(--gold);margin-bottom:10px;">🖼️ Выбор рамки аватара</div>
-        <div style="margin:6px 0 8px;">
-          <img src="${avatarImgSrc(userObj)}" class="profile-avatar-lg ${frObj.cssClass}" alt="" />
+        <div style="margin:10px 0 8px;">
+          ${renderFramedAvatarHtml(avSrc, picked, { sizeClass: "profile-avatar-lg" })}
         </div>
-        <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:12px;">${frObj.emoji} ${esc(frObj.name)}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px;">
+        <div style="font-size:14px;font-weight:900;color:var(--gold);">${frObj.emoji} ${esc(frObj.name)}</div>
+        <div style="font-size:12px;color:var(--text-sec);margin:2px 0 12px;">${esc(FRAME_HINTS[frObj.id] || "")}</div>
+        <div class="frame-picker-grid">
           ${AVATAR_FRAMES.map((fr) => {
             const unlocked = lvlInfo.level >= fr.minLevel;
             const active = picked === fr.id;
-            return `<button class="chip ${active ? "active" : ""}" data-fp-id="${fr.id}" ${unlocked ? "" : "disabled"} style="font-size:12px;padding:6px 10px;${unlocked ? "" : "opacity:0.4;"}">${fr.emoji} ${esc(fr.name)}${unlocked ? "" : ` (Ур.${fr.minLevel})`}</button>`;
+            return `
+              <button class="frame-picker-tile ${active ? "active" : ""}" data-fp-id="${fr.id}" ${unlocked ? "" : "disabled"}>
+                ${renderFramedAvatarHtml(avSrc, fr.id, { sizeClass: "profile-avatar-sm", mini: true })}
+                <div style="font-size:11.5px;font-weight:800;line-height:1.2;">${fr.emoji} ${esc(fr.name)}</div>
+                <div style="font-size:10px;color:var(--text-muted);">${unlocked ? (active ? "Выбрано ✓" : "Доступно") : `🔒 Уровень ${fr.minLevel}`}</div>
+              </button>
+            `;
           }).join("")}
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -1731,7 +1786,7 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
         </div>
 
         <div style="position:relative;display:inline-block;">
-          <img src="${avatarImgSrc(d)}" class="profile-avatar-lg ${frameClassFor(d)}" id="prof-avatar-trigger" style="cursor:pointer;" alt="${esc(d.nick)}" />
+          ${renderFramedAvatarHtml(avatarImgSrc(d), d.selectedFrame, { sizeClass: "profile-avatar-lg", imgId: "prof-avatar-trigger", style: "cursor:pointer;", alt: d.nick })}
           <div class="profile-avatar-frame-pill" id="prof-frame-trigger" title="Выбрать рамку">🖼️</div>
           <div class="profile-avatar-edit-pill" id="prof-avatar-cam-trigger" style="cursor:pointer;" title="Сменить фото">📷</div>
         </div>
