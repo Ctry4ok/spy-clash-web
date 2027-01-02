@@ -2,8 +2,8 @@
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites,
 // XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
 import { tr } from "./i18n.js?v=88";
-import { playAchievementUnlock } from "./sfx.js?v=137";
-import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=137";
+import { playAchievementUnlock } from "./sfx.js?v=138";
+import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=138";
 import {
   AVATAR_FRAMES,
   PLAYER_TITLES,
@@ -19,15 +19,16 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=137";
+} from "./progression.js?v=138";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com/rooms/_accounts";
 const SESSION_KEY = "spy_profile_session_v1";
 
-export const MALE_AVATARS = Array.from({ length: 10 }, (_, i) => `av_m${String(i + 1).padStart(2, "0")}.png`);
-export const FEMALE_AVATARS = Array.from({ length: 10 }, (_, i) => `av_f${String(i + 1).padStart(2, "0")}.png`);
+export const MEME_AVATARS = Array.from({ length: 44 }, (_, i) => `m${String(i + 1).padStart(2, "0")}.svg`);
+export const MALE_AVATARS = MEME_AVATARS;
+export const FEMALE_AVATARS = MEME_AVATARS;
 
 const state = (window.__VARIETY_PROFILE_STATE__ = window.__VARIETY_PROFILE_STATE__ || {
   user: null, // full user object synced with Firebase
@@ -167,12 +168,18 @@ export async function sha256Hex(str) {
 }
 
 export function avatarImgSrc(userObj) {
-  if (!userObj) return `assets/avatars/${MALE_AVATARS[0]}`;
+  if (!userObj) return `assets/avatars_meme/${MEME_AVATARS[0]}`;
   if (userObj.avatarType === "custom" && typeof userObj.avatarValue === "string" && userObj.avatarValue.startsWith("data:image/")) {
     return userObj.avatarValue;
   }
-  const file = userObj.avatarValue && userObj.avatarValue.endsWith(".png") ? userObj.avatarValue : MALE_AVATARS[0];
-  return `assets/avatars/${encodeURIComponent(file)}`;
+  const val = String(userObj.avatarValue || "");
+  if (val.endsWith(".svg")) {
+    return `assets/avatars_meme/${encodeURIComponent(val)}`;
+  }
+  if (val.endsWith(".png")) {
+    return `assets/avatars/${encodeURIComponent(val)}`;
+  }
+  return `assets/avatars_meme/${MEME_AVATARS[0]}`;
 }
 
 export function getCurrentUser() {
@@ -1417,12 +1424,12 @@ function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg",
     // + Blender 3D White Luffy Straw Hat with turquoise ribbon tilted right & levitating
     backDecor = `
       <div class="av-g5-cloud-wrap">
-        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=137" alt="" draggable="false" />
-        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=137" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=138" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=138" alt="" draggable="false" />
       </div>
     `;
     decor = `
-      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=137" alt="" draggable="false" />
+      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=138" alt="" draggable="false" />
     `;
   } else if (fid === "tape") {
     decor = `<span class="av-tape-strip s1"></span><span class="av-tape-strip s2"></span>`;
@@ -1583,34 +1590,28 @@ function openTitlePickerModal(lvlInfo, initialTitle, onSave) {
   draw();
 }
 
-// ===== Avatar Picker Modal (Gallery + 10M + 10F) =====
+// ===== Avatar Picker Modal (Gallery + 44 Meme/Pop-culture/Game Avatars, no gender split) =====
 function openAvatarPickerModal(onPick) {
   const overlayRoot = document.getElementById("overlay-root");
   if (!overlayRoot) return;
-  let genderTab = state.draft?.gender === "female" ? "female" : "male";
 
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
 
   const draw = () => {
-    const list = genderTab === "female" ? FEMALE_AVATARS : MALE_AVATARS;
     modal.innerHTML = `
       <div class="modal-card" style="max-height:85vh;overflow-y:auto;">
-        <div style="font-size:19px;font-weight:800;color:var(--gold);margin-bottom:10px;text-align:center;">${tr("Выбор аватара", "Choose Avatar")}</div>
+        <div style="font-size:19px;font-weight:800;color:var(--gold);margin-bottom:10px;text-align:center;">${tr("Выбор аватара (44 мемных)", "Choose Avatar (44 memes)")}</div>
         <label class="btn-gold" style="margin-bottom:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
           📷 ${tr("Выбрать фото из галереи", "Choose from Gallery")}
           <input type="file" accept="image/*" id="av-gallery-input" style="display:none;" />
         </label>
-        <div class="segmented" style="grid-template-columns:1fr 1fr;margin-bottom:12px;">
-          <button class="seg-btn ${genderTab === "male" ? "active" : ""}" id="av-tab-m">♂ ${tr("Мужские (10)", "Male (10)")}</button>
-          <button class="seg-btn ${genderTab === "female" ? "active" : ""}" id="av-tab-f">♀ ${tr("Женские (10)", "Female (10)")}</button>
-        </div>
-        <div class="avatar-picker-grid">
-          ${list
+        <div class="avatar-picker-grid" style="grid-template-columns:repeat(4,1fr);gap:8px;">
+          ${MEME_AVATARS
             .map(
               (fn) => `
-            <button class="avatar-pick-cell ${state.draft?.avatarType === "default" && state.draft?.avatarValue === fn ? "selected" : ""}" data-avfile="${fn}">
-              <img src="assets/avatars/${fn}" alt="" />
+            <button class="avatar-pick-cell ${state.draft?.avatarType === "default" && state.draft?.avatarValue === fn ? "selected" : ""}" data-avfile="${fn}" style="aspect-ratio:1/1;padding:3px;">
+              <img src="assets/avatars_meme/${fn}" alt="" style="border-radius:50%;width:100%;height:100%;object-fit:cover;" />
             </button>
           `
             )
@@ -1619,8 +1620,6 @@ function openAvatarPickerModal(onPick) {
         <button class="btn-outline" id="av-close" style="margin-top:12px;">${tr("Отмена", "Cancel")}</button>
       </div>
     `;
-    modal.querySelector("#av-tab-m").onclick = () => { genderTab = "male"; draw(); };
-    modal.querySelector("#av-tab-f").onclick = () => { genderTab = "female"; draw(); };
     modal.querySelector("#av-close").onclick = () => modal.remove();
     modal.querySelector("#av-gallery-input").onchange = async (e) => {
       const file = e.target.files && e.target.files[0];

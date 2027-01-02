@@ -11,7 +11,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=137";
+} from "./profile.js?v=138";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -38,7 +38,7 @@ export const crocodileState = {
     { name: "Игрок 3", score: 0 },
   ],
   offlineDifficulty: "all", // all | easy | medium | hard
-  offlineExplainMode: "gestures", // gestures | words
+  offlineExplainMode: "gestures", // gesture-only in Crocodile (words live in Alias)
   offlinePenaltyOnSkip: false,
   offlineManual: false,
   offlineTimerSec: 60,
@@ -780,56 +780,13 @@ export function renderCrocodileOffline(app) {
           </div>
 
           <div style="height:1px;background:rgba(255,255,255,0.08);margin:10px 0;"></div>
-          <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">🎭 Способ объяснения</div>
-          <div style="display:flex;gap:8px;margin-bottom:10px;">
-            <button class="chip ${st.offlineExplainMode !== "words" ? "active" : ""}" id="co-exp-gest" style="flex:1;justify-content:center;">🙌 Жестами (430)</button>
-            <button class="chip ${st.offlineExplainMode === "words" ? "active" : ""}" id="co-exp-words" style="flex:1;justify-content:center;">🗣️ Словами (456)</button>
-          </div>
-          <div class="row-between" style="gap:10px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);">
+            <span style="font-size:22px;">🙌</span>
             <div>
-              <div style="font-weight:800;font-size:13.5px;">➖ Снимать -1 балл за пропуск</div>
-              <div style="font-size:11.5px;color:var(--text-sec);margin-top:2px;">
-                ${st.offlinePenaltyOnSkip ? "ON: пропуск снимает -1 (счёт может уйти в минус)" : "OFF: пропуск даёт 0 баллов"}
-              </div>
+              <div style="font-weight:800;font-size:13.5px;color:#34d399;">Только жесты • 1 слово за раунд</div>
+              <div style="font-size:11.5px;color:var(--text-sec);">Классический Крокодил! Объяснять словами на скорость можно в игре «Элиас».</div>
             </div>
-            <button class="toggle-switch ${st.offlinePenaltyOnSkip ? "on" : ""}" id="co-toggle-pen"><span class="toggle-knob"></span></button>
           </div>
-
-          <div style="height:1px;background:rgba(255,255,255,0.08);margin:10px 0;"></div>
-          <div class="row-between" style="gap:10px;">
-            <div>
-              <div style="font-weight:800;font-size:14px;">⚡ Показывать слова, пока есть время</div>
-              <div style="font-size:12px;color:var(--text-sec);margin-top:2px;">
-                ${st.offlineMultiWord ? "ON: после каждого угаданного слова сразу выдаётся новое (из базы)" : "OFF: 1 слово за ход"}
-              </div>
-            </div>
-            <button class="toggle-switch ${st.offlineMultiWord ? "on" : ""}" id="co-toggle-multi"><span class="toggle-knob"></span></button>
-          </div>
-          ${
-            st.offlineMultiWord
-              ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,0.12);">
-                   <div class="row-between" style="gap:10px;">
-                     <div>
-                       <div style="font-weight:800;font-size:13.5px;">⏱ Добавлять время за угаданное слово</div>
-                       <div style="font-size:11.5px;color:var(--text-sec);margin-top:2px;">
-                         ${st.offlineBonusEnabled ? `ON: +${st.offlineBonusSec} сек за каждое слово` : "OFF: таймер не продлевается"}
-                       </div>
-                     </div>
-                     <button class="toggle-switch ${st.offlineBonusEnabled ? "on" : ""}" id="co-toggle-bonus"><span class="toggle-knob"></span></button>
-                   </div>
-                   ${
-                     st.offlineBonusEnabled
-                       ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;">
-                            ${[5, 10, 15, 20, 30]
-                              .map((s) => `<button class="chip ${st.offlineBonusSec === s ? "active" : ""} co-bsec" data-bsec="${s}">+${s}с</button>`)
-                              .join("")}
-                            <input class="lux-input" id="co-custom-bsec" type="number" min="1" max="120" value="${st.offlineBonusSec}" style="width:82px;text-align:center;height:36px;" placeholder="сек" />
-                          </div>`
-                       : ""
-                   }
-                 </div>`
-              : ""
-          }
         </div>
 
         <button class="btn-gold" id="co-start">🎬 ${tr("Начать игру", "Start Game")}</button>
@@ -863,27 +820,10 @@ export function renderCrocodileOffline(app) {
       st.offlineTimerSec = v;
       deps?.render?.();
     };
-    app.querySelector("#co-exp-gest").onclick = () => { st.offlineExplainMode = "gestures"; deps?.render?.(); };
-    app.querySelector("#co-exp-words").onclick = () => { st.offlineExplainMode = "words"; deps?.render?.(); };
-    app.querySelector("#co-toggle-pen").onclick = () => { st.offlinePenaltyOnSkip = !st.offlinePenaltyOnSkip; deps?.render?.(); };
-    app.querySelector("#co-toggle-multi").onclick = () => {
-      st.offlineMultiWord = !st.offlineMultiWord;
-      if (st.offlineMultiWord) st.offlineManual = false;
-      deps?.render?.();
-    };
-    const coTogBonus = app.querySelector("#co-toggle-bonus");
-    if (coTogBonus) coTogBonus.onclick = () => {
-      st.offlineBonusEnabled = !st.offlineBonusEnabled;
-      deps?.render?.();
-    };
-    app.querySelectorAll(".co-bsec").forEach((btn) => {
-      btn.onclick = () => { st.offlineBonusSec = Number(btn.dataset.bsec); deps?.render?.(); };
-    });
-    const coCustomB = app.querySelector("#co-custom-bsec");
-    if (coCustomB) coCustomB.onchange = (e) => {
-      st.offlineBonusSec = Math.max(1, Math.min(120, Number(e.target.value) || 10));
-      deps?.render?.();
-    };
+    st.offlineExplainMode = "gestures";
+    st.offlineMultiWord = false;
+    st.offlineBonusEnabled = false;
+    const coCustomB = null;
     app.querySelector("#co-start").onclick = async () => {
       await loadCrocodileDb();
       st.offlinePlayers.forEach((p, idx) => {
@@ -1001,26 +941,22 @@ export function renderCrocodileOffline(app) {
           <div class="top-bar-title">${isWordsMode ? "🗣️ Объясняет" : "🐊 Показывает"}: ${esc(activePlayer.name)}</div>
           <div style="width:38px"></div>
         </div>
-        <div class="lux-card" style="text-align:center;overflow:visible;padding:18px 10px;">
-          ${multi ? `<div style="margin-bottom:4px;"><span class="pill emerald">⚡ Отгадано за ход: ${turnCnt} • Счёт: ${activePlayer.score}${st.offlineBonusEnabled ? ` • +${st.offlineBonusSec}с` : ""}</span></div>` : ""}
-          <div id="croc-timer-val" data-end-at="${endAt}" style="font-size:44px;font-weight:900;color:var(--gold);letter-spacing:2px;margin:2px 0;">${m}:${String(s).padStart(2, "0")}</div>
-          <div id="croc-timeup-badge" style="display:${left === 0 ? "block" : "none"};color:#ff6b6b;font-weight:800;margin-bottom:6px;">⏰ Время вышло!</div>
+        <div class="lux-card" style="text-align:center;padding:24px 16px;background:radial-gradient(circle at 50% 0%,rgba(52,211,153,0.18),rgba(15,23,42,0.55) 70%);border:1.5px solid rgba(52,211,153,0.42);">
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.45);font-size:12px;font-weight:900;color:#6ee7b7;letter-spacing:0.6px;margin-bottom:10px;">🙌 ПОКАЗЫВАЙ ЖЕСТАМИ</div>
+          <div id="croc-timer-val" data-end-at="${endAt}" style="font-size:46px;font-weight:900;color:var(--gold);letter-spacing:2px;margin:2px 0 8px;">${m}:${String(s).padStart(2, "0")}</div>
+          <div id="croc-timeup-badge" style="display:${left === 0 ? "block" : "none"};color:#ff6b6b;font-weight:800;margin-bottom:8px;">⏰ Время вышло!</div>
 
-          <div class="croc-swipe-stage" id="co-swipe-stage">
-            <div class="croc-swipe-hint-left ${penSkip ? "" : "neutral"}">← ⏭<br/>${penSkip ? "-1" : "0"}</div>
-            <div class="croc-word-circle" id="co-word-circle">
-              <div class="croc-mode-tag">${isWordsMode ? "🗣️ СЛОВАМИ" : "🙌 ЖЕСТАМИ"}</div>
-              <div class="croc-word-text">${st.offlineWordHidden ? "🙈 Скрыто" : esc(st.offlineWord)}</div>
-            </div>
-            <div class="croc-swipe-hint-right">✅ →<br/>+1</div>
+          <div style="margin:14px auto;padding:34px 20px;border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,0.09),rgba(255,255,255,0.03));border:2px solid rgba(251,191,36,0.55);box-shadow:0 12px 32px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.22);">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--text-muted);font-weight:800;margin-bottom:8px;">Твоё слово</div>
+            <div style="font-size:30px;font-weight:900;color:var(--text);line-height:1.2;">${st.offlineWordHidden ? "🙈 Скрыто" : esc(st.offlineWord)}</div>
           </div>
 
-          <div style="font-size:12px;color:var(--text-sec);margin-bottom:10px;">
-            ← Тяни влево: пропуск (${penSkip ? "-1" : "0"}) · Вправо: отгадали (+1) →
+          <div style="display:flex;gap:8px;justify-content:center;margin-bottom:16px;">
+            <button class="chip" id="co-toggle-vis" style="font-size:12.5px;">${st.offlineWordHidden ? "👁 Показать слово" : "🙈 Скрыть слово"}</button>
           </div>
-          <div style="display:flex;gap:8px;justify-content:center;align-items:center;">
-            <button class="chip" id="co-toggle-vis" style="font-size:12px;">${st.offlineWordHidden ? "👁 Показать слово" : "🙈 Скрыть слово"}</button>
-            ${multi ? `<button class="btn-outline crimson" id="co-fail" style="height:36px;padding:0 14px;font-size:12.5px;width:auto;">⏹ Завершить ход</button>` : ""}
+          <div class="grid-2">
+            <button class="btn-outline crimson" id="co-fail-single">✕ Не отгадали</button>
+            <button class="btn-save-green" id="co-ok-single">✓ Отгадали (+1)</button>
           </div>
         </div>
       </div>
@@ -1032,56 +968,19 @@ export function renderCrocodileOffline(app) {
     const handleOffRight = () => {
       activePlayer.score += 1;
       deps?.playSfx?.("win");
-      if (multi) {
-        st.offlineTurnGuessedWords.push(st.offlineWord);
-        if (st.offlineBonusEnabled && st.offlineBonusSec > 0) {
-          st.offlineTurnBonusSec = (st.offlineTurnBonusSec || 0) + st.offlineBonusSec;
-          showTopToast(`⏱ +${st.offlineBonusSec} сек!`, "emerald");
-        }
-        const curLeft = Math.max(0, Math.ceil((st.offlineTimerStartedAt + (st.offlineTimerSec + (st.offlineTurnBonusSec || 0)) * 1000 - Date.now()) / 1000));
-        if (curLeft <= 0) {
-          st.offlineLastGuessed = true;
-          st.offlinePhase = "round_end";
-        } else {
-          st.offlineWord = drawWord(st.db, st.offlineDifficulty, st.offlineUsedWords, st.offlineExplainMode);
-          st.offlineUsedWords.push(st.offlineWord);
-        }
-        deps?.render?.();
-      } else {
-        st.offlineLastGuessed = true;
-        st.offlinePhase = "round_end";
-        deps?.render?.();
-      }
-    };
-    const handleOffLeft = () => {
-      if (penSkip) activePlayer.score -= 1;
-      if (multi) {
-        const curLeft = Math.max(0, Math.ceil((st.offlineTimerStartedAt + (st.offlineTimerSec + (st.offlineTurnBonusSec || 0)) * 1000 - Date.now()) / 1000));
-        if (curLeft <= 0) {
-          st.offlineLastGuessed = (st.offlineTurnGuessedWords || []).length > 0;
-          st.offlinePhase = "round_end";
-        } else {
-          st.offlineWord = drawWord(st.db, st.offlineDifficulty, st.offlineUsedWords, st.offlineExplainMode);
-          st.offlineUsedWords.push(st.offlineWord);
-        }
-        deps?.render?.();
-      } else {
-        st.offlineLastGuessed = false;
-        st.offlinePhase = "round_end";
-        deps?.render?.();
-      }
-    };
-    bindCrocSwipeCircle(app.querySelector("#co-word-circle"), app.querySelector("#co-swipe-stage"), {
-      penaltyOnSkip: penSkip,
-      onRight: handleOffRight,
-      onLeft: handleOffLeft,
-    });
-    const failBtn = app.querySelector("#co-fail");
-    if (failBtn) failBtn.onclick = () => {
-      st.offlineLastGuessed = multi ? (st.offlineTurnGuessedWords || []).length > 0 : false;
-      st.offlinePhase = "round_end";
+      st.offlineLastGuessed = true;
+      st.offlinePhase = "pick";
       deps?.render?.();
     };
+    const handleOffLeft = () => {
+      st.offlineLastGuessed = false;
+      st.offlinePhase = "pick";
+      deps?.render?.();
+    };
+    const okS = app.querySelector("#co-ok-single");
+    if (okS) okS.onclick = handleOffRight;
+    const failS = app.querySelector("#co-fail-single");
+    if (failS) failS.onclick = handleOffLeft;
     return;
   }
 
@@ -1263,56 +1162,13 @@ export function renderCrocodileRoom(app) {
           </div>
 
           <div style="height:1px;background:rgba(255,255,255,0.08);margin:10px 0;"></div>
-          <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">🎭 Способ объяснения</div>
-          <div style="display:flex;gap:8px;margin-bottom:10px;">
-            <button class="chip ${room.explainMode !== "words" ? "active" : ""}" id="cr-exp-gest" ${!isHost ? "disabled" : ""} style="flex:1;justify-content:center;">🙌 Жестами (430)</button>
-            <button class="chip ${room.explainMode === "words" ? "active" : ""}" id="cr-exp-words" ${!isHost ? "disabled" : ""} style="flex:1;justify-content:center;">🗣️ Словами (456)</button>
-          </div>
-          <div class="row-between" style="gap:10px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);">
+            <span style="font-size:22px;">🙌</span>
             <div>
-              <div style="font-weight:800;font-size:13.5px;">➖ Снимать -1 балл за пропуск</div>
-              <div style="font-size:11.5px;color:var(--text-sec);margin-top:2px;">
-                ${room.penaltyOnSkip ? "ON: пропуск снимает -1 (счёт может уйти в минус)" : "OFF: пропуск даёт 0 баллов"}
-              </div>
+              <div style="font-weight:800;font-size:13.5px;color:#34d399;">Только жесты • 1 слово за раунд</div>
+              <div style="font-size:11.5px;color:var(--text-sec);">Для объяснения словами на скорость открой игру «Элиас».</div>
             </div>
-            <button class="toggle-switch ${room.penaltyOnSkip ? "on" : ""}" id="cr-toggle-pen" ${!isHost ? "disabled" : ""}><span class="toggle-knob"></span></button>
           </div>
-
-          <div style="height:1px;background:rgba(255,255,255,0.08);margin:10px 0;"></div>
-          <div class="row-between" style="gap:10px;">
-            <div>
-              <div style="font-weight:800;font-size:14px;">⚡ Показывать слова, пока есть время</div>
-              <div style="font-size:12px;color:var(--text-sec);margin-top:2px;">
-                ${room.multiWordMode ? "ON: после угаданного слова сразу выдаётся новое (из базы)" : "OFF: 1 слово за ход"}
-              </div>
-            </div>
-            <button class="toggle-switch ${room.multiWordMode ? "on" : ""}" id="cr-toggle-multi" ${!isHost ? "disabled" : ""}><span class="toggle-knob"></span></button>
-          </div>
-          ${
-            room.multiWordMode
-              ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,0.12);">
-                   <div class="row-between" style="gap:10px;">
-                     <div>
-                       <div style="font-weight:800;font-size:13.5px;">⏱ Добавлять время за угаданное слово</div>
-                       <div style="font-size:11.5px;color:var(--text-sec);margin-top:2px;">
-                         ${room.bonusTimeEnabled ? `ON: +${room.bonusTimeSec || 10} сек за каждое слово` : "OFF: таймер не продлевается"}
-                       </div>
-                     </div>
-                     <button class="toggle-switch ${room.bonusTimeEnabled ? "on" : ""}" id="cr-toggle-bonus" ${!isHost ? "disabled" : ""}><span class="toggle-knob"></span></button>
-                   </div>
-                   ${
-                     room.bonusTimeEnabled
-                       ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;">
-                            ${[5, 10, 15, 20, 30]
-                              .map((s) => `<button class="chip ${(room.bonusTimeSec || 10) === s ? "active" : ""} cr-bsec" data-bsec="${s}" ${!isHost ? "disabled" : ""}>+${s}с</button>`)
-                              .join("")}
-                            <input class="lux-input" id="cr-custom-bsec" type="number" min="1" max="120" value="${room.bonusTimeSec || 10}" ${!isHost ? "disabled" : ""} style="width:82px;height:36px;text-align:center;" placeholder="сек" />
-                          </div>`
-                       : ""
-                   }
-                 </div>`
-              : ""
-          }
         </div>
 
         ${

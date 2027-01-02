@@ -1,12 +1,14 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=137";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=138";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=96";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=137";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=137";
-import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=137";
-import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=137";
-import { initAdminModule, syncAdminOverlay } from "./admin.js?v=137";
-import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=137";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=137";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=138";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=138";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=138";
+import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=138";
+import { initUnifiedServer, hubState, leaveUnifiedServer, renderUnifiedServerScreen } from "./unified_server.js?v=138";
+import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=138";
+import { initAdminModule, syncAdminOverlay } from "./admin.js?v=138";
+import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=138";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=138";
 import { renderQrToDataUrl } from "./qr.js?v=88";
 import {
   initProfileModule,
@@ -22,7 +24,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=137";
+} from "./profile.js?v=138";
 import {
   getAppLang,
   isEn,
@@ -81,6 +83,45 @@ const CATEGORIES = {
     hasElixir: false,
     isSquare: true,
     isClassicSpy: true,
+    folder: "classic_spy",
+    sortModes: [],
+  },
+  gibdd: {
+    id: "gibdd",
+    title: "Знаки ГИБДД",
+    titleEn: "Road Signs",
+    icon: "assets/gibdd/stop.svg",
+    deckTitle: "Дорожные знаки ГИБДД",
+    deckTitleEn: "Traffic Signs",
+    deckShort: "Знаки",
+    deckShortEn: "Signs",
+    itemWord: "знаков",
+    itemWordEn: "signs",
+    searchPlaceholder: "Поиск знака...",
+    searchPlaceholderEn: "Search sign...",
+    hasElixir: false,
+    isSquare: true,
+    folder: "gibdd",
+    sortModes: [
+      { id: "name", label: "Название", labelEn: "Name" },
+    ],
+  },
+  mix: {
+    id: "mix",
+    title: "Микс категорий",
+    titleEn: "Mix Categories",
+    icon: "icon-512.png?v=11",
+    deckTitle: "Микс выбранных категорий",
+    deckTitleEn: "Mixed Deck",
+    deckShort: "Микс",
+    deckShortEn: "Mix",
+    itemWord: "карт",
+    itemWordEn: "cards",
+    searchPlaceholder: "Поиск...",
+    searchPlaceholderEn: "Search...",
+    hasElixir: false,
+    isSquare: true,
+    isMix: true,
     folder: "classic_spy",
     sortModes: [],
   },
@@ -495,6 +536,28 @@ function activeGameCards() {
   if (state.category === "classic_spy") {
     const enabled = new Set(currentClassicPoolIds());
     const out = (state.cardsByCat.classic_spy || []).filter((c) => enabled.has(c.rarity));
+    return out.length > 0 ? out : (state.cardsByCat.classic_spy || []);
+  }
+  if (state.category === "mix") {
+    const mp = state.mixPools || loadMixPools();
+    const out = [];
+    if (mp.classic_spy) {
+      const enabled = new Set(currentClassicPoolIds());
+      out.push(...(state.cardsByCat.classic_spy || []).filter((c) => enabled.has(c.rarity)));
+    }
+    if (mp.gibdd) out.push(...(state.cardsByCat.gibdd || []));
+    if (mp.clash_royale) out.push(...(state.cardsByCat.clash_royale || []));
+    if (mp.brawl_stars) out.push(...(state.cardsByCat.brawl_stars || []));
+    if (mp.hearthstone) {
+      if (state.hsPools.standard) out.push(...(state.cardsByCat.hearthstone || []));
+      if (state.hsPools.bg) out.push(...(state.cardsByCat.hs_bg || []));
+      if (state.hsPools.heroes) out.push(...(state.cardsByCat.hs_heroes || []));
+    }
+    if (mp.minecraft) out.push(...(state.cardsByCat.minecraft || []));
+    if (mp.dota2) {
+      if (state.dotaPools.heroes) out.push(...(state.cardsByCat.dota2 || []));
+      if (state.dotaPools.items) out.push(...(state.cardsByCat.dota2_items || []));
+    }
     return out.length > 0 ? out : (state.cardsByCat.classic_spy || []);
   }
   return activeCards();
@@ -1123,6 +1186,7 @@ function findCardById(id) {
   return (
     activeCards().find((c) => c.id === id) ||
     state.cardsByCat.classic_spy.find((c) => c.id === id) ||
+    (state.cardsByCat.gibdd || []).find((c) => c.id === id) ||
     state.cardsByCat.clash_royale.find((c) => c.id === id) ||
     state.cardsByCat.brawl_stars.find((c) => c.id === id) ||
     state.cardsByCat.hearthstone.find((c) => c.id === id) ||
@@ -5356,6 +5420,18 @@ function renderImmediate() {
     case "activity_hub":
       renderActivityHub(appEl);
       break;
+    case "alias_hub":
+      renderAliasHub(appEl);
+      break;
+    case "alias_offline":
+      renderAliasOffline(appEl);
+      break;
+    case "alias_room":
+      renderAliasRoom(appEl);
+      break;
+    case "unified_server":
+      renderUnifiedServerScreen(appEl);
+      break;
     case "activity_room":
       renderActivityRoom(appEl);
       break;
@@ -5559,6 +5635,32 @@ function renderGamesMenu() {
             <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
           </div>
         </div>
+
+        <div class="glass-card gold clickable card-3d-hover" id="btn-start-alias" style="margin:0;padding:16px 18px;text-align:left;">
+          <div class="row-between">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="game-3d-icon" style="display:grid;place-items:center;font-size:32px;background:linear-gradient(135deg,#0ea5e9,#6366f1);border-radius:14px;">💬</div>
+              <div>
+                <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Элиас (Alias)", "Alias")}</div>
+                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Объясняй словами • Свайп-круг (+1 / пропуск)", "Explain with words • Swipe circle")}</div>
+              </div>
+            </div>
+            <span style="color:var(--gold);font-size:24px;font-weight:900;">›</span>
+          </div>
+        </div>
+
+        <div class="glass-card gold clickable card-3d-hover" id="btn-start-hub" style="margin:0;padding:16px 18px;text-align:left;border:1.5px solid #2dd4bf;">
+          <div class="row-between">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="game-3d-icon" style="display:grid;place-items:center;font-size:32px;background:linear-gradient(135deg,#14b8a6,#0f766e);border-radius:14px;">🌐</div>
+              <div>
+                <div style="font-weight:900;font-size:20px;color:#2dd4bf;">${tr("Общий сервер", "Shared Server")}</div>
+                <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Одна комната — выбор любой игры из списка", "One lobby — pick any game from dropdown")}</div>
+              </div>
+            </div>
+            <span style="color:#2dd4bf;font-size:24px;font-weight:900;">›</span>
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -5596,6 +5698,93 @@ function renderGamesMenu() {
     state.route = "activity_hub";
     render();
   };
+  document.getElementById("btn-start-alias").onclick = () => {
+    aliasState.error = "";
+    state.route = "alias_hub";
+    render();
+  };
+  document.getElementById("btn-start-hub").onclick = () => {
+    hubState.error = "";
+    state.route = "unified_server";
+    render();
+  };
+}
+
+function loadMixPools() {
+  const def = { classic_spy: true, gibdd: true, clash_royale: false, brawl_stars: false, hearthstone: false, minecraft: false, dota2: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem("spy_mix_pools") || "null");
+    if (saved && typeof saved === "object") Object.keys(def).forEach((k) => { if (typeof saved[k] === "boolean") def[k] = saved[k]; });
+  } catch {}
+  return def;
+}
+function saveMixPools() {
+  try { localStorage.setItem("spy_mix_pools", JSON.stringify(state.mixPools)); } catch {}
+}
+
+function openMixConfigModal() {
+  state.mixPools = state.mixPools || loadMixPools();
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  const draw = () => {
+    const mp = state.mixPools;
+    modal.innerHTML = `
+      <div class="modal-card" style="max-height:85vh;overflow-y:auto;">
+        <div style="font-size:19px;font-weight:900;color:var(--gold);text-align:center;margin-bottom:6px;">🧩 Микс категорий</div>
+        <div style="font-size:12px;color:var(--text-sec);text-align:center;margin-bottom:12px;">Отметь нужные категории и подсписки внутри них</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${[
+            ["classic_spy", "🕶️ Обычный Шпион", state.cardsByCat.classic_spy?.length || 0],
+            ["gibdd", "🛑 Знаки ГИБДД", state.cardsByCat.gibdd?.length || 0],
+            ["clash_royale", "👑 Clash Royale", state.cardsByCat.clash_royale?.length || 0],
+            ["brawl_stars", "⭐ Brawl Stars", state.cardsByCat.brawl_stars?.length || 0],
+            ["hearthstone", "🃏 Hearthstone", activeHsTotalCount()],
+            ["minecraft", "🟩 Minecraft", state.cardsByCat.minecraft?.length || 0],
+            ["dota2", "⚔️ Dota 2", activeDotaTotalCount()],
+          ].map(([k, label, cnt]) => `
+            <div class="glass-card" style="margin:0;padding:10px 12px;">
+              <div class="row-between">
+                <div style="font-weight:800;font-size:14px;">${label} <span style="color:var(--text-muted);font-weight:600;">(${cnt})</span></div>
+                <button class="toggle-switch ${mp[k] ? "on" : ""}" data-mix-cat="${k}"><span class="toggle-knob"></span></button>
+              </div>
+              ${k === "classic_spy" && mp.classic_spy ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">${CLASSIC_SPY_POOLS.map(([pk, pl]) => `<button class="chip ${state.classicPools[pk] ? "active" : ""}" data-mix-cs="${pk}" style="font-size:11px;padding:4px 8px;">${pl}</button>`).join("")}</div>` : ""}
+              ${k === "hearthstone" && mp.hearthstone ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+                <button class="chip ${state.hsPools.standard ? "active" : ""}" data-mix-hs="standard" style="font-size:11px;padding:4px 8px;">1 vs 1</button>
+                <button class="chip ${state.hsPools.bg ? "active" : ""}" data-mix-hs="bg" style="font-size:11px;padding:4px 8px;">Поля сражений</button>
+                <button class="chip ${state.hsPools.heroes ? "active" : ""}" data-mix-hs="heroes" style="font-size:11px;padding:4px 8px;">Герои</button>
+              </div>` : ""}
+              ${k === "dota2" && mp.dota2 ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+                <button class="chip ${state.dotaPools.heroes ? "active" : ""}" data-mix-dota="heroes" style="font-size:11px;padding:4px 8px;">Герои</button>
+                <button class="chip ${state.dotaPools.items ? "active" : ""}" data-mix-dota="items" style="font-size:11px;padding:4px 8px;">Предметы</button>
+              </div>` : ""}
+            </div>
+          `).join("")}
+        </div>
+        <button class="btn-gold" id="mix-apply-btn" style="margin-top:12px;">▶ Играть с выбранными</button>
+      </div>
+    `;
+    modal.querySelectorAll("[data-mix-cat]").forEach((btn) => {
+      btn.onclick = () => { const k = btn.dataset.mixCat; mp[k] = !mp[k]; saveMixPools(); draw(); };
+    });
+    modal.querySelectorAll("[data-mix-cs]").forEach((btn) => {
+      btn.onclick = () => { const pk = btn.dataset.mixCs; state.classicPools[pk] = !state.classicPools[pk]; saveClassicPools(); draw(); };
+    });
+    modal.querySelectorAll("[data-mix-hs]").forEach((btn) => {
+      btn.onclick = () => { const pk = btn.dataset.mixHs; state.hsPools[pk] = !state.hsPools[pk]; saveHsPools(); draw(); };
+    });
+    modal.querySelectorAll("[data-mix-dota]").forEach((btn) => {
+      btn.onclick = () => { const pk = btn.dataset.mixDota; state.dotaPools[pk] = !state.dotaPools[pk]; saveDotaPools(); draw(); };
+    });
+    modal.querySelector("#mix-apply-btn").onclick = () => {
+      modal.remove();
+      state.category = "mix";
+      state.route = "home";
+      render();
+    };
+  };
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  overlayRoot.appendChild(modal);
+  draw();
 }
 
 function renderCategories() {
@@ -5674,6 +5863,28 @@ function renderCategories() {
           <div style="color:var(--gold);font-size:22px;">›</div>
         </div>
       </div>
+
+      <div class="glass-card gold clickable" id="cat-gibdd">
+        <div class="mode-row">
+          <img src="assets/gibdd/stop.svg" alt="Знаки ГИБДД" class="cat-icon" style="background:transparent;" />
+          <div style="flex:1;">
+            <div class="mode-title" style="font-size:19px;">🛑 ${tr("Знаки ГИБДД", "Road Signs")}</div>
+            <div class="mode-desc">${(state.cardsByCat.gibdd || []).length} ${tr("дорожных знаков РФ с описанием", "Russian traffic signs")}</div>
+          </div>
+          <div style="color:var(--gold);font-size:22px;">›</div>
+        </div>
+      </div>
+
+      <div class="glass-card gold clickable" id="cat-mix" style="border:1.5px solid #2dd4bf;">
+        <div class="mode-row">
+          <div class="cat-icon" style="display:grid;place-items:center;font-size:28px;background:rgba(45,212,191,0.18);border-radius:14px;">🧩</div>
+          <div style="flex:1;">
+            <div class="mode-title" style="font-size:19px;color:#2dd4bf;">${tr("Микс категорий", "Mix Categories")}</div>
+            <div class="mode-desc">${tr("Объединяй любые категории и подсписки внутри них", "Combine any categories & sub-decks")}</div>
+          </div>
+          <div style="color:#2dd4bf;font-size:22px;">›</div>
+        </div>
+      </div>
     </div>
   `;
 
@@ -5717,6 +5928,13 @@ function renderCategories() {
     state.route = "home";
     render();
   };
+  document.getElementById("cat-gibdd").onclick = () => {
+    state.category = "gibdd";
+    state.deckSort = "name";
+    state.route = "home";
+    render();
+  };
+  document.getElementById("cat-mix").onclick = () => openMixConfigModal();
   document.getElementById("cat-dota").onclick = () => {
     state.category = "dota2";
     state.dotaPoolTab = "heroes";
@@ -7789,6 +8007,44 @@ async function init() {
   };
   initCrocodileModule(sharedGameDeps);
   initActivityModule(sharedGameDeps);
+  initAliasModule({
+    goRoute: (rt) => { state.route = rt; render(); },
+    rerender: () => render(),
+  });
+  initUnifiedServer({
+    goRoute: (rt) => { state.route = rt; render(); },
+    rerender: () => render(),
+    createGameForHub: async (gameId) => {
+      if (gameId === "alias") {
+        await createAliasRoom({ isPublic: false });
+        return aliasState.room?.code || "";
+      }
+      const routeMap = {
+        spy: "categories",
+        mafia: "mafia_hub",
+        bunker: "bunker_hub",
+        whoami: "whoami_hub",
+        crocodile: "crocodile_hub",
+        activity: "activity_hub",
+      };
+      state.route = routeMap[gameId] || "games";
+      render();
+      showTopToast("Создай комнату и отправь код друзьям в сервере!", "gold");
+      return "";
+    },
+    joinLaunchedGame: async (gameId, code) => {
+      try {
+        if (gameId === "alias") await joinAliasByCode(code);
+        else if (gameId === "mafia") await mafiaJoinByCode(code);
+        else if (gameId === "bunker") await bunkerJoinByCode(code);
+        else if (gameId === "whoami") await whoAmIJoinByCode(code);
+        else if (gameId === "crocodile") await joinCrocodileByCode(code);
+        else if (gameId === "activity") await joinActivityByCode(code);
+      } catch (e) {
+        showTopToast(e.message || "Не удалось подключиться", "crimson");
+      }
+    },
+  });
   initAdminModule({
     getCurrentUser,
     getRoute: () => state.route,
@@ -7856,7 +8112,7 @@ async function init() {
       swReloading = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register("./sw.js?v=137", { updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=138", { updateViaCache: "none" })
       .then((reg) => { try { reg.update(); } catch {} })
       .catch(() => {});
   }
@@ -7870,7 +8126,7 @@ async function init() {
       return [];
     }
   };
-  const [loc, cr, bs, hs, bg, heroes, mc, dota, dotaItems] = await Promise.all([
+  const [loc, cr, bs, hs, bg, heroes, mc, dota, dotaItems, gibdd] = await Promise.all([
     safeFetchJson("assets/classic_spy.json?v=88"),
     safeFetchJson("assets/cards.json?v=88"),
     safeFetchJson("assets/brawlers.json?v=88"),
@@ -7880,8 +8136,10 @@ async function init() {
     safeFetchJson("assets/minecraft.json?v=88"),
     safeFetchJson("assets/dota2.json?v=88"),
     safeFetchJson("assets/dota2_items.json?v=88"),
+    safeFetchJson("assets/gibdd_cards.json?v=138"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
+  state.cardsByCat.gibdd = gibdd.map((c) => ({ ...c, _folder: "gibdd", file: c.imageFile }));
   state.cardsByCat.clash_royale = cr.map((c) => ({ ...c, _folder: "cards" }));
   state.cardsByCat.brawl_stars = bs.map((c) => ({ ...c, _folder: "brawlers" }));
   state.cardsByCat.hearthstone = hs.map((c) => ({ ...c, _folder: "hs_cards" }));

@@ -16,15 +16,33 @@ export const AVATAR_FRAMES = [
 
 export const PLAYER_TITLES = [
   { id: "t_look", minLevel: 1, text: "Просто зашел посмотреть" },
+  { id: "t_novice", minLevel: 1, text: "Неутомимый наблюдатель" },
+  { id: "t_tea", minLevel: 1, text: "Пьёт чай, пока всё горит" },
   { id: "t_quiet", minLevel: 2, text: "Подозрительно молчит" },
+  { id: "t_meme", minLevel: 2, text: "Главный мем-дилер" },
   { id: "t_poop", minLevel: 3, text: "Кидает какашки первым" },
+  { id: "t_luck", minLevel: 3, text: "Везучий по случайности" },
+  { id: "t_vibe", minLevel: 4, text: "На чилле, на расслабоне" },
   { id: "t_peace", minLevel: 5, text: "Клянусь, я мирный!" },
+  { id: "t_trust", minLevel: 5, text: "Мне можно верить (нет)" },
+  { id: "t_sigma", minLevel: 6, text: "Тихий сигма за столом" },
   { id: "t_r1", minLevel: 7, text: "Выгнали в 1-м раунде" },
+  { id: "t_bluff", minLevel: 8, text: "Блефует даже во сне" },
+  { id: "t_drama", minLevel: 9, text: "Король драмы и споров" },
   { id: "t_flip", minLevel: 10, text: "Мастер переобувания" },
+  { id: "t_gigachad", minLevel: 11, text: "Абсолютный гигачад" },
   { id: "t_eyes", minLevel: 12, text: "Спит с открытыми глазами" },
+  { id: "t_mind", minLevel: 13, text: "Читает мысли по мимике" },
+  { id: "t_clutch", minLevel: 14, text: "Король клатчей 1 в 5" },
   { id: "t_sofa", minLevel: 15, text: "Пережил апокалипсис на диване" },
+  { id: "t_chaos", minLevel: 16, text: "Агент чистого хаоса" },
+  { id: "t_oracle", minLevel: 18, text: "Знал всё с первой минуты" },
   { id: "t_dir", minLevel: 20, text: "Директор бункера" },
+  { id: "t_boss", minLevel: 22, text: "Финальный босс компании" },
   { id: "t_liar", minLevel: 25, text: "Главный обманщик компании" },
+  { id: "t_goat", minLevel: 28, text: "Живая легенда тусовки" },
+  { id: "t_g5", minLevel: 30, text: "Пятый гир за столом" },
+  { id: "t_immortal", minLevel: 35, text: "Неубиваемый ветеран" },
 ];
 
 export const ACHIEVEMENTS = [

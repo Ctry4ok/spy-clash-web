@@ -1,5 +1,5 @@
 import { tr, isEn } from "./i18n.js?v=88";
-import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=137";
+import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=138";
 import { resolveVoiceNameKey } from "./mafia_names.js?v=124";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 
@@ -14,7 +14,7 @@ import {
   isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=137";
+} from "./profile.js?v=138";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -469,6 +469,25 @@ function resolveNight(room) {
   }
 
   const alibiId = butTarget && players[butTarget]?.alive ? butTarget : "";
+  const isDetailedSummary = room.summaryMode === "detailed";
+  const detailedPublicLines = publicLines.filter((l) => !String(l.text || "").startsWith("Доктор вылечил "));
+  const classicPublicLines = [];
+  if (killedSet.size === 0) {
+    classicPublicLines.push({ text: "Этой ночью никто не погиб", color: "white" });
+  } else {
+    const deadNames = [...killedSet].map((kid) => pName(kid)).filter(Boolean);
+    const prefix = deadNames.length === 1 ? "Этой ночью погиб(ла)" : "Этой ночью погибли";
+    classicPublicLines.push({ text: `${prefix}: ${deadNames.join(", ")}`, color: "red" });
+  }
+  if (hasBut && butTarget) {
+    const butLine = publicLines.find((l) => String(l.text || "").startsWith("Ночная бабочка забрала "));
+    if (butLine) {
+      classicPublicLines.push(butLine);
+    } else if (players[butTarget]?.alive) {
+      classicPublicLines.push({ text: `Ночная бабочка забрала ${pName(butTarget)}`, color: "white" });
+    }
+  }
+  const finalPublicLines = isDetailedSummary ? detailedPublicLines : classicPublicLines;
   const prevHistory = Array.isArray(room.history) ? room.history : [];
   const nextRoom = {
     ...room,
@@ -481,7 +500,7 @@ function resolveNight(room) {
     lastDoctorTarget: docBlocked ? "" : docTarget,
     lastButterflyTarget: butTarget,
     alibiPlayerId: alibiId,
-    history: [...prevHistory, { nightNumber: room.nightNumber, lines, publicLines, killedIds: [...killedSet] }],
+    history: [...prevHistory, { nightNumber: room.nightNumber, lines, publicLines: finalPublicLines, killedIds: [...killedSet], butterflyGuestId: hasBut ? butTarget : "" }],
     updatedAt: Date.now(),
   };
   return checkWinner(nextRoom);
@@ -676,7 +695,7 @@ function preloadAutoVoiceClips() {
   mafiaState.autoPreloaded = true;
   PRELOAD_CLIPS.forEach((name) => {
     try {
-      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=137`);
+      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=138`);
       a.preload = "auto";
     } catch {}
   });
@@ -796,8 +815,8 @@ function drainAutoAudioQueue() {
   if (item.type === "clip" || item.type === "name") {
     try {
       const url = item.type === "name"
-        ? `assets/mafia_voice/names/${item.name}.m4a?v=137`
-        : `assets/mafia_voice/${item.name}.m4a?v=137`;
+        ? `assets/mafia_voice/names/${item.name}.m4a?v=138`
+        : `assets/mafia_voice/${item.name}.m4a?v=138`;
       const a = new Audio(url);
       a.volume = 0.98;
       mafiaState.autoCurrentAudio = a;
@@ -916,17 +935,29 @@ function buildAutoAnnounceItems(r, prevNightRole = "") {
     }
     items.push({ type: "clip", name: "day_falls" });
     const latest = (r.history || [])[(r.history || []).length - 1];
+    const isDetailed = r.summaryMode === "detailed";
     const pubLines = (latest?.publicLines && latest.publicLines.length) ? latest.publicLines : [];
     const killedNames = (latest?.killedIds || []).map((id) => playerVoiceName(r.players?.[id])).filter(Boolean);
-    pubLines.forEach((l) => pushSummaryLineAudio(items, l.text, r));
-    if (!killedNames.length) {
-      items.push({ type: "clip", name: "day_peaceful" });
+    if (isDetailed) {
+      pubLines.forEach((l) => pushSummaryLineAudio(items, l.text, r));
+      if (!killedNames.length) items.push({ type: "clip", name: "day_peaceful" });
     } else {
-      items.push({ type: "clip", name: "tpl_died_tonight" });
-      killedNames.forEach((nm) => {
-        pushVoiceName(items, nm);
-        items.push({ type: "pause", ms: 200 });
-      });
+      if (!killedNames.length) {
+        items.push({ type: "clip", name: "day_peaceful" });
+      } else {
+        items.push({ type: "clip", name: "tpl_died_tonight" });
+        killedNames.forEach((nm) => {
+          pushVoiceName(items, nm);
+          items.push({ type: "pause", ms: 200 });
+        });
+      }
+      const butGuestId = latest?.butterflyGuestId || "";
+      const butGuestName = butGuestId ? playerVoiceName(r.players?.[butGuestId]) : "";
+      if (butGuestName) {
+        items.push({ type: "pause", ms: 220 });
+        items.push({ type: "clip", name: "tpl_butterfly_took" });
+        pushVoiceName(items, butGuestName);
+      }
     }
   } else if (r.phase === "DAY") {
     items.push({ type: "clip", name: "discussion_start" });
@@ -1501,6 +1532,7 @@ async function mafiaCreateRoom(isPublic = false) {
     autoRepeatNonce: 0,
     endReactions: {},
     revealOnElimination: "choice",
+    summaryMode: "classic",
     manualRoles: false,
     moderatorId: "",
     players: {
@@ -2568,6 +2600,18 @@ export function renderMafiaRoom(appEl) {
                          <button class="toggle-switch ${r.autoModEnabled ? "on" : ""}" id="m-toggle-automod" ${isHost ? "" : "disabled"}><span class="toggle-knob"></span></button>`
                   }
                 </div>
+              </div>
+
+              <div class="row-between" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--subtle-border);">
+                <div>
+                  <div style="font-weight:700;font-size:14px;">📜 Утренняя сводка</div>
+                  <div style="font-size:12px;color:var(--text-sec);margin-top:2px;">
+                    ${r.summaryMode === "detailed" ? "Подробная: Мафия / Маньяк / Доктор / Бабочка" : "Классическая: только погибшие и гость Бабочки (без спойлеров)"}
+                  </div>
+                </div>
+                <button class="chip ${r.summaryMode === "detailed" ? "" : "active"}" id="m-toggle-summary-mode" ${isHost ? "" : "disabled"} style="white-space:nowrap;">
+                  ${r.summaryMode === "detailed" ? "Подробная" : "Классическая"}
+                </button>
               </div>
 
               ${
@@ -3852,6 +3896,12 @@ export function renderMafiaRoom(appEl) {
     };
   }
   if (isHost) {
+    const sumModeBtn = document.getElementById("m-toggle-summary-mode");
+    if (sumModeBtn) {
+      sumModeBtn.onclick = () => {
+        patchMafiaRoom({ summaryMode: r.summaryMode === "detailed" ? "classic" : "detailed" });
+      };
+    }
     appEl.querySelectorAll("[data-mreveal]").forEach((btn) => {
       btn.onclick = () => {
         const mode = btn.dataset.mreveal;

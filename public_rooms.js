@@ -14,6 +14,8 @@ function esc(str) {
 
 const SPY_CAT_NAMES = {
   classic_spy: "Обычный Шпион",
+  gibdd: "Знаки ГИБДД",
+  mix: "Микс категорий",
   clash_royale: "Clash Royale",
   brawl_stars: "Brawl Stars",
   hearthstone: "Hearthstone",
@@ -126,7 +128,9 @@ export const ACTIVE_ROOM_MODE_LABELS = {
   spy: "🕶️ Шпион",
   whoami: "❓ Кто я?",
   crocodile: "🐊 Крокодил",
+  alias: "💬 Элиас",
   activity: "🎲 Активити",
+  hub: "🌐 Общий сервер",
 };
 
 export function saveActiveRoomSession(info) {
