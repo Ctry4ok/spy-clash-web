@@ -1159,6 +1159,22 @@ function renderProfileStatsHtml(rawStats) {
 }
 
 // ===== Public Profile Modal (for viewing other players) =====
+export function openFullscreenAvatarLightbox(src, title = "") {
+  const overlayRoot = document.getElementById("overlay-root") || document.body;
+  const ov = document.createElement("div");
+  ov.className = "modal-backdrop";
+  ov.style.zIndex = "9900";
+  ov.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;max-width:94vw;animation:crocCirclePopIn 0.2s ease;">
+      ${title ? `<div style="font-size:17px;font-weight:900;color:var(--gold);text-shadow:0 2px 10px rgba(0,0,0,0.7);">${esc(title)}</div>` : ""}
+      <img src="${src}" alt="${esc(title)}" style="width:min(88vw,420px);height:min(88vw,420px);object-fit:cover;border-radius:24px;border:3px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,0.85);" />
+      <button class="btn-outline" id="av-lb-close" style="width:auto;padding:0 24px;height:40px;">✕ ${tr("Закрыть", "Close")}</button>
+    </div>
+  `;
+  ov.onclick = (e) => { if (e.target === ov || e.target.id === "av-lb-close") ov.remove(); };
+  overlayRoot.appendChild(ov);
+}
+
 export async function openPublicProfileModal(userId, fallbackName = "") {
   const overlayRoot = document.getElementById("overlay-root");
   if (!overlayRoot) return;
@@ -1196,7 +1212,8 @@ export async function openPublicProfileModal(userId, fallbackName = "") {
         </div>
         <div class="level-bar-track"><div class="level-bar-fill" style="width:${lvl.pct}%;"></div></div>
       </div>
-      ${renderFramedAvatarHtml(avatarImgSrc(prof), prof.selectedFrame, { sizeClass: "profile-avatar-lg", alt: prof.nick })}
+      ${renderFramedAvatarHtml(avatarImgSrc(prof), prof.selectedFrame, { sizeClass: "profile-avatar-lg", imgId: "pub-prof-avatar-zoom", style: "cursor:zoom-in;", alt: prof.nick })}
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">🔍 Нажмите на фото, чтобы увеличить</div>
       <div style="font-size:22px;font-weight:900;color:var(--gold);margin-top:10px;">${esc(prof.nick)}</div>
       ${pTitle ? `<div class="player-title-pill" style="margin-top:4px;">«${esc(pTitle)}»</div>` : ""}
       <div style="font-size:12.5px;color:var(--text-sec);margin-top:4px;">ID: ${esc(prof.id)}</div>
@@ -1216,6 +1233,8 @@ export async function openPublicProfileModal(userId, fallbackName = "") {
     </div>
   `;
   modal.querySelector("#pub-prof-close").onclick = () => modal.remove();
+  const zoomAv = modal.querySelector("#pub-prof-avatar-zoom");
+  if (zoomAv) zoomAv.onclick = () => openFullscreenAvatarLightbox(avatarImgSrc(prof), prof.nick);
   bindMafiaHistoryClicks(modal, prof.stats);
   const addBtn = modal.querySelector("#pub-add-friend");
   if (addBtn) {
@@ -1315,7 +1334,7 @@ export function renderLobbyFriendsInviteHtml(opts = {}) {
             const alreadyInLobby = inLobbySet.has(String(fid));
             return `
               <div class="row-between" style="padding:4px 0;">
-                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div class="clickable" data-lobby-friend-prof="${esc(f.id)}" data-lobby-friend-nick="${esc(f.nick)}" style="display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;">
                   <img src="${avatarImgSrc(f)}" class="profile-avatar-xs" alt="" />
                   <div style="min-width:0;">
                     <div style="font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.nick)}</div>
@@ -1338,6 +1357,9 @@ export function renderLobbyFriendsInviteHtml(opts = {}) {
 
 export function bindLobbyFriendsInvite(container, { code, mode, category = "" }) {
   if (!container) return;
+  container.querySelectorAll("[data-lobby-friend-prof]").forEach((el) => {
+    el.onclick = () => openPublicProfileModal(el.dataset.lobbyFriendProf, el.dataset.lobbyFriendNick || "");
+  });
   container.querySelectorAll("[data-invite-fid]").forEach((btn) => {
     btn.onclick = async () => {
       const fid = btn.dataset.inviteFid;

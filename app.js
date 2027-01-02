@@ -1,9 +1,9 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=117";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=119";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=96";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=117";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=117";
-import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=118";
-import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=117";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=119";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=119";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=119";
+import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=119";
 import { initAdminModule, syncAdminOverlay } from "./admin.js?v=114";
 import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=88";
 import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=88";
@@ -22,7 +22,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=117";
+} from "./profile.js?v=119";
 import {
   getAppLang,
   isEn,
@@ -222,6 +222,40 @@ function loadDotaPools() {
   }
 }
 function saveDotaPools() {
+const CLASSIC_SPY_POOLS = [
+  ["cs_city", "🏙️ Классика и город"],
+  ["cs_culture", "🎭 Культура и отдых"],
+  ["cs_transport", "✈️ Транспорт"],
+  ["cs_thematic", "🎪 Тематические"],
+  ["cs_nature", "🌲 Природа"],
+  ["cs_sport", "⚽ Спорт"],
+  ["cs_fantasy", "🚀 Фэнтези и космос"],
+  ["cs_daily", "☕ Повседневные"],
+  ["cs_countries_cities", "🌍 Страны и города"],
+];
+
+function loadClassicPools() {
+  const def = {};
+  CLASSIC_SPY_POOLS.forEach(([k]) => { def[k] = true; });
+  try {
+    const saved = JSON.parse(localStorage.getItem("spy_classic_pools") || "null");
+    if (saved && typeof saved === "object") {
+      CLASSIC_SPY_POOLS.forEach(([k]) => { if (typeof saved[k] === "boolean") def[k] = saved[k]; });
+    }
+  } catch {}
+  if (!Object.values(def).some(Boolean)) CLASSIC_SPY_POOLS.forEach(([k]) => { def[k] = true; });
+  return def;
+}
+function saveClassicPools() {
+  try { localStorage.setItem("spy_classic_pools", JSON.stringify(state.classicPools)); } catch {}
+}
+function hasAnyClassicPool() {
+  return CLASSIC_SPY_POOLS.some(([k]) => Boolean(state.classicPools?.[k]));
+}
+function currentClassicPoolIds() {
+  return CLASSIC_SPY_POOLS.filter(([k]) => Boolean(state.classicPools?.[k])).map(([k]) => k);
+}
+
   localStorage.setItem("spy_dota_pools", JSON.stringify(state.dotaPools));
 }
 function hasAnyDotaPool() {
@@ -352,6 +386,7 @@ const state = {
   classicGroup: null,
   mcTab: "all", // all | peaceful | hostile
   dotaPools: loadDotaPools(),
+  classicPools: loadClassicPools(),
   dotaPoolTab: "heroes", // heroes | items
   dotaItemCat: "all", // all | basic | upgrade | neutral | consumable
   dotaItemPrice: { min: "", max: "" },
@@ -456,6 +491,11 @@ function activeGameCards() {
     if (state.dotaPools.heroes) out.push(...(state.cardsByCat.dota2 || []));
     if (state.dotaPools.items) out.push(...(state.cardsByCat.dota2_items || []));
     return out.length > 0 ? out : (state.cardsByCat.dota2 || []);
+  }
+  if (state.category === "classic_spy") {
+    const enabled = new Set(currentClassicPoolIds());
+    const out = (state.cardsByCat.classic_spy || []).filter((c) => enabled.has(c.rarity));
+    return out.length > 0 ? out : (state.cardsByCat.classic_spy || []);
   }
   return activeCards();
 }
@@ -1274,6 +1314,7 @@ async function onlineCreateRoom(isPublic = false) {
     hsPools: state.category === "hearthstone" ? currentHsPoolIds() : [],
     dotaPools: state.category === "dota2" ? currentDotaPoolIds() : [],
     dotaPoolsConfigured: state.category === "dota2",
+    classicPools: state.category === "classic_spy" ? currentClassicPoolIds() : [],
     players: {
       [pid]: {
         id: pid,
@@ -1495,11 +1536,13 @@ async function onlineSetSpies(count) {
   const r = state.onlineRoom;
   if (!r || r.hostId !== state.myPlayerId) return;
   r.spyCount = count;
+  const allowMulti = count >= 2 || Boolean(r.chaosMode);
+  if (!allowMulti && r.multiExileMode) r.multiExileMode = false;
   r.updatedAt = Date.now();
   state.onlineInFlightWrites = (state.onlineInFlightWrites || 0) + 1;
   render();
   try {
-    await fbReq("PATCH", `/rooms/${r.code}.json`, { spyCount: count, updatedAt: r.updatedAt });
+    await fbReq("PATCH", `/rooms/${r.code}.json`, { spyCount: count, multiExileMode: Boolean(r.multiExileMode), updatedAt: r.updatedAt });
   } finally {
     state.onlineInFlightWrites = Math.max(0, (state.onlineInFlightWrites || 1) - 1);
   }
@@ -1546,6 +1589,19 @@ async function onlineSetDotaPools(poolIds) {
   }
 }
 
+async function onlineSetClassicPools(poolIds) {
+  const r = state.onlineRoom;
+  if (!r || r.hostId !== state.myPlayerId || r.phase !== "LOBBY") return;
+  r.classicPools = poolIds;
+  r.updatedAt = Date.now();
+  state.onlineInFlightWrites = (state.onlineInFlightWrites || 0) + 1;
+  try {
+    await fbReq("PATCH", `/rooms/${r.code}.json`, { classicPools: poolIds, updatedAt: r.updatedAt });
+  } finally {
+    state.onlineInFlightWrites = Math.max(0, (state.onlineInFlightWrites || 1) - 1);
+  }
+}
+
 async function onlineKickPlayer(targetId) {
   const r = state.onlineRoom;
   if (!r || r.hostId !== state.myPlayerId || targetId === r.hostId) return;
@@ -1570,13 +1626,16 @@ function onlineSetChaosMode(val) {
   const nextVal = Boolean(val);
   const ts = Math.max(Date.now(), Number(r.updatedAt || 0) + 1);
   r.chaosMode = nextVal;
+  const allowMulti = Number(r.spyCount || 1) >= 2 || nextVal;
+  if (!allowMulti && r.multiExileMode) r.multiExileMode = false;
   r.updatedAt = ts;
   if (state.chaosPatchTimer) clearTimeout(state.chaosPatchTimer);
   const code = r.code;
+  const nextMulti = Boolean(r.multiExileMode);
   state.chaosPatchTimer = setTimeout(async () => {
     state.onlineInFlightWrites += 1;
     try {
-      await fbReq("PATCH", `/rooms/${code}.json`, { chaosMode: nextVal, updatedAt: ts });
+      await fbReq("PATCH", `/rooms/${code}.json`, { chaosMode: nextVal, multiExileMode: nextMulti, updatedAt: ts });
     } catch {} finally {
       state.onlineInFlightWrites = Math.max(0, state.onlineInFlightWrites - 1);
     }
@@ -1586,7 +1645,8 @@ function onlineSetChaosMode(val) {
 function onlineSetMultiExileMode(val) {
   const r = state.onlineRoom;
   if (!r || r.hostId !== state.myPlayerId || r.phase !== "LOBBY") return;
-  const nextVal = Boolean(val);
+  const allowMulti = Number(r.spyCount || 1) >= 2 || Boolean(r.chaosMode);
+  const nextVal = allowMulti ? Boolean(val) : false;
   const ts = Math.max(Date.now(), Number(r.updatedAt || 0) + 1);
   r.multiExileMode = nextVal;
   r.updatedAt = ts;
@@ -2745,6 +2805,46 @@ function bindDotaPoolSelector(onChange) {
       const k = btn.dataset.dotapool;
       state.dotaPools[k] = !state.dotaPools[k];
       saveDotaPools();
+      onChange();
+    };
+  });
+}
+
+function renderClassicPoolSelectorHtml(customPools = null, readOnly = false) {
+  const poolsObj = customPools || state.classicPools;
+  const allCards = state.cardsByCat.classic_spy || [];
+  const anyOn = CLASSIC_SPY_POOLS.some(([k]) => Boolean(poolsObj[k]));
+  return `
+    <div class="glass-card ${anyOn ? "gold" : ""} ${readOnly ? "readonly-host-box" : ""}" style="${!anyOn && !readOnly ? "border-color:rgba(229,57,53,0.55);" : ""}">
+      <div class="row-between" style="margin-bottom:2px;">
+        <div style="font-weight:700;">🗺️ ${tr("Наборы локаций Шпиона", "Classic Spy Location Packs")}</div>
+        ${readOnly ? `<span class="pill" style="font-size:10px;padding:3px 8px;color:var(--text-sec);border-color:rgba(255,255,255,0.2);">🔒 ${tr("Только хост", "Host only")}</span>` : ""}
+      </div>
+      <div style="font-size:12.5px;color:var(--text-sec);margin-bottom:8px;">
+        ${readOnly ? tr("Категории локаций, выбранные хостом", "Packs chosen by host") : tr("По умолчанию включены все. Отключите лишние (минимум 1)", "All enabled by default. Toggle packs (min 1)")}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" class="${readOnly ? "readonly-host-controls" : ""}">
+        ${CLASSIC_SPY_POOLS.map(([k, label]) => {
+          const cnt = allCards.filter((c) => c.rarity === k).length;
+          const isOn = Boolean(poolsObj[k]);
+          return `<button class="chip ${isOn ? "active" : ""}" data-classicpool="${k}" ${readOnly ? "disabled" : ""} style="font-size:12px;padding:6px 10px;">${label} (${cnt})</button>`;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function bindClassicPoolSelector(onChange) {
+  appEl.querySelectorAll("[data-classicpool]").forEach((btn) => {
+    btn.onclick = () => {
+      const k = btn.dataset.classicpool;
+      const enabledCount = CLASSIC_SPY_POOLS.filter(([id]) => Boolean(state.classicPools[id])).length;
+      if (state.classicPools[k] && enabledCount <= 1) {
+        showTopToast("Нужен хотя бы 1 набор локаций!", "crimson");
+        return;
+      }
+      state.classicPools[k] = !state.classicPools[k];
+      saveClassicPools();
       onChange();
     };
   });
@@ -5745,6 +5845,7 @@ function renderSettings() {
 function renderHome() {
   stopPassTimer();
   const cat = currentCat();
+  const user = getCurrentUser();
   const total = cat.isHearthstone ? activeHsTotalCount() : cat.isDota ? activeDotaTotalCount() : activeCards().length;
   const cTitle = catTitle(cat);
   appEl.innerHTML = `
@@ -5757,60 +5858,106 @@ function renderHome() {
         </div>
       </div>
 
-      <div style="display:flex;align-items:center;gap:12px;">
-        <img src="${cat.icon}" style="width:46px;height:46px;border-radius:12px;border:1px solid var(--gold-border);object-fit:cover;" alt="" />
-        <span class="pill">${esc(cTitle.toUpperCase())} EDITION</span>
-      </div>
-      <h1 class="hero-title">${tr("ШПИОН", "SPY")}</h1>
-      <p class="hero-sub">${tr(`Вычислите шпиона среди игроков, описывая загаданный объект ${cTitle}.`, `Find the spy among players by giving clues about the secret ${cTitle} pick.`)}</p>
+      ${state.onlineError ? `<div class="error-box">${esc(state.onlineError)}</div>` : ""}
 
-      <p class="eyebrow">${tr("Выберите режим", "Choose Mode")}</p>
-
-      <div class="glass-card gold clickable" id="btn-mode-pass">
-        <div class="mode-row">
-          <div class="mode-icon">📱</div>
-          <div style="flex:1;">
-            <div class="mode-title">${tr("На одном телефоне", "Pass & Play")}</div>
-            <div class="mode-desc">${tr("Передавайте смартфон по кругу • 3D-карта • 100% оффлайн", "Pass one phone around • 3D card flip • 100% offline")}</div>
+      ${
+        !user
+          ? `
+          <div class="glass-card gold" style="text-align:center;padding:24px 18px;">
+            <div style="font-size:34px;margin-bottom:8px;">👤</div>
+            <div style="font-size:19px;font-weight:800;margin-bottom:6px;">${tr("Войдите в аккаунт", "Sign In Required")}</div>
+            <div style="font-size:13.5px;color:var(--text-sec);margin-bottom:16px;">
+              ${tr("Для онлайн-игры в Шпиона войдите или создайте профиль - ник и аватар подтянутся автоматически.", "Sign in or create a profile to play Spy online.")}
+            </div>
+            <button class="btn-gold" id="home-go-profile">👤 ${tr("Войти / Создать аккаунт", "Sign In / Create Account")}</button>
           </div>
-          <div style="color:var(--gold);font-size:20px;">›</div>
-        </div>
-      </div>
-
-      <div class="glass-card gold clickable" id="btn-mode-online">
-        <div class="mode-row">
-          <div class="mode-icon">🌐</div>
-          <div style="flex:1;">
-            <div class="mode-title">${tr("Онлайн по коду", "Online by Code")}</div>
-            <div class="mode-desc">${tr("Можно играть на расстоянии • вход по 6-значному коду", "Play remotely • join with a 6-character code")}</div>
+        `
+          : `
+          <div class="glass-card gold clickable" id="home-open-profile" style="padding:14px 16px;">
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img src="${avatarImgSrc(user)}" class="profile-avatar-sm" alt="" />
+                <div>
+                  <div style="font-weight:800;font-size:16px;color:var(--gold);">${esc(user.nick)}</div>
+                  <div style="font-size:12px;color:var(--text-sec);">ID: ${esc(user.id)}</div>
+                </div>
+              </div>
+              <span class="pill" style="font-size:11px;">${tr("Профиль", "Profile")} ›</span>
+            </div>
           </div>
-          <div style="color:var(--gold);font-size:20px;">›</div>
-        </div>
-      </div>
 
-      <p class="eyebrow" style="margin-top:16px;">${tr("Справочник", "Reference")}</p>
-      <div class="grid-2">
-        <div class="glass-card clickable" id="btn-deck" style="margin:0;">
-          <div style="font-size:22px;margin-bottom:10px;">🃏</div>
-          <div style="font-weight:700;">${esc(catDeckShort(cat))}</div>
-          <div style="font-size:13px;color:var(--text-sec);margin-top:2px;">${total} ${cat.isDota ? tr("карточек", "entries") : catItemWord(cat)}</div>
-        </div>
-        <div class="glass-card clickable" id="btn-rules" style="margin:0;">
-          <div style="font-size:22px;margin-bottom:10px;">📖</div>
-          <div style="font-weight:700;">${tr("Правила", "Rules")}</div>
-          <div style="font-size:13px;color:var(--text-sec);margin-top:2px;">${tr("Как играть", "How to play")}</div>
-        </div>
-      </div>
+          <p class="eyebrow" style="margin-top:10px;">${tr("Выберите действие", "Choose Action")}</p>
+
+          <button class="btn-gold" id="home-create-room" ${state.onlineLoading ? "disabled" : ""}>
+            ${state.onlineLoading ? tr("Загрузка...", "Loading...") : tr("＋ Создать комнату", "＋ Create Room")}
+          </button>
+
+          <button class="btn-outline" id="home-public-rooms" style="margin-top:10px;border-color:rgba(74,222,128,0.55);color:#4ade80;">
+            🌐 ${tr("Публичные комнаты", "Public Rooms")}
+          </button>
+
+          <fieldset class="join-code-fieldset">
+            <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
+            <div class="code-input-row">
+              <input class="input code-input" id="home-join-code" maxlength="8" placeholder="A1B2C3" value="${esc(state.joinCode)}" />
+              <button type="button" class="paste-code-btn" id="home-paste-code" title="${tr("Вставить код из буфера обмена", "Paste room code")}">
+                <span>📋</span><span>${tr("Вставить", "Paste")}</span>
+              </button>
+            </div>
+            <div class="code-err-hint" id="home-code-err">${tr("Введите код комнаты (например, A1B2C3)", "Enter room code (e.g. A1B2C3)")}</div>
+            <button class="btn-gold" id="home-join-btn" style="margin-top:12px;" ${state.onlineLoading ? "disabled" : ""}>
+              ${state.onlineLoading ? tr("Подключение...", "Connecting...") : tr("🔑 Войти в комнату", "🔑 Join Room")}
+            </button>
+          </fieldset>
+        `
+      }
+
+      <button class="btn-outline" id="btn-mode-pass" style="margin-top:14px;">📱 ${tr("Играть на одном устройстве", "Play Pass & Play")}</button>
+      <button class="btn-outline" id="btn-deck" style="margin-top:10px;">🃏 ${esc(catDeckShort(cat))} (${total})</button>
+      <button class="btn-outline" id="btn-rules" style="margin-top:10px;">📖 ${tr("Правила", "Rules")}</button>
     </div>
   `;
 
-  const homeVoiceBar = document.getElementById("home-dvoice-bar");
-  if (homeVoiceBar) {
-    homeVoiceBar.onclick = (e) => {
-      const btn = e.target.closest("[data-dvoice]");
-      if (!btn) return;
-      setDotaVoiceLang(btn.dataset.dvoice);
-      renderHome();
+  const profBtn = document.getElementById("home-go-profile") || document.getElementById("home-open-profile");
+  if (profBtn) profBtn.onclick = () => { state.prevRouteBeforeProfile = "home"; state.route = "profile"; render(); };
+  const crBtn = document.getElementById("home-create-room");
+  if (crBtn) crBtn.onclick = () => openRoomPrivacyChoiceModal((isPub) => onlineCreateRoom(isPub));
+  const pubBtn = document.getElementById("home-public-rooms");
+  if (pubBtn) pubBtn.onclick = () => openPublicRoomsModal("spy", (code) => { state.joinCode = code; onlineJoinRoom(); }, state.category);
+  const codeInp = document.getElementById("home-join-code");
+  const errEl = document.getElementById("home-code-err");
+  const jBtn = document.getElementById("home-join-btn");
+  if (codeInp) {
+    codeInp.oninput = (e) => {
+      state.joinCode = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+      codeInp.value = state.joinCode;
+      codeInp.classList.remove("code-input-err");
+      codeInp.placeholder = "A1B2C3";
+      errEl?.classList.remove("show");
+    };
+  }
+  const pBtn = document.getElementById("home-paste-code");
+  if (pBtn) {
+    pBtn.onclick = async () => {
+      try {
+        const txt = (await navigator.clipboard.readText()).trim().replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8);
+        if (txt) { state.joinCode = txt; if (codeInp) { codeInp.value = txt; codeInp.classList.remove("code-input-err"); } errEl?.classList.remove("show"); }
+      } catch {}
+    };
+  }
+  if (jBtn) {
+    jBtn.onclick = () => {
+      if ((state.joinCode || "").trim().length < 4) {
+        codeInp?.classList.add("code-input-err");
+        if (codeInp) codeInp.placeholder = tr("Введите код", "Enter code");
+        errEl?.classList.add("show");
+        jBtn.classList.remove("code-shake");
+        void jBtn.offsetWidth;
+        jBtn.classList.add("code-shake");
+        codeInp?.focus();
+        return;
+      }
+      onlineJoinRoom();
     };
   }
 
@@ -5822,7 +5969,8 @@ function renderHome() {
     state.route = "pass_count";
     render();
   };
-  document.getElementById("btn-mode-online").onclick = () => {
+  const btnModeOnline = document.getElementById("btn-mode-online");
+  if (btnModeOnline) btnModeOnline.onclick = () => {
     state.onlineError = "";
     state.route = "online_hub";
     render();
@@ -5935,6 +6083,7 @@ function renderPassCount() {
 
       ${currentCat().isHearthstone ? renderHsPoolSelectorHtml() : ""}
       ${currentCat().isDota ? renderDotaPoolSelectorHtml() : ""}
+      ${currentCat().isClassicSpy ? renderClassicPoolSelectorHtml() : ""}
 
       ${(() => {
         const poolMissing = (currentCat().isHearthstone && !hasAnyHsPool()) || (currentCat().isDota && !hasAnyDotaPool());
@@ -5955,6 +6104,9 @@ function renderPassCount() {
   }
   if (currentCat().isDota) {
     bindDotaPoolSelector(() => renderPassCount());
+  }
+  if (currentCat().isClassicSpy) {
+    bindClassicPoolSelector(() => renderPassCount());
   }
 
   document.getElementById("back-home").onclick = () => {
@@ -6717,13 +6869,15 @@ function renderOnlineRoom() {
               <div>
                 <div style="font-weight:700;">⚖️ ${tr("Изгнание до победы", "Multi-Exile Mode")}</div>
                 <div style="font-size:12px;color:var(--text-sec);margin-top:2px;">
-                  ${tr("Роль изгнанного скрыта - игра идёт пока не выгонят всех шпионов или шпион не угадает", "Exiled role stays hidden - game continues until all spies are exiled or a spy guesses")}
+                  ${(Number(r.spyCount || 1) >= 2 || r.chaosMode)
+                    ? tr("Роль изгнанного скрыта - игра идёт пока не выгонят всех шпионов или шпион не угадает", "Exiled role stays hidden - game continues until all spies are exiled or a spy guesses")
+                    : tr("Доступно при 2+ шпионах или в Режиме Хаоса", "Available with 2+ spies or in Chaos Mode")}
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
                 ${lockBadge}
                 <span class="hs-pool-state ${r.multiExileMode ? "on" : ""}">${r.multiExileMode ? "ON" : "OFF"}</span>
-                <button class="toggle-switch ${r.multiExileMode ? "on" : ""}" id="toggle-online-multi-exile" ${isHost ? "" : "disabled"}>
+                <button class="toggle-switch ${r.multiExileMode ? "on" : ""}" id="toggle-online-multi-exile" ${(isHost && (Number(r.spyCount || 1) >= 2 || r.chaosMode)) ? "" : "disabled"}>
                   <span class="toggle-knob"></span>
                 </button>
               </div>
@@ -6731,6 +6885,12 @@ function renderOnlineRoom() {
           </div>
           ${roomCat.isHearthstone ? renderHsPoolSelectorHtml(isHost ? state.hsPools : guestPoolsObj, !isHost) : ""}
           ${roomCat.isDota ? renderDotaPoolSelectorHtml(isHost ? state.dotaPools : guestDotaObj, !isHost) : ""}
+          ${roomCat.isClassicSpy ? (() => {
+            const gClassic = {};
+            const arr = Array.isArray(r.classicPools) && r.classicPools.length ? r.classicPools : CLASSIC_SPY_POOLS.map(([k]) => k);
+            CLASSIC_SPY_POOLS.forEach(([k]) => { gClassic[k] = arr.includes(k); });
+            return renderClassicPoolSelectorHtml(isHost ? state.classicPools : gClassic, !isHost);
+          })() : ""}
           ${
             isHost
               ? `<button class="btn-gold ${onlinePoolMissing ? "btn-soft-disabled" : ""}" id="btn-online-start" ${!onlinePoolMissing && players.length < 3 ? "disabled" : ""}>
@@ -7004,6 +7164,12 @@ function renderOnlineRoom() {
   if (roomCat.isDota && isHost && r.phase === "LOBBY") {
     bindDotaPoolSelector(() => {
       onlineSetDotaPools(currentDotaPoolIds());
+      renderOnlineRoom();
+    });
+  }
+  if (isHost && roomCat.isClassicSpy) {
+    bindClassicPoolSelector(() => {
+      onlineSetClassicPools(currentClassicPoolIds());
       renderOnlineRoom();
     });
   }

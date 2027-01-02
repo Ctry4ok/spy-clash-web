@@ -10,7 +10,7 @@ import {
   isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=117";
+} from "./profile.js?v=119";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -133,7 +133,7 @@ function actionFeedback(roleId, target, blockedByButterfly = false) {
   switch (roleId) {
     case "commissar":
       if (blockedByButterfly) {
-        return { text: "🦋 Ночная бабочка отвлекла вас - этой ночью проверка не состоялась.", color: "gold" };
+        return { text: "🦋 Бабочка зовёт...", color: "purple" };
       }
       return target.role === "mafia"
         ? { text: `Ведущий: ${target.name} - МАФИЯ!`, color: "red" }
@@ -640,6 +640,7 @@ export const mafiaState = {
   writeEpoch: 0,
   manualMode: false,
   manualAssignments: {},
+  chatDraft: "",
   notebookMarks: {},
   awardedNights: {},
 };
@@ -2022,6 +2023,11 @@ export function renderMafiaRoom(appEl) {
               .join("")}
           `
         }
+        ${
+          mafiaState.manualMode && remainingCount > 0
+            ? `<button class="btn-outline" id="m-assign-rest-random" style="margin-bottom:8px;border-color:var(--gold-border);color:var(--gold);">🎲 Раздать остальным рандомно (${remainingCount})</button>`
+            : ""
+        }
         <button class="btn-gold" id="m-confirm-roles" ${allValid ? "" : "disabled"}>
           ${allValid ? "Подтвердить и раздать роли" : `Назначьте роли всем игрокам (осталось: ${remainingCount})`}
         </button>
@@ -2086,7 +2092,27 @@ export function renderMafiaRoom(appEl) {
     const activeRole = MAFIA_ROLES[r.activeNightRole] || MAFIA_ROLES.civilian;
     const myFb = r.lastActionFeedback?.[myId];
     const myFbCol = r.lastActionColor?.[myId];
-    const fbHex = myFbCol === "red" ? "#ff4d5a" : myFbCol === "green" ? "#4ade80" : "#e8c872";
+    const fbHex = myFbCol === "red" ? "#ff4d5a" : myFbCol === "green" ? "#4ade80" : myFbCol === "purple" ? "#e066ff" : "#e8c872";
+    const renderMafiaNightChatHtml = () => {
+      if (r.activeNightRole !== "mafia") return "";
+      const msgs = (r.nightChat || []).filter((m) => Number(m.night || 0) === Number(r.nightNumber || 0));
+      return `
+        <div class="glass-card" style="margin-top:10px;border-color:rgba(229,57,53,0.45);padding:12px;">
+          <div style="font-weight:800;font-size:13px;color:#ff6b6b;margin-bottom:6px;">💬 Чат Мафии (видят только Мафия и Ведущий)</div>
+          <div id="m-night-chat-list" style="max-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin-bottom:8px;">
+            ${
+              msgs.length
+                ? msgs.map((m) => `<div style="font-size:12.5px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.05);"><b style="color:${m.isMod ? "var(--gold)" : "#ff8a80"};">${esc(m.senderName)}:</b> ${esc(m.text)}</div>`).join("")
+                : `<div style="font-size:12px;color:var(--text-muted);">Сообщений пока нет - обсудите, кого убрать этой ночью...</div>`
+            }
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input class="input" id="m-night-chat-inp" maxlength="120" placeholder="Написать мафии..." value="${esc(mafiaState.chatDraft || "")}" style="flex:1;height:38px;font-size:13px;" />
+            <button class="btn-gold" id="m-night-chat-send" style="width:auto;padding:0 14px;height:38px;font-size:13px;">➤</button>
+          </div>
+        </div>
+      `;
+    };
 
     if (isMod) {
       const pendingEntries = Object.entries(r.pendingTargets || {});
@@ -2126,25 +2152,35 @@ export function renderMafiaRoom(appEl) {
           </div>
         </div>
         <div class="glass-card">
-          <div style="font-weight:700;margin-bottom:8px;">Игроки</div>
+          <div style="font-weight:700;margin-bottom:8px;">🎯 Табло выбора (${activeRole.emoji} ${activeRole.title})</div>
           <div style="display:flex;flex-direction:column;gap:8px;">
             ${players
               .filter((p) => p.id !== r.moderatorId)
               .map((p) => {
-                const isPend = pendingSet.has(p.id);
+                const pickers = pendingEntries
+                  .filter(([, tid]) => tid === p.id)
+                  .map(([aid]) => ({
+                    name: r.players?.[aid]?.name || "?",
+                    ok: r.confirmedTargets?.[aid] === p.id,
+                  }));
+                const isPend = pickers.length > 0;
                 const ro = MAFIA_ROLES[p.role] || MAFIA_ROLES.civilian;
                 return `
-                  <div class="mafia-player-row ${isPend ? "pending" : ""}">
+                  <div class="mafia-player-row ${isPend ? "pending" : ""}" style="flex-wrap:wrap;gap:6px;">
                     <span style="color:${isPend ? "var(--mafia-pending, #ffd60a)" : p.alive ? "var(--text)" : "var(--text-muted)"};font-weight:${isPend ? "800" : "500"};">
                       ${p.alive ? "" : "☠️ "}${esc(p.name)}
                     </span>
-                    <span class="pill" style="color:${ro.color};border-color:${ro.color}66;">${ro.emoji} ${ro.title}</span>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                      ${pickers.map((pk) => `<span class="pill" style="font-size:10.5px;color:${pk.ok ? "#4ade80" : "#ffd60a"};border-color:${pk.ok ? "#4ade80" : "#ffd60a"};">${pk.ok ? "✓" : "🎯"} ${esc(pk.name)}</span>`).join("")}
+                      <span class="pill" style="font-size:11px;color:${ro.color};border-color:${ro.color}66;">${ro.emoji} ${ro.title}</span>
+                    </div>
                   </div>
                 `;
               })
               .join("")}
           </div>
         </div>
+        ${renderMafiaNightChatHtml()}
       `;
     } else if (!me || !me.alive || me.role !== r.activeNightRole) {
       const myRo = me ? MAFIA_ROLES[me.role] : null;
@@ -2273,6 +2309,7 @@ export function renderMafiaRoom(appEl) {
         <button class="btn-gold" id="m-confirm-night" ${confirmDisabled ? "disabled" : ""}>
           ${locked ? "Выбор подтверждён..." : waitingAllies ? "Ждём согласия напарников (можно сменить цель)" : "Подтвердить выбор"}
         </button>
+        ${me.role === "mafia" ? renderMafiaNightChatHtml() : ""}
       `;
     }
   } else if (r.phase === "NIGHT_SUMMARY") {
@@ -2287,14 +2324,32 @@ export function renderMafiaRoom(appEl) {
     } else {
       const latest = (r.history || [])[(r.history || []).length - 1];
       const killedNames = (latest?.killedIds || []).map((id) => r.players?.[id]?.name).filter(Boolean);
+      const readLines = (latest?.publicLines && latest.publicLines.length) ? latest.publicLines : (latest?.lines || []);
       bodyHtml = `
+        <div class="glass-card" id="m-mod-summary-roles" style="border-color:var(--gold-border);transition:transform 0.28s cubic-bezier(0.4,0,1,1), opacity 0.26s ease;">
+          <div style="font-weight:800;font-size:13px;color:var(--gold);margin-bottom:8px;">🎩 Роли игроков (шпаргалка ведущего)</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            ${players
+              .filter((p) => p.id !== r.moderatorId)
+              .map((p) => {
+                const ro = MAFIA_ROLES[p.role] || MAFIA_ROLES.civilian;
+                return `
+                  <div class="row-between" style="font-size:12.5px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+                    <span style="color:${p.alive ? "var(--text)" : "var(--text-muted)"};font-weight:700;">${p.alive ? "" : "☠️ "}${esc(p.name)}</span>
+                    <span class="pill" style="font-size:11px;padding:2px 8px;color:${ro.color};border-color:${ro.color}66;">${ro.emoji} ${ro.title}</span>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
         <div class="glass-card gold">
-          <span class="pill">ИТОГОВАЯ СВОДКА ДЛЯ ВЕДУЩЕГО</span>
+          <span class="pill">ИТОГОВАЯ СВОДКА ДЛЯ ЧТЕНИЯ ГОРОДУ</span>
           <div style="font-size:22px;font-weight:800;color:var(--gold);margin:10px 0;">${r.nightNumber} ночь</div>
           <div style="display:flex;flex-direction:column;gap:8px;">
             ${
-              (latest?.lines || []).length
-                ? latest.lines
+              readLines.length
+                ? readLines
                     .map(
                       (l) => `
                     <div class="mafia-summary-line" style="color:${summaryLineHex(l.color)};border-color:${summaryLineHex(l.color)}55;background:${summaryLineHex(l.color)}18;">
@@ -2323,11 +2378,6 @@ export function renderMafiaRoom(appEl) {
         isGhost
           ? `<div class="glass-card" style="border-color:#b388ff;text-align:center;color:#b388ff;font-weight:600;">
               <div>👻 Вы - Призрак. Вы выбыли из игры и видите все роли. Не подсказывайте живым!</div>
-              ${
-                (r.revealOnElimination || "choice") === "choice" && !r.revealedRoles?.[me.id]
-                  ? `<button class="btn-outline" id="m-ghost-reveal" style="margin-top:10px;height:42px;font-size:13.5px;border-color:var(--gold-border);color:var(--gold);">🃏 Показать мою карту всем</button>`
-                  : ""
-              }
             </div>`
           : ""
       }
@@ -2348,14 +2398,14 @@ export function renderMafiaRoom(appEl) {
               ? r.commissarChecks[p.id]
               : null;
             return `
-              <div class="row-between" style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
-                <div>
-                  <div style="color:${p.alive ? "var(--text)" : "var(--text-muted)"};">${p.alive ? "" : "👻 "}${esc(p.name)}</div>
-                  ${alibi ? `<div style="font-size:11.5px;color:#e066ff;">🦋 Алиби от бабочки - не голосует и за него нельзя голосовать</div>` : ""}
-                </div>
-                <div style="display:flex;gap:6px;align-items:center;">
-                  ${commMark !== null ? `<span class="pill" style="color:${commMark ? "#ff4d5a" : "#4ade80"};border-color:${commMark ? "#ff4d5a" : "#4ade80"};">${commMark ? "🔫 МАФИЯ" : "✓ Не мафия"}</span>` : ""}
-                  ${ro ? `<span class="pill" style="color:${ro.color};border-color:${ro.color}66;">${ro.emoji} ${ro.title}</span>` : !p.alive ? `<span class="pill" style="color:#b388ff;border-color:#b388ff66;">👻 ПРИЗРАК</span>` : ""}
+              <div style="display:flex;flex-direction:column;gap:5px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+                <div class="row-between" style="gap:8px;flex-wrap:wrap;">
+                  <div style="color:${p.alive ? "var(--text)" : "var(--text-muted)"};font-weight:700;">${p.alive ? "" : "👻 "}${esc(p.name)}</div>
+                  <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                    ${alibi ? `<span class="pill" style="font-size:10.5px;padding:2px 7px;color:#e066ff;border-color:#e066ff88;">🦋 Алиби</span>` : ""}
+                    ${commMark !== null ? `<span class="pill" style="font-size:10.5px;padding:2px 7px;color:${commMark ? "#ff4d5a" : "#4ade80"};border-color:${commMark ? "#ff4d5a" : "#4ade80"};">${commMark ? "🔫 МАФИЯ" : "✓ Не мафия"}</span>` : ""}
+                    ${ro ? `<span class="pill" style="font-size:11px;padding:2px 8px;color:${ro.color};border-color:${ro.color}66;white-space:nowrap;">${ro.emoji} ${ro.title}</span>` : !p.alive ? `<span class="pill" style="font-size:10.5px;padding:2px 7px;color:#b388ff;border-color:#b388ff66;">👻 ПРИЗРАК</span>` : ""}
+                  </div>
                 </div>
               </div>
             `;
@@ -2639,12 +2689,18 @@ export function renderMafiaRoom(appEl) {
           </div>
         `
           : isMod && r.phase !== "LOBBY" && r.phase !== "ROLE_SETUP" && r.phase !== "FINISHED"
-            ? `
-            <div class="grid-2" style="margin-bottom:12px;">
-              <button class="btn-outline" id="m-top-roles" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">🎩 Список ролей</button>
-              <button class="btn-outline" id="m-top-history" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">📜 История (${(r.history || []).length})</button>
-            </div>
-          `
+            ? r.phase === "NIGHT_SUMMARY"
+              ? `
+                <div style="margin-bottom:12px;">
+                  <button class="btn-outline" id="m-top-history" style="width:100%;height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">📜 История (${(r.history || []).length})</button>
+                </div>
+              `
+              : `
+                <div class="grid-2" style="margin-bottom:12px;">
+                  <button class="btn-outline" id="m-top-roles" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">🎩 Список ролей</button>
+                  <button class="btn-outline" id="m-top-history" style="height:40px;font-size:13px;border-color:var(--gold-border);color:var(--gold);">📜 История (${(r.history || []).length})</button>
+                </div>
+              `
             : meIsKnownGhost && r.phase !== "LOBBY" && r.phase !== "ROLE_SETUP" && r.phase !== "FINISHED"
               ? `
               <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
@@ -2664,6 +2720,40 @@ export function renderMafiaRoom(appEl) {
               `
                 : ""
       }
+      ${(() => {
+        if (!["DAY", "NOMINATION", "VOTING", "DAY_DONE"].includes(r.phase)) return "";
+        const curDay = Number(r.dayNumber || 1);
+        const revTodayIds = Object.entries(r.revealedRolesDay || {})
+          .filter(([, dNum]) => Number(dNum) === curDay)
+          .map(([pid]) => pid)
+          .filter((pid) => r.revealedRoles?.[pid] && r.players?.[pid]);
+        if (!revTodayIds.length) return "";
+        const count = revTodayIds.length;
+        return `
+          <div class="glass-card" style="border-color:var(--gold-border);padding:12px;margin-bottom:12px;text-align:center;">
+            <div style="font-size:12px;font-weight:900;color:var(--gold);margin-bottom:8px;">
+              🃏 ${count === 1 ? `${esc(r.players[revTodayIds[0]].name)} спалил(а) свою карту!` : `Игроки спалили свои карты сегодня (${count})!`}
+            </div>
+            <div style="display:flex;flex-wrap:nowrap;gap:8px;justify-content:center;align-items:stretch;">
+              ${revTodayIds.map((pid) => {
+                const p = r.players[pid];
+                const roleId = r.revealedRoles[pid];
+                const ro = MAFIA_ROLES[roleId] || MAFIA_ROLES.civilian;
+                const art = pickMafiaRoleArt(roleId, `${r.code}:${pid}`);
+                return `
+                  <div style="flex:${count === 1 ? "0 0 132px" : "1 1 0"};min-width:0;max-width:${count === 1 ? "132px" : "120px"};display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    <div style="width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid ${ro.color};background:#0b0b12;box-shadow:0 4px 12px ${ro.color}44;">
+                      ${art ? `<img src="${art}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="${esc(ro.title)}" />` : `<div style="width:100%;height:100%;display:grid;place-items:center;font-size:28px;">${ro.emoji}</div>`}
+                    </div>
+                    <div style="font-size:${count >= 3 ? "10px" : "11px"};font-weight:900;color:${ro.color};line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;">${ro.emoji} ${esc(ro.title)}</div>
+                    <div style="font-size:${count >= 3 ? "9.5px" : "10.5px"};color:var(--text-sec);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;">${esc(p.name)}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      })()}
       ${bodyHtml}
     </div>
   `;
@@ -2684,18 +2774,74 @@ export function renderMafiaRoom(appEl) {
     ghostRevealTop.onclick = async () => {
       if (r.revealedRoles?.[me.id]) return;
       const rev = { ...(r.revealedRoles || {}), [me.id]: me.role };
+      const revDay = { ...(r.revealedRolesDay || {}), [me.id]: Number(r.dayNumber || 1) };
       const ts = nextTs(r.updatedAt);
       mafiaState.writeEpoch = (mafiaState.writeEpoch || 0) + 1;
       mafiaState.inFlightWrites += 1;
-      mafiaState.room = { ...r, revealedRoles: rev, updatedAt: ts };
+      mafiaState.room = { ...r, revealedRoles: rev, revealedRolesDay: revDay, updatedAt: ts };
       renderHostApp();
       try {
         await fbReq("PUT", `/rooms/mafia_${r.code}/revealedRoles/${me.id}.json`, me.role);
+        await fbReq("PUT", `/rooms/mafia_${r.code}/revealedRolesDay/${me.id}.json`, Number(r.dayNumber || 1));
         await fbReq("PUT", `/rooms/mafia_${r.code}/updatedAt.json`, ts).catch(() => {});
       } catch {} finally {
         mafiaState.inFlightWrites = Math.max(0, mafiaState.inFlightWrites - 1);
       }
     };
+  }
+
+  const assignRestBtn = document.getElementById("m-assign-rest-random");
+  if (assignRestBtn && r.phase === "ROLE_SETUP" && isMod) {
+    assignRestBtn.onclick = () => {
+      const nonMods = players.filter((p) => p.id !== r.moderatorId);
+      const quotas = {};
+      rolesForPlayerCount(players.length).forEach((rid) => { quotas[rid] = (quotas[rid] || 0) + 1; });
+      const used = {};
+      Object.values(mafiaState.manualAssignments || {}).forEach((rid) => {
+        if (rid) used[rid] = (used[rid] || 0) + 1;
+      });
+      const pool = [];
+      Object.entries(quotas).forEach(([rid, need]) => {
+        const rem = Math.max(0, need - (used[rid] || 0));
+        for (let i = 0; i < rem; i++) pool.push(rid);
+      });
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const nextMap = { ...(mafiaState.manualAssignments || {}) };
+      nonMods.forEach((p) => {
+        if (!nextMap[p.id] && pool.length) nextMap[p.id] = pool.pop();
+      });
+      mafiaState.manualAssignments = nextMap;
+      renderHostApp();
+    };
+  }
+
+  const chatInp = document.getElementById("m-night-chat-inp");
+  const chatSend = document.getElementById("m-night-chat-send");
+  if (chatInp) {
+    chatInp.oninput = (e) => { mafiaState.chatDraft = e.target.value; };
+    const sendChat = async () => {
+      const txt = (chatInp.value || "").trim();
+      if (!txt) return;
+      mafiaState.chatDraft = "";
+      const nextChat = [
+        ...(r.nightChat || []),
+        {
+          id: "c_" + Date.now().toString(36),
+          night: Number(r.nightNumber || 1),
+          senderId: myId,
+          senderName: isMod ? `🎩 ${me?.name || "Ведущий"}` : (me?.name || "Мафия"),
+          isMod,
+          text: txt.slice(0, 120),
+          ts: Date.now(),
+        },
+      ].slice(-40);
+      await patchMafiaRoom({ nightChat: nextChat });
+    };
+    if (chatSend) chatSend.onclick = sendChat;
+    chatInp.onkeydown = (e) => { if (e.key === "Enter") sendChat(); };
   }
 
   const copyEl = document.getElementById("m-copy-code");
@@ -3037,20 +3183,32 @@ export function renderMafiaRoom(appEl) {
   }
   const startDayBtn = document.getElementById("m-start-day");
   if (startDayBtn) {
-    startDayBtn.onclick = () =>
-      putMafiaRoom({
-        ...r,
-        phase: "DAY",
-        dayNumber: (r.dayNumber || 0) + 1,
-        nominees: [],
-        dayVotes: {},
-        tieCandidates: [],
-        isRevote: false,
-        skipGrantedIds: [],
-        exiledPlayerId: "",
-        dayBanner: "",
-        updatedAt: Date.now(),
-      });
+    startDayBtn.onclick = () => {
+      const rolesBox = document.getElementById("m-mod-summary-roles");
+      const goDay = () =>
+        putMafiaRoom({
+          ...r,
+          phase: "DAY",
+          dayNumber: (r.dayNumber || 0) + 1,
+          nominees: [],
+          dayVotes: {},
+          tieCandidates: [],
+          isRevote: false,
+          skipGrantedIds: [],
+          exiledPlayerId: "",
+          dayBanner: "",
+          updatedAt: Date.now(),
+        });
+      if (rolesBox) {
+        startDayBtn.disabled = true;
+        rolesBox.style.transformOrigin = "top left";
+        rolesBox.style.transform = "scale(0.15) translateY(-55px)";
+        rolesBox.style.opacity = "0";
+        setTimeout(goDay, 270);
+      } else {
+        goDay();
+      }
+    };
   }
   const startVotBtn = document.getElementById("m-start-voting");
   if (startVotBtn) {

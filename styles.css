@@ -3664,11 +3664,11 @@ body.theme-light .pool-error-hint {
 .croc-swipe-stage {
   position: relative;
   width: 100%;
-  min-height: 268px;
+  min-height: 336px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 8px 0 12px;
+  margin: 10px 0 14px;
   overflow: visible;
   touch-action: pan-y;
   user-select: none;
@@ -3694,14 +3694,14 @@ body.theme-light .pool-error-hint {
 .croc-word-circle {
   position: relative;
   z-index: 3;
-  width: 226px;
-  height: 226px;
+  width: min(280px, 74vw);
+  height: min(280px, 74vw);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 24px;
   text-align: center;
   cursor: grab;
   touch-action: none;
@@ -3731,7 +3731,7 @@ body.theme-light .pool-error-hint {
   box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55), 0 0 30px rgba(148, 163, 184, 0.45);
 }
 .croc-word-text {
-  font-size: 23px;
+  font-size: 27px;
   font-weight: 900;
   line-height: 1.2;
   color: #fff;

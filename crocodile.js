@@ -11,7 +11,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=117";
+} from "./profile.js?v=119";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1001,7 +1001,7 @@ export function renderCrocodileOffline(app) {
           <div class="top-bar-title">${isWordsMode ? "🗣️ Объясняет" : "🐊 Показывает"}: ${esc(activePlayer.name)}</div>
           <div style="width:38px"></div>
         </div>
-        <div class="lux-card" style="text-align:center;overflow:hidden;">
+        <div class="lux-card" style="text-align:center;overflow:visible;padding:18px 10px;">
           ${multi ? `<div style="margin-bottom:4px;"><span class="pill emerald">⚡ Отгадано за ход: ${turnCnt} • Счёт: ${activePlayer.score}${st.offlineBonusEnabled ? ` • +${st.offlineBonusSec}с` : ""}</span></div>` : ""}
           <div id="croc-timer-val" data-end-at="${endAt}" style="font-size:44px;font-weight:900;color:var(--gold);letter-spacing:2px;margin:2px 0;">${m}:${String(s).padStart(2, "0")}</div>
           <div id="croc-timeup-badge" style="display:${left === 0 ? "block" : "none"};color:#ff6b6b;font-weight:800;margin-bottom:6px;">⏰ Время вышло!</div>
@@ -1517,7 +1517,7 @@ export function renderCrocodileRoom(app) {
           <div class="top-bar-title">${isWordsMode ? "🗣️ Объясняет" : "🐊 Показывает"}: ${esc(activePlayer?.name || "")}</div>
           <div style="width:38px"></div>
         </div>
-        <div class="lux-card" style="text-align:center;overflow:hidden;">
+        <div class="lux-card" style="text-align:center;overflow:visible;padding:18px 10px;">
           ${multi ? `<div style="margin-bottom:4px;"><span class="pill emerald">⚡ Отгадано за ход: ${turnWords.length}${isActor ? ` • Счёт: ${myScore}` : ""}${room.bonusTimeEnabled ? ` • +${room.bonusTimeSec || 10}с` : ""}</span></div>` : ""}
           <div id="croc-timer-val" data-end-at="${endAt}" style="font-size:44px;font-weight:900;color:var(--gold);letter-spacing:2px;margin:2px 0;">${m}:${String(s).padStart(2, "0")}</div>
           <div id="croc-timeup-badge" style="display:${left === 0 ? "block" : "none"};color:#ff6b6b;font-weight:800;margin-bottom:6px;">⏰ Время вышло!</div>
