@@ -2,7 +2,7 @@
 // Свайп-круг (+1 вправо / пропуск влево: -1 или 0), неограниченно слов за раунд, тумблер штрафа за пропуск.
 // Поддерживает игру на одном устройстве + Онлайн по коду (Firebase /rooms/alias_<CODE>.json).
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=144";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=145";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -13,7 +13,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=144";
+} from "./profile.js?v=145";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -501,7 +501,7 @@ export function renderAliasOffline(appEl) {
 
         <div class="croc-swipe-stage alias-3d-stage" id="al-stage" style="flex:1;min-height:380px;">
           <div class="croc-swipe-hint-left ${s.offlinePenaltyOnSkip ? "" : "neutral"}" style="font-size:15px;">← ⏭<br/><b>${s.offlinePenaltyOnSkip ? "-1" : "0"}</b></div>
-          <div class="croc-word-circle alias-3d-orb" id="al-circle" style="width:248px;height:248px;touch-action:none;cursor:grab;background:url('assets/3d/alias_circle_3d.png?v=144') center/108% no-repeat;border:none;box-shadow:0 16px 40px rgba(0,0,0,0.45);">
+          <div class="croc-word-circle alias-3d-orb" id="al-circle" style="width:248px;height:248px;touch-action:none;cursor:grab;background:url('assets/3d/alias_circle_3d.png?v=145') center/108% no-repeat;border:none;box-shadow:0 16px 40px rgba(0,0,0,0.45);">
             <span class="croc-word-circle-text" style="font-size:22px;padding:0 24px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,0.85);color:#ffffff;">${esc(s.offlineWord)}</span>
           </div>
           <div class="croc-swipe-hint-right" style="font-size:15px;">✅ →<br/><b>+1</b></div>
@@ -705,7 +705,7 @@ export function renderAliasRoom(appEl) {
             ? `
           <div class="croc-swipe-stage alias-3d-stage" id="alr-stage" style="flex:1;min-height:380px;">
             <div class="croc-swipe-hint-left ${r.penaltyOnSkip ? "" : "neutral"}" style="font-size:15px;">← ⏭<br/><b>${r.penaltyOnSkip ? "-1" : "0"}</b></div>
-            <div class="croc-word-circle alias-3d-orb" id="alr-circle" style="width:248px;height:248px;touch-action:none;cursor:grab;background:url('assets/3d/alias_circle_3d.png?v=144') center/108% no-repeat;border:none;box-shadow:0 16px 40px rgba(0,0,0,0.45);">
+            <div class="croc-word-circle alias-3d-orb" id="alr-circle" style="width:248px;height:248px;touch-action:none;cursor:grab;background:url('assets/3d/alias_circle_3d.png?v=145') center/108% no-repeat;border:none;box-shadow:0 16px 40px rgba(0,0,0,0.45);">
               <span class="croc-word-circle-text" style="font-size:22px;padding:0 24px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,0.85);color:#ffffff;">${esc(r.currentWord)}</span>
             </div>
             <div class="croc-swipe-hint-right" style="font-size:15px;">✅ →<br/><b>+1</b></div>

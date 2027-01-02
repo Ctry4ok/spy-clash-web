@@ -4,9 +4,9 @@
 // - Кнопки «Список карт» и «Правила игры» с возвратом обратно в лобби
 // - Полный набор оригинальных настроек для каждого режима и категории
 import { tr } from "./i18n.js?v=88";
-import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=144";
-import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=144";
-import { BUNKER_PACK_BADGES } from "./bunker_art.js?v=124";
+import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=145";
+import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=145";
+import { BUNKER_PACK_BADGES } from "./bunker_art.js?v=145";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -56,7 +56,7 @@ export const UNIFIED_GAMES = [
   {
     id: "alias",
     label: "Элиас (словами)",
-    icon: "assets/3d/alias_circle_3d.png?v=144",
+    icon: "assets/3d/alias_circle_3d.png?v=145",
     hasCards: false,
     categories: [],
   },
