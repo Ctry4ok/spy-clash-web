@@ -29,7 +29,7 @@ const SESSION_KEY = "spy_profile_session_v1";
 export const MALE_AVATARS = Array.from({ length: 10 }, (_, i) => `av_m${String(i + 1).padStart(2, "0")}.png`);
 export const FEMALE_AVATARS = Array.from({ length: 10 }, (_, i) => `av_f${String(i + 1).padStart(2, "0")}.png`);
 
-const state = {
+const state = (window.__VARIETY_PROFILE_STATE__ = window.__VARIETY_PROFILE_STATE__ || {
   user: null, // full user object synced with Firebase
   friendsData: {}, // { [uid]: { id, nick, avatarType, avatarValue, gender, birthday } }
   incomingRequests: [], // [{ fromId, fromNick, createdAt }]
@@ -48,7 +48,7 @@ const state = {
   draft: null, // { nick, gender, birthday, avatarType, avatarValue }
   draftDirty: false,
   saveMsg: "",
-};
+});
 
 function esc(str) {
   return String(str ?? "")
