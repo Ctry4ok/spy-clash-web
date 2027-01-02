@@ -2,7 +2,7 @@
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
 import { tr } from "./i18n.js?v=88";
 import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=122";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=148";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=149";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -15,14 +15,14 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=148";
+} from "./profile.js?v=149";
 import {
   BUNKER_PACK_BADGES,
   renderBunkerTraitBackHtml,
   renderBunkerTraitFaceHtml,
   renderBunkerEventCardHtml,
-} from "./bunker_art.js?v=148";
-import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=148";
+} from "./bunker_art.js?v=149";
+import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=149";
 
 const ALL_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
 
@@ -81,6 +81,7 @@ export const bunkerState = {
   soundboardWarnTimer: null,
   activeDiceEvent: null,
   localFlipped: {}, // { [slot]: true }
+  seenRevealedKeys: new Set(), // "playerId:slot" already seen open on table
   compactTable: null, // null = auto (>=10 игроков), boolean = ручной выбор
 };
 
@@ -982,7 +983,12 @@ async function bunkerRevealMyCard(slot) {
   const cards = (me.cards || []).map((c) => (c.slot === slot ? { ...c, revealed: true } : c));
   const nextPlayers = { ...r.players, [me.id]: { ...me, cards, revealedThisRound: true } };
   deps?.playCardFlip?.();
-  await putBunkerRoom({ ...r, players: nextPlayers });
+  await putBunkerRoom({
+    ...r,
+    players: nextPlayers,
+    lastRevealedKey: `${me.id}:${slot}`,
+    lastRevealedAt: Date.now(),
+  });
 }
 
 async function bunkerNextTurn(forceSkipDisconnected = false) {
@@ -2377,6 +2383,37 @@ export function renderBunkerRoom(appEl) {
     return nowTs - Number(rec.ts || 0) < 4600 ? rec : null;
   };
 
+  const renderTableCardsGridHtml = (p) => {
+    const cards = p.cards || [];
+    if (!cards.length) return `<span class="bunker-seat-sub">${!p.alive ? "Изгнан" : "0/8 карт"}</span>`;
+    const lastKey = String(r.lastRevealedKey || "");
+    return `
+      <div class="bk-table-cards-grid">
+        ${cards
+          .map((c) => {
+            const key = `${p.id}:${c.slot}`;
+            const isOpen = Boolean(c.revealed);
+            const isNewlyOpened = isOpen && !bunkerState.seenRevealedKeys.has(key);
+            const isLast = isOpen && lastKey === key;
+            const m = BUNKER_SLOT_META.find((x) => x.key === c.slot) || BUNKER_SLOT_META[0];
+            return `
+              <div class="bk-tcard-scene ${isLast ? "is-last-revealed" : ""}" data-tcard-key="${esc(key)}" title="${isOpen ? esc(`${m.label}: ${c.title}`) : esc(`${m.label} (скрыто)`)}">
+                <div class="bk-tcard-3d ${isOpen && !isNewlyOpened ? "is-flipped" : ""}" ${isNewlyOpened ? `data-tcard-animate="1"` : ""}>
+                  <div class="bk-tcard-face bk-tcard-back">
+                    ${renderBunkerTraitBackHtml(c.slot, { mini: true })}
+                  </div>
+                  <div class="bk-tcard-face bk-tcard-front">
+                    ${renderBunkerTraitFaceHtml(c, c.slot, { mini: true })}
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+  };
+
   const renderCompactSeatHtml = (p) => {
     const isTurn = activeTurnId === p.id;
     const isWinner = r.phase === "FINISHED" && r.survived && p.alive;
@@ -2394,21 +2431,10 @@ export function renderBunkerRoom(appEl) {
           </div>
           <div style="min-width:0;flex:1;">
             <div class="bunker-cseat-name">${esc(p.name)}</div>
-            <div class="bunker-cseat-meta">${isExiled ? "Изгнан" : `${revealedCards.length}/${(p.cards || []).length || 6} карт`}</div>
+            <div class="bunker-cseat-meta">${isExiled ? "Изгнан" : `${revealedCards.length}/${(p.cards || []).length || 8} карт`}</div>
           </div>
         </div>
-        ${
-          revealedCards.length > 0
-            ? `<div class="bunker-cseat-traits">
-                ${revealedCards
-                  .map((c) => {
-                    const m = BUNKER_SLOT_META.find((x) => x.key === c.slot) || BUNKER_SLOT_META[0];
-                    return `<span class="bunker-ctrait" style="border-color:${m.color}77;color:${m.color};" title="${esc(c.title)}">${c.emoji || m.emoji} ${esc(c.title)}</span>`;
-                  })
-                  .join("")}
-              </div>`
-            : ""
-        }
+        ${renderTableCardsGridHtml(p)}
       </div>
     `;
   };
@@ -2428,18 +2454,8 @@ export function renderBunkerRoom(appEl) {
           ${isExiled ? `<div class="bunker-red-x">✕</div>` : ""}
         </div>
         <div class="bunker-seat-name">${esc(p.name)}</div>
-        <div class="bunker-seat-cards">
-          ${
-            revealedCards.length === 0
-              ? `<span class="bunker-seat-sub">${isExiled ? "Изгнан" : `0/${(p.cards || []).length || 6} карт`}</span>`
-              : revealedCards
-                  .map((c) => {
-                    const m = BUNKER_SLOT_META.find((x) => x.key === c.slot) || BUNKER_SLOT_META[0];
-                    return `<span class="bunker-mini-trait" style="border-color:${m.color}88;color:${m.color};" title="${esc(c.title)}">${c.emoji || m.emoji} ${esc(c.title)}</span>`;
-                  })
-                  .join("")
-          }
-        </div>
+        <div class="bunker-seat-meta">${isExiled ? "Изгнан" : `${revealedCards.length}/${(p.cards || []).length || 8}`}</div>
+        ${renderTableCardsGridHtml(p)}
       </div>
     `;
   };
@@ -2729,17 +2745,26 @@ export function renderBunkerRoom(appEl) {
           ];
           const renderHandCard = (item, i, rowLen) => {
             const spread = rowLen > 1 ? (i - (rowLen - 1) / 2) / ((rowLen - 1) / 2) : 0;
-            const angle = spread * 5.5;
-            const liftY = Math.abs(spread) * 5;
+            const angle = spread * 3.5;
+            const liftY = Math.abs(spread) * 4;
             const isSp = item.type === "special";
             const dimmed = isSp && !item.usable;
             const isRevealed = !isSp && item.card.revealed;
             const flipped = isRevealed || Boolean(bunkerState.localFlipped[item.card.slot]) || isSp;
             const innerCardHtml = isSp
               ? renderBunkerTraitFaceHtml(item.card, "special", { dim: dimmed, openBadge: false })
-              : flipped
-                ? renderBunkerTraitFaceHtml(item.card, item.card.slot, { openBadge: isRevealed })
-                : renderBunkerTraitBackHtml(item.card.slot, { subLabel: "Нажми" });
+              : `
+                <div class="bk-flip3d-scene">
+                  <div class="bk-flip3d-card ${flipped ? "is-flipped" : ""}">
+                    <div class="bk-flip3d-face bk-flip3d-back">
+                      ${renderBunkerTraitBackHtml(item.card.slot, { subLabel: "Нажми" })}
+                    </div>
+                    <div class="bk-flip3d-face bk-flip3d-front">
+                      ${renderBunkerTraitFaceHtml(item.card, item.card.slot, { openBadge: isRevealed })}
+                    </div>
+                  </div>
+                </div>
+              `;
             return `
               <div class="bunker-fan-card poster-shell ${flipped ? "face-up" : "face-down"} ${item.canFlipNow ? "pulse-playable" : ""} ${dimmed ? "dimmed" : ""} ${isRevealed ? "revealed-public" : ""}"
                    data-hand-type="${item.type}"
@@ -3301,11 +3326,15 @@ export function renderBunkerRoom(appEl) {
             "special"
           );
         } else {
-          // Плавный локальный переворот, а если сейчас мой ход - можно открыть карту всем!
+          // Плавный ручной 3D-переворот прямо на экране без перерисовки DOM!
           if (!bunkerState.localFlipped[slot]) {
             bunkerState.localFlipped[slot] = true;
             deps?.playCardFlip?.();
-            deps?.render?.();
+            el.classList.remove("face-down");
+            el.classList.add("face-up", "flipping-hand");
+            const card3d = el.querySelector(".bk-flip3d-card");
+            if (card3d) card3d.classList.add("is-flipped");
+            setTimeout(() => el.classList.remove("flipping-hand"), 560);
             return;
           }
           const c = (me.cards || []).find((x) => x.slot === slot);
@@ -3330,6 +3359,25 @@ export function renderBunkerRoom(appEl) {
       };
     });
   }
+
+  // Плавный 3D-переворот только что открытых карт других игроков на столе
+  const newlyAnimCards = appEl.querySelectorAll("[data-tcard-animate='1']");
+  if (newlyAnimCards.length > 0) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        newlyAnimCards.forEach((node) => {
+          node.classList.add("is-flipped");
+          node.removeAttribute("data-tcard-animate");
+        });
+      });
+    });
+  }
+  // Записываем все открытые на столе карты в seenRevealedKeys
+  playingList.forEach((pl) => {
+    (pl.cards || []).forEach((c) => {
+      if (c.revealed) bunkerState.seenRevealedKeys.add(`${pl.id}:${c.slot}`);
+    });
+  });
 }
 
 export async function bunkerAdminBotStep(botIds) {
