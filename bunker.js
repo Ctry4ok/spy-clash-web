@@ -1941,7 +1941,7 @@ export function renderBunkerCards(appEl) {
         ${packChips
           .map(
             (pk) => `
-          <button class="chip ${pk.id === activePack ? "active" : ""}" data-bk-pack="${pk.id}" style="${pk.id === activePack ? `border-color:${pk.color};color:${pk.color};` : ""}">
+          <button class="chip ${pk.id === activePack ? "active" : ""}" data-bk-pack="${pk.id}">
             ${pk.emoji} ${pk.title}
           </button>
         `
@@ -1954,7 +1954,7 @@ export function renderBunkerCards(appEl) {
           const base = getDeckTabRawList(db, t.key);
           const cnt = activePack === "all" ? base.length : base.filter((c) => (c.pack || "classic") === activePack).length;
           return `
-            <button class="chip ${t.key === activeTab.key ? "active" : ""}" data-bk-tab="${t.key}" style="${t.key === activeTab.key ? `border-color:${t.color};color:${t.color};` : ""}">
+            <button class="chip ${t.key === activeTab.key ? "active" : ""}" data-bk-tab="${t.key}">
               ${t.emoji} ${t.label} (${cnt})
             </button>
           `;
