@@ -1,5 +1,5 @@
 import { tr, isEn } from "./i18n.js?v=88";
-import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=134";
+import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=135";
 import { resolveVoiceNameKey } from "./mafia_names.js?v=124";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 
@@ -14,7 +14,7 @@ import {
   isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=134";
+} from "./profile.js?v=135";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
