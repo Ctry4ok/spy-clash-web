@@ -1,9 +1,9 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=129";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=130";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=96";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=129";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=129";
-import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=129";
-import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=129";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=130";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=130";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=130";
+import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=130";
 import { initAdminModule, syncAdminOverlay } from "./admin.js?v=114";
 import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=122";
 import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=88";
@@ -22,7 +22,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=129";
+} from "./profile.js?v=130";
 import {
   getAppLang,
   isEn,
@@ -912,14 +912,15 @@ function createDeckCardNode(c, idx, isSquare = currentCat().isSquare) {
             ? "square-art"
             : "";
 
-    let topPip = "";
+    let subTag = "";
     if (isCr && Array.isArray(c.variants) && c.variants.length > 0) {
       const hasEvo = c.variants.some((v) => v.kind === "evo");
-      topPip = `<span class="deck-evo-pip ${hasEvo ? "" : "hero-pip"}">${hasEvo ? "EVO" : "★"}</span>`;
-    }
-
-    let subTag = "";
-    if (isDotaItem) {
+      const hasHero = c.variants.some((v) => v.kind === "hero");
+      const badges = [];
+      if (hasEvo) badges.push(`<span class="cr-tag-evo">EVO</span>`);
+      if (hasHero) badges.push(`<span class="cr-tag-hero">HERO</span>`);
+      if (badges.length > 0) subTag = `<div class="deck-cr-tags">${badges.join("")}</div>`;
+    } else if (isDotaItem) {
       if (c.elixir > 0) subTag = `<div class="deck-micro-sub" style="color:var(--gold);">🪙 ${c.elixir}</div>`;
       else if (String(c.rarity || "").startsWith("neutral_t")) subTag = `<div class="deck-micro-sub">T${c.rarity.slice(-1)}</div>`;
       else if (c.rarity === "roshan") subTag = `<div class="deck-micro-sub">🏆 Roshan</div>`;
@@ -941,7 +942,7 @@ function createDeckCardNode(c, idx, isSquare = currentCat().isSquare) {
       node.classList.add("dota-hero-card");
       node.innerHTML = `<img class="${imgCls}" src="${gridSrc}" alt="${esc(dispName)}" loading="lazy" decoding="async" /><span>${esc(dispName)}</span>${renderDotaCornerBadgesHtml(c)}`;
     } else {
-      node.innerHTML = `${topPip}<img class="${imgCls}" src="${gridSrc}" alt="${esc(dispName)}" loading="lazy" decoding="async" ${extraAttrs} /><span>${esc(dispName)}</span>${subTag}`;
+      node.innerHTML = `<img class="${imgCls}" src="${gridSrc}" alt="${esc(dispName)}" loading="lazy" decoding="async" ${extraAttrs} /><span>${esc(dispName)}</span>${subTag}`;
     }
   }
   return node;
