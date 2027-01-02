@@ -1,5 +1,5 @@
 // Web Audio API procedural SFX + Modular New Year festive audio
-import { isNewYearEnabled, isNewYearMusicEnabled, setNewYearMusicEnabled } from "./newyear.js?v=135";
+import { isNewYearEnabled, isNewYearMusicEnabled, setNewYearMusicEnabled } from "./newyear.js?v=136";
 
 let ctx = null;
 let sfxEnabled = (() => {

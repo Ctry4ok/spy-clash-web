@@ -2,8 +2,8 @@
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites,
 // XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
 import { tr } from "./i18n.js?v=88";
-import { playAchievementUnlock } from "./sfx.js?v=135";
-import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=114";
+import { playAchievementUnlock } from "./sfx.js?v=136";
+import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=136";
 import {
   AVATAR_FRAMES,
   PLAYER_TITLES,
@@ -19,7 +19,7 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=135";
+} from "./progression.js?v=136";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
@@ -414,14 +414,18 @@ function stopSocialPolling() {
   }
 }
 
+const MIGRATED_UID_MAP = { "225678": "1", "499965": "55555" };
+
 export async function initProfileModule({ onJoinInvite, onOpenRequests } = {}) {
   state.onJoinInviteCallback = onJoinInvite || null;
   state.onOpenRequestsCallback = onOpenRequests || null;
   try {
     const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
     if (raw && raw.uid && raw.passwordHash) {
-      const u = await fbReq("GET", `/users/${raw.uid}.json`);
+      const targetUid = MIGRATED_UID_MAP[String(raw.uid)] || String(raw.uid);
+      const u = await fbReq("GET", `/users/${targetUid}.json`);
       if (u && u.id && u.passwordHash === raw.passwordHash) {
+        if (targetUid !== String(raw.uid)) saveSession(targetUid, raw.passwordHash);
         state.user = u;
         syncDraftFromUser();
         startSocialPolling();
@@ -441,6 +445,7 @@ function syncDraftFromUser() {
   }
   state.draft = {
     nick: state.user.nick || "",
+    realName: state.user.realName || "",
     gender: state.user.gender || "",
     birthday: state.user.birthday || "",
     avatarType: state.user.avatarType || "default",
@@ -599,6 +604,7 @@ export async function saveProfileDraft() {
   const patch = {
     nick: newNick,
     nickLower: newNick.toLowerCase(),
+    realName: String(state.draft.realName || "").trim().slice(0, 24),
     gender: state.draft.gender || "",
     birthday: state.draft.birthday || "",
     avatarType: state.draft.avatarType || "default",
@@ -1411,12 +1417,12 @@ function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg",
     // + Blender 3D White Luffy Straw Hat with turquoise ribbon tilted right & levitating
     backDecor = `
       <div class="av-g5-cloud-wrap">
-        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=135" alt="" draggable="false" />
-        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=135" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=136" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=136" alt="" draggable="false" />
       </div>
     `;
     decor = `
-      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=135" alt="" draggable="false" />
+      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=136" alt="" draggable="false" />
     `;
   } else if (fid === "tape") {
     decor = `<span class="av-tape-strip s1"></span><span class="av-tape-strip s2"></span>`;
@@ -1484,14 +1490,19 @@ function openFramePickerModal(userObj, lvlInfo, initialFrame, onSave) {
         <div class="frame-picker-grid">
           ${(() => {
             const curUid = String(userObj?.id || state.user?.id || "");
-            return AVATAR_FRAMES.filter((fr) => !fr.exclusiveUserId || curUid === String(fr.exclusiveUserId)).map((fr) => {
-              const unlocked = fr.exclusiveUserId ? curUid === String(fr.exclusiveUserId) : lvlInfo.level >= fr.minLevel;
+            const isExclFor = (fr, uid) => {
+              const list = Array.isArray(fr.exclusiveUserIds) ? fr.exclusiveUserIds.map(String) : (fr.exclusiveUserId ? [String(fr.exclusiveUserId)] : null);
+              return { isExcl: Boolean(list), allowed: !list || list.includes(uid) };
+            };
+            return AVATAR_FRAMES.filter((fr) => isExclFor(fr, curUid).allowed).map((fr) => {
+              const ex = isExclFor(fr, curUid);
+              const unlocked = ex.isExcl ? ex.allowed : lvlInfo.level >= fr.minLevel;
               const active = picked === fr.id;
               return `
                 <button class="frame-picker-tile ${active ? "active" : ""}" data-fp-id="${fr.id}" ${unlocked ? "" : "disabled"}>
                   ${renderFramedAvatarHtml(avSrc, fr.id, { sizeClass: "profile-avatar-sm", mini: true })}
                   <div style="font-size:11.5px;font-weight:800;line-height:1.2;">${fr.emoji} ${esc(fr.name)}</div>
-                  <div style="font-size:10px;color:${fr.exclusiveUserId ? "#2dd4bf" : "var(--text-muted)"};">${unlocked ? (active ? "Выбрано ✓" : fr.exclusiveUserId ? "Бесплатно • VIP" : "Доступно") : `🔒 Уровень ${fr.minLevel}`}</div>
+                  <div style="font-size:10px;color:${ex.isExcl ? "#2dd4bf" : "var(--text-muted)"};">${unlocked ? (active ? "Выбрано ✓" : ex.isExcl ? "Бесплатно • VIP" : "Доступно") : `🔒 Уровень ${fr.minLevel}`}</div>
                 </button>
               `;
             }).join("");
@@ -1866,8 +1877,13 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
 
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;text-align:left;">
           <div>
-            <div style="font-size:12px;color:var(--text-sec);margin-bottom:4px;font-weight:700;">${tr("Никнейм (используется во всех режимах)", "Nickname (used in all modes)")}</div>
+            <div style="font-size:12px;color:var(--text-sec);margin-bottom:4px;font-weight:700;">${tr("Никнейм (отображается в играх)", "Nickname (shown in games)")}</div>
             <input class="input" id="prof-nick-input" maxlength="20" value="${esc(d.nick)}" />
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-sec);margin-bottom:4px;font-weight:700;">🗣️ ${tr("Имя (для озвучки автоведущим)", "Real Name (for Auto-Host voice)")}</div>
+            <input class="input" id="prof-realname-input" maxlength="24" placeholder="${tr("Например: Дима, Игорь, Настя...", "e.g. Dima, Igor, Nastya...")}" value="${esc(d.realName || "")}" />
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${tr("В игре виден Ник, а автоведущий в Мафии называет это Имя", "Games display your Nickname, while Auto-Host speaks this Name")}</div>
           </div>
           <div>
             <div style="font-size:12px;color:var(--text-sec);margin-bottom:4px;font-weight:700;">${tr("День рождения", "Birthday")}</div>
@@ -2014,6 +2030,16 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
       const sb = document.getElementById("prof-save-btn");
       if (sb) sb.style.opacity = "1";
     };
+    const rnInput = document.getElementById("prof-realname-input");
+    if (rnInput) {
+      rnInput.oninput = (e) => {
+        state.draft.realName = e.target.value;
+        state.draftDirty = true;
+        state.saveMsg = "";
+        const sb = document.getElementById("prof-save-btn");
+        if (sb) sb.style.opacity = "1";
+      };
+    }
     document.getElementById("prof-bday-input").onchange = (e) => {
       state.draft.birthday = e.target.value;
       state.draftDirty = true;

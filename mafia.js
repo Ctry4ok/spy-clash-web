@@ -1,5 +1,5 @@
 import { tr, isEn } from "./i18n.js?v=88";
-import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=135";
+import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=136";
 import { resolveVoiceNameKey } from "./mafia_names.js?v=124";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 
@@ -14,7 +14,7 @@ import {
   isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=135";
+} from "./profile.js?v=136";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -855,13 +855,26 @@ function enqueueAutoAudio(items, interrupt = true) {
   drainAutoAudioQueue();
 }
 
+function playerVoiceName(pl) {
+  if (!pl) return "";
+  const vn = String(pl.voiceName || "").trim();
+  return vn || String(pl.name || "").trim();
+}
+
+function resolveVoiceFromNick(room, nick) {
+  const clean = String(nick || "").trim();
+  if (!clean || !room?.players) return clean;
+  const found = Object.values(room.players).find((p) => p && String(p.name || "").trim() === clean);
+  return found ? playerVoiceName(found) : clean;
+}
+
 function pushVoiceName(items, rawName) {
   const key = resolveVoiceNameKey(rawName);
   if (key) items.push({ type: "name", name: key });
   else if (rawName) items.push({ type: "tts", text: rawName });
 }
 
-function pushSummaryLineAudio(items, rawLine) {
+function pushSummaryLineAudio(items, rawLine, room = null) {
   const txt = String(rawLine || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ").replace(/\s+/g, " ").trim();
   if (!txt) return;
   const rules = [
@@ -873,7 +886,7 @@ function pushSummaryLineAudio(items, rawLine) {
   for (const [re, tpl] of rules) {
     const m = txt.match(re);
     if (m && m[1]) {
-      const targetName = m[1].trim();
+      const targetName = resolveVoiceFromNick(room, m[1].trim());
       items.push({ type: "clip", name: tpl });
       pushVoiceName(items, targetName);
       items.push({ type: "pause", ms: 260 });
@@ -904,8 +917,8 @@ function buildAutoAnnounceItems(r, prevNightRole = "") {
     items.push({ type: "clip", name: "day_falls" });
     const latest = (r.history || [])[(r.history || []).length - 1];
     const pubLines = (latest?.publicLines && latest.publicLines.length) ? latest.publicLines : [];
-    const killedNames = (latest?.killedIds || []).map((id) => r.players?.[id]?.name).filter(Boolean);
-    pubLines.forEach((l) => pushSummaryLineAudio(items, l.text));
+    const killedNames = (latest?.killedIds || []).map((id) => playerVoiceName(r.players?.[id])).filter(Boolean);
+    pubLines.forEach((l) => pushSummaryLineAudio(items, l.text, r));
     if (!killedNames.length) {
       items.push({ type: "clip", name: "day_peaceful" });
     } else {
@@ -919,7 +932,7 @@ function buildAutoAnnounceItems(r, prevNightRole = "") {
     items.push({ type: "clip", name: "discussion_start" });
   } else if (r.phase === "NOMINATION") {
     const q = r.turnQueue || [];
-    const curName = r.players?.[q[r.turnIndex || 0]]?.name || "";
+    const curName = playerVoiceName(r.players?.[q[r.turnIndex || 0]]);
     if ((r.turnIndex || 0) === 0) items.push({ type: "clip", name: "nomination_start" });
     if (curName) {
       items.push({ type: "clip", name: "tpl_nom_turn" });
@@ -927,7 +940,7 @@ function buildAutoAnnounceItems(r, prevNightRole = "") {
     }
   } else if (r.phase === "VOTING") {
     const q = r.turnQueue || [];
-    const curName = r.players?.[q[r.turnIndex || 0]]?.name || "";
+    const curName = playerVoiceName(r.players?.[q[r.turnIndex || 0]]);
     if ((r.turnIndex || 0) === 0) {
       items.push({ type: "clip", name: r.isRevote ? "revote_start" : "voting_start" });
     }
@@ -941,7 +954,7 @@ function buildAutoAnnounceItems(r, prevNightRole = "") {
     const exiled = r.exiledPlayerId ? r.players?.[r.exiledPlayerId] : null;
     if (exiled?.name) {
       items.push({ type: "clip", name: "tpl_exiled" });
-      pushVoiceName(items, exiled.name);
+      pushVoiceName(items, playerVoiceName(exiled));
       if (r.phase === "DAY_DONE" && !r.revealedRoles?.[exiled.id]) {
         items.push({ type: "pause", ms: 240 });
         items.push({ type: "clip", name: "tpl_role_hidden" });
@@ -1494,6 +1507,7 @@ async function mafiaCreateRoom(isPublic = false) {
       [pid]: {
         id: pid,
         name,
+        voiceName: String(user.realName || "").trim(),
         userId: String(user.id),
         avatarType: user.avatarType || "default",
         avatarValue: user.avatarValue || "av_m01.png",
@@ -1609,6 +1623,7 @@ async function mafiaJoinRoom() {
     const me = {
       id: pid,
       name,
+      voiceName: String(user.realName || "").trim(),
       userId: String(user.id),
       avatarType: user.avatarType || "default",
       avatarValue: user.avatarValue || "av_m01.png",
