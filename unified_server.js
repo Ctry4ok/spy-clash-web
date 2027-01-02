@@ -1,60 +1,112 @@
 // Единый игровой сервер / Главное меню «Играть»:
-// Сразу при нажатии «ИГРАТЬ»: Создать лобби / Присоединиться по коду / Публичные комнаты / Оффлайн-режимы.
-// Внутри лобби хост в любой момент выбирает игру и (если есть) её категорию из выпадающих списков —
-// лобби не сбрасывается, а подтягиваются настройки выбранного режима!
+// - Родные иконки режимов и категорий в кастомных выпадающих списках (1-клик, без багов нативного select)
+// - Передача хоста любому игроку в лобби
+// - Кнопки «Список карт» и «Правила игры» прямо в лобби
+// - Подгрузка специфичных настроек под выбранную категорию (Шпион: Обычный / HS / Dota / Микс и др.)
 import { tr } from "./i18n.js?v=88";
-import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=142";
-import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=142";
+import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=143";
+import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=143";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 export const UNIFIED_GAMES = [
-  { id: "spy", label: "🕶️ Шпион", categories: [
-    { id: "classic_spy", label: "🏙️ Обычный Шпион" },
-    { id: "gibdd", label: "🛑 Знаки ГИБДД" },
-    { id: "clash_royale", label: "👑 Clash Royale" },
-    { id: "brawl_stars", label: "⭐ Brawl Stars" },
-    { id: "hearthstone", label: "🃏 Hearthstone" },
-    { id: "minecraft", label: "🟩 Minecraft" },
-    { id: "dota2", label: "⚔️ Dota 2" },
-    { id: "mix", label: "🧩 Микс категорий" },
-  ]},
-  { id: "mafia", label: "🕵️ Мафия", categories: [] },
-  { id: "bunker", label: "☢️ Бункер", categories: [
-    { id: "classic", label: "🛡️ Классический" },
-    { id: "extended", label: "☢️ Расширенный (2.0)" },
-  ]},
-  { id: "whoami", label: "❓ Кто я?", categories: [
-    { id: "all", label: "🎭 Все слова" },
-    { id: "manual", label: "✍️ Свои слова" },
-  ]},
-  { id: "crocodile", label: "🐊 Крокодил (жесты)", categories: [
-    { id: "all", label: "📚 Все сложности" },
-    { id: "easy", label: "🟢 Лёгкие" },
-    { id: "medium", label: "🟡 Средние" },
-    { id: "hard", label: "🔴 Сложные" },
-  ]},
-  { id: "alias", label: "💬 Элиас (словами)", categories: [
-    { id: "all", label: "📚 Все слова" },
-    { id: "easy", label: "🟢 Лёгкие" },
-    { id: "medium", label: "🟡 Средние" },
-    { id: "hard", label: "🔴 Сложные" },
-  ]},
-  { id: "activity", label: "🎲 Активити", categories: [
-    { id: "teams", label: "👥 Командный режим" },
-    { id: "circle", label: "🔄 Круговой (от 3 игроков)" },
-  ]},
+  {
+    id: "spy",
+    label: "Шпион",
+    icon: "assets/3d/icon_spy_3d.jpg?v=88",
+    hasCards: true,
+    categories: [
+      { id: "classic_spy", label: "Обычный Шпион", icon: "icon-512.png?v=11" },
+      { id: "gibdd", label: "Знаки ГИБДД", icon: "assets/gibdd/stop.svg" },
+      { id: "clash_royale", label: "Clash Royale", icon: "assets/cat_clash.png" },
+      { id: "brawl_stars", label: "Brawl Stars", icon: "assets/cat_brawl.png" },
+      { id: "hearthstone", label: "Hearthstone", icon: "assets/cat_hearthstone.png" },
+      { id: "minecraft", label: "Minecraft", icon: "assets/cat_minecraft.png" },
+      { id: "dota2", label: "Dota 2", icon: "assets/cat_dota2.png" },
+      { id: "mix", label: "Микс категорий", icon: "icon-512.png?v=11" },
+    ],
+  },
+  { id: "mafia", label: "Мафия", icon: "assets/3d/icon_mafia_3d.jpg?v=88", hasCards: true, categories: [] },
+  {
+    id: "bunker",
+    label: "Бункер",
+    icon: "assets/3d/icon_bunker_3d.jpg?v=88",
+    hasCards: true,
+    categories: [
+      { id: "extended", label: "Расширенный (2.0)", icon: "assets/3d/icon_bunker_3d.jpg?v=88" },
+      { id: "classic", label: "Классический", icon: "assets/3d/icon_bunker_3d.jpg?v=88" },
+    ],
+  },
+  {
+    id: "whoami",
+    label: "Кто я?",
+    icon: "assets/3d/icon_whoami_3d.jpg?v=88",
+    hasCards: false,
+    categories: [
+      { id: "all", label: "Авто из базы (230 слов)", icon: "assets/3d/icon_whoami_3d.jpg?v=88" },
+      { id: "manual", label: "Игроки пишут друг другу", icon: "assets/3d/icon_whoami_3d.jpg?v=88" },
+    ],
+  },
+  {
+    id: "crocodile",
+    label: "Крокодил (жесты)",
+    icon: "assets/3d/icon_crocodile_3d.jpg?v=88",
+    hasCards: false,
+    categories: [
+      { id: "all", label: "Все сложности", icon: "assets/3d/icon_crocodile_3d.jpg?v=88" },
+      { id: "easy", label: "Лёгкие", icon: "assets/3d/icon_crocodile_3d.jpg?v=88" },
+      { id: "medium", label: "Средние", icon: "assets/3d/icon_crocodile_3d.jpg?v=88" },
+      { id: "hard", label: "Сложные", icon: "assets/3d/icon_crocodile_3d.jpg?v=88" },
+    ],
+  },
+  {
+    id: "alias",
+    label: "Элиас (словами)",
+    icon: "assets/3d/alias_circle_3d.png?v=143",
+    hasCards: false,
+    categories: [
+      { id: "all", label: "Все слова", icon: "assets/3d/alias_circle_3d.png?v=143" },
+      { id: "easy", label: "Лёгкие", icon: "assets/3d/alias_circle_3d.png?v=143" },
+      { id: "medium", label: "Средние", icon: "assets/3d/alias_circle_3d.png?v=143" },
+      { id: "hard", label: "Сложные", icon: "assets/3d/alias_circle_3d.png?v=143" },
+    ],
+  },
+  {
+    id: "activity",
+    label: "Активити",
+    icon: "assets/3d/icon_activity_3d.jpg?v=88",
+    hasCards: false,
+    categories: [
+      { id: "teams", label: "Командный режим", icon: "assets/3d/icon_activity_3d.jpg?v=88" },
+      { id: "circle", label: "Круговой (от 3 игроков)", icon: "assets/3d/icon_activity_3d.jpg?v=88" },
+    ],
+  },
 ];
 
-function defaultSettingsFor(gameId) {
+const CLASSIC_SPY_SUBS = [
+  ["cs_city", "Классика и город"],
+  ["cs_culture", "Культура и отдых"],
+  ["cs_transport", "Транспорт"],
+  ["cs_thematic", "Тематические"],
+  ["cs_nature", "Природа"],
+  ["cs_sport", "Спорт"],
+  ["cs_fantasy", "Фэнтези и космос"],
+  ["cs_daily", "Повседневные"],
+  ["cs_countries_cities", "Страны и города"],
+];
+
+function defaultSettingsFor() {
   return {
     // Spy
     spyCount: 1,
     spyTimerMin: 5,
     spyChaosMode: false,
     spyElimUntilWin: false,
-    // Mafia
+    spyClassicPools: Object.fromEntries(CLASSIC_SPY_SUBS.map(([k]) => [k, true])),
+    spyHsPools: { standard: true, bg: true, heroes: false },
+    spyDotaPools: { heroes: true, items: false },
+    // Mafia (Classic morning summary only, manual role distribution is in Next screen)
     mafiaAutoHost: false,
     mafiaHostIsMod: false,
     mafiaAutoNightSec: 25,
@@ -62,16 +114,12 @@ function defaultSettingsFor(gameId) {
     mafiaAutoNomSec: 30,
     mafiaAutoVoteSec: 25,
     mafiaAutoFakeDead: true,
-    mafiaSummaryMode: "classic",
     mafiaRevealMode: "choice",
-    mafiaManualRoles: false,
     mafiaAllowSpectators: true,
     // Bunker
     bunkerExtended: true,
     bunkerRounds: 5,
     bunkerAllowSpectators: true,
-    // WhoAmI
-    whoManualWords: false,
     // Crocodile & Alias
     crocManualWords: false,
     timerSec: 60,
@@ -90,6 +138,8 @@ export const hubState = {
   pollTimer: null,
   joinCode: "",
   lastLaunchNonce: 0,
+  inFlightWrites: 0,
+  openDropdown: "", // "" | "game" | "cat"
 };
 
 let deps = null;
@@ -129,6 +179,7 @@ export function leaveUnifiedServer() {
   stopPoll();
   hubState.room = null;
   hubState.myId = "";
+  hubState.openDropdown = "";
 }
 
 async function createUnifiedRoom(isPublic = false) {
@@ -140,9 +191,9 @@ async function createUnifiedRoom(isPublic = false) {
     code,
     phase: "LOBBY",
     hostId: pid,
-    selectedGame: "mafia",
-    selectedCategory: "",
-    settings: defaultSettingsFor("mafia"),
+    selectedGame: "spy",
+    selectedCategory: "classic_spy",
+    settings: defaultSettingsFor(),
     launchNonce: 0,
     launchCode: "",
     players: {
@@ -162,6 +213,7 @@ async function createUnifiedRoom(isPublic = false) {
   hubState.room = room;
   hubState.myId = pid;
   hubState.lastLaunchNonce = 0;
+  hubState.openDropdown = "";
   startPoll();
   deps?.goRoute("unified_server");
 }
@@ -187,6 +239,7 @@ async function joinUnifiedRoom(rawCode) {
   hubState.room = room;
   hubState.myId = pid;
   hubState.lastLaunchNonce = room.launchNonce || 0;
+  hubState.openDropdown = "";
   startPoll();
   deps?.goRoute("unified_server");
 }
@@ -194,14 +247,15 @@ async function joinUnifiedRoom(rawCode) {
 function startPoll() {
   stopPoll();
   hubState.pollTimer = setInterval(async () => {
-    if (!hubState.room?.code || document.hidden) return;
+    if (!hubState.room?.code || document.hidden || hubState.inFlightWrites > 0) return;
     try {
       const fresh = await fbReq("GET", `/rooms/hub_${hubState.room.code}.json`);
-      if (!fresh || !fresh.code) return;
+      if (!fresh || !fresh.code || hubState.inFlightWrites > 0) return;
       const prevNonce = hubState.lastLaunchNonce;
       const prevUpdated = hubState.room?.updatedAt || 0;
       const prevPlayerCount = Object.keys(hubState.room?.players || {}).length;
       const nextPlayerCount = Object.keys(fresh.players || {}).length;
+      if ((fresh.updatedAt || 0) < prevUpdated) return;
       hubState.room = fresh;
       if (fresh.launchNonce && fresh.launchNonce > prevNonce && fresh.launchCode && fresh.selectedGame) {
         hubState.lastLaunchNonce = fresh.launchNonce;
@@ -209,7 +263,7 @@ function startPoll() {
         deps?.joinLaunchedGame(fresh.selectedGame, fresh.launchCode);
         return;
       }
-      // Do NOT rerender if nothing changed or if user currently has a dropdown/input open!
+      if (hubState.openDropdown) return;
       const activeTag = document.activeElement?.tagName;
       if (activeTag === "SELECT" || activeTag === "INPUT") return;
       if ((fresh.updatedAt || 0) !== prevUpdated || nextPlayerCount !== prevPlayerCount) {
@@ -221,18 +275,95 @@ function startPoll() {
 
 async function patchHub(patch) {
   if (!hubState.room?.code) return;
-  const next = { ...hubState.room, ...patch, updatedAt: Date.now() };
+  const ts = Math.max(Date.now(), (hubState.room.updatedAt || 0) + 1);
+  const next = { ...hubState.room, ...patch, updatedAt: ts };
   hubState.room = next;
+  hubState.inFlightWrites += 1;
   deps?.rerender();
-  try { await fbReq("PATCH", `/rooms/hub_${next.code}.json`, { ...patch, updatedAt: next.updatedAt }); } catch {}
+  try {
+    await fbReq("PATCH", `/rooms/hub_${next.code}.json`, { ...patch, updatedAt: ts });
+  } catch {} finally {
+    hubState.inFlightWrites = Math.max(0, hubState.inFlightWrites - 1);
+  }
 }
 
-function renderGameSettingsCard(r, isHost) {
-  const s = { ...defaultSettingsFor(r.selectedGame), ...(r.settings || {}) };
+function openSimpleRulesModal(gameId) {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot) return;
+  const texts = {
+    spy: "Все игроки, кроме Шпиона(ов), получают одну и ту же карту/локацию. Задавайте друг другу вопросы, чтобы вычислить Шпиона, не раскрыв ему слово!",
+    whoami: "Каждому игроку достаётся тайное слово «на лбу», которое видят все, кроме него. Задавайте вопросы с ответом Да/Нет и угадайте, кто вы!",
+    crocodile: "Показывайте загаданное слово только жестами и мимикой (без слов и звуков). 1 слово за раунд!",
+    alias: "Объясняйте слова только словами (без однокоренных) за время таймера. Свайп вправо = +1 балл, свайп влево = пропуск.",
+    activity: "Объясняйте, показывайте или рисуйте задания с карточек на 3, 4 или 5 очков и двигайте фишку команды к финишу!",
+  };
+  const g = UNIFIED_GAMES.find((x) => x.id === gameId);
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  modal.innerHTML = `
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        ${g?.icon ? `<img src="${g.icon}" style="width:36px;height:36px;border-radius:10px;object-fit:cover;" alt="" />` : ""}
+        <div style="font-size:19px;font-weight:900;color:var(--gold);">📖 Правила: ${esc(g?.label || gameId)}</div>
+      </div>
+      <div style="font-size:14px;line-height:1.5;color:var(--text-sec);margin-bottom:16px;">${esc(texts[gameId] || "")}</div>
+      <button class="btn-gold" id="hub-rules-ok">Понятно</button>
+    </div>
+  `;
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  modal.querySelector("#hub-rules-ok").onclick = () => modal.remove();
+  overlayRoot.appendChild(modal);
+}
+
+function renderGameSettingsCard(r, activeCatId, isHost) {
+  const s = { ...defaultSettingsFor(), ...(r.settings || {}) };
   const dis = isHost ? "" : "disabled";
-  const g = r.selectedGame || "mafia";
+  const g = r.selectedGame || "spy";
+
   if (g === "spy") {
     const canElim = (s.spyCount || 1) >= 2 || Boolean(s.spyChaosMode);
+    let catSpecificHtml = "";
+    if (activeCatId === "classic_spy") {
+      const cp = s.spyClassicPools || defaultSettingsFor().spyClassicPools;
+      catSpecificHtml = `
+        <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--gold);">📂 Подсписки Обычного Шпиона</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            ${CLASSIC_SPY_SUBS.map(([k, lbl]) => `<button class="chip ${cp[k] !== false ? "active" : ""}" data-hs-cs="${k}" ${dis} style="font-size:11px;padding:4px 8px;">${lbl}</button>`).join("")}
+          </div>
+        </div>
+      `;
+    } else if (activeCatId === "hearthstone") {
+      const hp = s.spyHsPools || { standard: true, bg: true, heroes: false };
+      catSpecificHtml = `
+        <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--gold);">🃏 Наборы Hearthstone</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="chip ${hp.standard ? "active" : ""}" data-hs-hsp="standard" ${dis}>1 vs 1</button>
+            <button class="chip ${hp.bg ? "active" : ""}" data-hs-hsp="bg" ${dis}>Поля сражений</button>
+            <button class="chip ${hp.heroes ? "active" : ""}" data-hs-hsp="heroes" ${dis}>Герои</button>
+          </div>
+        </div>
+      `;
+    } else if (activeCatId === "dota2") {
+      const dp = s.spyDotaPools || { heroes: true, items: false };
+      catSpecificHtml = `
+        <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--gold);">⚔️ Наборы Dota 2</div>
+          <div style="display:flex;gap:6px;">
+            <button class="chip ${dp.heroes ? "active" : ""}" data-hs-dotap="heroes" ${dis}>Герои</button>
+            <button class="chip ${dp.items ? "active" : ""}" data-hs-dotap="items" ${dis}>Предметы</button>
+          </div>
+        </div>
+      `;
+    } else if (activeCatId === "mix") {
+      catSpecificHtml = `
+        <div style="padding:8px 0;border-top:1px solid var(--subtle-border);">
+          <button class="btn-outline" id="hs-open-mix-cfg" ${dis} style="height:38px;font-size:13px;">🧩 Настроить категории и подсписки микса</button>
+        </div>
+      `;
+    }
+
     return `
       <div class="row-between" style="padding:7px 0;">
         <span style="font-size:13.5px;font-weight:700;">🔪 Шпионов: ${s.spyCount || 1}</span>
@@ -256,8 +387,10 @@ function renderGameSettingsCard(r, isHost) {
         </div>
         <button class="toggle-switch ${canElim && s.spyElimUntilWin ? "on" : ""}" data-hs-tog="spyElimUntilWin" ${!isHost || !canElim ? "disabled" : ""}><span class="toggle-knob"></span></button>
       </div>
+      ${catSpecificHtml}
     `;
   }
+
   if (g === "mafia") {
     return `
       <div class="row-between" style="padding:7px 0;${s.mafiaHostIsMod ? "opacity:0.45;" : ""}">
@@ -285,16 +418,8 @@ function renderGameSettingsCard(r, isHost) {
         <button class="toggle-switch ${s.mafiaHostIsMod && !s.mafiaAutoHost ? "on" : ""}" id="hs-mafia-hostmod" ${!isHost || s.mafiaAutoHost ? "disabled" : ""}><span class="toggle-knob"></span></button>
       </div>
       <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
-        <span style="font-size:13.5px;font-weight:700;">📜 Утренняя сводка</span>
-        <button class="chip ${s.mafiaSummaryMode !== "detailed" ? "active" : ""}" id="hs-mafia-sum" ${dis}>${s.mafiaSummaryMode === "detailed" ? "Подробная" : "Классическая"}</button>
-      </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
         <span style="font-size:13.5px;font-weight:700;">👁 Раскрытие при выбытии</span>
         <div style="display:flex;gap:4px;">${[["auto", "Авто"], ["choice", "Выбор"], ["never", "Нет"]].map(([id, lb]) => `<button class="chip ${(s.mafiaRevealMode || "choice") === id ? "active" : ""}" data-hs-set="mafiaRevealMode" data-val="${id}" ${dis} style="font-size:11px;padding:4px 8px;">${lb}</button>`).join("")}</div>
-      </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
-        <span style="font-size:13.5px;font-weight:700;">🎭 Ручная раздача ролей</span>
-        <button class="toggle-switch ${s.mafiaManualRoles ? "on" : ""}" data-hs-tog="mafiaManualRoles" ${dis}><span class="toggle-knob"></span></button>
       </div>
       <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
         <span style="font-size:13.5px;font-weight:700;">👀 Режим наблюдателя</span>
@@ -302,16 +427,10 @@ function renderGameSettingsCard(r, isHost) {
       </div>
     `;
   }
+
   if (g === "bunker") {
     return `
       <div class="row-between" style="padding:7px 0;">
-        <div>
-          <div style="font-size:13.5px;font-weight:700;">☢️ Расширенная версия (Бункер 2.0)</div>
-          <div style="font-size:11.5px;color:var(--text-sec);">Карты угроз, находок, баллы и история выживания</div>
-        </div>
-        <button class="toggle-switch ${s.bunkerExtended !== false ? "on" : ""}" data-hs-tog="bunkerExtended" ${dis}><span class="toggle-knob"></span></button>
-      </div>
-      <div class="row-between" style="padding:7px 0;border-top:1px solid var(--subtle-border);">
         <span style="font-size:13.5px;font-weight:700;">🔁 Раундов: ${s.bunkerRounds || 5}</span>
         <div style="display:flex;gap:6px;">${[4, 5, 6].map((n) => `<button class="chip ${(s.bunkerRounds || 5) === n ? "active" : ""}" data-hs-set="bunkerRounds" data-val="${n}" ${dis}>${n}</button>`).join("")}</div>
       </div>
@@ -321,17 +440,7 @@ function renderGameSettingsCard(r, isHost) {
       </div>
     `;
   }
-  if (g === "whoami") {
-    return `
-      <div class="row-between" style="padding:7px 0;">
-        <div>
-          <div style="font-size:13.5px;font-weight:700;">✍️ Игроки пишут слова друг другу</div>
-          <div style="font-size:11.5px;color:var(--text-sec);">${s.whoManualWords ? "ON: каждый загадывает слово соседу" : "OFF: автоматическая раздача из базы"}</div>
-        </div>
-        <button class="toggle-switch ${s.whoManualWords ? "on" : ""}" data-hs-tog="whoManualWords" ${dis}><span class="toggle-knob"></span></button>
-      </div>
-    `;
-  }
+
   if (g === "alias") {
     return `
       <div class="row-between" style="padding:7px 0;">
@@ -347,6 +456,7 @@ function renderGameSettingsCard(r, isHost) {
       </div>
     `;
   }
+
   if (g === "crocodile") {
     return `
       <div class="row-between" style="padding:7px 0;">
@@ -363,6 +473,7 @@ function renderGameSettingsCard(r, isHost) {
       <div style="font-size:12px;color:#34d399;padding-top:6px;">🙌 Только жесты • 1 слово за раунд</div>
     `;
   }
+
   if (g === "activity") {
     return `
       <div class="row-between" style="padding:7px 0;">
@@ -386,7 +497,43 @@ function renderGameSettingsCard(r, isHost) {
       </div>
     `;
   }
-  return `<div style="font-size:12.5px;color:var(--text-sec);">Все параметры готовы к запуску!</div>`;
+
+  return `<div style="font-size:12.5px;color:var(--text-sec);">Готово к запуску!</div>`;
+}
+
+function renderCustomDropdown(id, items, selectedId, isHost) {
+  const cur = items.find((it) => it.id === selectedId) || items[0];
+  const isOpen = hubState.openDropdown === id;
+  return `
+    <div style="position:relative;">
+      <button type="button" class="input" data-hub-dd-btn="${id}" ${isHost ? "" : "disabled"} style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:${isHost ? "pointer" : "default"};padding:9px 12px;width:100%;text-align:left;">
+        <span style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <img src="${cur.icon}" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover;flex-shrink:0;" />
+          <strong style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(cur.label)}</strong>
+        </span>
+        <span style="font-size:13px;opacity:0.75;">${isOpen ? "▲" : "▼"}</span>
+      </button>
+      ${
+        isOpen && isHost
+          ? `
+        <div style="margin-top:6px;border-radius:14px;background:var(--card-bg,rgba(18,22,34,0.98));border:1.5px solid var(--gold-border,rgba(251,191,36,0.4));overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,0.45);display:flex;flex-direction:column;">
+          ${items
+            .map(
+              (it) => `
+            <button type="button" data-hub-dd-pick="${id}" data-pick-val="${it.id}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:none;border-bottom:1px solid var(--subtle-border);background:${it.id === cur.id ? "rgba(251,191,36,0.16)" : "transparent"};color:var(--text);cursor:pointer;text-align:left;width:100%;">
+              <img src="${it.icon}" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover;flex-shrink:0;" />
+              <span style="font-weight:${it.id === cur.id ? "900" : "700"};font-size:14.5px;flex:1;">${esc(it.label)}</span>
+              ${it.id === cur.id ? `<span style="color:var(--gold);font-weight:900;">✓</span>` : ""}
+            </button>
+          `
+            )
+            .join("")}
+        </div>
+      `
+          : ""
+      }
+    </div>
+  `;
 }
 
 export function renderUnifiedServerScreen(appEl) {
@@ -485,43 +632,57 @@ export function renderUnifiedServerScreen(appEl) {
       </div>
 
       <div class="glass-card gold">
-        <div style="font-weight:800;font-size:13.5px;margin-bottom:6px;">🎮 Режим игры</div>
-        <select class="input" id="hub-game-select" ${isHost ? "" : "disabled"} style="font-size:15px;font-weight:800;">
-          ${UNIFIED_GAMES.map((g) => `<option value="${g.id}" ${g.id === activeGame.id ? "selected" : ""}>${esc(g.label)}</option>`).join("")}
-        </select>
+        <div style="font-weight:800;font-size:13px;margin-bottom:6px;color:var(--text-sec);">Режим игры</div>
+        ${renderCustomDropdown("game", UNIFIED_GAMES, activeGame.id, isHost)}
 
         ${
           cats.length > 0
             ? `
-          <div style="font-weight:800;font-size:13px;margin:12px 0 6px;">📂 Категория режима</div>
-          <select class="input" id="hub-cat-select" ${isHost ? "" : "disabled"} style="font-size:14px;font-weight:700;">
-            ${cats.map((c) => `<option value="${c.id}" ${c.id === activeCatId ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
-          </select>
+          <div style="font-weight:800;font-size:13px;margin:12px 0 6px;color:var(--text-sec);">Категория</div>
+          ${renderCustomDropdown("cat", cats, activeCatId, isHost)}
         `
             : ""
         }
+
+        <div class="${activeGame.hasCards ? "grid-2" : ""}" style="margin-top:12px;">
+          ${activeGame.hasCards ? `<button class="btn-outline" id="hub-open-cards" style="height:40px;font-size:13px;">🃏 Список карт</button>` : ""}
+          <button class="btn-outline" id="hub-open-rules" style="height:40px;font-size:13px;">📖 Правила игры</button>
+        </div>
       </div>
 
       <div class="glass-card gold">
-        <div style="font-weight:800;font-size:14px;margin-bottom:8px;">⚙️ Настройки: ${esc(activeGame.label)}</div>
-        ${renderGameSettingsCard(r, isHost)}
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <img src="${activeGame.icon}" alt="" style="width:22px;height:22px;border-radius:6px;object-fit:cover;" />
+          <div style="font-weight:800;font-size:14px;">Настройки: ${esc(activeGame.label)}</div>
+        </div>
+        ${renderGameSettingsCard(r, activeCatId, isHost)}
       </div>
 
       <div class="glass-card gold">
         <div style="font-weight:800;margin-bottom:8px;">👥 Игроки в лобби (${players.length})</div>
-        ${players.map((p) => `
+        ${players
+          .map(
+            (p) => `
           <div class="row-between" style="padding:5px 0;">
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
               <img src="${avatarImgSrc(p)}" class="profile-avatar-xs" alt="" />
-              <strong>${esc(p.name)}</strong> ${String(p.id) === String(r.hostId) ? "👑" : ""}
+              <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.name)}</strong>
+              ${String(p.id) === String(r.hostId) ? `<span title="Хост">👑</span>` : ""}
             </div>
+            ${
+              isHost && String(p.id) !== String(r.hostId)
+                ? `<button class="chip" data-hub-give-host="${esc(p.id)}" data-hub-host-name="${esc(p.name)}" style="font-size:11px;padding:4px 8px;white-space:nowrap;">👑 Передать хоста</button>`
+                : ""
+            }
           </div>
-        `).join("")}
+        `
+          )
+          .join("")}
       </div>
 
       ${renderLobbyFriendsInviteHtml({ lobbyUserIds: players.map((p) => p.userId) })}
 
-      ${isHost ? `<button class="btn-gold" id="hub-launch">🚀 Запустить: ${esc(activeGame.label)}</button>` : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ждём, пока хост запустит игру…</div>`}
+      ${isHost ? `<button class="btn-gold" id="hub-launch">▶ Запустить: ${esc(activeGame.label)}</button>` : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ждём, пока хост запустит игру…</div>`}
     </div>
   `;
 
@@ -529,47 +690,100 @@ export function renderUnifiedServerScreen(appEl) {
   document.getElementById("hub-copy").onclick = async () => { try { await navigator.clipboard.writeText(r.code); } catch {} showTopToast(`Код ${r.code} скопирован!`); };
   bindLobbyFriendsInvite(appEl, { code: r.code, mode: "hub" });
 
+  const cardsBtn = document.getElementById("hub-open-cards");
+  if (cardsBtn) {
+    cardsBtn.onclick = () => deps?.openCardsForHub?.(activeGame.id, activeCatId);
+  }
+  const rulesBtn = document.getElementById("hub-open-rules");
+  if (rulesBtn) {
+    rulesBtn.onclick = () => {
+      if (activeGame.id === "mafia" || activeGame.id === "bunker") {
+        deps?.openRulesForHub?.(activeGame.id);
+      } else {
+        openSimpleRulesModal(activeGame.id);
+      }
+    };
+  }
+
   if (isHost) {
-    const sel = document.getElementById("hub-game-select");
-    if (sel) {
-      sel.onchange = () => {
-        const nextG = sel.value;
-        const gObj = UNIFIED_GAMES.find((x) => x.id === nextG) || UNIFIED_GAMES[0];
-        const nextCat = gObj.categories?.[0]?.id || "";
-        const mergedSettings = { ...defaultSettingsFor(nextG), ...(r.settings || {}) };
-        patchHub({ selectedGame: nextG, selectedCategory: nextCat, settings: mergedSettings });
+    appEl.querySelectorAll("[data-hub-dd-btn]").forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.hubDdBtn;
+        hubState.openDropdown = hubState.openDropdown === id ? "" : id;
+        deps?.rerender();
       };
-    }
-    const catSel = document.getElementById("hub-cat-select");
-    if (catSel) {
-      catSel.onchange = () => patchHub({ selectedCategory: catSel.value });
-    }
+    });
+    appEl.querySelectorAll("[data-hub-dd-pick]").forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.hubDdPick;
+        const val = btn.dataset.pickVal;
+        hubState.openDropdown = "";
+        if (id === "game") {
+          const gObj = UNIFIED_GAMES.find((x) => x.id === val) || UNIFIED_GAMES[0];
+          const nextCat = gObj.categories?.[0]?.id || "";
+          patchHub({ selectedGame: val, selectedCategory: nextCat, settings: { ...defaultSettingsFor(), ...(r.settings || {}) } });
+        } else if (id === "cat") {
+          patchHub({ selectedCategory: val });
+        }
+      };
+    });
+    appEl.querySelectorAll("[data-hub-give-host]").forEach((btn) => {
+      btn.onclick = () => {
+        const tid = btn.dataset.hubGiveHost;
+        const tname = btn.dataset.hubHostName || "игроку";
+        patchHub({ hostId: tid });
+        showTopToast(`👑 Хост передан: ${tname}`, "gold");
+      };
+    });
     appEl.querySelectorAll("[data-hs-set]").forEach((btn) => {
       btn.onclick = () => {
         const key = btn.dataset.hsSet;
         const raw = btn.dataset.val;
         const val = /^\d+$/.test(raw) ? Number(raw) : raw;
-        patchHub({ settings: { ...(r.settings || defaultSettingsFor(activeGame.id)), [key]: val } });
+        patchHub({ settings: { ...defaultSettingsFor(), ...(r.settings || {}), [key]: val } });
       };
     });
     appEl.querySelectorAll("[data-hs-tog]").forEach((btn) => {
       btn.onclick = () => {
         const key = btn.dataset.hsTog;
-        const cur = r.settings || defaultSettingsFor(activeGame.id);
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
         patchHub({ settings: { ...cur, [key]: !cur[key] } });
       };
     });
-    const mSum = document.getElementById("hs-mafia-sum");
-    if (mSum) {
-      mSum.onclick = () => {
-        const cur = r.settings || defaultSettingsFor("mafia");
-        patchHub({ settings: { ...cur, mafiaSummaryMode: cur.mafiaSummaryMode === "detailed" ? "classic" : "detailed" } });
+    appEl.querySelectorAll("[data-hs-cs]").forEach((btn) => {
+      btn.onclick = () => {
+        const k = btn.dataset.hsCs;
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
+        const cp = { ...(cur.spyClassicPools || defaultSettingsFor().spyClassicPools) };
+        cp[k] = cp[k] === false;
+        patchHub({ settings: { ...cur, spyClassicPools: cp } });
       };
-    }
+    });
+    appEl.querySelectorAll("[data-hs-hsp]").forEach((btn) => {
+      btn.onclick = () => {
+        const k = btn.dataset.hsHsp;
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
+        const hp = { ...(cur.spyHsPools || { standard: true, bg: true, heroes: false }) };
+        hp[k] = !hp[k];
+        patchHub({ settings: { ...cur, spyHsPools: hp } });
+      };
+    });
+    appEl.querySelectorAll("[data-hs-dotap]").forEach((btn) => {
+      btn.onclick = () => {
+        const k = btn.dataset.hsDotap;
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
+        const dp = { ...(cur.spyDotaPools || { heroes: true, items: false }) };
+        dp[k] = !dp[k];
+        patchHub({ settings: { ...cur, spyDotaPools: dp } });
+      };
+    });
+    const mixBtn = document.getElementById("hs-open-mix-cfg");
+    if (mixBtn) mixBtn.onclick = () => deps?.openMixModal?.();
+
     const mAuto = document.getElementById("hs-mafia-auto");
     if (mAuto) {
       mAuto.onclick = () => {
-        const cur = r.settings || defaultSettingsFor("mafia");
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
         const nextA = !cur.mafiaAutoHost;
         patchHub({ settings: { ...cur, mafiaAutoHost: nextA, mafiaHostIsMod: nextA ? false : cur.mafiaHostIsMod } });
       };
@@ -577,7 +791,7 @@ export function renderUnifiedServerScreen(appEl) {
     const mHostMod = document.getElementById("hs-mafia-hostmod");
     if (mHostMod) {
       mHostMod.onclick = () => {
-        const cur = r.settings || defaultSettingsFor("mafia");
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
         const nextH = !cur.mafiaHostIsMod;
         patchHub({ settings: { ...cur, mafiaHostIsMod: nextH, mafiaAutoHost: nextH ? false : cur.mafiaAutoHost } });
       };
