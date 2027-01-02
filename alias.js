@@ -2,7 +2,7 @@
 // Свайп-круг (+1 вправо / пропуск влево: -1 или 0), неограниченно слов за раунд, тумблер штрафа за пропуск.
 // Поддерживает игру на одном устройстве + Онлайн по коду (Firebase /rooms/alias_<CODE>.json).
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=146";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=147";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -13,7 +13,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=146";
+} from "./profile.js?v=147";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

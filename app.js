@@ -1,14 +1,14 @@
-import { initMafiaModule, mafiaState, mafiaCreateRoom, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=146";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=146";
-import { initBunkerModule, bunkerState, loadBunkerCardsDb, bunkerCreateRoom, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=146";
-import { initWhoAmIModule, whoAmIState, whoAmICreateRoom, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=146";
-import { initCrocodileModule, crocodileState, createCrocodileRoom, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=146";
-import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=146";
-import { initUnifiedServer, hubState, leaveUnifiedServer, joinUnifiedRoom, resumeUnifiedRoom, resumeUnifiedPoll, stopUnifiedPoll, renderUnifiedServerScreen } from "./unified_server.js?v=146";
-import { initActivityModule, activityState, createActivityRoom, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=146";
-import { initAdminModule, syncAdminOverlay } from "./admin.js?v=146";
-import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=146";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=146";
+import { initMafiaModule, mafiaState, mafiaCreateRoom, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=147";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=147";
+import { initBunkerModule, bunkerState, loadBunkerCardsDb, bunkerCreateRoom, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=147";
+import { initWhoAmIModule, whoAmIState, whoAmICreateRoom, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=147";
+import { initCrocodileModule, crocodileState, createCrocodileRoom, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=147";
+import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=147";
+import { initUnifiedServer, hubState, leaveUnifiedServer, joinUnifiedRoom, resumeUnifiedRoom, resumeUnifiedPoll, stopUnifiedPoll, renderUnifiedServerScreen } from "./unified_server.js?v=147";
+import { initActivityModule, activityState, createActivityRoom, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=147";
+import { initAdminModule, syncAdminOverlay } from "./admin.js?v=147";
+import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=147";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=147";
 import { renderQrToDataUrl } from "./qr.js?v=88";
 import {
   initProfileModule,
@@ -24,7 +24,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=146";
+} from "./profile.js?v=147";
 import {
   getAppLang,
   isEn,
@@ -487,6 +487,7 @@ const state = {
   onlineCardFlipped: false,
   copiedCode: false,
   // Deck
+  mixDeckCat: "classic_spy",
   deckSearch: "",
   deckSort: "name", // name | elixir | rarity | type
   deckOverlayOpen: false,
@@ -499,6 +500,89 @@ function currentCat() {
 function activeCards() {
   if (state.category === "mix") return activeGameCards();
   return state.cardsByCat[state.category] || [];
+}
+
+const MIX_CAT_ORDER = ["classic_spy", "gibdd", "clash_royale", "brawl_stars", "hearthstone", "minecraft", "dota2"];
+const MIX_CAT_SHORT_LABEL = {
+  classic_spy: "Обычный",
+  gibdd: "ГИБДД",
+  clash_royale: "Clash Royale",
+  brawl_stars: "Brawl Stars",
+  hearthstone: "Hearthstone",
+  minecraft: "Minecraft",
+  dota2: "Dota 2",
+};
+
+function getMixEnabledCatIds() {
+  const mp = state.mixPools || loadMixPools();
+  const enabled = MIX_CAT_ORDER.filter((k) => Boolean(mp[k]));
+  return enabled.length ? enabled : [...MIX_CAT_ORDER];
+}
+
+function activeMixDeckCatId() {
+  const enabled = getMixEnabledCatIds();
+  if (!enabled.includes(state.mixDeckCat)) {
+    state.mixDeckCat = enabled[0];
+  }
+  return state.mixDeckCat;
+}
+
+function deckCat() {
+  if (state.category === "mix") {
+    return CATEGORIES[activeMixDeckCatId()] || CATEGORIES.classic_spy;
+  }
+  return currentCat();
+}
+
+function deckCardsForCat(cat, poolTab = state.hsPoolTab, dotaPoolTab = state.dotaPoolTab) {
+  if (cat.isHearthstone) return activeHsDeckCards(poolTab);
+  if (cat.isDota) return activeDotaDeckCards(dotaPoolTab);
+  if (cat.isClassicSpy && state.category === "mix") {
+    const activeCp = new Set(currentClassicPoolIds());
+    return (state.cardsByCat.classic_spy || []).filter((c) => activeCp.has(c.rarity));
+  }
+  return state.cardsByCat[cat.id] || [];
+}
+
+function renderMixCatFilterBarHtml(barId) {
+  if (state.category !== "mix") return "";
+  const enabled = getMixEnabledCatIds();
+  const curId = activeMixDeckCatId();
+  return `
+    <div style="margin-bottom:10px;">
+      <div style="font-size:11.5px;font-weight:800;color:var(--gold);margin-bottom:6px;letter-spacing:0.3px;">🧩 ${tr("Категория микса (выберите 1):", "Mix Category (select 1):")}</div>
+      <div id="${barId}" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;">
+        ${enabled
+          .map((cid) => {
+            const c = CATEGORIES[cid];
+            const isAct = cid === curId;
+            return `<button type="button" class="chip ${isAct ? "active" : ""}" data-mix-deck-cat="${cid}" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;padding:5px 10px;font-size:12px;">
+              ${c?.icon ? `<img src="${c.icon}" alt="" style="width:18px;height:18px;border-radius:5px;object-fit:cover;" />` : ""}
+              <span>${esc(MIX_CAT_SHORT_LABEL[cid] || c?.title || cid)}</span>
+            </button>`;
+          })
+          .join("")}
+      </div>
+    </div>
+  `;
+}
+
+function bindMixCatFilterBar(barId, onSwitch) {
+  const bar = document.getElementById(barId);
+  if (!bar) return;
+  bar.onclick = (e) => {
+    const btn = e.target.closest("[data-mix-deck-cat]");
+    if (!btn) return;
+    const nextId = btn.dataset.mixDeckCat;
+    if (!nextId || nextId === state.mixDeckCat) return;
+    state.mixDeckCat = nextId;
+    state.deckSort = "name";
+    state.classicGroup = null;
+    state.crFilterOpen = false;
+    state.hsFilterOpen = false;
+    state.dotaFilterOpen = false;
+    onSwitch();
+  };
 }
 
 function activeHsTotalCount() {
@@ -690,15 +774,11 @@ function getSortedDeckCards(
   dotaItemCat = state.dotaItemCat,
   dotaItemPrice = state.dotaItemPrice
 ) {
-  const cat = currentCat();
+  const cat = deckCat();
   const q = (searchText || "").trim().toLowerCase();
   const loc = sortLocale();
   const cmpName = (a, b) => locName(a).localeCompare(locName(b), loc);
-  const list = cat.isHearthstone
-    ? activeHsDeckCards(poolTab)
-    : cat.isDota
-      ? activeDotaDeckCards(dotaPoolTab)
-      : activeCards();
+  const list = deckCardsForCat(cat, poolTab, dotaPoolTab);
   let base = q ? list.filter((c) => matchesSearch(c, q)) : [...list];
   if (cat.isClassicSpy) {
     if (locGroup) base = base.filter((c) => c.typeLabel === locGroup);
@@ -900,7 +980,7 @@ function rarityInkCss(rarity, catId = state.category, card = null) {
 
 function cardGlowClassAndStyle(card, idx = 0) {
   const delay = (-((idx % 7) * 0.42)).toFixed(2);
-  const catId = state.category;
+  const catId = deckCat().id;
   if (card.rarity === "ultra_legendary" || card.rarity === "universal") {
     return { cls: "deck-item rarity-ultra", style: `--od:${delay}s;` };
   }
@@ -952,7 +1032,8 @@ function syncDotaGridVoiceBadge(heroId) {
   });
 }
 
-function createDeckCardNode(c, idx, isSquare = currentCat().isSquare) {
+function createDeckCardNode(c, idx, isSquare = deckCat().isSquare) {
+  const dCat = deckCat();
   const glow = cardGlowClassAndStyle(c, idx);
   const node = document.createElement("div");
   node.className = glow.cls;
@@ -966,14 +1047,14 @@ function createDeckCardNode(c, idx, isSquare = currentCat().isSquare) {
     const isDotaHero = c._folder === "dota2_heroes";
     const isHsBg = c._folder === "hs_bg";
     const isHsHero = c._folder === "hs_heroes";
-    const isCr = currentCat().hasElixir;
-    const isMc = currentCat().isMinecraft;
-    const isBrawl = currentCat().id === "brawl_stars";
+    const isCr = dCat.hasElixir;
+    const isMc = dCat.isMinecraft;
+    const isBrawl = dCat.id === "brawl_stars";
     const imgCls = isDotaItem
       ? "dota-item-art"
       : isMc
         ? "mc-art"
-        : isDotaHero || currentCat().isDota
+        : isDotaHero || dCat.isDota
           ? "dota-art"
           : isSquare
             ? "square-art"
@@ -3460,7 +3541,7 @@ function stopBrawlerVoice() {
 }
 
 function showCardPreviewModal(initialCard, appendToOverlay = false, cardList = null, startIndex = -1) {
-  const cat = currentCat();
+  const cat = deckCat();
   const list = Array.isArray(cardList) && cardList.length > 0 ? cardList : [initialCard];
   let curIdx = startIndex >= 0 && startIndex < list.length ? startIndex : Math.max(0, list.findIndex((c) => c.id === initialCard.id));
   let card = list[curIdx] || initialCard;
@@ -4164,7 +4245,7 @@ function collectActiveFilterTags(
   crElixirs = state.crElixirFilter,
   crArenas = state.crArenaFilter
 ) {
-  const cat = currentCat();
+  const cat = deckCat();
   const tags = [];
   if (cat.hasElixir) {
     if (crElixirs && crElixirs.size > 0) {
@@ -4454,10 +4535,10 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
     overlayRoot.innerHTML = "";
     return;
   }
-  const cat = currentCat();
+  const cat = deckCat();
   const isDotaItems = cat.isDota && state.dotaPoolTab === "items";
   const activeSortModes = isDotaItems ? DOTA_ITEM_SORT_MODES : cat.sortModes;
-  const total = cat.isHearthstone ? activeHsDeckCards().length : cat.isDota ? activeDotaDeckCards().length : activeCards().length;
+  const total = deckCardsForCat(cat, state.hsPoolTab, state.dotaPoolTab).length;
   if (!cat.isHearthstone && !activeSortModes.some((m) => m.id === state.deckSort)) state.deckSort = "name";
   const list = getSortedDeckCards(state.deckSearch, state.deckSort, state.hsFilter, state.hsPoolTab);
   const rerenderOverlayTop = () => {
@@ -4503,9 +4584,10 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
             <button class="back-btn" id="deck-overlay-back">←</button>
             <div>
               <div class="topbar-sub" id="deck-overlay-count">${list.length} ${tr("из", "of")} ${total} ${countWord}</div>
-              <div class="topbar-title">${esc(catDeckTitle(cat))}</div>
+              <div class="topbar-title">${state.category === "mix" ? `🧩 ${tr("Микс", "Mix")} • ${esc(cat.title)}` : esc(catDeckTitle(cat))}</div>
             </div>
           </div>
+          ${renderMixCatFilterBarHtml("mix-ov-bar")}
           ${cat.isHearthstone ? renderHsSubTabsHtml("ov-hstab-bar") : ""}
           ${cat.isDota ? renderDotaSubTabsHtml("ov-dtab-bar", state.dotaPoolTab) : ""}
           ${
@@ -4579,6 +4661,7 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
     state.deckSearch = e.target.value;
     applyOverlayUpdate();
   };
+  bindMixCatFilterBar("mix-ov-bar", () => renderDeckOverlay());
 
   if (cat.isClassicSpy) {
     const locBar = document.getElementById("ov-locg-bar");
@@ -4789,16 +4872,13 @@ function renderDeckOverlay(scrollToTopAfter = false, prevScrollY = 0) {
 }
 
 function openSpyGuessModal() {
-  const cat = currentCat();
   const room = state.onlineRoom;
-  const roomHsPools = cat.isHearthstone && Array.isArray(room?.hsPools) && room.hsPools.length > 0 ? room.hsPools : ["standard", "bg", "heroes"];
-  const roomDotaPools = cat.isDota && Array.isArray(room?.dotaPools) && room.dotaPools.length > 0 ? room.dotaPools : ["heroes", "items"];
   let query = "";
   let sortMode = "name";
-  let guessTab = roomHsPools.includes(state.hsPoolTab) ? state.hsPoolTab : roomHsPools[0];
+  let guessTab = state.hsPoolTab || "standard";
   let guessLocGroup = null;
   let guessMcTab = "all";
-  let guessDotaTab = roomDotaPools.includes(state.dotaPoolTab) ? state.dotaPoolTab : roomDotaPools[0];
+  let guessDotaTab = state.dotaPoolTab || "heroes";
   let guessDotaItemCat = "all";
   const guessDotaItemPrice = { min: "", max: "" };
   let guessDotaAttr = "all";
@@ -4811,6 +4891,11 @@ function openSpyGuessModal() {
   let pendingConfirmId = "";
 
   const drawGuessModal = (scrollToTopAfter = false, prevY = 0) => {
+    const cat = deckCat();
+    const roomHsPools = cat.isHearthstone && Array.isArray(room?.hsPools) && room.hsPools.length > 0 ? room.hsPools : ["standard", "bg", "heroes"];
+    const roomDotaPools = cat.isDota && Array.isArray(room?.dotaPools) && room.dotaPools.length > 0 ? room.dotaPools : ["heroes", "items"];
+    if (cat.isHearthstone && !roomHsPools.includes(guessTab)) guessTab = roomHsPools[0];
+    if (cat.isDota && !roomDotaPools.includes(guessDotaTab)) guessDotaTab = roomDotaPools[0];
     const isGuessDotaItems = cat.isDota && guessDotaTab === "items";
     const gSortModes = isGuessDotaItems ? DOTA_ITEM_SORT_MODES : cat.sortModes;
     if (!cat.isHearthstone && !gSortModes.some((m) => m.id === sortMode)) sortMode = "name";
@@ -4832,9 +4917,10 @@ function openSpyGuessModal() {
       <div class="modal-backdrop" id="guess-backdrop">
         <div class="glass-card" id="guess-card-host" style="position:relative;width:min(94vw,440px);height:84dvh;display:flex;flex-direction:column;border-color:rgba(229,57,53,0.55);margin:0;padding:14px;">
           <div class="row-between" style="margin-bottom:8px;">
-            <div style="font-size:18px;font-weight:700;color:var(--gold);">${cat.isClassicSpy ? tr("Угадать локацию", "Guess Location") : cat.isMinecraft ? tr("Угадать моба", "Guess Mob") : cat.isDota ? tr("Угадать героя / предмет", "Guess Hero / Item") : cat.isHearthstone ? tr("Угадать карту / героя", "Guess Card / Hero") : cat.hasElixir ? tr("Угадать карту", "Guess Card") : tr("Угадать персонажа", "Guess Brawler")}</div>
+            <div style="font-size:18px;font-weight:700;color:var(--gold);">${cat.isClassicSpy ? tr("Угадать локацию", "Guess Location") : cat.id === "gibdd" ? tr("Угадать знак", "Guess Road Sign") : cat.isMinecraft ? tr("Угадать моба", "Guess Mob") : cat.isDota ? tr("Угадать героя / предмет", "Guess Hero / Item") : cat.isHearthstone ? tr("Угадать карту / героя", "Guess Card / Hero") : cat.hasElixir ? tr("Угадать карту", "Guess Card") : tr("Угадать персонажа", "Guess Brawler")}</div>
             <button class="back-btn" id="guess-close" style="width:34px;height:34px;font-size:16px;">✕</button>
           </div>
+          ${renderMixCatFilterBarHtml("mix-guess-bar")}
           ${
             cat.isHearthstone && roomHsPools.length > 1
               ? `<div class="segmented" style="margin-bottom:8px;" id="gtab-bar">
@@ -4889,6 +4975,15 @@ function openSpyGuessModal() {
     document.getElementById("guess-backdrop").onclick = (e) => {
       if (e.target.id === "guess-backdrop") closeGuess();
     };
+    bindMixCatFilterBar("mix-guess-bar", () => {
+      query = "";
+      sortMode = "name";
+      guessLocGroup = null;
+      guessCrFilterOpen = false;
+      guessHsFilterOpen = false;
+      guessDotaFilterOpen = false;
+      drawGuessModal();
+    });
 
     const scrollEl = document.getElementById("guess-scroll");
     const gridEl = document.getElementById("guess-grid");
@@ -5667,7 +5762,7 @@ function renderGamesMenu() {
         <div class="glass-card gold clickable card-3d-hover" id="btn-start-alias" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/alias_circle_3d.png?v=146" alt="Элиас" class="game-3d-icon" style="background:#0f172a;padding:2px;" />
+              <img src="assets/3d/alias_circle_3d.png?v=147" alt="Элиас" class="game-3d-icon" style="background:#0f172a;padding:2px;" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Элиас (Alias)", "Alias")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Объясняй словами • Свайп-круг (+1 / пропуск)", "Explain with words • Swipe circle")}</div>
@@ -7580,10 +7675,10 @@ function renderOnlineRoom() {
 }
 
 function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
-  const cat = currentCat();
+  const cat = deckCat();
   const isDotaItems = cat.isDota && state.dotaPoolTab === "items";
   const activeSortModes = isDotaItems ? DOTA_ITEM_SORT_MODES : cat.sortModes;
-  const total = cat.isHearthstone ? activeHsDeckCards().length : cat.isDota ? activeDotaDeckCards().length : activeCards().length;
+  const total = deckCardsForCat(cat, state.hsPoolTab, state.dotaPoolTab).length;
   if (!cat.isHearthstone && !activeSortModes.some((m) => m.id === state.deckSort)) state.deckSort = "name";
   const list = getSortedDeckCards(state.deckSearch, state.deckSort, state.hsFilter, state.hsPoolTab);
   const countWord =
@@ -7620,9 +7715,10 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
         <button class="back-btn" id="deck-back">←</button>
         <div>
           <div class="topbar-sub" id="deck-count">${list.length} ${tr("из", "of")} ${total} ${countWord}</div>
-          <div class="topbar-title">${esc(catDeckTitle(cat))}</div>
+          <div class="topbar-title">${state.category === "mix" ? `🧩 ${tr("Микс", "Mix")} • ${esc(cat.title)}` : esc(catDeckTitle(cat))}</div>
         </div>
       </div>
+      ${renderMixCatFilterBarHtml("mix-deck-bar")}
       ${cat.isHearthstone ? renderHsSubTabsHtml("hstab-deck-bar") : ""}
       ${cat.isDota ? renderDotaSubTabsHtml("dtab-deck-bar", state.dotaPoolTab) : ""}
       ${
@@ -7697,6 +7793,7 @@ function renderDeck(scrollToTopAfter = false, prevScrollY = 0) {
     state.deckSearch = e.target.value;
     applyDeckUpdate();
   };
+  bindMixCatFilterBar("mix-deck-bar", () => renderDeck());
 
   if (cat.isClassicSpy) {
     const locBar = document.getElementById("locg-deck-bar");
@@ -8274,7 +8371,7 @@ async function init() {
       swReloading = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register("./sw.js?v=146", { updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=147", { updateViaCache: "none" })
       .then((reg) => { try { reg.update(); } catch {} })
       .catch(() => {});
   }
@@ -8298,7 +8395,7 @@ async function init() {
     safeFetchJson("assets/minecraft.json?v=88"),
     safeFetchJson("assets/dota2.json?v=88"),
     safeFetchJson("assets/dota2_items.json?v=88"),
-    safeFetchJson("assets/gibdd_cards.json?v=146"),
+    safeFetchJson("assets/gibdd_cards.json?v=147"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.gibdd = gibdd.map((c) => ({ ...c, _folder: "gibdd", file: c.imageFile }));
