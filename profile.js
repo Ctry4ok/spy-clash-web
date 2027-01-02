@@ -2,8 +2,8 @@
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites,
 // XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
 import { tr } from "./i18n.js?v=88";
-import { playAchievementUnlock } from "./sfx.js?v=138";
-import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=138";
+import { playAchievementUnlock } from "./sfx.js?v=139";
+import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=139";
 import {
   AVATAR_FRAMES,
   PLAYER_TITLES,
@@ -19,14 +19,14 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=138";
+} from "./progression.js?v=139";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com/rooms/_accounts";
 const SESSION_KEY = "spy_profile_session_v1";
 
-export const MEME_AVATARS = Array.from({ length: 44 }, (_, i) => `m${String(i + 1).padStart(2, "0")}.svg`);
+export const MEME_AVATARS = Array.from({ length: 44 }, (_, i) => `real_${String(i + 1).padStart(2, "0")}.jpg`);
 export const MALE_AVATARS = MEME_AVATARS;
 export const FEMALE_AVATARS = MEME_AVATARS;
 
@@ -173,6 +173,9 @@ export function avatarImgSrc(userObj) {
     return userObj.avatarValue;
   }
   const val = String(userObj.avatarValue || "");
+  if (val.startsWith("real_") && val.endsWith(".jpg")) {
+    return `assets/avatars_meme/${encodeURIComponent(val)}`;
+  }
   if (val.endsWith(".svg")) {
     return `assets/avatars_meme/${encodeURIComponent(val)}`;
   }
@@ -421,7 +424,7 @@ function stopSocialPolling() {
   }
 }
 
-const MIGRATED_UID_MAP = { "225678": "1", "499965": "55555" };
+const MIGRATED_UID_MAP = { "225678": "-1", "1": "-1", "499965": "55555" };
 
 export async function initProfileModule({ onJoinInvite, onOpenRequests } = {}) {
   state.onJoinInviteCallback = onJoinInvite || null;
@@ -1424,12 +1427,12 @@ function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg",
     // + Blender 3D White Luffy Straw Hat with turquoise ribbon tilted right & levitating
     backDecor = `
       <div class="av-g5-cloud-wrap">
-        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=138" alt="" draggable="false" />
-        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=138" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=139" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=139" alt="" draggable="false" />
       </div>
     `;
     decor = `
-      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=138" alt="" draggable="false" />
+      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=139" alt="" draggable="false" />
     `;
   } else if (fid === "tape") {
     decor = `<span class="av-tape-strip s1"></span><span class="av-tape-strip s2"></span>`;

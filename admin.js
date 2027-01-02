@@ -1,5 +1,5 @@
-// Панель Админа / Тестера (доступна только для ID 1 при включённом тумблере в Профиле)
-export const ADMIN_USER_ID = "1";
+// Панель Админа / Тестера (доступна только для ID -1 при включённом тумблере в Профиле)
+export const ADMIN_USER_ID = "-1";
 const ADMIN_STORAGE_KEY = "sc_admin_mode_v1";
 
 const BOT_AVATARS = [
