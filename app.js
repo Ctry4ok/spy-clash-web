@@ -1,14 +1,14 @@
-import { initMafiaModule, mafiaState, mafiaCreateRoom, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=151";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=151";
-import { initBunkerModule, bunkerState, loadBunkerCardsDb, bunkerCreateRoom, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=151";
-import { initWhoAmIModule, whoAmIState, whoAmICreateRoom, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=151";
-import { initCrocodileModule, crocodileState, createCrocodileRoom, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=151";
-import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=151";
-import { initUnifiedServer, hubState, leaveUnifiedServer, joinUnifiedRoom, resumeUnifiedRoom, resumeUnifiedPoll, stopUnifiedPoll, renderUnifiedServerScreen } from "./unified_server.js?v=151";
-import { initActivityModule, activityState, createActivityRoom, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=151";
-import { initAdminModule, syncAdminOverlay } from "./admin.js?v=151";
-import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=151";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=151";
+import { initMafiaModule, mafiaState, mafiaCreateRoom, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=152";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=152";
+import { initBunkerModule, bunkerState, loadBunkerCardsDb, bunkerCreateRoom, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=152";
+import { initWhoAmIModule, whoAmIState, whoAmICreateRoom, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=152";
+import { initCrocodileModule, crocodileState, createCrocodileRoom, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=152";
+import { initAliasModule, aliasState, joinAliasByCode, resumeAliasRoom, leaveAliasRoom, renderAliasHub, renderAliasOffline, renderAliasRoom, createAliasRoom } from "./alias.js?v=152";
+import { initUnifiedServer, hubState, leaveUnifiedServer, joinUnifiedRoom, resumeUnifiedRoom, resumeUnifiedPoll, stopUnifiedPoll, renderUnifiedServerScreen } from "./unified_server.js?v=152";
+import { initActivityModule, activityState, createActivityRoom, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=152";
+import { initAdminModule, syncAdminOverlay } from "./admin.js?v=152";
+import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=152";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=152";
 import { renderQrToDataUrl } from "./qr.js?v=88";
 import {
   initProfileModule,
@@ -24,7 +24,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=151";
+} from "./profile.js?v=152";
 import {
   getAppLang,
   isEn,
@@ -1533,6 +1533,9 @@ async function onlineCreateRoom(isPublic = false, opts = {}) {
     saveActiveRoomSession({ mode: "spy", code, myId: pid, category: state.category });
     state.route = "online_room";
     startOnlinePoll(code);
+    if (opts.autoStart && Object.keys(players).length >= 3) {
+      await onlineStartRound();
+    }
     return code;
   } catch (e) {
     state.onlineError = `Не удалось создать комнату: ${e.message}`;
@@ -5762,7 +5765,7 @@ function renderGamesMenu() {
         <div class="glass-card gold clickable card-3d-hover" id="btn-start-alias" style="margin:0;padding:16px 18px;text-align:left;">
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:14px;">
-              <img src="assets/3d/alias_circle_3d.png?v=151" alt="Элиас" class="game-3d-icon" style="background:#0f172a;padding:2px;" />
+              <img src="assets/3d/alias_circle_3d.png?v=152" alt="Элиас" class="game-3d-icon" style="background:#0f172a;padding:2px;" />
               <div>
                 <div style="font-weight:900;font-size:20px;color:var(--gold);">${tr("Элиас (Alias)", "Alias")}</div>
                 <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">${tr("Объясняй словами • Свайп-круг (+1 / пропуск)", "Explain with words • Swipe circle")}</div>
@@ -8265,25 +8268,25 @@ async function init() {
     createGameForHub: async (gameId, catId, settings, seedPlayers) => {
       state.offlineDirectPlay = false;
       if (gameId === "spy") {
-        return await onlineCreateRoom(false, { category: catId || "classic_spy", settings, seedPlayers });
+        return await onlineCreateRoom(false, { category: catId || "classic_spy", settings, seedPlayers, autoStart: true });
       }
       if (gameId === "mafia") {
-        return await mafiaCreateRoom(false, { settings, seedPlayers });
+        return await mafiaCreateRoom(false, { settings, seedPlayers, autoStart: true });
       }
       if (gameId === "bunker") {
-        return await bunkerCreateRoom(false, { category: catId, settings, seedPlayers });
+        return await bunkerCreateRoom(false, { category: catId, settings, seedPlayers, autoStart: true });
       }
       if (gameId === "whoami") {
-        return await whoAmICreateRoom(false, { settings, seedPlayers });
+        return await whoAmICreateRoom(false, { settings, seedPlayers, autoStart: true });
       }
       if (gameId === "crocodile") {
-        return await createCrocodileRoom(false, { settings, seedPlayers });
+        return await createCrocodileRoom(false, { settings, seedPlayers, autoStart: true });
       }
       if (gameId === "alias") {
-        return await createAliasRoom({ isPublic: false, settings, seedPlayers });
+        return await createAliasRoom({ isPublic: false, settings, seedPlayers, autoStart: true });
       }
       if (gameId === "activity") {
-        return await createActivityRoom(false, { category: catId, settings, seedPlayers });
+        return await createActivityRoom(false, { category: catId, settings, seedPlayers, autoStart: true });
       }
       return "";
     },
@@ -8381,7 +8384,7 @@ async function init() {
       swReloading = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register("./sw.js?v=151", { updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=152", { updateViaCache: "none" })
       .then((reg) => { try { reg.update(); } catch {} })
       .catch(() => {});
   }
@@ -8405,7 +8408,7 @@ async function init() {
     safeFetchJson("assets/minecraft.json?v=88"),
     safeFetchJson("assets/dota2.json?v=88"),
     safeFetchJson("assets/dota2_items.json?v=88"),
-    safeFetchJson("assets/gibdd_cards.json?v=151"),
+    safeFetchJson("assets/gibdd_cards.json?v=152"),
   ]);
   state.cardsByCat.classic_spy = loc.map((c) => ({ ...c, _folder: "classic_spy" }));
   state.cardsByCat.gibdd = gibdd.map((c) => ({ ...c, _folder: "gibdd", file: c.imageFile }));

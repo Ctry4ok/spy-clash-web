@@ -1,7 +1,7 @@
 import { tr, isEn } from "./i18n.js?v=88";
-import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=151";
+import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=152";
 import { resolveVoiceNameKey } from "./mafia_names.js?v=124";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=151";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=152";
 
 const END_REACTION_EMOJIS = ["🔥", "🧠", "😂", "🤡", "💩", "👏"];
 import {
@@ -14,7 +14,7 @@ import {
   isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=151";
+} from "./profile.js?v=152";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -693,7 +693,7 @@ function preloadAutoVoiceClips() {
   mafiaState.autoPreloaded = true;
   PRELOAD_CLIPS.forEach((name) => {
     try {
-      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=151`);
+      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=152`);
       a.preload = "auto";
     } catch {}
   });
@@ -813,8 +813,8 @@ function drainAutoAudioQueue() {
   if (item.type === "clip" || item.type === "name") {
     try {
       const url = item.type === "name"
-        ? `assets/mafia_voice/names/${item.name}.m4a?v=151`
-        : `assets/mafia_voice/${item.name}.m4a?v=151`;
+        ? `assets/mafia_voice/names/${item.name}.m4a?v=152`
+        : `assets/mafia_voice/${item.name}.m4a?v=152`;
       const a = new Audio(url);
       a.volume = 0.98;
       mafiaState.autoCurrentAudio = a;
@@ -1599,6 +1599,48 @@ export async function mafiaCreateRoom(isPublic = false, opts = {}) {
     saveActiveRoomSession({ mode: "mafia", code, myId: pid });
     deps.setRoute("mafia_room");
     startPoll(code);
+    if (opts.autoStart) {
+      const ids = Object.keys(room.players || {});
+      const isAuto = Boolean(room.autoModEnabled);
+      if (ids.length >= (isAuto ? 5 : 4)) {
+        const modId = isAuto
+          ? (room.autoModId && room.players?.[room.autoModId] ? room.autoModId : room.hostId)
+          : room.hostIsModerator
+            ? room.hostId
+            : ids[Math.floor(Math.random() * ids.length)];
+        const up = {};
+        if (isAuto) {
+          const nonMods = ids.filter((id) => id !== modId);
+          const pool = rolesForPlayerCount(ids.length).filter((x) => x !== "host_mod");
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          Object.entries(room.players || {}).forEach(([id, p]) => {
+            up[id] = { ...p, role: id === modId ? "host_mod" : "", alive: true, elimNote: "" };
+          });
+          nonMods.forEach((pId, i) => {
+            up[pId] = { ...up[pId], role: pool[i] || "civilian", alive: true };
+          });
+        } else {
+          Object.entries(room.players || {}).forEach(([id, p]) => {
+            up[id] = { ...p, role: id === modId ? "host_mod" : "", alive: true, elimNote: "" };
+          });
+        }
+        mafiaState.manualMode = false;
+        mafiaState.manualAssignments = {};
+        mafiaState.autoLastAnnounceKey = "";
+        mafiaState.autoLastNightRole = "";
+        mafiaState.autoAdvancingKey = "";
+        await putMafiaRoom({
+          ...room,
+          phase: isAuto ? "ROLE_REVEAL" : "ROLE_SETUP",
+          moderatorId: modId,
+          manualRoles: false,
+          players: up,
+        });
+      }
+    }
     return code;
   } catch (e) {
     mafiaState.error = `Не удалось создать комнату: ${e.message}`;

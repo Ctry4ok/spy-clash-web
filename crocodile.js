@@ -1,6 +1,6 @@
 // Игра «Крокодил» (жесты) - На одном устройстве + Онлайн (Firebase /rooms/crocodile_<CODE>.json)
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=151";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=152";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -11,7 +11,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=151";
+} from "./profile.js?v=152";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -385,6 +385,11 @@ export async function createCrocodileRoom(isPublic = false, opts = {}) {
     saveActiveRoomSession({ mode: "crocodile", code, myId });
     startPoll(code);
     deps?.goTo?.("crocodile_room");
+    if (opts.autoStart && Object.keys(players).length >= 2) {
+      deps?.playSfx?.("start");
+      const next = nextTurnRoom({ ...room, round: 0, usedWords: [] }, 0);
+      await putRoom(next);
+    }
     return code;
   } catch (e) {
     crocodileState.error = e.message || "Ошибка создания комнаты";

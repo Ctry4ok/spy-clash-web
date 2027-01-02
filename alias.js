@@ -2,7 +2,7 @@
 // Свайп-круг (+1 вправо / пропуск влево: -1 или 0), неограниченно слов за раунд, тумблер штрафа за пропуск.
 // Поддерживает игру на одном устройстве + Онлайн по коду (Firebase /rooms/alias_<CODE>.json).
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=151";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=152";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -13,7 +13,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=151";
+} from "./profile.js?v=152";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -212,7 +212,7 @@ export async function leaveAliasRoom(manual = true) {
   }
 }
 
-export async function createAliasRoom({ isPublic = false, settings = null, seedPlayers = null } = {}) {
+export async function createAliasRoom({ isPublic = false, settings = null, seedPlayers = null, autoStart = false } = {}) {
   const user = getCurrentUser();
   if (!user) throw new Error(tr("Войдите в профиль для онлайн-игры", "Sign in to play online"));
   aliasState.loading = true;
@@ -259,7 +259,7 @@ export async function createAliasRoom({ isPublic = false, settings = null, seedP
       hostId: pid,
       roomName: `Элиас • ${user.nick}`,
       isPublic: Boolean(isPublic),
-      phase: "LOBBY", // LOBBY | READY | ACTING | ROUND_END | FINISHED
+      phase: autoStart && Object.keys(players).length >= 2 ? "READY" : "LOBBY", // LOBBY | READY | ACTING | ROUND_END | FINISHED
       difficulty: s.aliasDifficulty || "all",
       timerSec: Number(s.aliasTimerSec || 60),
       penaltyOnSkip: Boolean(s.aliasPenalty),

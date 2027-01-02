@@ -1,6 +1,6 @@
 // Игра «Кто я?» (Стикер на лоб) - На одном устройстве + Онлайн (Firebase /rooms/whoami_<CODE>.json)
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=151";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=152";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -11,7 +11,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=151";
+} from "./profile.js?v=152";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -231,7 +231,11 @@ export async function whoAmICreateRoom(isPublic = false, opts = {}) {
     saveActiveRoomSession({ mode: "whoami", code, myId: pid });
     startPoll(code);
     deps?.setRoute?.("whoami_room");
-    deps?.render?.();
+    if (opts.autoStart && Object.keys(players).length >= 2) {
+      await startOnlineGame();
+    } else {
+      deps?.render?.();
+    }
     return code;
   } catch (e) {
     whoAmIState.error = `Ошибка создания: ${e.message}`;

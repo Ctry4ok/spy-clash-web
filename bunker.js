@@ -2,7 +2,7 @@
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
 import { tr } from "./i18n.js?v=88";
 import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=122";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=151";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=152";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -15,14 +15,14 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=151";
+} from "./profile.js?v=152";
 import {
   BUNKER_PACK_BADGES,
   renderBunkerTraitBackHtml,
   renderBunkerTraitFaceHtml,
   renderBunkerEventCardHtml,
-} from "./bunker_art.js?v=151";
-import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=151";
+} from "./bunker_art.js?v=152";
+import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=152";
 
 const ALL_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
 
@@ -595,6 +595,9 @@ export async function bunkerCreateRoom(isPublic = false, opts = {}) {
     saveActiveRoomSession({ mode: "bunker", code, myId: pid });
     startBunkerPoll(code);
     deps?.setRoute?.("bunker_room");
+    if (opts.autoStart) {
+      await bunkerStartGame();
+    }
     return code;
   } catch (e) {
     bunkerState.error = `Не удалось создать комнату: ${e.message}`;
@@ -2960,7 +2963,7 @@ export function renderBunkerRoom(appEl) {
   if (sbToggle) {
     sbToggle.onclick = () => {
       bunkerState.soundboardOpen = !bunkerState.soundboardOpen;
-      renderHostApp();
+      deps?.render?.();
     };
   }
   appEl.querySelectorAll("[data-bk-sb]").forEach((btn) => {
@@ -2972,12 +2975,26 @@ export function renderBunkerRoom(appEl) {
       if (elapsed < 5000) {
         const leftSec = Math.max(1, Math.ceil((5000 - elapsed) / 1000));
         bunkerState.soundboardWarnText = `⏳ Подожди ещё ${leftSec} сек. перед следующим звуком!`;
+        btn.classList.remove("shake-anim", "bk-sb-err");
+        void btn.offsetWidth;
+        btn.classList.add("shake-anim", "bk-sb-err");
+        setTimeout(() => btn.classList.remove("bk-sb-err"), 650);
+        let warnEl = document.getElementById("bk-sb-warn");
+        if (!warnEl) {
+          warnEl = document.createElement("div");
+          warnEl.id = "bk-sb-warn";
+          warnEl.className = "bk-sb-warn";
+          const sbCard = btn.closest(".bk-soundboard-card");
+          const grid = sbCard?.querySelector(".bk-soundboard-grid");
+          if (sbCard && grid) sbCard.insertBefore(warnEl, grid);
+        }
+        if (warnEl) warnEl.textContent = bunkerState.soundboardWarnText;
         if (bunkerState.soundboardWarnTimer) clearTimeout(bunkerState.soundboardWarnTimer);
         bunkerState.soundboardWarnTimer = setTimeout(() => {
           bunkerState.soundboardWarnText = "";
-          renderHostApp();
+          const w = document.getElementById("bk-sb-warn");
+          if (w) w.remove();
         }, 2200);
-        renderHostApp();
         return;
       }
       bunkerState.lastSoundboardSendMs = now;
@@ -2992,7 +3009,7 @@ export function renderBunkerRoom(appEl) {
       bunkerState.writeEpoch = (bunkerState.writeEpoch || 0) + 1;
       bunkerState.inFlightWrites += 1;
       bunkerState.room = { ...cur, soundboardEvent: ev, updatedAt: ts };
-      renderHostApp();
+      deps?.render?.();
       try {
         await fbReq("PUT", `/rooms/bunker_${cur.code}/soundboardEvent.json`, ev);
         await fbReq("PUT", `/rooms/bunker_${cur.code}/updatedAt.json`, ts);
@@ -3326,35 +3343,49 @@ export function renderBunkerRoom(appEl) {
             "special"
           );
         } else {
-          // Плавный ручной 3D-переворот прямо на экране без перерисовки DOM!
+          const openTraitFullModal = () => {
+            const latestR = bunkerState.room || r;
+            const latestMe = latestR.players?.[bunkerState.myPlayerId] || me;
+            const c = (latestMe.cards || []).find((x) => x.slot === slot);
+            const meta = BUNKER_SLOT_META.find((m) => m.key === slot) || BUNKER_SLOT_META[0];
+            if (!c) return;
+            const profAlreadyOpen = (latestMe.cards || []).find((x) => x.slot === "profession")?.revealed;
+            const canPublicReveal =
+              latestR.phase === "TURNS" &&
+              (latestR.turnOrder || [])[latestR.turnIndex] === latestMe.id &&
+              !latestMe.revealedThisRound &&
+              !c.revealed &&
+              (latestR.roundNumber > 1 || profAlreadyOpen || slot === "profession");
+            showFullCardPreview(
+              c,
+              meta.color,
+              meta.label,
+              `${canPublicReveal ? `<button class="btn-gold" id="bk-reveal-pub" style="margin-top:14px;">👁 Открыть эту карту всем</button>` : ""}
+               <button class="btn-outline" id="bk-prev-close" style="margin-top:8px;">Закрыть</button>`,
+              (ov) => {
+                ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
+                const revBtn = ov.querySelector("#bk-reveal-pub");
+                if (revBtn) revBtn.onclick = async () => { hideFullCardPreview(); await bunkerRevealMyCard(slot); };
+              },
+              slot
+            );
+          };
+
+          // Плавный ручной 3D-переворот (~0.68с), а когда почти перевернулась - открываем полную карту!
           if (!bunkerState.localFlipped[slot]) {
             bunkerState.localFlipped[slot] = true;
             deps?.playCardFlip?.();
-            el.classList.remove("face-down");
-            el.classList.add("face-up", "flipping-hand");
-            const card3d = el.querySelector(".bk-flip3d-card");
+            cardEl.classList.remove("face-down");
+            cardEl.classList.add("face-up", "flipping-hand");
+            const card3d = cardEl.querySelector(".bk-flip3d-card");
             if (card3d) card3d.classList.add("is-flipped");
-            setTimeout(() => el.classList.remove("flipping-hand"), 560);
+            setTimeout(() => {
+              cardEl.classList.remove("flipping-hand");
+              openTraitFullModal();
+            }, 560);
             return;
           }
-          const c = (me.cards || []).find((x) => x.slot === slot);
-          const meta = BUNKER_SLOT_META.find((m) => m.key === slot) || BUNKER_SLOT_META[0];
-          if (!c) return;
-          const profAlreadyOpen = (me.cards || []).find((x) => x.slot === "profession")?.revealed;
-          const canPublicReveal = isMyTurn && !me.revealedThisRound && !c.revealed && (r.roundNumber > 1 || profAlreadyOpen || slot === "profession");
-          showFullCardPreview(
-            c,
-            meta.color,
-            meta.label,
-            `${canPublicReveal ? `<button class="btn-gold" id="bk-reveal-pub" style="margin-top:14px;">👁 Открыть эту карту всем</button>` : ""}
-             <button class="btn-outline" id="bk-prev-close" style="margin-top:8px;">Закрыть</button>`,
-            (ov) => {
-              ov.querySelector("#bk-prev-close").onclick = hideFullCardPreview;
-              const revBtn = ov.querySelector("#bk-reveal-pub");
-              if (revBtn) revBtn.onclick = async () => { hideFullCardPreview(); await bunkerRevealMyCard(slot); };
-            },
-            slot
-          );
+          openTraitFullModal();
         }
       };
     });

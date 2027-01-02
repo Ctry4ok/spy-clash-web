@@ -1,14 +1,14 @@
 // Игра «Активити» - Поле со случайными цветами, командный и круговой режимы, 6-цветные карточки 3/4/5,
 // открытый раунд, встроенный холст (16 цветов + ластик + отмена) с синхронизацией, режим наблюдателя.
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=151";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=152";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=151";
+} from "./profile.js?v=152";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -376,6 +376,31 @@ export async function createActivityRoom(isPublic = false, opts = {}) {
     saveActiveRoomSession({ mode: "activity", code, myId, isSpectator: false });
     startPoll(code);
     deps?.goTo?.("activity_room");
+    if (opts.autoStart) {
+      const pCount = Object.keys(players).length;
+      const minNeed = room.circularMode ? 3 : Math.max(4, tCount * 2);
+      if (pCount >= minNeed) {
+        const boardColors = generateRandomBoard(room.trackLength);
+        const pawns = room.circularMode
+          ? order.map((pid, idx) => ({
+              id: pid,
+              name: room.players[pid]?.name || `Игрок ${idx + 1}`,
+              color: PAWN_COLORS[idx % PAWN_COLORS.length],
+              pos: 0,
+            }))
+          : TEAM_DEFS.slice(0, tCount).map((td) => ({
+              id: td.id,
+              name: td.name,
+              color: td.color,
+              pos: 0,
+            }));
+        deps?.playSfx?.("start");
+        activityState.strokes = [];
+        syncStrokesToFirebase(room.code, []);
+        const next = buildTurnState({ ...room, boardColors, pawns, round: 0, usedCardIds: [], discardHistory: [], winnerPawnId: "" }, 0, pawns);
+        await putRoom(next);
+      }
+    }
     return code;
   } catch (e) {
     activityState.error = e.message || "Ошибка создания комнаты";
