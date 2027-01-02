@@ -22,7 +22,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=123";
+} from "./profile.js?v=125";
 import {
   getAppLang,
   isEn,

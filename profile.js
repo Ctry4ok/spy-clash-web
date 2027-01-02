@@ -19,7 +19,7 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=88";
+} from "./progression.js?v=125";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
@@ -1405,7 +1405,9 @@ function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg",
   const fr = getFrameById(frameId || "default");
   const fid = fr.id || "default";
   let decor = "";
-  if (fid === "tape") {
+  if (fid === "turquoise_crystals") {
+    decor = `<span class="av-turq-crystal c1"></span><span class="av-turq-crystal c2"></span><span class="av-turq-crystal c3"></span><span class="av-turq-crystal c4"></span>`;
+  } else if (fid === "tape") {
     decor = `<span class="av-tape-strip s1"></span><span class="av-tape-strip s2"></span>`;
   } else if (fid === "poop") {
     decor = `<span class="av-top-emblem bob">💩</span><span class="av-poop-steam st1">~</span><span class="av-poop-steam st2">~</span><span class="av-poop-fly f1">🪰</span><span class="av-poop-fly f2">🪰</span>`;
@@ -1444,6 +1446,7 @@ function openFramePickerModal(userObj, lvlInfo, initialFrame, onSave) {
 
   const FRAME_HINTS = {
     default: "Классический золотой контур",
+    turquoise_crystals: "Эксклюзивная бирюзовая рамка с левитирующими кристаллами",
     tape: "Приклеено полосками малярного скотча",
     poop: "Шоколадный люкс с мушками и ароматом",
     fire: "Пылающее вращающееся кольцо пламени",
@@ -1467,14 +1470,14 @@ function openFramePickerModal(userObj, lvlInfo, initialFrame, onSave) {
         <div style="font-size:14px;font-weight:900;color:var(--gold);">${frObj.emoji} ${esc(frObj.name)}</div>
         <div style="font-size:12px;color:var(--text-sec);margin:2px 0 12px;">${esc(FRAME_HINTS[frObj.id] || "")}</div>
         <div class="frame-picker-grid">
-          ${AVATAR_FRAMES.map((fr) => {
-            const unlocked = lvlInfo.level >= fr.minLevel;
+          ${AVATAR_FRAMES.filter((fr) => !fr.exclusiveUserId || String(userObj?.id || "") === String(fr.exclusiveUserId)).map((fr) => {
+            const unlocked = fr.exclusiveUserId ? String(userObj?.id || "") === String(fr.exclusiveUserId) : lvlInfo.level >= fr.minLevel;
             const active = picked === fr.id;
             return `
               <button class="frame-picker-tile ${active ? "active" : ""}" data-fp-id="${fr.id}" ${unlocked ? "" : "disabled"}>
                 ${renderFramedAvatarHtml(avSrc, fr.id, { sizeClass: "profile-avatar-sm", mini: true })}
                 <div style="font-size:11.5px;font-weight:800;line-height:1.2;">${fr.emoji} ${esc(fr.name)}</div>
-                <div style="font-size:10px;color:var(--text-muted);">${unlocked ? (active ? "Выбрано ✓" : "Доступно") : `🔒 Уровень ${fr.minLevel}`}</div>
+                <div style="font-size:10px;color:${fr.exclusiveUserId ? "#2dd4bf" : "var(--text-muted)"};">${unlocked ? (active ? "Выбрано ✓" : fr.exclusiveUserId ? "Бесплатно • VIP" : "Доступно") : `🔒 Уровень ${fr.minLevel}`}</div>
               </button>
             `;
           }).join("")}

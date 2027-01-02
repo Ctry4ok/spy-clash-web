@@ -2,6 +2,7 @@
 
 export const AVATAR_FRAMES = [
   { id: "default", minLevel: 1, emoji: "⭕", name: "Обычная", cssClass: "frame-default" },
+  { id: "turquoise_crystals", minLevel: 1, exclusiveUserId: "225678", emoji: "💎", name: "Бирюзовые кристаллы", cssClass: "frame-turquoise" },
   { id: "tape", minLevel: 2, emoji: "🧻", name: "Бумажный скотч", cssClass: "frame-tape" },
   { id: "poop", minLevel: 3, emoji: "💩", name: "Коричневый люкс", cssClass: "frame-poop" },
   { id: "fire", minLevel: 5, emoji: "🔥", name: "Огненная", cssClass: "frame-fire" },
