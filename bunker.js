@@ -2,7 +2,7 @@
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
 import { tr } from "./i18n.js?v=88";
 import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=122";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=147";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=148";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -15,14 +15,14 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=147";
+} from "./profile.js?v=148";
 import {
   BUNKER_PACK_BADGES,
   renderBunkerTraitBackHtml,
   renderBunkerTraitFaceHtml,
   renderBunkerEventCardHtml,
-} from "./bunker_art.js?v=147";
-import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=106";
+} from "./bunker_art.js?v=148";
+import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=148";
 
 const ALL_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
 
@@ -541,7 +541,6 @@ export async function bunkerCreateRoom(isPublic = false, opts = {}) {
         };
       }
     }
-    const ext = opts.category ? opts.category !== "classic" : (s.bunkerExtended !== false);
     const packs = Array.isArray(s.bunkerPacks) && s.bunkerPacks.length ? s.bunkerPacks : [...ALL_PACK_IDS];
     const room = {
       code,
@@ -551,7 +550,7 @@ export async function bunkerCreateRoom(isPublic = false, opts = {}) {
       phase: "LOBBY",
       moderatorPlays: s.bunkerModPlays !== false,
       reproductionMode: Boolean(s.bunkerReproduction),
-      extendedMode: ext,
+      extendedMode: true,
       exiledCanVote: Boolean(s.bunkerExiledCanVote),
       selectedPacks: packs,
       seatsOverride: Number(s.bunkerSeatsOverride || 0),
@@ -1064,7 +1063,9 @@ async function advanceToNextRoundOrFinale(r) {
       recap,
       banner: recap.inside.survived
         ? `👑 Бункер выжил! Шанс выживания внутри: ${recap.inside.percent}%`
-        : `☠️ Бункер не выстоял (${recap.inside.percent}% внутри, ${recap.outside.percent}% снаружи)`,
+        : r.exiledCanVote && recap.outside
+          ? `☠️ Бункер не выстоял (${recap.inside.percent}% внутри, ${recap.outside.percent}% снаружи)`
+          : `☠️ Бункер не выстоял (${recap.inside.percent}% внутри)`,
     });
     return;
   }
@@ -2213,15 +2214,8 @@ export function renderBunkerRoom(appEl) {
           <div style="font-weight:800;color:var(--gold);margin-bottom:10px;">⚙ Настройки Бункера ${isHost ? "" : "(только хост)"}</div>
           <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--subtle-border);">
             <div style="padding-right:10px;">
-              <div style="font-weight:800;font-size:14px;">🃏 Расширенная версия (8 карт)</div>
-              <div style="font-size:12px;color:var(--text-sec);">${isExtended ? "ON: 8 характеристик (+ Характер и Фобия) + 2 Особых" : "OFF: Обычная 3.3 (6 характеристик + 2 Особых)"}</div>
-            </div>
-            <button class="chip ${isExtended ? "active" : ""}" id="bk-toggle-ext">${isExtended ? "8 карт" : "6 карт"}</button>
-          </div>
-          <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--subtle-border);">
-            <div style="padding-right:10px;">
-              <div style="font-weight:800;font-size:14px;">🔥 Изгнанные голосуют («у костра»)</div>
-              <div style="font-size:12px;color:var(--text-sec);">${exiledCanVote ? "ON: выбывшие тоже голосуют за исход бункера" : "OFF: голосуют только оставшиеся в очереди"}</div>
+              <div style="font-weight:800;font-size:14px;">🔥 Изгнанные у костра</div>
+              <div style="font-size:12px;color:var(--text-sec);">${exiledCanVote ? "ON: выбывшие голосуют и получают вторую историю выживания снаружи" : "OFF: выбывшие не голосуют, история за бункером не рассматривается"}</div>
             </div>
             <button class="chip ${exiledCanVote ? "active" : ""}" id="bk-toggle-exvote">${exiledCanVote ? "ON" : "OFF"}</button>
           </div>
@@ -2320,7 +2314,6 @@ export function renderBunkerRoom(appEl) {
     bindLobbyFriendsInvite(appEl, { code: r.code, mode: "bunker" });
 
     if (isHost) {
-      document.getElementById("bk-toggle-ext").onclick = () => patchBunkerRoom({ extendedMode: !isExtended });
       document.getElementById("bk-toggle-exvote").onclick = () => patchBunkerRoom({ exiledCanVote: !exiledCanVote });
       document.getElementById("bk-toggle-modplays").onclick = () => patchBunkerRoom({ moderatorPlays: !r.moderatorPlays });
       document.getElementById("bk-toggle-repro").onclick = () => patchBunkerRoom({ reproductionMode: !r.reproductionMode });
@@ -2710,7 +2703,7 @@ export function renderBunkerRoom(appEl) {
         <div style="font-size:13.5px;color:var(--text);margin:10px 0 14px;line-height:1.45;">${esc(recap.verdict || r.winnerReason)}</div>
         ${r.reproductionMode && r.reproductionCheckMsg ? `<div style="font-size:12px;font-weight:800;color:${r.reproductionCheckPassed ? "#4ade80" : "#f87171"};margin-bottom:10px;">👶 ${esc(r.reproductionCheckMsg)}</div>` : ""}
         ${renderRecapGroupHtml(recap.inside, false)}
-        ${renderRecapGroupHtml(recap.outside, true)}
+        ${r.exiledCanVote && recap.outside ? renderRecapGroupHtml(recap.outside, true) : ""}
         ${isMod ? `<button class="btn-gold" id="bk-back-lobby" style="margin-top:6px;">🔄 Вернуться в лобби</button>` : ""}
       </div>
     `;

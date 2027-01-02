@@ -404,23 +404,30 @@ export function computeBunkerRecap(room) {
     reproPassed: room.reproductionCheckPassed !== false,
     seed,
   });
-  const outside = evaluateGroup(outsidePlayers, {
-    isInside: false,
-    catastrophe: room.catastrophe,
-    findings,
-    threats,
-    reproductionMode: false,
-    reproPassed: true,
-    seed: seed + 17,
-  });
+  const includeOutside = Boolean(room?.exiledCanVote);
+  const outside = includeOutside
+    ? evaluateGroup(outsidePlayers, {
+        isInside: false,
+        catastrophe: room.catastrophe,
+        findings,
+        threats,
+        reproductionMode: false,
+        reproPassed: true,
+        seed: seed + 17,
+      })
+    : null;
 
-  const verdict = inside.survived && outside.survived
-    ? `Удивительный финал! Группа в бункере (${inside.percent}%) справилась с катастрофой, а изгнанники снаружи (${outside.percent}%) вопреки всему тоже смогли выжить и создать второе поселение!`
+  const verdict = includeOutside && outside
+    ? inside.survived && outside.survived
+      ? `Удивительный финал! Группа в бункере (${inside.percent}%) справилась с катастрофой, а изгнанники снаружи (${outside.percent}%) вопреки всему тоже смогли выжить и создать второе поселение!`
+      : inside.survived
+        ? `Бункер выстоял (${inside.percent}% против ${outside.percent}% снаружи)! Грамотный отбор спас человечество - выжившие успешно прошли все испытания.`
+        : outside.survived
+          ? `Ирония судьбы! Бункер не справился (${inside.percent}%), зато изгнанники снаружи (${outside.percent}%) сумели адаптироваться и спасли цивилизацию!`
+          : `Мрачный финал: ни бункер (${inside.percent}%), ни изгнанники снаружи (${outside.percent}%) не смогли пережить катастрофу «${room.catastrophe?.title || "катастрофа"}».`
     : inside.survived
-      ? `Бункер выстоял (${inside.percent}% против ${outside.percent}% снаружи)! Грамотный отбор спас человечество - выжившие успешно прошли все испытания.`
-      : outside.survived
-        ? `Ирония судьбы! Бункер не справился (${inside.percent}%), зато изгнанники снаружи (${outside.percent}%) сумели адаптироваться и спасли цивилизацию!`
-        : `Мрачный финал: ни бункер (${inside.percent}%), ни изгнанники снаружи (${outside.percent}%) не смогли пережить катастрофу «${room.catastrophe?.title || "катастрофа"}».`;
+      ? `Бункер выстоял (${inside.percent}%)! Грамотный отбор спас человечество - выжившие успешно прошли все испытания.`
+      : `Мрачный финал: бункер (${inside.percent}%) не смог пережить катастрофу «${room.catastrophe?.title || "катастрофа"}».`;
 
   return { inside, outside, verdict };
 }

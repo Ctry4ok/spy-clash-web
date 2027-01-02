@@ -13,7 +13,7 @@ import {
   bindLobbyFriendsInvite,
   isFriendUserId,
   showTopToast,
-} from "./profile.js?v=147";
+} from "./profile.js?v=148";
 import {
   openPublicRoomsModal,
   openRoomPrivacyChoiceModal,
@@ -21,8 +21,8 @@ import {
   unregisterPublicRoom,
   saveActiveRoomSession,
   clearActiveRoomSession,
-} from "./public_rooms.js?v=147";
-import { BUNKER_PACK_BADGES } from "./bunker_art.js?v=147";
+} from "./public_rooms.js?v=148";
+import { BUNKER_PACK_BADGES } from "./bunker_art.js?v=148";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -50,10 +50,7 @@ export const UNIFIED_GAMES = [
     label: "Бункер",
     icon: "assets/3d/icon_bunker_3d.jpg?v=88",
     hasCards: true,
-    categories: [
-      { id: "extended", label: "Расширенный (8 карт)", icon: "assets/3d/icon_bunker_3d.jpg?v=88" },
-      { id: "classic", label: "Обычный 3.3 (6 карт)", icon: "assets/3d/icon_bunker_3d.jpg?v=88" },
-    ],
+    categories: [],
   },
   {
     id: "whoami",
@@ -72,7 +69,7 @@ export const UNIFIED_GAMES = [
   {
     id: "alias",
     label: "Элиас (словами)",
-    icon: "assets/3d/alias_circle_3d.png?v=147",
+    icon: "assets/3d/alias_circle_3d.png?v=148",
     hasCards: false,
     categories: [],
   },
@@ -584,21 +581,13 @@ function renderGameSettingsCard(r, activeCatId, isHost, players) {
   }
 
   if (g === "bunker") {
-    const isExt = activeCatId !== "classic";
     const selectedPacks = Array.isArray(s.bunkerPacks) ? s.bunkerPacks : [...BUNKER_PACK_IDS];
     const seats = Number(s.bunkerSeatsOverride || 0);
     return `
       <div class="row-between" style="padding:7px 0;">
         <div style="padding-right:8px;">
-          <div style="font-size:13.5px;font-weight:700;">🃏 Расширенная версия (8 карт)</div>
-          <div style="font-size:11.5px;color:var(--text-sec);">${isExt ? "ON: 8 характеристик (+ Характер и Фобия) + 2 Особых" : "OFF: Обычная 3.3 (6 характеристик + 2 Особых)"}</div>
-        </div>
-        <button class="chip ${isExt ? "active" : ""}" id="hs-bk-ext" ${dis}>${isExt ? "8 карт" : "6 карт"}</button>
-      </div>
-      <div class="row-between" style="padding:8px 0;border-top:1px solid var(--subtle-border);">
-        <div style="padding-right:8px;">
-          <div style="font-size:13.5px;font-weight:700;">🔥 Изгнанные голосуют («у костра»)</div>
-          <div style="font-size:11.5px;color:var(--text-sec);">${s.bunkerExiledCanVote ? "ON: выбывшие тоже голосуют за исход бункера" : "OFF: голосуют только оставшиеся в очереди"}</div>
+          <div style="font-size:13.5px;font-weight:700;">🔥 Изгнанные у костра</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">${s.bunkerExiledCanVote ? "ON: выбывшие голосуют и получают вторую историю выживания снаружи" : "OFF: выбывшие не голосуют, история за бункером не рассматривается"}</div>
         </div>
         <button class="toggle-switch ${s.bunkerExiledCanVote ? "on" : ""}" data-hs-tog="bunkerExiledCanVote" ${dis}><span class="toggle-knob"></span></button>
       </div>
@@ -1159,14 +1148,6 @@ export function renderUnifiedServerScreen(appEl) {
     }
 
     // Bunker controls
-    const bkExt = document.getElementById("hs-bk-ext");
-    if (bkExt) {
-      bkExt.onclick = () => {
-        const nextCat = activeCatId === "classic" ? "extended" : "classic";
-        const cur = { ...defaultSettingsFor(), ...(r.settings || {}), bunkerExtended: nextCat !== "classic" };
-        patchHub({ selectedCategory: nextCat, settings: cur });
-      };
-    }
     appEl.querySelectorAll("[data-hs-bkpack]").forEach((btn) => {
       btn.onclick = () => {
         const pid = btn.dataset.hsBkpack;
