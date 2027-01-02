@@ -222,6 +222,9 @@ function loadDotaPools() {
   }
 }
 function saveDotaPools() {
+  localStorage.setItem("spy_dota_pools", JSON.stringify(state.dotaPools));
+}
+
 const CLASSIC_SPY_POOLS = [
   ["cs_city", "🏙️ Классика и город"],
   ["cs_culture", "🎭 Культура и отдых"],
@@ -254,9 +257,6 @@ function hasAnyClassicPool() {
 }
 function currentClassicPoolIds() {
   return CLASSIC_SPY_POOLS.filter(([k]) => Boolean(state.classicPools?.[k])).map(([k]) => k);
-}
-
-  localStorage.setItem("spy_dota_pools", JSON.stringify(state.dotaPools));
 }
 function hasAnyDotaPool() {
   return Boolean(state.dotaPools.heroes || state.dotaPools.items);
