@@ -1,8 +1,8 @@
 // Онлайн-режим «Бункер 2.0» (v6.0.0) - единая база Firebase RTDB (/rooms/bunker_<CODE>.json)
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
 import { tr } from "./i18n.js?v=88";
-import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=154";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=154";
+import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=155";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=155";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -15,14 +15,14 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=154";
+} from "./profile.js?v=155";
 import {
   BUNKER_PACK_BADGES,
   renderBunkerTraitBackHtml,
   renderBunkerTraitFaceHtml,
   renderBunkerEventCardHtml,
-} from "./bunker_art.js?v=154";
-import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=154";
+} from "./bunker_art.js?v=155";
+import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=155";
 
 const ALL_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
 
