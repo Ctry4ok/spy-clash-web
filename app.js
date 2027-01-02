@@ -1,12 +1,12 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=133";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=134";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=96";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=133";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=133";
-import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=133";
-import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=133";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=134";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=134";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=134";
+import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=134";
 import { initAdminModule, syncAdminOverlay } from "./admin.js?v=114";
-import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=133";
-import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=133";
+import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=134";
+import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=134";
 import { renderQrToDataUrl } from "./qr.js?v=88";
 import {
   initProfileModule,
@@ -22,7 +22,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=133";
+} from "./profile.js?v=134";
 import {
   getAppLang,
   isEn,
@@ -7856,7 +7856,7 @@ async function init() {
       swReloading = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register("./sw.js?v=133", { updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=134", { updateViaCache: "none" })
       .then((reg) => { try { reg.update(); } catch {} })
       .catch(() => {});
   }
