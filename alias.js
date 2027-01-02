@@ -2,7 +2,7 @@
 // Свайп-круг (+1 вправо / пропуск влево: -1 или 0), неограниченно слов за раунд, тумблер штрафа за пропуск.
 // Поддерживает игру на одном устройстве + Онлайн по коду (Firebase /rooms/alias_<CODE>.json).
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=145";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=146";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -13,7 +13,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=145";
+} from "./profile.js?v=146";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -176,61 +176,115 @@ function stopTimers() {
   if (aliasState.tickTimer) { clearInterval(aliasState.tickTimer); aliasState.tickTimer = null; }
 }
 
-export function leaveAliasRoom(manual = true) {
+export async function leaveAliasRoom(manual = true) {
   stopTimers();
-  if (manual && aliasState.room?.code) markActiveRoomManualLeave("alias", aliasState.room.code);
+  const r = aliasState.room;
+  const pid = aliasState.myId;
+  const isActiveGame = Boolean(r && r.phase && r.phase !== "LOBBY" && r.phase !== "FINISHED");
   aliasState.room = null;
   aliasState.myId = "";
+  if (manual && r?.code) {
+    if (isActiveGame) {
+      markActiveRoomManualLeave("alias", r.code);
+    } else {
+      clearActiveRoomSession("alias", r.code);
+      try {
+        const latest = (await fbReq("GET", `/rooms/alias_${r.code}.json`).catch(() => null)) || r;
+        const players = { ...(latest.players || {}) };
+        delete players[pid];
+        const remIds = Object.keys(players);
+        if (remIds.length === 0 || (latest.phase === "LOBBY" && latest.hostId === pid)) {
+          await fbReq("DELETE", `/rooms/alias_${r.code}.json`);
+          if (latest.isPublic) unregisterPublicRoom("alias", r.code);
+        } else {
+          await fbReq("DELETE", `/rooms/alias_${r.code}/players/${pid}.json`);
+          const nextOrder = (latest.turnOrder || []).filter((id) => id !== pid);
+          const patch = { turnOrder: nextOrder, updatedAt: Date.now() };
+          if (latest.hostId === pid) {
+            patch.hostId = remIds[0];
+            await fbReq("PATCH", `/rooms/alias_${r.code}/players/${remIds[0]}.json`, { isHost: true }).catch(() => {});
+          }
+          await fbReq("PATCH", `/rooms/alias_${r.code}.json`, patch).catch(() => {});
+          if (latest.isPublic) registerPublicRoom({ mode: "alias", code: r.code, name: latest.roomName || `Элиас • ${r.code}`, players: remIds.length });
+        }
+      } catch {}
+    }
+  }
 }
 
-export async function createAliasRoom({ isPublic = false } = {}) {
+export async function createAliasRoom({ isPublic = false, settings = null, seedPlayers = null } = {}) {
   const user = getCurrentUser();
   if (!user) throw new Error(tr("Войдите в профиль для онлайн-игры", "Sign in to play online"));
   aliasState.loading = true;
   aliasState.error = "";
   deps?.rerender();
   try {
-    const db = await loadAliasDb();
+    await loadAliasDb();
     const code = genCode();
     const pid = genId();
+    const s = settings || {};
+    const players = {
+      [pid]: {
+        id: pid,
+        userId: String(user.id),
+        name: user.nick || "Игрок",
+        avatarType: user.avatarType || "default",
+        avatarValue: user.avatarValue || "real_01.jpg",
+        selectedFrame: user.selectedFrame || "default",
+        score: 0,
+        isHost: true,
+      },
+    };
+    const turnOrder = [pid];
+    if (Array.isArray(seedPlayers)) {
+      for (const sp of seedPlayers) {
+        const suid = String(sp.userId || sp.id || "");
+        if (!suid || suid === String(user.id)) continue;
+        const spid = genId();
+        players[spid] = {
+          id: spid,
+          userId: suid,
+          name: sp.name || "Игрок",
+          avatarType: sp.avatarType || "default",
+          avatarValue: sp.avatarValue || "real_01.jpg",
+          selectedFrame: sp.selectedFrame || "default",
+          score: 0,
+          isHost: false,
+        };
+        turnOrder.push(spid);
+      }
+    }
     const room = {
       code,
       hostId: pid,
+      roomName: `Элиас • ${user.nick}`,
+      isPublic: Boolean(isPublic),
       phase: "LOBBY", // LOBBY | READY | ACTING | ROUND_END | FINISHED
-      difficulty: "all",
-      timerSec: 60,
-      penaltyOnSkip: false,
-      turnOrder: [pid],
+      difficulty: s.aliasDifficulty || "all",
+      timerSec: Number(s.aliasTimerSec || 60),
+      penaltyOnSkip: Boolean(s.aliasPenalty),
+      turnOrder,
       turnIdx: 0,
       currentWord: "",
       usedWords: [],
       roundLog: [],
       timerStartedAt: 0,
-      players: {
-        [pid]: {
-          id: pid,
-          userId: String(user.id),
-          name: user.nick || "Игрок",
-          avatarType: user.avatarType || "default",
-          avatarValue: user.avatarValue || "m01.svg",
-          selectedFrame: user.selectedFrame || "default",
-          score: 0,
-          isHost: true,
-        },
-      },
+      players,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
     await fbReq("PUT", `/rooms/alias_${code}.json`, room);
-    if (isPublic) registerPublicRoom({ mode: "alias", code, name: `Элиас • ${user.nick}`, players: 1 });
+    if (isPublic) registerPublicRoom({ mode: "alias", code, name: room.roomName, players: Object.keys(players).length });
     aliasState.room = room;
     aliasState.myId = pid;
     saveActiveRoomSession({ mode: "alias", code, myId: pid });
     startPolling();
     deps?.goRoute("alias_room");
+    return code;
   } catch (e) {
     aliasState.error = e.message || "Ошибка создания комнаты";
     deps?.rerender();
+    return "";
   } finally {
     aliasState.loading = false;
   }
@@ -241,24 +295,29 @@ export async function joinAliasByCode(rawCode) {
   if (!user) throw new Error(tr("Войдите в профиль для онлайн-игры", "Sign in to play online"));
   const code = String(rawCode || "").trim().toUpperCase();
   if (!code) throw new Error(tr("Введите код комнаты", "Enter room code"));
+  await loadAliasDb().catch(() => {});
   const room = await fbReq("GET", `/rooms/alias_${code}.json`);
   if (!room || !room.code) throw new Error(tr("Комната не найдена", "Room not found"));
   const existing = Object.values(room.players || {}).find((p) => String(p.userId) === String(user.id));
   const pid = existing ? existing.id : genId();
   if (!existing) {
-    room.players = room.players || {};
-    room.players[pid] = {
+    const me = {
       id: pid,
       userId: String(user.id),
       name: user.nick || "Игрок",
       avatarType: user.avatarType || "default",
-      avatarValue: user.avatarValue || "m01.svg",
+      avatarValue: user.avatarValue || "real_01.jpg",
       selectedFrame: user.selectedFrame || "default",
       score: 0,
       isHost: false,
     };
-    room.turnOrder = [...(room.turnOrder || []), pid];
-    await fbReq("PATCH", `/rooms/alias_${code}.json`, { players: room.players, turnOrder: room.turnOrder, updatedAt: Date.now() });
+    room.players = { ...(room.players || {}), [pid]: me };
+    room.turnOrder = [...(room.turnOrder || Object.keys(room.players)), pid].filter((v, i, a) => a.indexOf(v) === i);
+    const ts = Math.max(Date.now(), (room.updatedAt || 0) + 1);
+    await fbReq("PUT", `/rooms/alias_${code}/players/${pid}.json`, me);
+    await fbReq("PATCH", `/rooms/alias_${code}.json`, { turnOrder: room.turnOrder, updatedAt: ts }).catch(() => {});
+    room.updatedAt = ts;
+    if (room.isPublic) registerPublicRoom({ mode: "alias", code, name: room.roomName || `Элиас • ${code}`, players: Object.keys(room.players).length });
   }
   aliasState.room = room;
   aliasState.myId = pid;
@@ -268,13 +327,25 @@ export async function joinAliasByCode(rawCode) {
 }
 
 export async function resumeAliasRoom(code, myId) {
-  const room = await fbReq("GET", `/rooms/alias_${code}.json`);
-  if (!room || !room.code) { clearActiveRoomSession(); return false; }
-  aliasState.room = room;
-  aliasState.myId = myId;
-  startPolling();
-  deps?.goRoute("alias_room");
-  return true;
+  try {
+    await loadAliasDb().catch(() => {});
+    const room = await fbReq("GET", `/rooms/alias_${code}.json`);
+    if (!room || !room.code || room.phase === "FINISHED") { clearActiveRoomSession("alias", code); return false; }
+    let resolvedId = String(myId || "");
+    if (!room.players?.[resolvedId]) {
+      const uid = String(getCurrentUser()?.id || "");
+      const byUid = uid ? Object.values(room.players || {}).find((p) => String(p.userId) === uid) : null;
+      if (byUid) resolvedId = byUid.id;
+      else { clearActiveRoomSession("alias", code); return false; }
+    }
+    aliasState.room = room;
+    aliasState.myId = resolvedId;
+    startPolling();
+    deps?.goRoute("alias_room");
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function startPolling() {
@@ -283,8 +354,34 @@ function startPolling() {
     if (!aliasState.room?.code || document.hidden) return;
     try {
       const fresh = await fbReq("GET", `/rooms/alias_${aliasState.room.code}.json`);
-      if (fresh && fresh.code && (fresh.updatedAt || 0) >= (aliasState.room.updatedAt || 0)) {
+      if (!fresh || !fresh.code) {
+        stopTimers();
+        clearActiveRoomSession("alias", aliasState.room?.code || "");
+        aliasState.room = null;
+        aliasState.myId = "";
+        showTopToast("Комната Элиас была закрыта", "crimson");
+        deps?.goRoute("alias_hub");
+        return;
+      }
+      if (aliasState.myId && !fresh.players?.[aliasState.myId]) {
+        stopTimers();
+        clearActiveRoomSession("alias", aliasState.room?.code || "");
+        aliasState.room = null;
+        aliasState.myId = "";
+        showTopToast("Вы были исключены из комнаты", "crimson");
+        deps?.goRoute("alias_hub");
+        return;
+      }
+      const prevUpd = aliasState.room.updatedAt || 0;
+      const prevCnt = Object.keys(aliasState.room.players || {}).length;
+      const nextCnt = Object.keys(fresh.players || {}).length;
+      if ((fresh.updatedAt || 0) > prevUpd || nextCnt !== prevCnt) {
+        const prevPhase = aliasState.room.phase;
         aliasState.room = fresh;
+        if (prevPhase !== "FINISHED" && fresh.phase === "FINISHED") {
+          deps?.playSfx?.("win");
+          deps?.triggerVictoryConfetti?.();
+        }
         deps?.rerender();
       }
     } catch {}
@@ -293,10 +390,11 @@ function startPolling() {
 
 async function patchAlias(patch) {
   if (!aliasState.room?.code) return;
-  const next = { ...aliasState.room, ...patch, updatedAt: Date.now() };
+  const ts = Math.max(Date.now(), (aliasState.room.updatedAt || 0) + 1);
+  const next = { ...aliasState.room, ...patch, updatedAt: ts };
   aliasState.room = next;
   deps?.rerender();
-  try { await fbReq("PATCH", `/rooms/alias_${next.code}.json`, { ...patch, updatedAt: next.updatedAt }); } catch {}
+  try { await fbReq("PATCH", `/rooms/alias_${next.code}.json`, { ...patch, updatedAt: ts }); } catch {}
 }
 
 export function renderAliasHub(appEl) {
@@ -341,7 +439,7 @@ export function renderAliasHub(appEl) {
     </div>
   `;
 
-  document.getElementById("al-hub-back").onclick = () => deps?.goRoute("games");
+  document.getElementById("al-hub-back").onclick = () => deps?.goRoute("unified_server");
   document.getElementById("al-offline-btn").onclick = async () => {
     await loadAliasDb();
     aliasState.offlinePhase = "setup";
@@ -400,13 +498,18 @@ export function renderAliasOffline(appEl) {
               </div>
             `).join("")}
           </div>
-          <button class="btn-outline" id="al-padd" style="margin-top:10px;">+ Добавить игрока</button>
+          ${s.offlinePlayers.length < 12 ? `<button class="btn-outline" id="al-padd" style="margin-top:10px;">+ Добавить игрока</button>` : ""}
         </div>
 
         <div class="glass-card gold">
-          <div style="font-weight:800;margin-bottom:8px;">⏱ Время раунда: ${s.offlineTimerSec} сек</div>
+          <div style="font-weight:800;margin-bottom:8px;">🎯 Сложность слов</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            ${[["all", "Все (456)"], ["easy", "🟢 Лёгкие"], ["medium", "🟡 Средние"], ["hard", "🔴 Сложные"]].map(([id, lb]) => `<button class="chip ${(s.offlineDifficulty || "all") === id ? "active" : ""}" data-al-diff="${id}">${lb}</button>`).join("")}
+          </div>
+          <div style="font-weight:800;margin-bottom:8px;padding-top:10px;border-top:1px solid var(--subtle-border);">⏱ Время раунда: ${s.offlineTimerSec} сек</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;">
             ${[30, 45, 60, 90, 120].map((t) => `<button class="chip ${s.offlineTimerSec === t ? "active" : ""}" data-al-time="${t}">${t}с</button>`).join("")}
+            <input class="input" id="al-custom-time" type="number" min="15" max="300" value="${s.offlineTimerSec}" style="width:74px;height:34px;text-align:center;padding:0 6px;font-size:13px;" />
           </div>
           <div class="row-between" style="padding-top:10px;border-top:1px solid var(--subtle-border);">
             <div>
@@ -427,22 +530,35 @@ export function renderAliasOffline(appEl) {
     appEl.querySelectorAll("[data-al-pdel]").forEach((btn) => {
       btn.onclick = () => { s.offlinePlayers.splice(Number(btn.dataset.alPdel), 1); renderAliasOffline(appEl); };
     });
-    document.getElementById("al-padd").onclick = () => {
-      s.offlinePlayers.push({ name: `Игрок ${s.offlinePlayers.length + 1}`, score: 0 });
-      renderAliasOffline(appEl);
-    };
+    const padd = document.getElementById("al-padd");
+    if (padd) {
+      padd.onclick = () => {
+        if (s.offlinePlayers.length >= 12) return;
+        s.offlinePlayers.push({ name: `Игрок ${s.offlinePlayers.length + 1}`, score: 0 });
+        renderAliasOffline(appEl);
+      };
+    }
+    appEl.querySelectorAll("[data-al-diff]").forEach((btn) => {
+      btn.onclick = () => { s.offlineDifficulty = btn.dataset.alDiff; renderAliasOffline(appEl); };
+    });
     appEl.querySelectorAll("[data-al-time]").forEach((btn) => {
       btn.onclick = () => { s.offlineTimerSec = Number(btn.dataset.alTime); renderAliasOffline(appEl); };
     });
+    const cTime = document.getElementById("al-custom-time");
+    if (cTime) {
+      cTime.oninput = () => { s.offlineTimerSec = Math.max(15, Math.min(300, Number(cTime.value) || 60)); };
+      cTime.onchange = () => { s.offlineTimerSec = Math.max(15, Math.min(300, Number(cTime.value) || 60)); renderAliasOffline(appEl); };
+    }
     document.getElementById("al-pen-toggle").onclick = () => {
       s.offlinePenaltyOnSkip = !s.offlinePenaltyOnSkip;
       renderAliasOffline(appEl);
     };
     document.getElementById("al-off-start").onclick = () => {
-      s.offlinePlayers.forEach((p) => { p.score = 0; p.name = (p.name || "Игрок").trim(); });
+      s.offlinePlayers.forEach((p, idx) => { p.score = 0; p.name = (p.name || "").trim() || `Игрок ${idx + 1}`; });
       s.offlineTurnIdx = 0;
       s.offlineUsedWords = [];
       s.offlinePhase = "ready";
+      deps?.playSfx?.("start");
       renderAliasOffline(appEl);
     };
     return;
@@ -473,15 +589,23 @@ export function renderAliasOffline(appEl) {
         </div>
       </div>
     `;
-    document.getElementById("al-off-back").onclick = () => { s.offlinePhase = "setup"; renderAliasOffline(appEl); };
+    document.getElementById("al-off-back").onclick = () => {
+      deps?.showExitConfirmModal
+        ? deps.showExitConfirmModal(() => { s.offlinePhase = "setup"; renderAliasOffline(appEl); })
+        : (s.offlinePhase = "setup", renderAliasOffline(appEl));
+    };
     document.getElementById("al-go-act").onclick = async () => {
-      const db = await loadAliasDb();
-      s.offlineWord = drawAliasWord(db, s.offlineDifficulty, s.offlineUsedWords);
-      s.offlineUsedWords.push(s.offlineWord);
-      s.offlineRoundLog = [];
-      s.offlineTimerStartedAt = Date.now();
-      s.offlinePhase = "acting";
-      renderAliasOffline(appEl);
+      try {
+        const db = await loadAliasDb();
+        s.offlineWord = drawAliasWord(db, s.offlineDifficulty, s.offlineUsedWords);
+        s.offlineUsedWords.push(s.offlineWord);
+        s.offlineRoundLog = [];
+        s.offlineTimerStartedAt = Date.now();
+        s.offlinePhase = "acting";
+        renderAliasOffline(appEl);
+      } catch {
+        showTopToast("Не удалось загрузить базу слов", "crimson");
+      }
     };
     return;
   }
@@ -501,8 +625,8 @@ export function renderAliasOffline(appEl) {
 
         <div class="croc-swipe-stage alias-3d-stage" id="al-stage" style="flex:1;min-height:380px;">
           <div class="croc-swipe-hint-left ${s.offlinePenaltyOnSkip ? "" : "neutral"}" style="font-size:15px;">← ⏭<br/><b>${s.offlinePenaltyOnSkip ? "-1" : "0"}</b></div>
-          <div class="croc-word-circle alias-3d-orb" id="al-circle" style="width:248px;height:248px;touch-action:none;cursor:grab;background:url('assets/3d/alias_circle_3d.png?v=145') center/108% no-repeat;border:none;box-shadow:0 16px 40px rgba(0,0,0,0.45);">
-            <span class="croc-word-circle-text" style="font-size:22px;padding:0 24px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,0.85);color:#ffffff;">${esc(s.offlineWord)}</span>
+          <div class="croc-word-circle alias-3d-orb" id="al-circle">
+            <span class="croc-word-text alias-3d-orb-text">${esc(s.offlineWord)}</span>
           </div>
           <div class="croc-swipe-hint-right" style="font-size:15px;">✅ →<br/><b>+1</b></div>
         </div>
@@ -516,20 +640,30 @@ export function renderAliasOffline(appEl) {
 
     const finishRound = () => {
       stopTimers();
+      if (!document.getElementById("al-timer-txt")) return;
       s.offlinePhase = "round_end";
       renderAliasOffline(appEl);
     };
 
+    let busyNext = false;
     const nextWord = async (delta) => {
-      curPlayer.score += delta;
-      s.offlineRoundLog.push({ word: s.offlineWord, delta });
-      const db = await loadAliasDb();
-      s.offlineWord = drawAliasWord(db, s.offlineDifficulty, s.offlineUsedWords);
-      s.offlineUsedWords.push(s.offlineWord);
-      renderAliasOffline(appEl);
+      if (busyNext) return;
+      busyNext = true;
+      try {
+        curPlayer.score += delta;
+        s.offlineRoundLog.push({ word: s.offlineWord, delta });
+        const db = await loadAliasDb();
+        s.offlineWord = drawAliasWord(db, s.offlineDifficulty, s.offlineUsedWords);
+        s.offlineUsedWords.push(s.offlineWord);
+        renderAliasOffline(appEl);
+      } finally {
+        busyNext = false;
+      }
     };
 
-    document.getElementById("al-act-stop").onclick = finishRound;
+    document.getElementById("al-act-stop").onclick = () => {
+      deps?.showExitConfirmModal ? deps.showExitConfirmModal(finishRound) : finishRound();
+    };
     document.getElementById("al-btn-skip").onclick = () => {
       spawnFloatScore(document.getElementById("al-stage"), s.offlinePenaltyOnSkip ? "minus" : "zero");
       nextWord(s.offlinePenaltyOnSkip ? -1 : 0);
@@ -545,11 +679,44 @@ export function renderAliasOffline(appEl) {
     });
 
     aliasState.tickTimer = setInterval(() => {
-      const rem = Math.max(0, Math.ceil(s.offlineTimerSec - (Date.now() - s.offlineTimerStartedAt) / 1000));
       const tEl = document.getElementById("al-timer-txt");
-      if (tEl) { tEl.textContent = `⏱ ${rem} сек`; tEl.style.color = rem <= 10 ? "#ef4444" : "var(--gold)"; }
+      if (!tEl) { stopTimers(); return; }
+      const rem = Math.max(0, Math.ceil(s.offlineTimerSec - (Date.now() - s.offlineTimerStartedAt) / 1000));
+      tEl.textContent = `⏱ ${rem} сек`;
+      tEl.style.color = rem <= 10 ? "#ef4444" : "var(--gold)";
       if (rem <= 0) finishRound();
     }, 250);
+    return;
+  }
+
+  if (s.offlinePhase === "finished") {
+    const sorted = [...s.offlinePlayers].sort((a, b) => b.score - a.score);
+    const topScore = sorted[0]?.score ?? 0;
+    const winners = sorted.filter((p) => p.score === topScore).map((p) => p.name).join(", ");
+    appEl.innerHTML = `
+      <div class="screen">
+        <div class="topbar">
+          <button class="back-btn" id="al-fin-back">←</button>
+          <div>
+            <div class="topbar-sub">Элиас • Игра завершена</div>
+            <div class="topbar-title">🏆 Итоги</div>
+          </div>
+        </div>
+        <div class="glass-card gold" style="text-align:center;padding:24px 16px;">
+          <div style="font-size:48px;margin-bottom:6px;">🏆</div>
+          <div style="font-size:22px;font-weight:900;color:var(--gold);">${esc(winners)}</div>
+          <div style="font-size:13.5px;color:var(--text-sec);margin-top:4px;">Победитель с результатом ${topScore} очк.!</div>
+        </div>
+        <div class="glass-card">
+          ${sorted.map((p, i) => `<div class="row-between" style="padding:6px 0;border-bottom:1px solid var(--subtle-border);"><span>${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}.`} ${esc(p.name)}</span><strong style="color:var(--gold);">${p.score}</strong></div>`).join("")}
+        </div>
+        <button class="btn-gold" id="al-fin-again">🔄 Сыграть ещё раз</button>
+        <button class="btn-outline" id="al-fin-menu" style="margin-top:8px;">📱 К списку оффлайн-игр</button>
+      </div>
+    `;
+    document.getElementById("al-fin-back").onclick = () => { s.offlinePhase = "setup"; renderAliasOffline(appEl); };
+    document.getElementById("al-fin-again").onclick = () => { s.offlinePhase = "setup"; renderAliasOffline(appEl); };
+    document.getElementById("al-fin-menu").onclick = () => deps?.goRoute("games");
     return;
   }
 
@@ -569,7 +736,7 @@ export function renderAliasOffline(appEl) {
         ${s.offlineRoundLog.length === 0 ? `<div style="color:var(--text-muted);font-size:13px;">Ни одного слова не сыграно</div>` : s.offlineRoundLog.map((x) => `
           <div class="row-between" style="padding:5px 0;border-bottom:1px solid var(--subtle-border);">
             <span>${esc(x.word)}</span>
-            <strong style="color:${x.delta > 0 ? "#4ade80" : x.delta < 0 ? "#f87171" : "var(--text-muted)"};">${x.delta > 0 ? "+1" : x.delta}</strong>
+            <strong style="color:${x.delta > 0 ? "#16a34a" : x.delta < 0 ? "#ef4444" : "var(--text-muted)"};">${x.delta > 0 ? "+1" : x.delta}</strong>
           </div>
         `).join("")}
       </div>
@@ -580,47 +747,73 @@ export function renderAliasOffline(appEl) {
         `).join("")}
       </div>
       <button class="btn-gold" id="al-next-turn">→ Следующий игрок</button>
+      <button class="btn-outline" id="al-finish-game" style="margin-top:8px;">🏁 Завершить игру и подвести итоги</button>
     </div>
   `;
-  document.getElementById("al-end-back").onclick = () => { s.offlinePhase = "setup"; renderAliasOffline(appEl); };
+  document.getElementById("al-end-back").onclick = () => {
+    deps?.showExitConfirmModal
+      ? deps.showExitConfirmModal(() => { s.offlinePhase = "setup"; renderAliasOffline(appEl); })
+      : (s.offlinePhase = "setup", renderAliasOffline(appEl));
+  };
   document.getElementById("al-next-turn").onclick = () => {
     s.offlineTurnIdx = (s.offlineTurnIdx + 1) % s.offlinePlayers.length;
     s.offlinePhase = "ready";
     renderAliasOffline(appEl);
   };
+  document.getElementById("al-finish-game").onclick = () => {
+    s.offlinePhase = "finished";
+    deps?.playSfx?.("win");
+    deps?.triggerVictoryConfetti?.();
+    renderAliasOffline(appEl);
+  };
 }
 
 export function renderAliasRoom(appEl) {
+  if (aliasState.tickTimer) { clearInterval(aliasState.tickTimer); aliasState.tickTimer = null; }
   const r = aliasState.room;
-  if (!r) { renderAliasHub(appEl); return; }
+  if (!r) { deps?.goRoute("alias_hub"); return; }
   const players = Object.values(r.players || {});
   const me = r.players?.[aliasState.myId];
   const isHost = Boolean(me && me.id === r.hostId);
   const actorId = (r.turnOrder || [])[(r.turnIdx || 0) % Math.max(1, (r.turnOrder || []).length)];
   const actor = r.players?.[actorId] || players[0];
   const isMyTurn = actor && me && actor.id === me.id;
+  const doLeave = () => {
+    const leaveNow = async () => { await leaveAliasRoom(true); deps?.goRoute("alias_hub"); };
+    deps?.showExitConfirmModal ? deps.showExitConfirmModal(leaveNow) : leaveNow();
+  };
 
   if (r.phase === "LOBBY") {
+    const minOk = players.length >= 2;
     appEl.innerHTML = `
       <div class="screen">
         <div class="topbar">
           <button class="back-btn" id="al-rm-leave">←</button>
           <div>
             <div class="topbar-sub">Элиас • Лобби</div>
-            <div class="topbar-title">Код: ${esc(r.code)}</div>
+            <div class="topbar-title" style="display:flex;align-items:center;gap:8px;">
+              <span>Код: ${esc(r.code)}</span>
+              <button class="chip" id="al-rm-copy" style="padding:3px 9px;font-size:13px;">📋</button>
+            </div>
           </div>
-          <button class="chip" id="al-rm-copy">📋</button>
         </div>
 
+        <button class="btn-outline" id="al-rm-qr" style="margin-bottom:10px;height:42px;">📱 Показать QR-код для входа</button>
+
         <div class="glass-card gold">
-          <div style="font-weight:800;margin-bottom:8px;">👥 Игроки (${players.length})</div>
+          <div class="row-between" style="margin-bottom:8px;">
+            <span style="font-weight:800;">👥 Игроки (${players.length})</span>
+            <span class="pill ${minOk ? "emerald" : ""}" style="font-size:11.5px;">${players.length}/2 ${minOk ? "✓" : "мин."}</span>
+          </div>
           ${players.map((p) => `
-            <div class="row-between" style="padding:5px 0;">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <img src="${avatarImgSrc(p)}" class="profile-avatar-xs" alt="" />
-                <strong>${esc(p.name)}</strong> ${p.id === r.hostId ? "👑" : ""}
+            <div class="row-between lobby-player-row" data-al-pid="${esc(p.id)}" style="padding:6px 0;cursor:pointer;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                <img src="${avatarImgSrc(p)}" class="profile-avatar-xs ${frameClassFor(p)}" alt="" />
+                <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.name)}</strong>
+                ${p.id === r.hostId ? "👑" : ""}
+                ${isFriendUserId(p.userId) ? `<span class="pill emerald" style="font-size:10px;padding:2px 6px;">🤝 Друг</span>` : ""}
               </div>
-              <span style="color:var(--gold);font-weight:800;">${p.score || 0}</span>
+              ${isHost && p.id !== r.hostId ? `<button class="chip" data-al-kick="${esc(p.id)}" style="color:var(--crimson);border-color:rgba(229,57,53,0.45);padding:3px 8px;">✕</button>` : ""}
             </div>
           `).join("")}
         </div>
@@ -628,7 +821,11 @@ export function renderAliasRoom(appEl) {
         ${renderLobbyFriendsInviteHtml({ lobbyUserIds: players.map((p) => p.userId) })}
 
         <div class="glass-card gold">
-          <div style="font-weight:800;margin-bottom:8px;">⏱ Время раунда: ${r.timerSec || 60} сек</div>
+          <div style="font-weight:800;margin-bottom:8px;">🎯 Сложность слов</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            ${[["all", "Все"], ["easy", "🟢 Лёгкие"], ["medium", "🟡 Средние"], ["hard", "🔴 Сложные"]].map(([id, lb]) => `<button class="chip ${(r.difficulty || "all") === id ? "active" : ""}" data-alr-diff="${id}" ${isHost ? "" : "disabled"}>${lb}</button>`).join("")}
+          </div>
+          <div style="font-weight:800;margin-bottom:8px;padding-top:10px;border-top:1px solid var(--subtle-border);">⏱ Время раунда: ${r.timerSec || 60} сек</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
             ${[30, 45, 60, 90, 120].map((t) => `<button class="chip ${(r.timerSec || 60) === t ? "active" : ""}" data-alr-time="${t}" ${isHost ? "" : "disabled"}>${t}с</button>`).join("")}
           </div>
@@ -641,16 +838,40 @@ export function renderAliasRoom(appEl) {
           </div>
         </div>
 
-        ${isHost ? `<button class="btn-gold" id="alr-start">▶ Начать игру</button>` : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ждём, пока хост начнёт игру…</div>`}
+        ${isHost ? `<button class="btn-gold" id="alr-start" ${minOk ? "" : "disabled"}>${minOk ? "▶ Начать игру" : `Нужно минимум 2 игрока (${players.length}/2)`}</button>` : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ждём, пока хост начнёт игру…</div>`}
       </div>
     `;
-    document.getElementById("al-rm-leave").onclick = () => { leaveAliasRoom(true); deps?.goRoute("alias_hub"); };
+    document.getElementById("al-rm-leave").onclick = doLeave;
     document.getElementById("al-rm-copy").onclick = async () => { try { await navigator.clipboard.writeText(r.code); } catch {} showTopToast(`Код ${r.code} скопирован!`); };
+    document.getElementById("al-rm-qr").onclick = () => deps?.openQrRoomModal?.(r.code, "alias");
     bindLobbyFriendsInvite(appEl, { code: r.code, mode: "alias" });
+    appEl.querySelectorAll("[data-al-pid]").forEach((row) => {
+      row.onclick = (e) => {
+        if (e.target.closest("[data-al-kick]")) return;
+        const p = r.players?.[row.dataset.alPid];
+        if (p) openLobbyPlayerActionsModal(p);
+      };
+    });
     if (isHost) {
+      appEl.querySelectorAll("[data-al-kick]").forEach((btn) => {
+        btn.onclick = async () => {
+          const kid = btn.dataset.alKick;
+          const nextPlayers = { ...(r.players || {}) };
+          delete nextPlayers[kid];
+          const nextOrder = (r.turnOrder || []).filter((x) => x !== kid);
+          await fbReq("DELETE", `/rooms/alias_${r.code}/players/${kid}.json`).catch(() => {});
+          patchAlias({ players: nextPlayers, turnOrder: nextOrder });
+        };
+      });
+      appEl.querySelectorAll("[data-alr-diff]").forEach((btn) => { btn.onclick = () => patchAlias({ difficulty: btn.dataset.alrDiff }); });
       appEl.querySelectorAll("[data-alr-time]").forEach((btn) => { btn.onclick = () => patchAlias({ timerSec: Number(btn.dataset.alrTime) }); });
       document.getElementById("alr-pen").onclick = () => patchAlias({ penaltyOnSkip: !r.penaltyOnSkip });
-      document.getElementById("alr-start").onclick = () => patchAlias({ phase: "READY", turnIdx: 0, usedWords: [], roundLog: [] });
+      document.getElementById("alr-start").onclick = () => {
+        if (!minOk) return;
+        if (r.isPublic) unregisterPublicRoom("alias", r.code);
+        deps?.playSfx?.("start");
+        patchAlias({ phase: "READY", turnIdx: 0, usedWords: [], roundLog: [] });
+      };
     }
     return;
   }
@@ -676,7 +897,7 @@ export function renderAliasRoom(appEl) {
         </div>
       </div>
     `;
-    document.getElementById("al-rm-leave").onclick = () => { leaveAliasRoom(true); deps?.goRoute("alias_hub"); };
+    document.getElementById("al-rm-leave").onclick = doLeave;
     const goBtn = document.getElementById("alr-go");
     if (goBtn) {
       goBtn.onclick = async () => {
@@ -705,8 +926,8 @@ export function renderAliasRoom(appEl) {
             ? `
           <div class="croc-swipe-stage alias-3d-stage" id="alr-stage" style="flex:1;min-height:380px;">
             <div class="croc-swipe-hint-left ${r.penaltyOnSkip ? "" : "neutral"}" style="font-size:15px;">← ⏭<br/><b>${r.penaltyOnSkip ? "-1" : "0"}</b></div>
-            <div class="croc-word-circle alias-3d-orb" id="alr-circle" style="width:248px;height:248px;touch-action:none;cursor:grab;background:url('assets/3d/alias_circle_3d.png?v=145') center/108% no-repeat;border:none;box-shadow:0 16px 40px rgba(0,0,0,0.45);">
-              <span class="croc-word-circle-text" style="font-size:22px;padding:0 24px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,0.85);color:#ffffff;">${esc(r.currentWord)}</span>
+            <div class="croc-word-circle alias-3d-orb" id="alr-circle">
+              <span class="croc-word-text alias-3d-orb-text">${esc(r.currentWord)}</span>
             </div>
             <div class="croc-swipe-hint-right" style="font-size:15px;">✅ →<br/><b>+1</b></div>
           </div>
@@ -725,7 +946,7 @@ export function renderAliasRoom(appEl) {
         }
       </div>
     `;
-    document.getElementById("al-rm-leave").onclick = () => { leaveAliasRoom(true); deps?.goRoute("alias_hub"); };
+    document.getElementById("al-rm-leave").onclick = doLeave;
     const nextOnlineWord = async (delta) => {
       const db = await loadAliasDb();
       const nw = drawAliasWord(db, r.difficulty || "all", r.usedWords || []);
@@ -739,8 +960,8 @@ export function renderAliasRoom(appEl) {
       });
     };
     if (isMyTurn) {
-      document.getElementById("alr-skip").onclick = () => nextOnlineWord(r.penaltyOnSkip ? -1 : 0);
-      document.getElementById("alr-ok").onclick = () => nextOnlineWord(1);
+      document.getElementById("alr-skip").onclick = () => { spawnFloatScore(document.getElementById("alr-stage"), r.penaltyOnSkip ? "minus" : "zero"); nextOnlineWord(r.penaltyOnSkip ? -1 : 0); };
+      document.getElementById("alr-ok").onclick = () => { spawnFloatScore(document.getElementById("alr-stage"), "plus"); nextOnlineWord(1); };
       bindSwipeCircle(document.getElementById("alr-circle"), document.getElementById("alr-stage"), {
         penaltyOnSkip: r.penaltyOnSkip,
         onRight: () => nextOnlineWord(1),
@@ -748,14 +969,53 @@ export function renderAliasRoom(appEl) {
       });
     }
     aliasState.tickTimer = setInterval(() => {
-      const rem = Math.max(0, Math.ceil((r.timerSec || 60) - (Date.now() - (r.timerStartedAt || Date.now())) / 1000));
       const tEl = document.getElementById("alr-timer");
-      if (tEl) { tEl.textContent = `⏱ ${rem} сек`; tEl.style.color = rem <= 10 ? "#ef4444" : "var(--gold)"; }
+      if (!tEl) { clearInterval(aliasState.tickTimer); aliasState.tickTimer = null; return; }
+      const rem = Math.max(0, Math.ceil((r.timerSec || 60) - (Date.now() - (r.timerStartedAt || Date.now())) / 1000));
+      tEl.textContent = `⏱ ${rem} сек`;
+      tEl.style.color = rem <= 10 ? "#ef4444" : "var(--gold)";
       if (rem <= 0 && (isMyTurn || isHost)) {
         clearInterval(aliasState.tickTimer);
+        aliasState.tickTimer = null;
         patchAlias({ phase: "ROUND_END" });
       }
     }, 300);
+    return;
+  }
+
+  if (r.phase === "FINISHED") {
+    const sorted = [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
+    const top = sorted[0]?.score ?? 0;
+    const winners = sorted.filter((p) => (p.score || 0) === top).map((p) => p.name).join(", ");
+    appEl.innerHTML = `
+      <div class="screen">
+        <div class="topbar">
+          <button class="back-btn" id="al-rm-leave">←</button>
+          <div>
+            <div class="topbar-sub">Элиас • ${esc(r.code)}</div>
+            <div class="topbar-title">🏆 Партия завершена</div>
+          </div>
+        </div>
+        <div class="glass-card gold" style="text-align:center;padding:24px 16px;">
+          <div style="font-size:48px;">🏆</div>
+          <div style="font-size:22px;font-weight:900;color:var(--gold);margin-top:6px;">${esc(winners)}</div>
+          <div style="font-size:13.5px;color:var(--text-sec);margin-top:4px;">Результат: ${top} очк.</div>
+        </div>
+        <div class="glass-card">
+          ${sorted.map((p, i) => `<div class="row-between" style="padding:5px 0;border-bottom:1px solid var(--subtle-border);"><span>${i + 1}. ${esc(p.name)}</span><strong style="color:var(--gold);">${p.score || 0}</strong></div>`).join("")}
+        </div>
+        ${isHost ? `<button class="btn-gold" id="alr-restart">🔄 Новая игра в этом лобби</button>` : ""}
+      </div>
+    `;
+    document.getElementById("al-rm-leave").onclick = doLeave;
+    const rs = document.getElementById("alr-restart");
+    if (rs) {
+      rs.onclick = () => {
+        const resetP = {};
+        Object.entries(r.players || {}).forEach(([id, p]) => { resetP[id] = { ...p, score: 0 }; });
+        patchAlias({ phase: "LOBBY", players: resetP, turnIdx: 0, usedWords: [], roundLog: [] });
+      };
+    }
     return;
   }
 
@@ -770,15 +1030,18 @@ export function renderAliasRoom(appEl) {
         </div>
       </div>
       <div class="glass-card gold">
-        ${(r.roundLog || []).map((x) => `<div class="row-between" style="padding:4px 0;"><span>${esc(x.word)}</span><strong style="color:${x.delta > 0 ? "#4ade80" : x.delta < 0 ? "#f87171" : "var(--text-muted)"};">${x.delta > 0 ? "+1" : x.delta}</strong></div>`).join("") || `<div style="color:var(--text-muted);">Нет слов</div>`}
+        ${(r.roundLog || []).map((x) => `<div class="row-between" style="padding:4px 0;"><span>${esc(x.word)}</span><strong style="color:${x.delta > 0 ? "#16a34a" : x.delta < 0 ? "#ef4444" : "var(--text-muted)"};">${x.delta > 0 ? "+1" : x.delta}</strong></div>`).join("") || `<div style="color:var(--text-muted);">Нет слов</div>`}
       </div>
       <div class="glass-card">
         ${[...players].sort((a, b) => (b.score || 0) - (a.score || 0)).map((p, i) => `<div class="row-between" style="padding:4px 0;"><span>${i + 1}. ${esc(p.name)}</span><strong style="color:var(--gold);">${p.score || 0}</strong></div>`).join("")}
       </div>
       ${isHost || isMyTurn ? `<button class="btn-gold" id="alr-next">→ Следующий игрок</button>` : ""}
+      ${isHost ? `<button class="btn-outline" id="alr-fin" style="margin-top:8px;">🏁 Завершить партию</button>` : ""}
     </div>
   `;
-  document.getElementById("al-rm-leave").onclick = () => { leaveAliasRoom(true); deps?.goRoute("alias_hub"); };
+  document.getElementById("al-rm-leave").onclick = doLeave;
   const nextBtn = document.getElementById("alr-next");
   if (nextBtn) nextBtn.onclick = () => patchAlias({ phase: "READY", turnIdx: ((r.turnIdx || 0) + 1) % Math.max(1, (r.turnOrder || []).length) });
+  const finBtn = document.getElementById("alr-fin");
+  if (finBtn) finBtn.onclick = () => { deps?.playSfx?.("win"); deps?.triggerVictoryConfetti?.(); patchAlias({ phase: "FINISHED" }); };
 }

@@ -1,14 +1,14 @@
 // Игра «Активити» - Поле со случайными цветами, командный и круговой режимы, 6-цветные карточки 3/4/5,
 // открытый раунд, встроенный холст (16 цветов + ластик + отмена) с синхронизацией, режим наблюдателя.
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=145";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=146";
 import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=145";
+} from "./profile.js?v=146";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -291,7 +291,7 @@ function getCurrentPawn(room) {
   return pawns.find((p) => p.id === room.activePawnId) || pawns[0] || null;
 }
 
-async function createRoom(isPublic) {
+export async function createActivityRoom(isPublic = false, opts = {}) {
   activityState.loading = true;
   activityState.error = "";
   deps?.render?.();
@@ -301,22 +301,57 @@ async function createRoom(isPublic) {
     const name = user?.nick || deps?.getPlayerName?.() || "Ведущий";
     const code = genCode();
     const myId = genId("a_");
+    const s = opts.settings || {};
+    const tCount = Math.max(2, Math.min(4, Number(s.activityTeamCount || 2)));
+    const players = {
+      [myId]: {
+        id: myId,
+        name,
+        isHost: true,
+        teamIdx: 0,
+        userId: user?.id || "",
+        avatarType: user?.avatarType || "default",
+        avatarValue: user?.avatarValue || "real_01.jpg",
+        selectedFrame: user?.selectedFrame || "default",
+      },
+    };
+    const order = [myId];
+    if (Array.isArray(opts.seedPlayers)) {
+      let idx = 1;
+      for (const sp of opts.seedPlayers) {
+        const suid = String(sp.userId || sp.id || "");
+        if (!suid || suid === String(user?.id || "")) continue;
+        const spid = genId("a_");
+        players[spid] = {
+          id: spid,
+          name: sp.name || "Игрок",
+          isHost: false,
+          teamIdx: idx % tCount,
+          userId: suid,
+          avatarType: sp.avatarType || "default",
+          avatarValue: sp.avatarValue || "real_01.jpg",
+          selectedFrame: sp.selectedFrame || "default",
+        };
+        order.push(spid);
+        idx += 1;
+      }
+    }
     const room = {
       code,
       hostId: myId,
       roomName: `Активити - ${name}`,
       isPublic: !!isPublic,
       phase: "LOBBY",
-      circularMode: false,
-      teamCount: 2,
-      trackLength: 30,
-      timerSec: 60,
-      drawInApp: true,
+      circularMode: opts.category === "circle",
+      teamCount: tCount,
+      trackLength: Number(s.activityTrackLen || 30),
+      timerSec: Number(s.activityTimerSec || 60),
+      drawInApp: s.activityDrawInApp !== false,
       boardColors: [],
       pawns: [],
       round: 0,
       turnIdx: 0,
-      order: [myId],
+      order,
       activePlayerId: myId,
       activePawnId: "team_0",
       guessingLabel: "",
@@ -327,18 +362,7 @@ async function createRoom(isPublic) {
       timerStartedAt: 0,
       lastResult: null,
       winnerPawnId: "",
-      players: {
-        [myId]: {
-          id: myId,
-          name,
-          isHost: true,
-          teamIdx: 0,
-          userId: user?.id || "",
-          avatarType: user?.avatarType || "default",
-          avatarValue: user?.avatarValue || "av_m01.png",
-          selectedFrame: user?.selectedFrame || "default",
-        },
-      },
+      players,
       spectators: {},
       updatedAt: Date.now(),
     };
@@ -347,18 +371,21 @@ async function createRoom(isPublic) {
     activityState.strokes = [];
     await putRoom(room);
     if (isPublic) {
-      registerPublicRoom({ mode: "activity", code, name: room.roomName, players: 1 });
+      registerPublicRoom({ mode: "activity", code, name: room.roomName, players: Object.keys(players).length });
     }
     saveActiveRoomSession({ mode: "activity", code, myId, isSpectator: false });
     startPoll(code);
     deps?.goTo?.("activity_room");
+    return code;
   } catch (e) {
     activityState.error = e.message || "Ошибка создания комнаты";
+    return "";
   } finally {
     activityState.loading = false;
     deps?.render?.();
   }
 }
+const createRoom = createActivityRoom;
 
 export async function joinActivityByCode(rawCode) {
   const code = String(rawCode || "").trim().toUpperCase();
@@ -411,6 +438,21 @@ export async function joinActivityByCode(rawCode) {
       return;
     }
 
+    const myUidLobby = String(user?.id || "");
+    const existingInLobby = myUidLobby
+      ? Object.values(data.players || {}).find((p) => p && String(p.userId || "") === myUidLobby)
+      : null;
+    if (existingInLobby && existingInLobby.id) {
+      activityState.myId = existingInLobby.id;
+      activityState.isSpectator = false;
+      activityState.strokes = [];
+      activityState.room = data;
+      saveActiveRoomSession({ mode: "activity", code, myId: existingInLobby.id, isSpectator: false });
+      startPoll(code);
+      deps?.goTo?.("activity_room");
+      return;
+    }
+
     const myId = genId("a_");
     const players = { ...(data.players || {}) };
     const existingList = Object.values(players);
@@ -422,21 +464,25 @@ export async function joinActivityByCode(rawCode) {
       const cnt = existingList.filter((p) => (p.teamIdx || 0) === t).length;
       if (cnt < bestCnt) { bestCnt = cnt; bestTeam = t; }
     }
-    players[myId] = {
+    const me = {
       id: myId,
       name,
       isHost: false,
       teamIdx: bestTeam,
       userId: user?.id || "",
       avatarType: user?.avatarType || "default",
-      avatarValue: user?.avatarValue || "av_m01.png",
+      avatarValue: user?.avatarValue || "real_01.jpg",
       selectedFrame: user?.selectedFrame || "default",
     };
+    players[myId] = me;
     const order = [...(data.order || Object.keys(data.players || {})), myId];
     activityState.myId = myId;
     activityState.isSpectator = false;
     activityState.strokes = [];
-    await putRoom({ ...data, players, order });
+    const ts = Math.max(Date.now(), Number(data.updatedAt || 0) + 1);
+    await fbReq("PUT", `/rooms/activity_${code}/players/${myId}.json`, me);
+    await fbReq("PATCH", `/rooms/activity_${code}.json`, { order, updatedAt: ts }).catch(() => {});
+    activityState.room = { ...data, players, order, updatedAt: ts };
     if (data.isPublic) {
       registerPublicRoom({ mode: "activity", code, name: data.roomName || code, players: Object.keys(players).length });
     }
@@ -460,12 +506,16 @@ export async function resumeActivityRoom(rawCode, savedMyId, savedIsSpec = false
     const existing = await fbReq("GET", `/rooms/activity_${code}.json`);
     if (!existing) return false;
     const isSpec = Boolean(savedIsSpec) || pid.startsWith("spec_");
+    let resolvedId = pid;
     if (isSpec) {
       if (existing.phase === "FINISHED") return false;
     } else if (!existing.players?.[pid] && existing.hostId !== pid) {
-      return false;
+      const uid = String(getCurrentUser()?.id || "");
+      const byUid = uid ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === uid) : null;
+      if (byUid) resolvedId = byUid.id;
+      else return false;
     }
-    activityState.myId = pid;
+    activityState.myId = resolvedId;
     activityState.isSpectator = isSpec;
     activityState.strokes = [];
     activityState.room = existing;
@@ -1106,7 +1156,9 @@ export function renderActivityRoom(app) {
       </div>
     `;
 
-    app.querySelector("#ar-leave").onclick = () => { if (confirm("Выйти из лобби Активити?")) leaveActivityRoom(); };
+    app.querySelector("#ar-leave").onclick = () => {
+      deps?.showExitConfirmModal ? deps.showExitConfirmModal(() => leaveActivityRoom()) : leaveActivityRoom();
+    };
     app.querySelector("#ar-copy").onclick = async () => {
       try { await navigator.clipboard.writeText(room.code); } catch {}
       activityState.copiedCode = true;
@@ -1344,7 +1396,8 @@ export function renderActivityRoom(app) {
   `;
 
   app.querySelector("#ar-leave").onclick = () => {
-    if (isSpec || confirm("Выйти из игры Активити?")) leaveActivityRoom();
+    if (isSpec) { leaveActivityRoom(); return; }
+    deps?.showExitConfirmModal ? deps.showExitConfirmModal(() => leaveActivityRoom()) : leaveActivityRoom();
   };
 
   const pickDeckByPts = async (pts) => {

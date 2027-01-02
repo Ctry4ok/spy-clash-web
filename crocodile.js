@@ -1,6 +1,6 @@
 // Игра «Крокодил» (жесты) - На одном устройстве + Онлайн (Firebase /rooms/crocodile_<CODE>.json)
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=145";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=146";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -11,7 +11,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=145";
+} from "./profile.js?v=146";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -306,7 +306,7 @@ function startPoll(code) {
   }, 1400);
 }
 
-async function createRoom(isPublic) {
+export async function createCrocodileRoom(isPublic = false, opts = {}) {
   crocodileState.loading = true;
   crocodileState.error = "";
   deps?.render?.();
@@ -316,24 +316,56 @@ async function createRoom(isPublic) {
     const name = user?.nick || deps?.getPlayerName?.() || "Ведущий";
     const code = genCode();
     const myId = genId();
+    const s = opts.settings || {};
+    const players = {
+      [myId]: {
+        id: myId,
+        name,
+        isHost: true,
+        score: 0,
+        userId: user?.id || "",
+        avatarType: user?.avatarType || "default",
+        avatarValue: user?.avatarValue || "real_01.jpg",
+        selectedFrame: user?.selectedFrame || "default",
+      },
+    };
+    const order = [myId];
+    if (Array.isArray(opts.seedPlayers)) {
+      for (const sp of opts.seedPlayers) {
+        const suid = String(sp.userId || sp.id || "");
+        if (!suid || suid === String(user?.id || "")) continue;
+        const spid = genId();
+        players[spid] = {
+          id: spid,
+          name: sp.name || "Игрок",
+          isHost: false,
+          score: 0,
+          userId: suid,
+          avatarType: sp.avatarType || "default",
+          avatarValue: sp.avatarValue || "real_01.jpg",
+          selectedFrame: sp.selectedFrame || "default",
+        };
+        order.push(spid);
+      }
+    }
     const room = {
       code,
       hostId: myId,
       roomName: `Крокодил - ${name}`,
       isPublic: !!isPublic,
       phase: "LOBBY", // LOBBY | PICK_WORD | READY | ACTING | ROUND_END | FINISHED
-      manualWords: false,
-      difficulty: "all",
+      manualWords: Boolean(s.crocManualWords),
+      difficulty: s.crocDifficulty || "all",
       explainMode: "gestures",
       penaltyOnSkip: false,
-      timerSec: 60,
+      timerSec: Number(s.crocTimerSec || 60),
       multiWordMode: false,
       bonusTimeEnabled: false,
       bonusTimeSec: 10,
       timerBonusSec: 0,
       turnGuessedWords: [],
       round: 0,
-      order: [myId],
+      order,
       turnIdx: 0,
       activePlayerId: myId,
       setterPlayerId: myId,
@@ -342,35 +374,27 @@ async function createRoom(isPublic) {
       timerStartedAt: 0,
       lastGuessed: false,
       lastGuesserName: "",
-      players: {
-        [myId]: {
-          id: myId,
-          name,
-          isHost: true,
-          score: 0,
-          userId: user?.id || "",
-          avatarType: user?.avatarType || "default",
-          avatarValue: user?.avatarValue || "av_m01.png",
-          selectedFrame: user?.selectedFrame || "default",
-        },
-      },
+      players,
       updatedAt: Date.now(),
     };
     crocodileState.myId = myId;
     await putRoom(room);
     if (isPublic) {
-      registerPublicRoom({ mode: "crocodile", code, name: room.roomName, players: 1 });
+      registerPublicRoom({ mode: "crocodile", code, name: room.roomName, players: Object.keys(players).length });
     }
     saveActiveRoomSession({ mode: "crocodile", code, myId });
     startPoll(code);
     deps?.goTo?.("crocodile_room");
+    return code;
   } catch (e) {
     crocodileState.error = e.message || "Ошибка создания комнаты";
+    return "";
   } finally {
     crocodileState.loading = false;
     deps?.render?.();
   }
 }
+const createRoom = createCrocodileRoom;
 
 export async function joinCrocodileByCode(rawCode) {
   const code = String(rawCode || "").trim().toUpperCase();
@@ -660,7 +684,7 @@ export function renderCrocodileHub(app) {
     </div>
   `;
 
-  app.querySelector("#croc-back").onclick = () => deps?.goTo?.("games");
+  app.querySelector("#croc-back").onclick = () => deps?.goTo?.("unified_server");
   app.querySelector("#croc-offline-btn").onclick = async () => {
     try { await loadCrocodileDb(); } catch {}
     crocodileState.offlinePhase = "setup";
@@ -718,7 +742,7 @@ export function renderCrocodileOffline(app) {
 
   if (phase === "setup") {
     const diffOpts = [
-      { id: "all", label: "Все (200)" },
+      { id: "all", label: "Все (430)" },
       { id: "easy", label: "🟢 Лёгкие" },
       { id: "medium", label: "🟡 Средние" },
       { id: "hard", label: "🔴 Сложные" },
@@ -815,6 +839,10 @@ export function renderCrocodileOffline(app) {
     app.querySelectorAll(".co-tsec").forEach((btn) => {
       btn.onclick = () => { st.offlineTimerSec = Number(btn.dataset.sec); deps?.render?.(); };
     });
+    app.querySelector("#co-custom-sec").oninput = (e) => {
+      const v = Math.max(15, Math.min(300, Number(e.target.value) || 60));
+      st.offlineTimerSec = v;
+    };
     app.querySelector("#co-custom-sec").onchange = (e) => {
       const v = Math.max(15, Math.min(300, Number(e.target.value) || 60));
       st.offlineTimerSec = v;
@@ -823,9 +851,10 @@ export function renderCrocodileOffline(app) {
     st.offlineExplainMode = "gestures";
     st.offlineMultiWord = false;
     st.offlineBonusEnabled = false;
-    const coCustomB = null;
     app.querySelector("#co-start").onclick = async () => {
-      await loadCrocodileDb();
+      if (!st.offlineManual) {
+        try { await loadCrocodileDb(); } catch { showTopToast("Не удалось загрузить базу слов", "crimson"); return; }
+      }
       st.offlinePlayers.forEach((p, idx) => {
         p.name = (p.name || "").trim() || `Игрок ${idx + 1}`;
         p.score = 0;
@@ -941,12 +970,12 @@ export function renderCrocodileOffline(app) {
           <div class="top-bar-title">${isWordsMode ? "🗣️ Объясняет" : "🐊 Показывает"}: ${esc(activePlayer.name)}</div>
           <div style="width:38px"></div>
         </div>
-        <div class="lux-card" style="text-align:center;padding:24px 16px;background:radial-gradient(circle at 50% 0%,rgba(52,211,153,0.18),rgba(15,23,42,0.55) 70%);border:1.5px solid rgba(52,211,153,0.42);">
-          <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.45);font-size:12px;font-weight:900;color:#6ee7b7;letter-spacing:0.6px;margin-bottom:10px;">🙌 ПОКАЗЫВАЙ ЖЕСТАМИ</div>
+        <div class="lux-card croc-acting-card" style="text-align:center;padding:24px 16px;">
+          <div class="croc-gesture-pill">🙌 ПОКАЗЫВАЙ ЖЕСТАМИ</div>
           <div id="croc-timer-val" data-end-at="${endAt}" style="font-size:46px;font-weight:900;color:var(--gold);letter-spacing:2px;margin:2px 0 8px;">${m}:${String(s).padStart(2, "0")}</div>
           <div id="croc-timeup-badge" style="display:${left === 0 ? "block" : "none"};color:#ff6b6b;font-weight:800;margin-bottom:8px;">⏰ Время вышло!</div>
 
-          <div style="margin:14px auto;padding:34px 20px;border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,0.09),rgba(255,255,255,0.03));border:2px solid rgba(251,191,36,0.55);box-shadow:0 12px 32px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.22);">
+          <div class="croc-word-spotlight">
             <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--text-muted);font-weight:800;margin-bottom:8px;">Твоё слово</div>
             <div style="font-size:30px;font-weight:900;color:var(--text);line-height:1.2;">${st.offlineWordHidden ? "🙈 Скрыто" : esc(st.offlineWord)}</div>
           </div>
@@ -969,12 +998,12 @@ export function renderCrocodileOffline(app) {
       activePlayer.score += 1;
       deps?.playSfx?.("win");
       st.offlineLastGuessed = true;
-      st.offlinePhase = "pick";
+      st.offlinePhase = "round_end";
       deps?.render?.();
     };
     const handleOffLeft = () => {
       st.offlineLastGuessed = false;
-      st.offlinePhase = "pick";
+      st.offlinePhase = "round_end";
       deps?.render?.();
     };
     const okS = app.querySelector("#co-ok-single");
@@ -1228,29 +1257,6 @@ export function renderCrocodileRoom(app) {
       app.querySelector("#cr-custom-sec").onchange = (e) => {
         const v = Math.max(15, Math.min(300, Number(e.target.value) || 60));
         patchCrocSettings(room, { timerSec: v });
-      };
-      const expGest = app.querySelector("#cr-exp-gest");
-      if (expGest) expGest.onclick = () => patchCrocSettings(room, { explainMode: "gestures" });
-      const expWords = app.querySelector("#cr-exp-words");
-      if (expWords) expWords.onclick = () => patchCrocSettings(room, { explainMode: "words" });
-      const togPen = app.querySelector("#cr-toggle-pen");
-      if (togPen) togPen.onclick = () => patchCrocSettings(room, { penaltyOnSkip: !room.penaltyOnSkip });
-      const togMulti = app.querySelector("#cr-toggle-multi");
-      if (togMulti) togMulti.onclick = () => {
-        const nextM = !room.multiWordMode;
-        patchCrocSettings(room, nextM ? { multiWordMode: true, manualWords: false } : { multiWordMode: false });
-      };
-      const togBonus = app.querySelector("#cr-toggle-bonus");
-      if (togBonus) togBonus.onclick = () => {
-        patchCrocSettings(room, { bonusTimeEnabled: !room.bonusTimeEnabled });
-      };
-      app.querySelectorAll(".cr-bsec").forEach((b) => {
-        b.onclick = () => patchCrocSettings(room, { bonusTimeSec: Number(b.dataset.bsec) });
-      });
-      const customB = app.querySelector("#cr-custom-bsec");
-      if (customB) customB.onchange = (e) => {
-        const v = Math.max(1, Math.min(120, Number(e.target.value) || 10));
-        patchCrocSettings(room, { bonusTimeSec: v });
       };
       app.querySelector("#cr-start").onclick = async () => {
         if (!minOk) return;

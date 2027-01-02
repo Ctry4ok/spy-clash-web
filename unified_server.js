@@ -1,12 +1,28 @@
 // Единый игровой сервер / Главное меню «Играть»:
 // - Родные иконки режимов и категорий в кастомных выпадающих списках (1-клик, без багов нативного select)
-// - Передача хоста любому игроку в лобби
+// - Передача хоста любому игроку в лобби, кик, QR-код, клик по профилю и бейдж друга
 // - Кнопки «Список карт» и «Правила игры» с возвратом обратно в лобби
-// - Полный набор оригинальных настроек для каждого режима и категории
+// - Полный набор оригинальных настроек и реальный запуск всех 7 онлайн-игр с авто-подключением всех участников
 import { tr } from "./i18n.js?v=88";
-import { getCurrentUser, avatarImgSrc, renderLobbyFriendsInviteHtml, bindLobbyFriendsInvite, showTopToast } from "./profile.js?v=145";
-import { openPublicRoomsModal, openRoomPrivacyChoiceModal, registerPublicRoom } from "./public_rooms.js?v=145";
-import { BUNKER_PACK_BADGES } from "./bunker_art.js?v=145";
+import {
+  getCurrentUser,
+  avatarImgSrc,
+  frameClassFor,
+  openLobbyPlayerActionsModal,
+  renderLobbyFriendsInviteHtml,
+  bindLobbyFriendsInvite,
+  isFriendUserId,
+  showTopToast,
+} from "./profile.js?v=146";
+import {
+  openPublicRoomsModal,
+  openRoomPrivacyChoiceModal,
+  registerPublicRoom,
+  unregisterPublicRoom,
+  saveActiveRoomSession,
+  clearActiveRoomSession,
+} from "./public_rooms.js?v=146";
+import { BUNKER_PACK_BADGES } from "./bunker_art.js?v=146";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -56,7 +72,7 @@ export const UNIFIED_GAMES = [
   {
     id: "alias",
     label: "Элиас (словами)",
-    icon: "assets/3d/alias_circle_3d.png?v=145",
+    icon: "assets/3d/alias_circle_3d.png?v=146",
     hasCards: false,
     categories: [],
   },
@@ -132,6 +148,7 @@ function defaultSettingsFor() {
     crocDifficulty: "all",
     crocTimerSec: 60,
     // Alias
+    aliasDifficulty: "all",
     aliasTimerSec: 60,
     aliasPenalty: false,
     // Activity
@@ -146,6 +163,7 @@ export const hubState = {
   room: null,
   myId: "",
   error: "",
+  launching: false,
   pollTimer: null,
   joinCode: "",
   lastLaunchNonce: 0,
@@ -182,24 +200,53 @@ async function fbReq(method, path, body = null) {
   return res.json();
 }
 
-function stopPoll() {
+export function stopUnifiedPoll() {
   if (hubState.pollTimer) { clearInterval(hubState.pollTimer); hubState.pollTimer = null; }
 }
 
-export function leaveUnifiedServer() {
-  stopPoll();
+export function resumeUnifiedPoll() {
+  if (hubState.room?.code && !hubState.pollTimer) startPoll();
+}
+
+export async function leaveUnifiedServer(removeFromFirebase = true) {
+  stopUnifiedPoll();
+  const r = hubState.room;
+  const pid = hubState.myId;
   hubState.room = null;
   hubState.myId = "";
   hubState.openDropdown = "";
+  hubState.launching = false;
+  if (r?.code) clearActiveRoomSession("hub", r.code);
+  if (removeFromFirebase && r?.code && pid) {
+    try {
+      const latest = (await fbReq("GET", `/rooms/hub_${r.code}.json`).catch(() => null)) || r;
+      const players = { ...(latest.players || {}) };
+      delete players[pid];
+      const remIds = Object.keys(players);
+      if (remIds.length === 0) {
+        await fbReq("DELETE", `/rooms/hub_${r.code}.json`);
+        if (latest.isPublic) unregisterPublicRoom("hub", r.code);
+      } else {
+        await fbReq("DELETE", `/rooms/hub_${r.code}/players/${pid}.json`);
+        const patch = { updatedAt: Date.now() };
+        if (String(latest.hostId) === String(pid)) patch.hostId = remIds[0];
+        await fbReq("PATCH", `/rooms/hub_${r.code}.json`, patch).catch(() => {});
+        if (latest.isPublic) registerPublicRoom({ mode: "hub", code: r.code, name: latest.roomName || `Лобби • ${r.code}`, players: remIds.length });
+      }
+    } catch {}
+  }
 }
 
 async function createUnifiedRoom(isPublic = false) {
   const user = getCurrentUser();
   if (!user) throw new Error(tr("Войдите в профиль для онлайн-игры", "Sign in to play online"));
+  hubState.error = "";
   const code = genCode();
   const pid = String(user.id);
   const room = {
     code,
+    roomName: `Лобби • ${user.nick}`,
+    isPublic: Boolean(isPublic),
     phase: "LOBBY",
     hostId: pid,
     selectedGame: "spy",
@@ -215,53 +262,90 @@ async function createUnifiedRoom(isPublic = false) {
         voiceName: String(user.realName || "").trim(),
         avatarType: user.avatarType || "default",
         avatarValue: user.avatarValue || "real_01.jpg",
+        selectedFrame: user.selectedFrame || "default",
       },
     },
     updatedAt: Date.now(),
   };
   await fbReq("PUT", `/rooms/hub_${code}.json`, room);
-  if (isPublic) registerPublicRoom({ mode: "hub", code, name: `Лобби • ${user.nick}`, players: 1 });
+  if (isPublic) registerPublicRoom({ mode: "hub", code, name: room.roomName, players: 1 });
   hubState.room = room;
   hubState.myId = pid;
   hubState.lastLaunchNonce = 0;
   hubState.openDropdown = "";
+  saveActiveRoomSession({ mode: "hub", code, myId: pid });
   startPoll();
   deps?.goRoute("unified_server");
 }
 
-async function joinUnifiedRoom(rawCode) {
+export async function joinUnifiedRoom(rawCode) {
   const user = getCurrentUser();
   if (!user) throw new Error(tr("Войдите в профиль для онлайн-игры", "Sign in to play online"));
+  hubState.error = "";
   const code = String(rawCode || "").trim().toUpperCase();
   if (!code) throw new Error(tr("Введите код лобби", "Enter lobby code"));
   const room = await fbReq("GET", `/rooms/hub_${code}.json`);
   if (!room || !room.code) throw new Error(tr("Лобби с таким кодом не найдено", "Lobby not found"));
   const pid = String(user.id);
-  room.players = room.players || {};
-  room.players[pid] = {
+  const me = {
     id: pid,
     userId: pid,
     name: user.nick || "Игрок",
     voiceName: String(user.realName || "").trim(),
     avatarType: user.avatarType || "default",
     avatarValue: user.avatarValue || "real_01.jpg",
+    selectedFrame: user.selectedFrame || "default",
   };
-  await fbReq("PATCH", `/rooms/hub_${code}.json`, { players: room.players, updatedAt: Date.now() });
+  room.players = { ...(room.players || {}), [pid]: me };
+  const ts = Math.max(Date.now(), (room.updatedAt || 0) + 1);
+  await fbReq("PUT", `/rooms/hub_${code}/players/${pid}.json`, me);
+  await fbReq("PATCH", `/rooms/hub_${code}.json`, { updatedAt: ts }).catch(() => {});
+  room.updatedAt = ts;
+  if (room.isPublic) registerPublicRoom({ mode: "hub", code, name: room.roomName || `Лобби • ${code}`, players: Object.keys(room.players).length });
   hubState.room = room;
   hubState.myId = pid;
   hubState.lastLaunchNonce = room.launchNonce || 0;
   hubState.openDropdown = "";
+  saveActiveRoomSession({ mode: "hub", code, myId: pid });
   startPoll();
   deps?.goRoute("unified_server");
 }
 
+export async function resumeUnifiedRoom(code) {
+  try {
+    await joinUnifiedRoom(code);
+    return true;
+  } catch {
+    clearActiveRoomSession("hub", code);
+    return false;
+  }
+}
+
 function startPoll() {
-  stopPoll();
+  stopUnifiedPoll();
   hubState.pollTimer = setInterval(async () => {
     if (!hubState.room?.code || document.hidden || hubState.inFlightWrites > 0) return;
     try {
       const fresh = await fbReq("GET", `/rooms/hub_${hubState.room.code}.json`);
-      if (!fresh || !fresh.code || hubState.inFlightWrites > 0) return;
+      if (hubState.inFlightWrites > 0) return;
+      if (!fresh || !fresh.code) {
+        stopUnifiedPoll();
+        clearActiveRoomSession("hub", hubState.room?.code || "");
+        hubState.room = null;
+        hubState.myId = "";
+        showTopToast("Лобби было закрыто", "crimson");
+        if (deps?.getRoute?.() === "unified_server") deps?.rerender();
+        return;
+      }
+      if (hubState.myId && !fresh.players?.[hubState.myId]) {
+        stopUnifiedPoll();
+        clearActiveRoomSession("hub", hubState.room?.code || "");
+        hubState.room = null;
+        hubState.myId = "";
+        showTopToast("Вы были исключены из лобби", "crimson");
+        if (deps?.getRoute?.() === "unified_server") deps?.rerender();
+        return;
+      }
       const prevNonce = hubState.lastLaunchNonce;
       const prevUpdated = hubState.room?.updatedAt || 0;
       const prevPlayerCount = Object.keys(hubState.room?.players || {}).length;
@@ -270,10 +354,11 @@ function startPoll() {
       hubState.room = fresh;
       if (fresh.launchNonce && fresh.launchNonce > prevNonce && fresh.launchCode && fresh.selectedGame) {
         hubState.lastLaunchNonce = fresh.launchNonce;
-        stopPoll();
-        deps?.joinLaunchedGame(fresh.selectedGame, fresh.launchCode);
+        stopUnifiedPoll();
+        deps?.joinLaunchedGame(fresh.selectedGame, fresh.launchCode, fresh.selectedCategory || "");
         return;
       }
+      if (deps?.getRoute?.() !== "unified_server") return;
       if (hubState.openDropdown) return;
       const activeTag = document.activeElement?.tagName;
       if (activeTag === "SELECT" || activeTag === "INPUT") return;
@@ -296,6 +381,15 @@ async function patchHub(patch, skipRerender = false) {
   } catch {} finally {
     hubState.inFlightWrites = Math.max(0, hubState.inFlightWrites - 1);
   }
+}
+
+function getMinPlayersForHub(gameId, catId, settings) {
+  const s = { ...defaultSettingsFor(), ...(settings || {}) };
+  if (gameId === "spy") return 3;
+  if (gameId === "mafia") return (s.mafiaAutoHost && !s.mafiaHostIsMod) ? 5 : 4;
+  if (gameId === "bunker") return (s.bunkerReproduction ? 8 : 6) + (s.bunkerModPlays === false ? 1 : 0);
+  if (gameId === "activity") return catId === "circle" ? 3 : Math.max(4, Number(s.activityTeamCount || 2) * 2);
+  return 2; // whoami, crocodile, alias
 }
 
 function formatSpyTimer(sec) {
@@ -426,7 +520,7 @@ function renderGameSettingsCard(r, activeCatId, isHost, players) {
   }
 
   if (g === "mafia") {
-    const selAutoId = (s.mafiaAutoModId && r.players?.[s.mafiaAutoModId]) ? s.mafiaAutoModId : r.hostId;
+    const selAutoId = (s.mafiaAutoModId && r.players?.[String(s.mafiaAutoModId)]) ? String(s.mafiaAutoModId) : String(r.hostId);
     const renderAutoTimerRow = (key, label, val, presets, minV, maxV) => `
       <div style="margin-top:9px;">
         <div class="row-between" style="margin-bottom:4px;">
@@ -453,7 +547,7 @@ function renderGameSettingsCard(r, activeCatId, isHost, players) {
           ? `<div style="padding:10px 11px;border-radius:12px;background:rgba(232,200,114,0.08);border:1px solid rgba(232,200,114,0.28);margin:4px 0 8px;">
                <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">📱 Устройство Автоведущего (его все слушают):</div>
                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">
-                 ${players.map((p) => `<button type="button" class="chip ${selAutoId === p.id ? "active" : ""}" data-hs-set="mafiaAutoModId" data-val="${esc(p.id)}" ${dis} style="padding:4px 9px;font-size:11.5px;">${selAutoId === p.id ? "🔊 " : ""}${esc(p.name)}</button>`).join("")}
+                 ${players.map((p) => `<button type="button" class="chip ${selAutoId === String(p.id) ? "active" : ""}" data-hs-automod="${esc(p.id)}" ${dis} style="padding:4px 9px;font-size:11.5px;">${selAutoId === String(p.id) ? "🔊 " : ""}${esc(p.name)}</button>`).join("")}
                </div>
                ${renderAutoTimerRow("mafiaAutoNightSec", "🌙 Выбор роли ночью", s.mafiaAutoNightSec || 30, [15, 30, 45, 60], 5, 180)}
                ${renderAutoTimerRow("mafiaAutoDiscSec", "☀️ Обсуждение днём", s.mafiaAutoDiscSec || 60, [30, 60, 120, 180], 10, 600)}
@@ -529,7 +623,7 @@ function renderGameSettingsCard(r, activeCatId, isHost, players) {
           ${BUNKER_PACK_IDS.map((pid) => {
             const pk = BUNKER_PACK_BADGES[pid] || { emoji: "📦", title: pid, color: "#fbbf24" };
             const on = selectedPacks.includes(pid);
-            return `<button class="bk-pack-btn ${on ? "active" : ""}" data-hs-bkpack="${pid}" ${dis} style="--pk-col:${pk.color};"><span>${pk.emoji} ${esc(pk.title)}</span><span style="font-size:11px;color:${on ? "#4ade80" : "var(--text-muted)"};">${on ? "ON" : "OFF"}</span></button>`;
+            return `<button class="bk-pack-btn ${on ? "active" : ""}" data-hs-bkpack="${pid}" ${dis} style="--pk-col:${pk.color};"><span>${pk.emoji} ${esc(pk.title)}</span><span style="font-size:11px;color:${on ? "#16a34a" : "var(--text-muted)"};">${on ? "ON" : "OFF"}</span></button>`;
           }).join("")}
         </div>
       </div>
@@ -571,7 +665,7 @@ function renderGameSettingsCard(r, activeCatId, isHost, players) {
 
   if (g === "crocodile") {
     const diffs = [
-      ["all", "Все"],
+      ["all", "Все (430)"],
       ["easy", "🟢 Лёгкие"],
       ["medium", "🟡 Средние"],
       ["hard", "🔴 Сложные"],
@@ -595,9 +689,9 @@ function renderGameSettingsCard(r, activeCatId, isHost, players) {
           <input type="number" min="15" max="300" value="${s.crocTimerSec || 60}" data-hs-num="crocTimerSec" ${dis} class="input" style="width:76px;height:32px;text-align:center;font-size:12.5px;padding:0 6px;" />
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;margin-top:8px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);">
+      <div class="croc-gesture-banner">
         <span style="font-size:18px;">🙌</span>
-        <div style="font-size:12px;font-weight:800;color:#34d399;">Только жесты • 1 слово за раунд</div>
+        <div style="font-size:12px;font-weight:800;">Только жесты • 1 слово за раунд</div>
       </div>
     `;
   }
@@ -605,6 +699,12 @@ function renderGameSettingsCard(r, activeCatId, isHost, players) {
   if (g === "alias") {
     return `
       <div style="padding:4px 0 10px;">
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">🎯 Сложность слов</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${[["all", "Все (456)"], ["easy", "🟢 Лёгкие"], ["medium", "🟡 Средние"], ["hard", "🔴 Сложные"]].map(([id, lb]) => `<button class="chip ${(s.aliasDifficulty || "all") === id ? "active" : ""}" data-hs-set="aliasDifficulty" data-val="${id}" ${dis} style="font-size:11.5px;padding:4px 9px;">${lb}</button>`).join("")}
+        </div>
+      </div>
+      <div style="padding:8px 0 10px;border-top:1px solid var(--subtle-border);">
         <div style="font-size:13.5px;font-weight:700;margin-bottom:6px;">⏱ Время раунда: ${s.aliasTimerSec || 60} сек</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           ${[30, 45, 60, 90, 120].map((t) => `<button class="chip ${(s.aliasTimerSec || 60) === t ? "active" : ""}" data-hs-set="aliasTimerSec" data-val="${t}" ${dis}>${t}с</button>`).join("")}
@@ -675,7 +775,7 @@ function renderCustomDropdown(id, items, selectedId, isHost) {
       ${
         isOpen && isHost
           ? `
-        <div style="margin-top:6px;border-radius:14px;background:var(--card-bg,rgba(18,22,34,0.98));border:1.5px solid var(--gold-border,rgba(251,191,36,0.4));overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,0.45);display:flex;flex-direction:column;">
+        <div style="margin-top:6px;border-radius:14px;background:var(--surface-strong,rgba(18,22,34,0.98));border:1.5px solid var(--gold-border,rgba(251,191,36,0.4));overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,0.35);display:flex;flex-direction:column;">
           ${items
             .map(
               (it) => `
@@ -699,6 +799,8 @@ export function renderUnifiedServerScreen(appEl) {
   const user = getCurrentUser();
   const r = hubState.room;
 
+  if (r && !hubState.pollTimer) startPoll();
+
   if (!r) {
     appEl.innerHTML = `
       <div class="screen">
@@ -717,7 +819,7 @@ export function renderUnifiedServerScreen(appEl) {
           <div class="glass-card gold">
             <button class="btn-gold" id="hub-create">＋ ${tr("Создать лобби", "Create Lobby")}</button>
 
-            <button class="btn-outline" id="hub-public" style="margin-top:10px;background:linear-gradient(135deg,rgba(34,197,94,0.28),rgba(16,185,129,0.22));border:1.5px solid #4ade80;color:#dcfce7;font-weight:800;box-shadow:0 4px 16px rgba(34,197,94,0.25);">
+            <button class="btn-public-green" id="hub-public" style="margin-top:10px;">
               🌐 ${tr("Публичные комнаты", "Public Rooms")}
             </button>
 
@@ -725,7 +827,8 @@ export function renderUnifiedServerScreen(appEl) {
               <legend class="join-code-legend">${tr("Вход по коду", "Join by Code")}</legend>
               <div class="code-input-row">
                 <input class="input" id="hub-code-inp" placeholder="A1B2C3" value="${esc(hubState.joinCode)}" maxlength="8" style="text-transform:uppercase;" />
-                <button class="btn-gold" id="hub-join-btn" style="width:auto;padding:0 18px;">${tr("Войти", "Join")}</button>
+                <button class="chip" id="hub-paste-btn" type="button" title="Вставить" style="height:44px;padding:0 10px;">📋</button>
+                <button class="btn-gold" id="hub-join-btn" style="width:auto;padding:0 16px;">${tr("Войти", "Join")}</button>
               </div>
             </fieldset>
           </div>
@@ -750,17 +853,32 @@ export function renderUnifiedServerScreen(appEl) {
       };
     }
     const pBtn = document.getElementById("hub-public");
-    if (pBtn) pBtn.onclick = () => openPublicRoomsModal("hub", (c) => joinUnifiedRoom(c));
+    if (pBtn) {
+      pBtn.onclick = () =>
+        openPublicRoomsModal("hub", async (c) => {
+          try { await joinUnifiedRoom(c); } catch (e) { hubState.error = e.message; showTopToast(e.message, "crimson"); deps?.rerender(); }
+        });
+    }
+    const inpEl = document.getElementById("hub-code-inp");
+    if (inpEl) inpEl.oninput = () => { hubState.joinCode = inpEl.value.toUpperCase(); };
+    const pasteBtn = document.getElementById("hub-paste-btn");
+    if (pasteBtn) {
+      pasteBtn.onclick = async () => {
+        try {
+          const txt = (await navigator.clipboard.readText()).trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+          if (txt && inpEl) { inpEl.value = txt; hubState.joinCode = txt; }
+        } catch {}
+      };
+    }
     const jBtn = document.getElementById("hub-join-btn");
     if (jBtn) {
       jBtn.onclick = async () => {
-        const inp = document.getElementById("hub-code-inp");
-        const val = (inp?.value || "").trim().toUpperCase();
+        const val = (inpEl?.value || "").trim().toUpperCase();
         if (!val) {
           jBtn.classList.remove("shake-anim");
           void jBtn.offsetWidth;
           jBtn.classList.add("shake-anim");
-          if (inp) { inp.style.borderColor = "#ef4444"; inp.placeholder = "Введите код!"; }
+          if (inpEl) { inpEl.style.borderColor = "#ef4444"; inpEl.placeholder = "Введите код!"; }
           return;
         }
         try { await joinUnifiedRoom(val); } catch (e) { hubState.error = e.message; deps?.rerender(); }
@@ -776,6 +894,8 @@ export function renderUnifiedServerScreen(appEl) {
   const activeGame = UNIFIED_GAMES.find((g) => g.id === r.selectedGame) || UNIFIED_GAMES[0];
   const cats = activeGame.categories || [];
   const activeCatId = cats.some((c) => c.id === r.selectedCategory) ? r.selectedCategory : (cats[0]?.id || "");
+  const minNeed = getMinPlayersForHub(activeGame.id, activeCatId, r.settings);
+  const canLaunch = players.length >= minNeed && !hubState.launching;
 
   appEl.innerHTML = `
     <div class="screen">
@@ -789,6 +909,8 @@ export function renderUnifiedServerScreen(appEl) {
           </div>
         </div>
       </div>
+
+      <button class="btn-outline" id="hub-qr-btn" style="margin-bottom:10px;height:42px;">📱 Показать QR-код для входа</button>
 
       <div class="glass-card gold">
         <div style="font-weight:800;font-size:13px;margin-bottom:6px;color:var(--text-sec);">Режим игры</div>
@@ -818,19 +940,26 @@ export function renderUnifiedServerScreen(appEl) {
       </div>
 
       <div class="glass-card gold">
-        <div style="font-weight:800;margin-bottom:8px;">👥 Игроки в лобби (${players.length})</div>
+        <div class="row-between" style="margin-bottom:8px;">
+          <span style="font-weight:800;">👥 Игроки в лобби (${players.length})</span>
+          <span class="pill ${players.length >= minNeed ? "emerald" : ""}" style="font-size:11.5px;">${players.length}/${minNeed} ${players.length >= minNeed ? "✓ Готово" : "мин."}</span>
+        </div>
         ${players
           .map(
             (p) => `
-          <div class="row-between" style="padding:5px 0;">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              <img src="${avatarImgSrc(p)}" class="profile-avatar-xs" alt="" />
+          <div class="row-between lobby-player-row" data-hub-pid="${esc(p.id)}" style="padding:6px 0;cursor:pointer;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <img src="${avatarImgSrc(p)}" class="profile-avatar-xs ${frameClassFor(p)}" alt="" />
               <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.name)}</strong>
               ${String(p.id) === String(r.hostId) ? `<span title="Хост">👑</span>` : ""}
+              ${isFriendUserId(p.userId) ? `<span class="pill emerald" style="font-size:10px;padding:2px 6px;flex-shrink:0;">🤝 Друг</span>` : ""}
             </div>
             ${
               isHost && String(p.id) !== String(r.hostId)
-                ? `<button class="chip" data-hub-give-host="${esc(p.id)}" data-hub-host-name="${esc(p.name)}" style="font-size:11px;padding:4px 8px;white-space:nowrap;">👑 Передать хоста</button>`
+                ? `<div style="display:flex;gap:5px;flex-shrink:0;">
+                     <button class="chip" data-hub-give-host="${esc(p.id)}" data-hub-host-name="${esc(p.name)}" style="font-size:11px;padding:4px 7px;white-space:nowrap;">👑 Хост</button>
+                     <button class="chip" data-hub-kick="${esc(p.id)}" style="font-size:11px;padding:4px 7px;color:var(--crimson);border-color:rgba(229,57,53,0.45);" title="Исключить">✕</button>
+                   </div>`
                 : ""
             }
           </div>
@@ -841,13 +970,31 @@ export function renderUnifiedServerScreen(appEl) {
 
       ${renderLobbyFriendsInviteHtml({ lobbyUserIds: players.map((p) => p.userId) })}
 
-      ${isHost ? `<button class="btn-gold" id="hub-launch">▶ Запустить: ${esc(activeGame.label)}</button>` : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ждём, пока хост запустит игру…</div>`}
+      ${
+        isHost
+          ? `<button class="btn-gold" id="hub-launch" ${canLaunch ? "" : "disabled"}>
+               ${hubState.launching ? "⏳ Запускаем комнату..." : canLaunch ? `▶ Запустить: ${esc(activeGame.label)}` : `Нужно минимум ${minNeed} игроков (${players.length}/${minNeed})`}
+             </button>`
+          : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">Ждём, пока хост запустит «${esc(activeGame.label)}»… (${players.length}/${minNeed})</div>`
+      }
     </div>
   `;
 
-  document.getElementById("hub-leave").onclick = () => { leaveUnifiedServer(); deps?.goRoute("start"); };
+  document.getElementById("hub-leave").onclick = () => {
+    const doExit = async () => { await leaveUnifiedServer(true); deps?.goRoute("start"); };
+    deps?.showExitConfirmModal ? deps.showExitConfirmModal(doExit) : doExit();
+  };
   document.getElementById("hub-copy").onclick = async () => { try { await navigator.clipboard.writeText(r.code); } catch {} showTopToast(`Код ${r.code} скопирован!`); };
+  document.getElementById("hub-qr-btn").onclick = () => deps?.openQrRoomModal?.(r.code, "hub");
   bindLobbyFriendsInvite(appEl, { code: r.code, mode: "hub" });
+
+  appEl.querySelectorAll("[data-hub-pid]").forEach((row) => {
+    row.onclick = (e) => {
+      if (e.target.closest("[data-hub-give-host]") || e.target.closest("[data-hub-kick]")) return;
+      const p = r.players?.[row.dataset.hubPid];
+      if (p) openLobbyPlayerActionsModal(p);
+    };
+  });
 
   const cardsBtn = document.getElementById("hub-open-cards");
   if (cardsBtn) cardsBtn.onclick = () => deps?.openCardsForHub?.(activeGame.id, activeCatId);
@@ -894,19 +1041,38 @@ export function renderUnifiedServerScreen(appEl) {
         showTopToast(`👑 Хост передан: ${tname}`, "gold");
       };
     });
+    appEl.querySelectorAll("[data-hub-kick]").forEach((btn) => {
+      btn.onclick = async () => {
+        const kid = btn.dataset.hubKick;
+        const nextPlayers = { ...(r.players || {}) };
+        delete nextPlayers[kid];
+        await fbReq("DELETE", `/rooms/hub_${r.code}/players/${kid}.json`).catch(() => {});
+        patchHub({ players: nextPlayers });
+      };
+    });
+    appEl.querySelectorAll("[data-hs-automod]").forEach((btn) => {
+      btn.onclick = () => {
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
+        patchHub({ settings: { ...cur, mafiaAutoModId: String(btn.dataset.hsAutomod) } });
+      };
+    });
     appEl.querySelectorAll("[data-hs-set]").forEach((btn) => {
       btn.onclick = () => {
         const key = btn.dataset.hsSet;
         const raw = btn.dataset.val;
         const val = /^\d+$/.test(raw) ? Number(raw) : raw;
-        patchHub({ settings: { ...defaultSettingsFor(), ...(r.settings || {}), [key]: val } });
+        const cur = { ...defaultSettingsFor(), ...(r.settings || {}), [key]: val };
+        if (key === "spyCount" && Number(val) < 2 && !cur.spyChaosMode) cur.spyElimUntilWin = false;
+        patchHub({ settings: cur });
       };
     });
     appEl.querySelectorAll("[data-hs-tog]").forEach((btn) => {
       btn.onclick = () => {
         const key = btn.dataset.hsTog;
         const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
-        patchHub({ settings: { ...cur, [key]: !cur[key] } });
+        cur[key] = !cur[key];
+        if (key === "spyChaosMode" && !cur.spyChaosMode && (cur.spyCount || 1) < 2) cur.spyElimUntilWin = false;
+        patchHub({ settings: cur });
       };
     });
     appEl.querySelectorAll("[data-hs-num]").forEach((inp) => {
@@ -930,13 +1096,16 @@ export function renderUnifiedServerScreen(appEl) {
       spyMin.onchange = applySpyCustomTime;
       spySec.onchange = applySpyCustomTime;
     }
-    // Spy category pools
+    // Spy category pools (with min-1 guard!)
     appEl.querySelectorAll("[data-hs-cs]").forEach((btn) => {
       btn.onclick = () => {
         const k = btn.dataset.hsCs;
         const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
         const cp = { ...(cur.spyClassicPools || defaultSettingsFor().spyClassicPools) };
-        cp[k] = cp[k] === false;
+        const nextVal = cp[k] === false;
+        const activeCnt = CLASSIC_SPY_SUBS.filter(([key]) => (key === k ? nextVal : cp[key] !== false)).length;
+        if (activeCnt === 0) { showTopToast("Оставьте хотя бы 1 подсписок!", "crimson"); return; }
+        cp[k] = nextVal;
         patchHub({ settings: { ...cur, spyClassicPools: cp } });
       };
     });
@@ -945,7 +1114,12 @@ export function renderUnifiedServerScreen(appEl) {
         const k = btn.dataset.hsHsp;
         const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
         const hp = { ...(cur.spyHsPools || { standard: true, bg: true, heroes: false }) };
-        hp[k] = !hp[k];
+        const nextVal = !hp[k];
+        if (!nextVal && !Object.entries(hp).some(([key, v]) => key !== k && v)) {
+          showTopToast("Выберите хотя бы 1 набор Hearthstone!", "crimson");
+          return;
+        }
+        hp[k] = nextVal;
         patchHub({ settings: { ...cur, spyHsPools: hp } });
       };
     });
@@ -954,7 +1128,12 @@ export function renderUnifiedServerScreen(appEl) {
         const k = btn.dataset.hsDotap;
         const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
         const dp = { ...(cur.spyDotaPools || { heroes: true, items: false }) };
-        dp[k] = !dp[k];
+        const nextVal = !dp[k];
+        if (!nextVal && !Object.entries(dp).some(([key, v]) => key !== k && v)) {
+          showTopToast("Выберите хотя бы 1 набор Dota 2!", "crimson");
+          return;
+        }
+        dp[k] = nextVal;
         patchHub({ settings: { ...cur, spyDotaPools: dp } });
       };
     });
@@ -996,6 +1175,7 @@ export function renderUnifiedServerScreen(appEl) {
         const idx = list.indexOf(pid);
         if (idx >= 0) {
           if (list.length > 1) list.splice(idx, 1);
+          else { showTopToast("Оставьте хотя бы 1 сборник!", "crimson"); return; }
         } else {
           list.push(pid);
         }
@@ -1006,7 +1186,8 @@ export function renderUnifiedServerScreen(appEl) {
     if (bkMinus) {
       bkMinus.onclick = () => {
         const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
-        const v = Math.max(0, Number(cur.bunkerSeatsOverride || 0) - 1);
+        const prev = Number(cur.bunkerSeatsOverride || 0);
+        const v = prev <= 2 ? 0 : prev - 1;
         patchHub({ settings: { ...cur, bunkerSeatsOverride: v } });
       };
     }
@@ -1014,7 +1195,8 @@ export function renderUnifiedServerScreen(appEl) {
     if (bkPlus) {
       bkPlus.onclick = () => {
         const cur = { ...defaultSettingsFor(), ...(r.settings || {}) };
-        const v = Math.min(12, Number(cur.bunkerSeatsOverride || 0) + 1);
+        const prev = Number(cur.bunkerSeatsOverride || 0);
+        const v = prev === 0 ? 2 : Math.min(12, prev + 1);
         patchHub({ settings: { ...cur, bunkerSeatsOverride: v } });
       };
     }
@@ -1034,15 +1216,22 @@ export function renderUnifiedServerScreen(appEl) {
     const launchBtn = document.getElementById("hub-launch");
     if (launchBtn) {
       launchBtn.onclick = async () => {
+        if (!canLaunch) return;
+        hubState.launching = true;
+        deps?.rerender();
         try {
-          const launchCode = await deps?.createGameForHub(activeGame.id, activeCatId, r.settings || defaultSettingsFor());
+          const seedPlayers = Object.values(r.players || {});
+          const launchCode = await deps?.createGameForHub(activeGame.id, activeCatId, r.settings || defaultSettingsFor(), seedPlayers);
           if (launchCode) {
             const nextNonce = (r.launchNonce || 0) + 1;
             hubState.lastLaunchNonce = nextNonce;
-            await patchHub({ launchCode, launchNonce: nextNonce });
+            stopUnifiedPoll();
+            await patchHub({ launchCode, launchNonce: nextNonce }, true);
           }
         } catch (e) {
           showTopToast(e.message || "Ошибка запуска", "crimson");
+        } finally {
+          hubState.launching = false;
         }
       };
     }

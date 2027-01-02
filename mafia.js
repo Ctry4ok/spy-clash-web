@@ -1,7 +1,7 @@
 import { tr, isEn } from "./i18n.js?v=88";
-import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=145";
+import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=146";
 import { resolveVoiceNameKey } from "./mafia_names.js?v=124";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=145";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=146";
 
 const END_REACTION_EMOJIS = ["🔥", "🧠", "😂", "🤡", "💩", "👏"];
 import {
@@ -14,7 +14,7 @@ import {
   isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=145";
+} from "./profile.js?v=146";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -693,7 +693,7 @@ function preloadAutoVoiceClips() {
   mafiaState.autoPreloaded = true;
   PRELOAD_CLIPS.forEach((name) => {
     try {
-      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=145`);
+      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=146`);
       a.preload = "auto";
     } catch {}
   });
@@ -813,8 +813,8 @@ function drainAutoAudioQueue() {
   if (item.type === "clip" || item.type === "name") {
     try {
       const url = item.type === "name"
-        ? `assets/mafia_voice/names/${item.name}.m4a?v=145`
-        : `assets/mafia_voice/${item.name}.m4a?v=145`;
+        ? `assets/mafia_voice/names/${item.name}.m4a?v=146`
+        : `assets/mafia_voice/${item.name}.m4a?v=146`;
       const a = new Audio(url);
       a.volume = 0.98;
       mafiaState.autoCurrentAudio = a;
@@ -1486,12 +1486,12 @@ function startPoll(code) {
   mafiaState.pollTimer = setTimeout(tick, 900);
 }
 
-async function mafiaCreateRoom(isPublic = false) {
+export async function mafiaCreateRoom(isPublic = false, opts = {}) {
   const user = getCurrentUser();
   if (!user) {
     deps.setRoute("profile");
     renderHostApp();
-    return;
+    return "";
   }
   const name = user.nick.trim();
   mafiaState.error = "";
@@ -1500,21 +1500,61 @@ async function mafiaCreateRoom(isPublic = false) {
 
   const pid = genId();
   const code = genCode();
+  const s = opts.settings || {};
+  const players = {
+    [pid]: {
+      id: pid,
+      name,
+      voiceName: String(user.realName || "").trim(),
+      userId: String(user.id),
+      avatarType: user.avatarType || "default",
+      avatarValue: user.avatarValue || "real_01.jpg",
+      selectedFrame: user.selectedFrame || "default",
+      isHost: true,
+      role: "",
+      alive: true,
+    },
+  };
+  let mappedAutoModId = "";
+  const wantAutoUid = String(s.mafiaAutoModId || "");
+  if (wantAutoUid && wantAutoUid === String(user.id)) mappedAutoModId = pid;
+  if (Array.isArray(opts.seedPlayers)) {
+    for (const sp of opts.seedPlayers) {
+      const suid = String(sp.userId || sp.id || "");
+      if (!suid || suid === String(user.id)) continue;
+      const spid = genId();
+      players[spid] = {
+        id: spid,
+        name: sp.name || "Игрок",
+        voiceName: String(sp.voiceName || "").trim(),
+        userId: suid,
+        avatarType: sp.avatarType || "default",
+        avatarValue: sp.avatarValue || "real_01.jpg",
+        selectedFrame: sp.selectedFrame || "default",
+        isHost: false,
+        role: "",
+        alive: true,
+      };
+      if (wantAutoUid && wantAutoUid === suid) mappedAutoModId = spid;
+    }
+  }
+  const autoEnabled = Boolean(s.mafiaAutoHost) && !Boolean(s.mafiaHostIsMod);
+  const hostIsMod = Boolean(s.mafiaHostIsMod) && !autoEnabled;
   const room = {
     code,
     hostId: pid,
     roomName: `Мафия • ${name}`,
     isPublic: Boolean(isPublic),
     phase: "LOBBY",
-    hostIsModerator: false,
-    autoModEnabled: false,
-    autoModId: "",
-    autoNightSec: 30,
-    autoDayDiscussSec: 60,
-    autoNominationSec: 45,
-    autoVotingSec: 30,
-    autoPauseBetweenSec: 4,
-    autoFakeDeadRoleTurns: true,
+    hostIsModerator: hostIsMod,
+    autoModEnabled: autoEnabled,
+    autoModId: autoEnabled ? (mappedAutoModId || pid) : "",
+    autoNightSec: Number(s.mafiaAutoNightSec || 30),
+    autoDayDiscussSec: Number(s.mafiaAutoDiscSec || 60),
+    autoNominationSec: Number(s.mafiaAutoNomSec || 45),
+    autoVotingSec: Number(s.mafiaAutoVoteSec || 30),
+    autoPauseBetweenSec: Number(s.mafiaAutoPauseSec || 4),
+    autoFakeDeadRoleTurns: s.mafiaAutoFakeDead !== false,
     autoTimerEndMs: 0,
     autoTimerTotalSec: 0,
     autoTimerPaused: false,
@@ -1522,23 +1562,11 @@ async function mafiaCreateRoom(isPublic = false) {
     autoFakeEndMs: 0,
     autoRepeatNonce: 0,
     endReactions: {},
-    revealOnElimination: "choice",
+    revealOnElimination: s.mafiaRevealMode || "choice",
     summaryMode: "classic",
     manualRoles: false,
     moderatorId: "",
-    players: {
-      [pid]: {
-        id: pid,
-        name,
-        voiceName: String(user.realName || "").trim(),
-        userId: String(user.id),
-        avatarType: user.avatarType || "default",
-        avatarValue: user.avatarValue || "av_m01.png",
-        isHost: true,
-        role: "",
-        alive: true,
-      },
-    },
+    players,
     nightNumber: 0,
     activeNightRole: "",
     pendingTargets: {},
@@ -1571,8 +1599,10 @@ async function mafiaCreateRoom(isPublic = false) {
     saveActiveRoomSession({ mode: "mafia", code, myId: pid });
     deps.setRoute("mafia_room");
     startPoll(code);
+    return code;
   } catch (e) {
     mafiaState.error = `Не удалось создать комнату: ${e.message}`;
+    return "";
   } finally {
     mafiaState.loading = false;
     renderHostApp();

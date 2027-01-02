@@ -1,28 +1,30 @@
-const CACHE_NAME = "spy-clash-v145";
+const CACHE_NAME = "spy-clash-v146";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./styles.css?v=145",
-  "./app.js?v=145",
+  "./styles.css?v=146",
+  "./app.js?v=146",
   "./i18n.js?v=88",
-  "./sfx.js?v=145",
-  "./newyear.js?v=145",
+  "./sfx.js?v=146",
+  "./newyear.js?v=146",
   "./qr.js?v=88",
-  "./progression.js?v=145",
-  "./public_rooms.js?v=145",
-  "./profile.js?v=145",
-  "./mafia.js?v=145",
+  "./progression.js?v=146",
+  "./public_rooms.js?v=146",
+  "./profile.js?v=146",
+  "./mafia.js?v=146",
   "./mafia_names.js?v=124",
-  "./bunker.js?v=145",
-  "./bunker_art.js?v=145",
+  "./bunker.js?v=146",
+  "./bunker_art.js?v=146",
   "./bunker_recap.js?v=106",
   "./assets/bunker_cards.json?v=103",
-  "./whoami.js?v=145",
-  "./crocodile.js?v=145",
-  "./alias.js?v=145",
-  "./unified_server.js?v=145",
-  "./activity.js?v=145",
-  "./assets/gibdd_cards.json?v=145",
+  "./whoami.js?v=146",
+  "./crocodile.js?v=146",
+  "./alias.js?v=146",
+  "./unified_server.js?v=146",
+  "./activity.js?v=146",
+  "./assets/gibdd_cards.json?v=146",
+  "./assets/whoami_words.json?v=88",
+  "./assets/crocodile_words.json?v=118",
   "./lib/three.min.js?v=88",
   "./lib/scene3d.js?v=106",
   "./icon-512.png?v=11",
@@ -31,9 +33,12 @@ const PRECACHE_URLS = [
   "./assets/3d/activity_felt_3d.jpg",
   "./assets/3d/card_back_3d.jpg",
   "./assets/3d/icon_spy_3d.jpg",
-  "./assets/frames/g5_cloud_white.png?v=145",
-  "./assets/frames/g5_cloud_turq.png?v=145",
-  "./assets/frames/g5_hat.png?v=145",
+  "./assets/3d/icon_whoami_3d.jpg",
+  "./assets/3d/icon_crocodile_3d.jpg",
+  "./assets/3d/alias_circle_3d.png?v=146",
+  "./assets/frames/g5_cloud_white.png?v=146",
+  "./assets/frames/g5_cloud_turq.png?v=146",
+  "./assets/frames/g5_hat.png?v=146",
 ];
 
 self.addEventListener("install", (event) => {
@@ -66,6 +71,7 @@ self.addEventListener("fetch", (event) => {
   // Для картинок карт, бойцов, способностей, аватаров и звуков - Cache-First (мгновенная загрузка)
   if (
     url.pathname.includes("/assets/cards/") ||
+    url.pathname.includes("/assets/gibdd/") ||
     url.pathname.includes("/assets/bunker_cards/") ||
     url.pathname.includes("/assets/classic_spy/") ||
     url.pathname.includes("/assets/mafia/") ||

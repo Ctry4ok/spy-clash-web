@@ -2,7 +2,7 @@
 // Полная синхронизация между Веб/iPhone PWA и Android APK!
 import { tr } from "./i18n.js?v=88";
 import { BUNKER_SOUNDBOARD_ITEMS, playSoundboardEffect } from "./sfx.js?v=122";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=145";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=146";
 import {
   isLoggedIn,
   getCurrentUser,
@@ -15,13 +15,13 @@ import {
   recordBunkerResult,
   incrementAchievement,
   showTopToast,
-} from "./profile.js?v=145";
+} from "./profile.js?v=146";
 import {
   BUNKER_PACK_BADGES,
   renderBunkerTraitBackHtml,
   renderBunkerTraitFaceHtml,
   renderBunkerEventCardHtml,
-} from "./bunker_art.js?v=145";
+} from "./bunker_art.js?v=146";
 import { RECAP_METRIC_META, computeBunkerRecap } from "./bunker_recap.js?v=106";
 
 const ALL_PACK_IDS = ["classic", "dark", "alpha", "fantasy"];
@@ -491,9 +491,9 @@ export function stopBunkerPoll() {
   }
 }
 
-export async function bunkerCreateRoom(isPublic = false) {
+export async function bunkerCreateRoom(isPublic = false, opts = {}) {
   const user = getCurrentUser();
-  if (!user) return;
+  if (!user) return "";
   bunkerState.loading = true;
   bunkerState.error = "";
   deps?.render?.();
@@ -501,18 +501,60 @@ export async function bunkerCreateRoom(isPublic = false) {
     await loadBunkerCardsDb();
     const pid = genId();
     const code = genCode();
+    const s = opts.settings || {};
+    const players = {
+      [pid]: {
+        id: pid,
+        name: user.nick,
+        isHost: true,
+        userId: user.id,
+        avatarType: user.avatarType || "default",
+        avatarValue: user.avatarValue || "real_01.jpg",
+        selectedFrame: user.selectedFrame || "default",
+        isSpectatorMod: false,
+        alive: true,
+        exiledRound: 0,
+        revealedThisRound: false,
+        cards: [],
+        specials: [],
+      },
+    };
+    if (Array.isArray(opts.seedPlayers)) {
+      for (const sp of opts.seedPlayers) {
+        const suid = String(sp.userId || sp.id || "");
+        if (!suid || suid === String(user.id)) continue;
+        const spid = genId();
+        players[spid] = {
+          id: spid,
+          name: sp.name || "Игрок",
+          isHost: false,
+          userId: suid,
+          avatarType: sp.avatarType || "default",
+          avatarValue: sp.avatarValue || "real_01.jpg",
+          selectedFrame: sp.selectedFrame || "default",
+          isSpectatorMod: false,
+          alive: true,
+          exiledRound: 0,
+          revealedThisRound: false,
+          cards: [],
+          specials: [],
+        };
+      }
+    }
+    const ext = opts.category ? opts.category !== "classic" : (s.bunkerExtended !== false);
+    const packs = Array.isArray(s.bunkerPacks) && s.bunkerPacks.length ? s.bunkerPacks : [...ALL_PACK_IDS];
     const room = {
       code,
       hostId: pid,
       roomName: `Бункер • ${user.nick}`,
       isPublic: Boolean(isPublic),
       phase: "LOBBY",
-      moderatorPlays: true,
-      reproductionMode: false,
-      extendedMode: true,
-      exiledCanVote: false,
-      selectedPacks: [...ALL_PACK_IDS],
-      seatsOverride: 0,
+      moderatorPlays: s.bunkerModPlays !== false,
+      reproductionMode: Boolean(s.bunkerReproduction),
+      extendedMode: ext,
+      exiledCanVote: Boolean(s.bunkerExiledCanVote),
+      selectedPacks: packs,
+      seatsOverride: Number(s.bunkerSeatsOverride || 0),
       seatsInBunker: 3,
       moderatorId: pid,
       roundNumber: 0,
@@ -523,23 +565,7 @@ export async function bunkerCreateRoom(isPublic = false) {
       catastropheRevealed: false,
       bunkerCards: [],
       reactions: {},
-      players: {
-        [pid]: {
-          id: pid,
-          name: user.nick,
-          isHost: true,
-          userId: user.id,
-          avatarType: user.avatarType || "default",
-          avatarValue: user.avatarValue || "av_m01.png",
-          selectedFrame: user.selectedFrame || "default",
-          isSpectatorMod: false,
-          alive: true,
-          exiledRound: 0,
-          revealedThisRound: false,
-          cards: [],
-          specials: [],
-        },
-      },
+      players,
       turnOrder: [],
       turnIndex: 0,
       activeEffects: [],
@@ -569,8 +595,10 @@ export async function bunkerCreateRoom(isPublic = false) {
     saveActiveRoomSession({ mode: "bunker", code, myId: pid });
     startBunkerPoll(code);
     deps?.setRoute?.("bunker_room");
+    return code;
   } catch (e) {
     bunkerState.error = `Не удалось создать комнату: ${e.message}`;
+    return "";
   } finally {
     bunkerState.loading = false;
     deps?.render?.();
@@ -625,6 +653,21 @@ export async function bunkerJoinByCode(rawCode) {
       saveActiveRoomSession({ mode: "bunker", code, myId: specId, isSpectator: true, autoResume: true });
       startBunkerPoll(code);
       showTopToast("👁 Вы вошли как наблюдатель!", "emerald");
+      deps?.setRoute?.("bunker_room");
+      return;
+    }
+    const myUidLobby = String(user.id || "");
+    const existingInLobby = myUidLobby
+      ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === myUidLobby)
+      : null;
+    if (existingInLobby && existingInLobby.id) {
+      bunkerState.myPlayerId = existingInLobby.id;
+      bunkerState.lastAnimatedRound = 0;
+      bunkerState.lastFinishedStamp = 0;
+      bunkerState.localFlipped = {};
+      bunkerState.room = existing;
+      saveActiveRoomSession({ mode: "bunker", code, myId: existingInLobby.id });
+      startBunkerPoll(code);
       deps?.setRoute?.("bunker_room");
       return;
     }
@@ -2096,7 +2139,8 @@ export function renderBunkerRules(appEl) {
 export function renderBunkerRoom(appEl) {
   const r = bunkerState.room;
   if (!r) {
-    renderBunkerHub(appEl);
+    deps?.setRoute?.("bunker_hub");
+    deps?.render?.();
     return;
   }
   const players = getBunkerPlayers(r);

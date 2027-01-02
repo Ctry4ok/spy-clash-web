@@ -1,6 +1,6 @@
 // Игра «Кто я?» (Стикер на лоб) - На одном устройстве + Онлайн (Firebase /rooms/whoami_<CODE>.json)
 import { tr } from "./i18n.js?v=88";
-import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=145";
+import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=146";
 import {
   getCurrentUser,
   avatarImgSrc,
@@ -11,7 +11,7 @@ import {
   isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
-} from "./profile.js?v=145";
+} from "./profile.js?v=146";
 
 const FIREBASE_DB_URL = "https://clash-royale-spy-default-rtdb.firebaseio.com";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -162,12 +162,12 @@ function startPoll(code) {
   }, 1000);
 }
 
-export async function whoAmICreateRoom(isPublic = false) {
+export async function whoAmICreateRoom(isPublic = false, opts = {}) {
   const user = getCurrentUser();
   if (!user) {
     deps?.setRoute?.("profile");
     deps?.render?.();
-    return;
+    return "";
   }
   whoAmIState.loading = true;
   whoAmIState.error = "";
@@ -176,43 +176,66 @@ export async function whoAmICreateRoom(isPublic = false) {
     await loadWhoAmIDb();
     const pid = genId();
     const code = genCode();
+    const s = opts.settings || {};
+    const players = {
+      [pid]: {
+        id: pid,
+        name: user.nick,
+        isHost: true,
+        userId: String(user.id),
+        avatarType: user.avatarType || "default",
+        avatarValue: user.avatarValue || "real_01.jpg",
+        selectedFrame: user.selectedFrame || "default",
+        word: "",
+        guessed: false,
+        submitted: false,
+      },
+    };
+    if (Array.isArray(opts.seedPlayers)) {
+      for (const sp of opts.seedPlayers) {
+        const suid = String(sp.userId || sp.id || "");
+        if (!suid || suid === String(user.id)) continue;
+        const spid = genId();
+        players[spid] = {
+          id: spid,
+          name: sp.name || "Игрок",
+          isHost: false,
+          userId: suid,
+          avatarType: sp.avatarType || "default",
+          avatarValue: sp.avatarValue || "real_01.jpg",
+          selectedFrame: sp.selectedFrame || "default",
+          word: "",
+          guessed: false,
+          submitted: false,
+        };
+      }
+    }
     const room = {
       code,
       hostId: pid,
       roomName: `Кто я? • ${user.nick}`,
       isPublic: Boolean(isPublic),
       phase: "LOBBY", // LOBBY | WRITING | PLAYING | FINISHED
-      manualWords: false,
-      category: "all",
+      manualWords: Boolean(s.whoAmIManual),
+      category: s.whoAmITheme || "all",
       order: [],
-      players: {
-        [pid]: {
-          id: pid,
-          name: user.nick,
-          isHost: true,
-          userId: String(user.id),
-          avatarType: user.avatarType || "default",
-          avatarValue: user.avatarValue || "av_m01.png",
-          selectedFrame: user.selectedFrame || "default",
-          word: "",
-          guessed: false,
-          submitted: false,
-        },
-      },
+      players,
       updatedAt: Date.now(),
     };
     whoAmIState.myId = pid;
     whoAmIState.awardedRoundKey = "";
     await putRoom(room);
     if (isPublic) {
-      registerPublicRoom({ mode: "whoami", code, name: room.roomName, players: 1 });
+      registerPublicRoom({ mode: "whoami", code, name: room.roomName, players: Object.keys(players).length });
     }
     saveActiveRoomSession({ mode: "whoami", code, myId: pid });
     startPoll(code);
     deps?.setRoute?.("whoami_room");
     deps?.render?.();
+    return code;
   } catch (e) {
     whoAmIState.error = `Ошибка создания: ${e.message}`;
+    return "";
   } finally {
     whoAmIState.loading = false;
     deps?.render?.();
@@ -573,7 +596,7 @@ export function renderWhoAmIHub(appEl) {
     </div>
   `;
 
-  document.getElementById("wa-hub-back").onclick = () => { whoAmIState.error = ""; deps?.setRoute?.("games"); deps?.render?.(); };
+  document.getElementById("wa-hub-back").onclick = () => { whoAmIState.error = ""; deps?.setRoute?.("unified_server"); deps?.render?.(); };
   document.getElementById("wa-open-offline").onclick = async () => {
     await loadWhoAmIDb();
     whoAmIState.offlinePhase = "setup";
@@ -627,8 +650,24 @@ export function renderWhoAmIHub(appEl) {
 export function renderWhoAmIOffline(appEl) {
   const db = whoAmIState.db;
   if (!db) {
-    loadWhoAmIDb().then(() => deps?.render?.());
-    appEl.innerHTML = `<div class="screen"><div style="text-align:center;padding:40px;">Загрузка слов...</div></div>`;
+    appEl.innerHTML = `
+      <div class="screen">
+        <div class="topbar">
+          <button class="back-btn" id="wa-load-back">←</button>
+          <div class="topbar-title">🤔 Кто я?</div>
+        </div>
+        <div class="glass-card" id="wa-load-msg" style="text-align:center;padding:30px;">Загрузка слов...</div>
+      </div>
+    `;
+    document.getElementById("wa-load-back").onclick = () => { deps?.setRoute?.("games"); deps?.render?.(); };
+    loadWhoAmIDb()
+      .then(() => deps?.render?.())
+      .catch(() => {
+        const el = document.getElementById("wa-load-msg");
+        if (el) el.innerHTML = `<div style="color:#ef4444;font-weight:700;">Не удалось загрузить базу слов (нет сети).</div><button class="btn-outline" id="wa-load-retry" style="margin-top:12px;">🔄 Повторить</button>`;
+        const rb = document.getElementById("wa-load-retry");
+        if (rb) rb.onclick = () => renderWhoAmIOffline(appEl);
+      });
     return;
   }
 
@@ -796,7 +835,9 @@ export function renderWhoAmIOffline(appEl) {
         </div>
       </div>
     `;
-    document.getElementById("wa-off-wback").onclick = () => { whoAmIState.offlinePhase = "setup"; deps?.render?.(); };
+    document.getElementById("wa-off-wback").onclick = () => {
+      deps?.showExitConfirmModal?.(() => { whoAmIState.offlinePhase = "setup"; deps?.render?.(); });
+    };
     document.getElementById("wa-manual-rand").onclick = () => {
       const pool = getPoolWords(db, "all");
       const pick = pool[Math.floor(Math.random() * pool.length)] || "Шрек";
@@ -877,6 +918,9 @@ export function renderWhoAmIOffline(appEl) {
       const idx = Number(btn.dataset.waDone);
       whoAmIState.offlineWords[idx].guessed = true;
       deps?.playVictory?.();
+      if (whoAmIState.offlineWords.every((w) => w.guessed)) {
+        deps?.triggerVictoryConfetti?.();
+      }
       deps?.render?.();
     };
   });
