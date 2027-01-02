@@ -1,7 +1,7 @@
 import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=108";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=96";
 import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=111";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=108";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=112";
 import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=108";
 import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom } from "./activity.js?v=108";
 import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=88";
@@ -5268,7 +5268,7 @@ function updateActivePublicHeartbeat() {
     meta = { mode: "mafia", code: mafiaState.room.code, players: Object.keys(mafiaState.room.players || {}).length };
   } else if (state.route === "bunker_room" && bunkerState.room?.isPublic && bunkerState.room.hostId === bunkerState.myPlayerId && bunkerState.room.phase !== "FINISHED") {
     meta = { mode: "bunker", code: bunkerState.room.code, players: Object.keys(bunkerState.room.players || {}).length };
-  } else if (state.route === "whoami_room" && whoAmIState.room?.isPublic && whoAmIState.room.hostId === whoAmIState.myPlayerId && whoAmIState.room.phase === "LOBBY") {
+  } else if (state.route === "whoami_room" && whoAmIState.room?.isPublic && whoAmIState.room.hostId === whoAmIState.myId && whoAmIState.room.phase === "LOBBY") {
     meta = { mode: "whoami", code: whoAmIState.room.code, players: Object.keys(whoAmIState.room.players || {}).length };
   } else if (state.route === "crocodile_room" && crocodileState.room?.isPublic && crocodileState.room.hostId === crocodileState.myPlayerId && crocodileState.room.phase === "LOBBY") {
     meta = { mode: "crocodile", code: crocodileState.room.code, players: Object.keys(crocodileState.room.players || {}).length };

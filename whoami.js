@@ -5,6 +5,10 @@ import {
   getCurrentUser,
   avatarImgSrc,
   frameClassFor,
+  openLobbyPlayerActionsModal,
+  renderLobbyFriendsInviteHtml,
+  bindLobbyFriendsInvite,
+  isFriendUserId,
   grantXpAndAchievements,
   showTopToast,
 } from "./profile.js?v=108";
@@ -24,6 +28,8 @@ export const whoAmIState = {
   inFlightWrites: 0,
   writeEpoch: 0,
   awardedRoundKey: "",
+  wordDraft: "",
+  lastPhase: "",
   // Offline state
   offlinePhase: "setup", // setup | writing | playing
   offlinePlayers: ["Игрок 1", "Игрок 2", "Игрок 3"],
@@ -32,6 +38,7 @@ export const whoAmIState = {
   offlineWriteIdx: 0,
   offlineWords: [], // [{ name, word, guessed }]
   offlineForeheadIdx: -1,
+  offlineForeheadRevealed: false,
 };
 
 let deps = null;
@@ -131,8 +138,24 @@ function startPoll(code) {
         return;
       }
       const prevStr = JSON.stringify(whoAmIState.room);
+      const prevPhase = whoAmIState.room?.phase || "";
       whoAmIState.room = latest;
+      if (prevPhase && prevPhase !== latest.phase) {
+        if (latest.phase === "PLAYING") {
+          whoAmIState.wordDraft = "";
+          deps?.playGameStart?.();
+        } else if (latest.phase === "FINISHED") {
+          deps?.playVictory?.();
+          deps?.triggerVictoryConfetti?.();
+        } else if (latest.phase === "LOBBY") {
+          whoAmIState.wordDraft = "";
+          whoAmIState.awardedRoundKey = "";
+        }
+      }
       if (prevStr !== JSON.stringify(latest)) {
+        // Не сбрасываем ввод слова в фазе WRITING, если игрок сейчас печатает
+        const activeInp = document.getElementById("wa-on-word-inp");
+        if (activeInp) whoAmIState.wordDraft = activeInp.value;
         deps?.render?.();
       }
     } catch {}
@@ -216,9 +239,41 @@ export async function whoAmIJoinByCode(rawCode) {
       showTopToast(whoAmIState.error, "crimson");
       return;
     }
+    const myUid = String(user.id || "");
+    const existingPlayer = myUid
+      ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === myUid)
+      : null;
+
     if (existing.phase !== "LOBBY") {
+      if (existing.phase === "FINISHED") {
+        whoAmIState.error = `В комнате ${code} партия уже завершилась.`;
+        showTopToast(whoAmIState.error, "crimson");
+        return;
+      }
+      if (existingPlayer && existingPlayer.id) {
+        whoAmIState.myId = existingPlayer.id;
+        whoAmIState.room = existing;
+        whoAmIState.wordDraft = "";
+        saveActiveRoomSession({ mode: "whoami", code, myId: existingPlayer.id, autoResume: true });
+        startPoll(code);
+        deps?.setRoute?.("whoami_room");
+        deps?.render?.();
+        showTopToast("🔄 Вы вернулись в партию на своё место!", "emerald");
+        return;
+      }
       whoAmIState.error = `В комнате ${code} партия уже началась.`;
       showTopToast(whoAmIState.error, "crimson");
+      return;
+    }
+    // Если уже в лобби по userId - возвращаем на своё место без дубликата!
+    if (existingPlayer && existingPlayer.id) {
+      whoAmIState.myId = existingPlayer.id;
+      whoAmIState.room = existing;
+      whoAmIState.wordDraft = "";
+      saveActiveRoomSession({ mode: "whoami", code, myId: existingPlayer.id });
+      startPoll(code);
+      deps?.setRoute?.("whoami_room");
+      deps?.render?.();
       return;
     }
     const pid = genId();
@@ -255,15 +310,23 @@ export async function whoAmIJoinByCode(rawCode) {
 
 export async function whoAmIResumeRoom(rawCode, savedMyId) {
   const code = String(rawCode || "").trim().toUpperCase();
-  const pid = String(savedMyId || "");
+  let pid = String(savedMyId || "");
   if (code.length < 4 || !pid) return false;
   try {
     await loadWhoAmIDb();
     const existing = await fbReq("GET", `/rooms/whoami_${code}.json`);
-    if (!existing || (!existing.players?.[pid] && existing.hostId !== pid)) return false;
+    if (!existing) return false;
+    if (!existing.players?.[pid] && existing.hostId !== pid) {
+      const uid = String(getCurrentUser()?.id || "");
+      const byUid = uid ? Object.values(existing.players || {}).find((p) => p && String(p.userId || "") === uid) : null;
+      if (byUid && byUid.id) pid = byUid.id;
+      else return false;
+    }
     whoAmIState.myId = pid;
     whoAmIState.awardedRoundKey = "";
+    whoAmIState.wordDraft = "";
     whoAmIState.room = existing;
+    saveActiveRoomSession({ mode: "whoami", code, myId: pid, autoResume: true });
     if (existing.isPublic && existing.hostId === pid && existing.phase === "LOBBY") {
       registerPublicRoom({ mode: "whoami", code, name: existing.roomName || "Кто я?", players: Object.keys(existing.players || {}).length });
     }
@@ -282,6 +345,7 @@ export async function whoAmILeaveRoom() {
   const pid = whoAmIState.myId;
   const isActiveGame = Boolean(r && r.phase && r.phase !== "LOBBY" && r.phase !== "FINISHED");
   whoAmIState.room = null;
+  whoAmIState.wordDraft = "";
   if (isActiveGame && r && pid) {
     markActiveRoomManualLeave("whoami", r.code);
     return;
@@ -289,7 +353,10 @@ export async function whoAmILeaveRoom() {
   clearActiveRoomSession("whoami", r?.code || "");
   if (r && pid) {
     try {
-      if (r.hostId === pid) {
+      if (r.phase === "FINISHED") {
+        // Не удаляем комнату на экране итогов, чтобы остальные успели посмотреть слова
+        if (r.isPublic && r.hostId === pid) unregisterPublicRoom("whoami", r.code);
+      } else if (r.hostId === pid) {
         await fbReq("DELETE", `/rooms/whoami_${r.code}.json`);
         if (r.isPublic) unregisterPublicRoom("whoami", r.code);
       } else {
@@ -298,6 +365,7 @@ export async function whoAmILeaveRoom() {
           const nextOrder = r.order.filter((id) => id !== pid);
           await fbReq("PUT", `/rooms/whoami_${r.code}/order.json`, nextOrder).catch(() => {});
         }
+        await fbReq("PUT", `/rooms/whoami_${r.code}/updatedAt.json`, Math.max(Date.now(), Number(r.updatedAt || 0) + 1)).catch(() => {});
       }
     } catch {}
   }
@@ -340,20 +408,23 @@ async function submitManualWord(targetId, wordText) {
   const myId = whoAmIState.myId;
   const clean = String(wordText || "").trim();
   if (!r || !myId || !targetId || !clean) return;
+  whoAmIState.wordDraft = "";
   whoAmIState.writeEpoch += 1;
   whoAmIState.inFlightWrites += 1;
   try {
+    const ts = Math.max(Date.now(), Number(r.updatedAt || 0) + 1);
     await Promise.all([
       fbReq("PUT", `/rooms/whoami_${r.code}/players/${targetId}/word.json`, clean),
       fbReq("PUT", `/rooms/whoami_${r.code}/players/${myId}/submitted.json`, true),
+      fbReq("PUT", `/rooms/whoami_${r.code}/updatedAt.json`, ts).catch(() => {}),
     ]);
     const latest = await fbReq("GET", `/rooms/whoami_${r.code}.json`);
     if (latest) {
       const allReady = Object.values(latest.players || {}).every((p) => p.submitted && p.word);
-      if (allReady) {
-        const nextRoom = { ...latest, phase: "PLAYING", updatedAt: Math.max(Date.now(), Number(latest.updatedAt || 0) + 1) };
-        await fbReq("PUT", `/rooms/whoami_${r.code}.json`, nextRoom);
-        whoAmIState.room = nextRoom;
+      if (allReady && latest.phase === "WRITING") {
+        const nextTs = Math.max(Date.now(), Number(latest.updatedAt || 0) + 1);
+        await fbReq("PATCH", `/rooms/whoami_${r.code}.json`, { phase: "PLAYING", updatedAt: nextTs });
+        whoAmIState.room = { ...latest, phase: "PLAYING", updatedAt: nextTs };
         deps?.playGameStart?.();
       } else {
         whoAmIState.room = latest;
@@ -363,6 +434,43 @@ async function submitManualWord(targetId, wordText) {
   } finally {
     whoAmIState.inFlightWrites = Math.max(0, whoAmIState.inFlightWrites - 1);
   }
+}
+
+async function forceFillRemainingWordsAndStart() {
+  const r = whoAmIState.room;
+  if (!r || r.hostId !== whoAmIState.myId || r.phase !== "WRITING") return;
+  const db = await loadWhoAmIDb();
+  const pool = shuffle(getPoolWords(db, r.category));
+  const latest = (await fbReq("GET", `/rooms/whoami_${r.code}.json`).catch(() => r)) || r;
+  const nextPlayers = {};
+  let poolIdx = 0;
+  Object.entries(latest.players || {}).forEach(([id, p]) => {
+    const word = String(p.word || "").trim() || pool[poolIdx++ % pool.length] || "Загадка";
+    nextPlayers[id] = { ...p, word, submitted: true };
+  });
+  deps?.playGameStart?.();
+  await putRoom({ ...latest, phase: "PLAYING", players: nextPlayers });
+}
+
+function showConfirmModal(title, message, onYes) {
+  const overlayRoot = document.getElementById("overlay-root");
+  if (!overlayRoot) { onYes(); return; }
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  modal.innerHTML = `
+    <div class="glass-card gold" style="width:min(88vw,360px);margin:0;text-align:center;padding:20px;">
+      <div style="font-size:18px;font-weight:900;color:var(--gold);">${esc(title)}</div>
+      <div style="font-size:14px;color:var(--text);margin:10px 0 18px;line-height:1.4;">${esc(message)}</div>
+      <div class="grid-2">
+        <button class="btn-outline" id="wa-cf-no">Отмена</button>
+        <button class="btn-gold" id="wa-cf-yes" style="height:46px;">Да</button>
+      </div>
+    </div>
+  `;
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  overlayRoot.appendChild(modal);
+  modal.querySelector("#wa-cf-no").onclick = () => modal.remove();
+  modal.querySelector("#wa-cf-yes").onclick = () => { modal.remove(); onYes(); };
 }
 
 async function markMyWordGuessed() {
@@ -525,29 +633,47 @@ export function renderWhoAmIOffline(appEl) {
     return;
   }
 
-  // Полноэкранный режим «На лоб»
+  // Полноэкранный режим «На лоб» (сначала шторка, чтобы игрок не спалил своё слово!)
   if (whoAmIState.offlineForeheadIdx >= 0) {
     const item = whoAmIState.offlineWords[whoAmIState.offlineForeheadIdx];
+    const revealed = Boolean(whoAmIState.offlineForeheadRevealed);
     appEl.innerHTML = `
       <div class="screen" style="justify-content:center;align-items:center;text-align:center;gap:18px;">
         <div style="font-size:13px;font-weight:800;color:var(--gold);letter-spacing:1.2px;text-transform:uppercase;">
-          📱 ДЕРЖИ ТЕЛЕФОН У ЛБА • ${esc(item?.name || "")}
+          📱 ${revealed ? "ДЕРЖИ ТЕЛЕФОН У ЛБА" : "ПРИЛОЖИ ТЕЛЕФОН КО ЛБУ"} • ${esc(item?.name || "")}
         </div>
-        <div class="glass-card gold" style="width:100%;padding:42px 18px;text-align:center;">
-          <div style="font-size:36px;font-weight:900;color:var(--text);line-height:1.2;">${esc(item?.word || "?")}</div>
-        </div>
-        <button class="btn-save-green" id="wa-fh-guessed" style="width:100%;">🎉 Угадал(а)!</button>
+        ${
+          !revealed
+            ? `<div class="glass-card gold clickable" id="wa-fh-reveal" style="width:100%;padding:48px 18px;text-align:center;">
+                <div style="font-size:44px;margin-bottom:10px;">🙈</div>
+                <div style="font-size:20px;font-weight:900;color:var(--gold);">Поверни экран от себя!</div>
+                <div style="font-size:13.5px;color:var(--text-sec);margin-top:8px;">Приложи телефон ко лбу и нажми сюда, чтобы открыть слово для друзей</div>
+              </div>`
+            : `<div class="glass-card gold" style="width:100%;padding:42px 18px;text-align:center;">
+                <div style="font-size:36px;font-weight:900;color:var(--text);line-height:1.2;">${esc(item?.word || "?")}</div>
+              </div>
+              <button class="btn-save-green" id="wa-fh-guessed" style="width:100%;">🎉 Угадал(а)!</button>`
+        }
         <button class="btn-outline" id="wa-fh-close" style="width:100%;">← Вернуться к списку</button>
       </div>
     `;
-    document.getElementById("wa-fh-guessed").onclick = () => {
+    const revBtn = document.getElementById("wa-fh-reveal");
+    if (revBtn) revBtn.onclick = () => {
+      whoAmIState.offlineForeheadRevealed = true;
+      deps?.render?.();
+    };
+    const gBtn = document.getElementById("wa-fh-guessed");
+    if (gBtn) gBtn.onclick = () => {
       if (item) item.guessed = true;
       whoAmIState.offlineForeheadIdx = -1;
+      whoAmIState.offlineForeheadRevealed = false;
       deps?.playVictory?.();
+      deps?.triggerVictoryConfetti?.();
       deps?.render?.();
     };
     document.getElementById("wa-fh-close").onclick = () => {
       whoAmIState.offlineForeheadIdx = -1;
+      whoAmIState.offlineForeheadRevealed = false;
       deps?.render?.();
     };
     return;
@@ -666,11 +792,18 @@ export function renderWhoAmIOffline(appEl) {
             Придумай слово (персонажа / предмет) для игрока <b style="color:var(--gold);">${esc(target.name)}</b>:
           </div>
           <input class="input" id="wa-manual-word-inp" maxlength="32" placeholder="Например: Шрек или Пингвин" />
+          <button class="btn-outline" id="wa-manual-rand" style="height:40px;font-size:13px;">🎲 Случайное слово из базы</button>
           <button class="btn-gold" id="wa-manual-next">${idx + 1 < total ? "✓ Сохранить и передать дальше" : "▶ Сохранить и начать!"}</button>
         </div>
       </div>
     `;
     document.getElementById("wa-off-wback").onclick = () => { whoAmIState.offlinePhase = "setup"; deps?.render?.(); };
+    document.getElementById("wa-manual-rand").onclick = () => {
+      const pool = getPoolWords(db, "all");
+      const pick = pool[Math.floor(Math.random() * pool.length)] || "Шрек";
+      const inpEl = document.getElementById("wa-manual-word-inp");
+      if (inpEl) inpEl.value = pick;
+    };
     document.getElementById("wa-manual-next").onclick = () => {
       const val = document.getElementById("wa-manual-word-inp").value.trim();
       if (!val) { showTopToast("Введите слово!", "crimson"); return; }
@@ -726,10 +859,19 @@ export function renderWhoAmIOffline(appEl) {
       <button class="btn-gold" id="wa-off-restart" style="margin-top:8px;">🔄 Новый раунд</button>
     </div>
   `;
-  document.getElementById("wa-off-pback").onclick = () => { whoAmIState.offlinePhase = "setup"; deps?.render?.(); };
+  document.getElementById("wa-off-pback").onclick = () => {
+    showConfirmModal("Выйти из партии?", "Текущий раунд будет сброшен.", () => {
+      whoAmIState.offlinePhase = "setup";
+      deps?.render?.();
+    });
+  };
   document.getElementById("wa-off-restart").onclick = () => { whoAmIState.offlinePhase = "setup"; deps?.render?.(); };
   appEl.querySelectorAll("[data-wa-fh]").forEach((btn) => {
-    btn.onclick = () => { whoAmIState.offlineForeheadIdx = Number(btn.dataset.waFh); deps?.render?.(); };
+    btn.onclick = () => {
+      whoAmIState.offlineForeheadIdx = Number(btn.dataset.waFh);
+      whoAmIState.offlineForeheadRevealed = false;
+      deps?.render?.();
+    };
   });
   appEl.querySelectorAll("[data-wa-done]").forEach((btn) => {
     btn.onclick = () => {
@@ -778,17 +920,26 @@ export function renderWhoAmIRoom(appEl) {
         ${players
           .map(
             (p, i) => `
-          <div class="row-between" style="padding:5px 0;">
-            <div style="display:flex;align-items:center;gap:9px;">
+          <div class="row-between lobby-player-row" data-wa-lobby-pid="${esc(p.id)}" style="padding:5px 0;cursor:pointer;">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
               <img src="${avatarImgSrc(p)}" class="profile-avatar-xs ${frameClassFor(p)}" alt="" />
-              <span style="font-weight:700;">${i + 1}. ${esc(p.name)}</span>
+              <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${esc(p.name)}</span>
+              ${isFriendUserId(p.userId) ? `<span class="pill emerald" style="font-size:10px;padding:2px 7px;flex-shrink:0;">🤝 Друг</span>` : ""}
             </div>
-            ${p.isHost ? `<span class="pill">ХОСТ</span>` : ""}
+            ${
+              p.isHost
+                ? `<span class="pill">ХОСТ</span>`
+                : isHost
+                  ? `<button class="back-btn" data-wa-kick="${esc(p.id)}" style="width:32px;height:32px;font-size:14px;color:var(--crimson);border-color:rgba(229,57,53,0.4);">✕</button>`
+                  : ""
+            }
           </div>
         `
           )
           .join("")}
       </div>
+
+      ${renderLobbyFriendsInviteHtml({ lobbyUserIds: players.map((p) => p.userId) })}
 
       <div class="glass-card gold ${isHost ? "" : "readonly-host-box"}">
         <div class="${isHost ? "" : "readonly-host-controls"}" style="display:flex;flex-direction:column;gap:10px;">
@@ -832,15 +983,18 @@ export function renderWhoAmIRoom(appEl) {
           <div style="font-size:17px;font-weight:900;color:var(--gold);">Слово загадано!</div>
           <div style="font-size:13px;color:var(--text-sec);margin-top:6px;">Ждём остальных игроков (${doneCnt}/${players.length})...</div>
         </div>
+        ${isHost ? `<button class="btn-outline" id="wa-force-fill-start" style="border-color:rgba(245,158,11,0.55);color:#f59e0b;height:42px;font-size:13px;">🎲 Выдать случайные слова оставшимся и начать</button>` : ""}
       `
       : `
         <div class="glass-card gold" style="text-align:center;display:flex;flex-direction:column;gap:12px;">
           <div style="font-size:12px;font-weight:900;color:var(--gold);letter-spacing:1px;">ЗАГАДАЙ СЛОВО СОСЕДУ (${doneCnt}/${players.length})</div>
           <div style="font-size:15px;">Придумай слово (персонажа, животное, предмет) для игрока:</div>
           <div style="font-size:22px;font-weight:900;color:var(--gold);">${esc(target?.name || "?")}</div>
-          <input class="input" id="wa-on-word-inp" maxlength="32" placeholder="Например: Капибара или Шрек" />
+          <input class="input" id="wa-on-word-inp" maxlength="32" placeholder="Например: Капибара или Шрек" value="${esc(whoAmIState.wordDraft || "")}" />
+          <button class="btn-outline" id="wa-on-word-rand" style="height:40px;font-size:13px;">🎲 Случайное слово из базы</button>
           <button class="btn-gold" id="wa-on-word-send" data-target="${esc(targetId)}">✓ Отправить слово</button>
         </div>
+        ${isHost ? `<button class="btn-outline" id="wa-force-fill-start" style="border-color:rgba(245,158,11,0.55);color:#f59e0b;height:42px;font-size:13px;">🎲 Выдать случайные слова оставшимся и начать</button>` : ""}
       `;
   } else {
     const finished = r.phase === "FINISHED";
@@ -913,6 +1067,35 @@ export function renderWhoAmIRoom(appEl) {
   }
   const qrBtn = document.getElementById("wa-show-qr");
   if (qrBtn) qrBtn.onclick = () => deps?.openQrRoomModal?.(r.code, "whoami");
+  if (r.phase === "LOBBY") {
+    bindLobbyFriendsInvite(appEl, { code: r.code, mode: "whoami" });
+    appEl.querySelectorAll("[data-wa-lobby-pid]").forEach((row) => {
+      row.onclick = (e) => {
+        if (e.target.closest("[data-wa-kick]")) return;
+        const p = players.find((pl) => pl.id === row.dataset.waLobbyPid);
+        if (p) openLobbyPlayerActionsModal(p);
+      };
+    });
+    appEl.querySelectorAll("[data-wa-kick]").forEach((btn) => {
+      btn.onclick = async () => {
+        const tid = btn.dataset.waKick;
+        if (!tid || !isHost || tid === r.hostId) return;
+        const nextP = { ...(r.players || {}) };
+        delete nextP[tid];
+        const ts = Math.max(Date.now(), Number(r.updatedAt || 0) + 1);
+        whoAmIState.writeEpoch += 1;
+        whoAmIState.inFlightWrites += 1;
+        whoAmIState.room = { ...r, players: nextP, updatedAt: ts };
+        deps?.render?.();
+        try {
+          await fbReq("DELETE", `/rooms/whoami_${r.code}/players/${tid}.json`);
+          await fbReq("PUT", `/rooms/whoami_${r.code}/updatedAt.json`, ts).catch(() => {});
+        } catch {} finally {
+          whoAmIState.inFlightWrites = Math.max(0, whoAmIState.inFlightWrites - 1);
+        }
+      };
+    });
+  }
   const tm = document.getElementById("wa-toggle-manual");
   if (tm && isHost) tm.onclick = () => putRoom({ ...r, manualWords: !r.manualWords });
   appEl.querySelectorAll("[data-wa-rcat]").forEach((btn) => {
@@ -920,6 +1103,29 @@ export function renderWhoAmIRoom(appEl) {
   });
   const startBtn = document.getElementById("wa-start-online");
   if (startBtn) startBtn.onclick = () => startOnlineGame();
+  const wordInp = document.getElementById("wa-on-word-inp");
+  if (wordInp) {
+    wordInp.oninput = (e) => { whoAmIState.wordDraft = e.target.value; };
+  }
+  const wordRandBtn = document.getElementById("wa-on-word-rand");
+  if (wordRandBtn) {
+    wordRandBtn.onclick = () => {
+      const pool = getPoolWords(db, "all");
+      const pick = pool[Math.floor(Math.random() * pool.length)] || "Шрек";
+      whoAmIState.wordDraft = pick;
+      if (wordInp) wordInp.value = pick;
+    };
+  }
+  const forceFillBtn = document.getElementById("wa-force-fill-start");
+  if (forceFillBtn) {
+    forceFillBtn.onclick = () => {
+      showConfirmModal(
+        "Запустить раунд?",
+        "Игрокам без слова автоматически выдадутся случайные слова из базы, и игра начнётся!",
+        () => forceFillRemainingWordsAndStart()
+      );
+    };
+  }
   const sendBtn = document.getElementById("wa-on-word-send");
   if (sendBtn) {
     sendBtn.onclick = () => {
@@ -929,7 +1135,15 @@ export function renderWhoAmIRoom(appEl) {
     };
   }
   const gBtn = document.getElementById("wa-i-guessed");
-  if (gBtn) gBtn.onclick = () => markMyWordGuessed();
+  if (gBtn) {
+    gBtn.onclick = () => {
+      showConfirmModal(
+        "Точно угадал(а)?",
+        "После подтверждения твоё слово откроется у тебя на экране!",
+        () => markMyWordGuessed()
+      );
+    };
+  }
   const finBtn = document.getElementById("wa-finish-now");
   if (finBtn) finBtn.onclick = () => putRoom({ ...r, phase: "FINISHED" });
   const blBtn = document.getElementById("wa-back-lobby");
