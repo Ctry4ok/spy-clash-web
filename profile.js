@@ -3,6 +3,7 @@
 // XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
 import { tr } from "./i18n.js?v=88";
 import { playAchievementUnlock } from "./sfx.js?v=88";
+import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=114";
 import {
   AVATAR_FRAMES,
   PLAYER_TITLES,
@@ -1783,6 +1784,21 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
         </button>
       </div>
 
+      ${isAdminUser(u) ? `
+      <div class="glass-card gold" style="border:1.5px solid #fbbf24;background:linear-gradient(135deg,rgba(251,191,36,0.12),rgba(17,24,39,0.5));">
+        <div class="row-between" style="gap:12px;">
+          <div>
+            <div style="font-weight:900;font-size:14.5px;color:#fbbf24;">👑 ${tr("Режим Админа (Тестирование)", "Admin Mode (Testing)")}</div>
+            <div style="font-size:12px;color:var(--text-sec);margin-top:3px;">${tr("Клоны/боты в лобби, переключение управления на любого игрока, авто-ход ИИ и просмотр скрытых ролей.", "Bots/clones in lobby, player takeover, AI auto-play, and secret roles viewer.")}</div>
+          </div>
+          <label class="switch" style="flex-shrink:0;">
+            <input type="checkbox" id="prof-admin-toggle" ${adminState.enabled ? "checked" : ""} />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      ` : ""}
+
       <button class="btn-outline crimson" id="prof-logout" style="margin-top:4px;">${tr("Выйти из аккаунта", "Sign Out")}</button>
     `;
   }
@@ -1918,7 +1934,15 @@ export function renderProfileScreen(appEl, onBack, onAuthDone = null) {
       await pollUserSocial(false);
       goSubView("requests");
     };
+    const adminToggle = document.getElementById("prof-admin-toggle");
+    if (adminToggle) {
+      adminToggle.onchange = (e) => {
+        setAdminModeEnabled(Boolean(e.target.checked));
+        showTopToast(adminState.enabled ? "👑 Режим Админа включён" : "Режим Админа выключен");
+      };
+    }
     document.getElementById("prof-logout").onclick = () => {
+      setAdminModeEnabled(false);
       logoutAccount();
       renderProfileScreen(appEl, onBack, onAuthDone);
     };

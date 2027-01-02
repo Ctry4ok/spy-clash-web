@@ -1,9 +1,10 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards } from "./mafia.js?v=108";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=114";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=96";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom } from "./bunker.js?v=111";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom } from "./whoami.js?v=112";
-import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom } from "./crocodile.js?v=113";
-import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom } from "./activity.js?v=108";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=114";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=114";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=114";
+import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=114";
+import { initAdminModule, syncAdminOverlay } from "./admin.js?v=114";
 import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=88";
 import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=88";
 import { renderQrToDataUrl } from "./qr.js?v=88";
@@ -21,7 +22,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=108";
+} from "./profile.js?v=114";
 import {
   getAppLang,
   isEn,
@@ -5264,7 +5265,7 @@ function updateActivePublicHeartbeat() {
   let meta = null;
   if (state.route === "online_room" && state.onlineRoom?.isPublic && state.onlineRoom.hostId === state.myPlayerId && state.onlineRoom.phase === "LOBBY") {
     meta = { mode: "spy", code: state.onlineRoom.code, players: Object.keys(state.onlineRoom.players || {}).length };
-  } else if (state.route === "mafia_room" && mafiaState.room?.isPublic && mafiaState.room.hostId === mafiaState.myPlayerId && mafiaState.room.phase !== "FINISHED") {
+  } else if (state.route === "mafia_room" && mafiaState.room?.isPublic && mafiaState.room.hostId === mafiaState.myId && mafiaState.room.phase !== "FINISHED") {
     meta = { mode: "mafia", code: mafiaState.room.code, players: Object.keys(mafiaState.room.players || {}).length };
   } else if (state.route === "bunker_room" && bunkerState.room?.isPublic && bunkerState.room.hostId === bunkerState.myPlayerId && bunkerState.room.phase !== "FINISHED") {
     meta = { mode: "bunker", code: bunkerState.room.code, players: Object.keys(bunkerState.room.players || {}).length };
@@ -5272,7 +5273,7 @@ function updateActivePublicHeartbeat() {
     meta = { mode: "whoami", code: whoAmIState.room.code, players: Object.keys(whoAmIState.room.players || {}).length };
   } else if (state.route === "crocodile_room" && crocodileState.room?.isPublic && crocodileState.room.hostId === crocodileState.myId && crocodileState.room.phase === "LOBBY") {
     meta = { mode: "crocodile", code: crocodileState.room.code, players: Object.keys(crocodileState.room.players || {}).length };
-  } else if (state.route === "activity_room" && activityState.room?.isPublic && activityState.room.hostId === activityState.myPlayerId && activityState.room.phase !== "FINISHED") {
+  } else if (state.route === "activity_room" && activityState.room?.isPublic && activityState.room.hostId === activityState.myId && activityState.room.phase !== "FINISHED") {
     meta = { mode: "activity", code: activityState.room.code, players: Object.keys(activityState.room.players || {}).length };
   }
   syncPublicRoomHeartbeat(meta);
@@ -5280,6 +5281,7 @@ function updateActivePublicHeartbeat() {
 
 function render() {
   updateActivePublicHeartbeat();
+  syncAdminOverlay();
   const prevRoute = lastRenderedRoute;
   const nextRoute = state.route;
   const routeChanged = Boolean(prevRoute) && prevRoute !== nextRoute;
@@ -7601,6 +7603,66 @@ async function init() {
   };
   initCrocodileModule(sharedGameDeps);
   initActivityModule(sharedGameDeps);
+  initAdminModule({
+    getCurrentUser,
+    getRoute: () => state.route,
+    render,
+    fbReq,
+    getSpyCtx: () => ({
+      room: state.onlineRoom,
+      getMyId: () => state.myPlayerId,
+      setMyId: (id) => { state.myPlayerId = id; },
+      runBotStep: async (botIds) => {
+        const r = state.onlineRoom;
+        if (!r || r.phase !== "VOTING") return null;
+        const exiled = new Set(r.exiledIds || []);
+        const alive = Object.values(r.players || {}).filter((p) => !exiled.has(p.id));
+        const pendingBot = botIds.find((bid) => !exiled.has(bid) && !r.votes?.[bid]);
+        if (!pendingBot) return null;
+        const pool = alive.filter((p) => p.id !== pendingBot);
+        if (!pool.length) return null;
+        const target = pool[Math.floor(Math.random() * pool.length)];
+        const prevId = state.myPlayerId;
+        state.myPlayerId = pendingBot;
+        try {
+          await onlineCastVote(target.id);
+        } finally {
+          state.myPlayerId = prevId;
+        }
+        return `🤖 ${r.players?.[pendingBot]?.name} проголосовал против ${target.name}`;
+      },
+    }),
+    getMafiaCtx: () => ({
+      room: mafiaState.room,
+      getMyId: () => mafiaState.myId,
+      setMyId: (id) => { mafiaState.myId = id; },
+      runBotStep: mafiaAdminBotStep,
+    }),
+    getBunkerCtx: () => ({
+      room: bunkerState.room,
+      getMyId: () => bunkerState.myPlayerId,
+      setMyId: (id) => { bunkerState.myPlayerId = id; },
+      runBotStep: bunkerAdminBotStep,
+    }),
+    getWhoAmICtx: () => ({
+      room: whoAmIState.room,
+      getMyId: () => whoAmIState.myId,
+      setMyId: (id) => { whoAmIState.myId = id; },
+      runBotStep: whoAmIAdminBotStep,
+    }),
+    getCrocodileCtx: () => ({
+      room: crocodileState.room,
+      getMyId: () => crocodileState.myId,
+      setMyId: (id) => { crocodileState.myId = id; },
+      runBotStep: crocodileAdminBotStep,
+    }),
+    getActivityCtx: () => ({
+      room: activityState.room,
+      getMyId: () => activityState.myId,
+      setMyId: (id) => { activityState.myId = id; },
+      runBotStep: activityAdminBotStep,
+    }),
+  });
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }

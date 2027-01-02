@@ -3198,3 +3198,79 @@ export function renderBunkerRoom(appEl) {
     });
   }
 }
+
+export async function bunkerAdminBotStep(botIds) {
+  const r = bunkerState.room;
+  if (!r) return null;
+  const botSet = new Set(botIds || []);
+  const prevMyId = bunkerState.myPlayerId;
+
+  if (r.phase === "TURNS") {
+    const curId = (r.turnOrder || [])[r.turnIndex];
+    if (!curId || !botSet.has(curId)) return null;
+    const bot = r.players?.[curId];
+    if (!bot) return null;
+    bunkerState.myPlayerId = curId;
+    try {
+      if (!bot.revealedThisRound) {
+        const profCard = (bot.cards || []).find((c) => c.slot === "profession" && !c.revealed);
+        const closedCard = (r.roundNumber === 1 && profCard)
+          ? profCard
+          : (bot.cards || []).find((c) => !c.revealed);
+        if (closedCard) {
+          await bunkerRevealMyCard(closedCard.slot);
+          return `🤖 ${bot.name} открыл карту: ${closedCard.title || closedCard.slot}`;
+        }
+      }
+      await bunkerNextTurn(false);
+      return `🤖 ${bot.name} завершил свой ход`;
+    } finally {
+      bunkerState.myPlayerId = prevMyId;
+    }
+  }
+
+  if (r.phase === "NOMINATION") {
+    const curId = (r.voteQueue || [])[r.voteTurnIndex];
+    if (!curId || !botSet.has(curId)) return null;
+    const bot = r.players?.[curId];
+    const alive = Object.values(r.players || {}).filter((p) => !p.isSpectatorMod && p.alive && p.id !== curId);
+    const pick = alive.length ? alive[Math.floor(Math.random() * alive.length)] : null;
+    bunkerState.myPlayerId = curId;
+    try {
+      await bunkerSubmitNomination(pick ? pick.id : "");
+      return pick ? `🤖 ${bot?.name} выставил: ${pick.name}` : `🤖 ${bot?.name} пропустил выставление`;
+    } finally {
+      bunkerState.myPlayerId = prevMyId;
+    }
+  }
+
+  if (r.phase === "VOTING") {
+    const curId = (r.voteQueue || [])[r.voteTurnIndex];
+    if (!curId || !botSet.has(curId)) return null;
+    const bot = r.players?.[curId];
+    const noms = (r.nominees || []).filter((id) => id !== curId);
+    const pool = noms.length ? noms : (r.nominees || []);
+    if (!pool.length) return null;
+    const pickId = pool[Math.floor(Math.random() * pool.length)];
+    bunkerState.myPlayerId = curId;
+    try {
+      await bunkerCastVote(pickId);
+      return `🤖 ${bot?.name} проголосовал против: ${r.players?.[pickId]?.name || pickId}`;
+    } finally {
+      bunkerState.myPlayerId = prevMyId;
+    }
+  }
+
+  if (r.phase === "EXILE_REVEAL" && r.pendingExilePlayerId && botSet.has(r.pendingExilePlayerId)) {
+    const bot = r.players?.[r.pendingExilePlayerId];
+    bunkerState.myPlayerId = r.pendingExilePlayerId;
+    try {
+      await bunkerRespondExileReveal(true);
+      return `🤖 ${bot?.name} раскрыл оставшиеся карты при изгнании`;
+    } finally {
+      bunkerState.myPlayerId = prevMyId;
+    }
+  }
+
+  return null;
+}

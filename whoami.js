@@ -1158,3 +1158,29 @@ export function renderWhoAmIRoom(appEl) {
     };
   }
 }
+
+export async function whoAmIAdminBotStep(botIds) {
+  const r = whoAmIState.room;
+  if (!r) return null;
+  const botSet = new Set(botIds || []);
+  if (r.phase === "WRITING") {
+    const order = r.order || Object.keys(r.players || {});
+    const pendingBot = order.find((id) => botSet.has(id) && !r.players?.[id]?.submitted);
+    if (!pendingBot) return null;
+    const idx = order.indexOf(pendingBot);
+    const targetId = order[(idx + 1) % order.length];
+    const pool = (whoAmIState.db?.words || []).map((w) => (typeof w === "string" ? w : w.word || w.ru)).filter(Boolean);
+    const fallback = ["Гарри Поттер", "Бэтмен", "Шрек", "Эйнштейн", "Дарт Вейдер", "Человек-паук", "Наполеон", "Пикачу"];
+    const src = pool.length ? pool : fallback;
+    const word = src[Math.floor(Math.random() * src.length)];
+    const prevMyId = whoAmIState.myId;
+    whoAmIState.myId = pendingBot;
+    try {
+      await submitManualWord(targetId, word);
+      return `🤖 ${r.players?.[pendingBot]?.name} загадал слово для ${r.players?.[targetId]?.name}`;
+    } finally {
+      whoAmIState.myId = prevMyId;
+    }
+  }
+  return null;
+}

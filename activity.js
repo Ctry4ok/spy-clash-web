@@ -1506,3 +1506,51 @@ export function renderActivityRoom(app) {
     };
   }
 }
+
+export async function activityAdminBotStep(botIds, manual = false) {
+  const r = activityState.room;
+  if (!r || !botIds?.length) return null;
+  const botSet = new Set(botIds);
+  if (!botSet.has(r.activePlayerId)) return null;
+  const ap = r.players?.[r.activePlayerId];
+
+  if (r.phase === "CHOOSE_CARD") {
+    const pts = [3, 4, 5][Math.floor(Math.random() * 3)];
+    const card = drawActivityCard(activityState.db, pts, r.usedCardIds || []);
+    if (!card) return null;
+    const pawn = (r.pawns || []).find((p) => p.id === r.activePawnId);
+    const cellColor = pawn && pawn.pos > 0 ? (r.boardColors || [])[pawn.pos] : "";
+    const color = cellColor && card.words?.[cellColor] ? cellColor : Object.keys(card.words || { green: "" })[0];
+    await putRoom({
+      ...r,
+      chosenPoints: pts,
+      currentCard: card,
+      selectedColor: color,
+      usedCardIds: [...(r.usedCardIds || []), card.id],
+      phase: "READY",
+    });
+    return `🤖 ${ap?.name} выбрал карту на ${pts} очк.`;
+  }
+
+  if (r.phase === "READY") {
+    await putRoom({ ...r, phase: "ACTING", timerStartedAt: Date.now() });
+    return `🤖 ${ap?.name} начал раунд Активити`;
+  }
+
+  if (r.phase === "ACTING" && manual) {
+    const pawns = (r.pawns || []).map((p) =>
+      p.id === r.activePawnId ? { ...p, pos: Math.min((r.trackLength || 30), (p.pos || 0) + (r.chosenPoints || 3)) } : p
+    );
+    const winner = pawns.find((p) => p.pos >= (r.trackLength || 30));
+    await putRoom({
+      ...r,
+      pawns,
+      phase: winner ? "FINISHED" : "RESULT",
+      winnerPawnId: winner ? winner.id : "",
+      lastResult: { guessed: true, winnerPawnId: r.activePawnId, points: r.chosenPoints || 3 },
+    });
+    return `🤖 ${ap?.name} выполнил задание (+${r.chosenPoints || 3})`;
+  }
+
+  return null;
+}

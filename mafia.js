@@ -3206,3 +3206,72 @@ export function renderMafiaRoom(appEl) {
     };
   }
 }
+
+export async function mafiaAdminBotStep(botIds) {
+  const r = mafiaState.room;
+  if (!r) return null;
+  const botSet = new Set(botIds || []);
+  const alivePlayers = Object.values(r.players || {}).filter((p) => p.alive && p.id !== r.moderatorId);
+
+  if (r.phase === "NIGHT" && r.activeNightRole) {
+    const role = r.activeNightRole;
+    const actors = alivePlayers.filter((p) => p.role === role && botSet.has(p.id) && !r.confirmedTargets?.[p.id]);
+    if (!actors.length) return null;
+    const actor = actors[0];
+    let pool = alivePlayers.filter((p) => p.id !== actor.id);
+    if (role === "mafia") {
+      const nonMafia = alivePlayers.filter((p) => p.role !== "mafia");
+      if (nonMafia.length) pool = nonMafia;
+    } else if (role === "doctor") {
+      pool = alivePlayers;
+    }
+    if (!pool.length) return null;
+    const target = pool[Math.floor(Math.random() * pool.length)];
+    const prevMyId = mafiaState.myId;
+    mafiaState.myId = actor.id;
+    try {
+      await mafiaConfirmNightChoice(target.id);
+    } finally {
+      mafiaState.myId = prevMyId;
+    }
+    return `🤖 ${actor.name} (${role}) выбрал цель: ${target.name}`;
+  }
+
+  if (r.phase === "NOMINATION") {
+    const curId = (r.turnQueue || [])[r.turnIndex];
+    if (!curId || !botSet.has(curId)) return null;
+    const actor = r.players?.[curId];
+    const pool = alivePlayers.filter((p) => p.id !== curId && !(r.nominees || []).includes(p.id));
+    const pick = pool.length && Math.random() < 0.7 ? pool[Math.floor(Math.random() * pool.length)] : null;
+    const curNom = [...(r.nominees || [])];
+    if (pick && !curNom.includes(pick.id)) curNom.push(pick.id);
+    const nextIdx = (r.turnIndex || 0) + 1;
+    if (nextIdx < (r.turnQueue || []).length) {
+      await putMafiaRoom({ ...r, nominees: curNom, turnIndex: nextIdx, updatedAt: Date.now() });
+    } else if (!curNom.length) {
+      await putMafiaRoom({ ...r, phase: "DAY_DONE", nominees: [], dayBanner: "Никто не был выставлен на голосование - город засыпает.", updatedAt: Date.now() });
+    } else {
+      await putMafiaRoom({ ...r, phase: "VOTING", nominees: curNom, turnIndex: 0, dayVotes: {}, isRevote: false, skipGrantedIds: [], updatedAt: Date.now() });
+    }
+    return pick ? `🤖 ${actor?.name} выставил: ${pick.name}` : `🤖 ${actor?.name} пропустил выставление`;
+  }
+
+  if (r.phase === "VOTING") {
+    const curId = (r.turnQueue || [])[r.turnIndex];
+    if (!curId || !botSet.has(curId)) return null;
+    const actor = r.players?.[curId];
+    const nominees = r.nominees || [];
+    const pool = nominees.filter((nid) => nid !== curId);
+    const choice = (pool.length ? pool : nominees)[Math.floor(Math.random() * (pool.length ? pool.length : nominees.length))] || "SKIP";
+    const newVotes = { ...(r.dayVotes || {}), [curId]: choice };
+    const nextIdx = (r.turnIndex || 0) + 1;
+    if (nextIdx < (r.turnQueue || []).length) {
+      await putMafiaRoom({ ...r, dayVotes: newVotes, turnIndex: nextIdx, updatedAt: Date.now() });
+    } else {
+      await putMafiaRoom(resolveDayVotes({ ...r, dayVotes: newVotes }));
+    }
+    return `🤖 ${actor?.name} проголосовал за: ${choice === "SKIP" ? "Пропуск" : (r.players?.[choice]?.name || choice)}`;
+  }
+
+  return null;
+}

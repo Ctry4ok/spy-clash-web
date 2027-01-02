@@ -1488,3 +1488,45 @@ export function renderCrocodileRoom(app) {
     putRoom({ ...room, players: resetPlayers, phase: "LOBBY", round: 0, currentWord: "", timerStartedAt: 0 });
   };
 }
+
+export async function crocodileAdminBotStep(botIds, manual = false) {
+  const r = crocodileState.room;
+  if (!r) return null;
+  const botSet = new Set(botIds || []);
+  if (r.phase === "PICK_WORD" && botSet.has(r.setterPlayerId)) {
+    const db = crocodileState.db;
+    const lvl = r.difficulty || "all";
+    const pool = lvl === "all"
+      ? [...(db?.levels?.easy || []), ...(db?.levels?.medium || []), ...(db?.levels?.hard || [])]
+      : (db?.levels?.[lvl] || []);
+    const used = new Set(r.usedWords || []);
+    const avail = pool.filter((w) => !used.has(w));
+    const word = (avail.length ? avail : (pool.length ? pool : ["Космонавт", "Пингвин", "Блендер"]))[Math.floor(Math.random() * (avail.length || pool.length || 3))];
+    await putRoom({
+      ...r,
+      currentWord: word,
+      usedWords: [...(r.usedWords || []), word],
+      phase: "READY",
+      timerBonusSec: 0,
+      turnGuessedWords: [],
+    });
+    return `🤖 ${r.players?.[r.setterPlayerId]?.name} загадал слово`;
+  }
+  if (r.phase === "READY" && botSet.has(r.activePlayerId)) {
+    await putRoom({ ...r, phase: "ACTING", timerStartedAt: Date.now(), timerBonusSec: 0, turnGuessedWords: [] });
+    return `🤖 ${r.players?.[r.activePlayerId]?.name} начал показ`;
+  }
+  if (r.phase === "ACTING" && botSet.has(r.activePlayerId) && manual) {
+    const updatedPlayers = { ...(r.players || {}) };
+    const ap = updatedPlayers[r.activePlayerId];
+    if (ap) updatedPlayers[r.activePlayerId] = { ...ap, score: (ap.score || 0) + 1 };
+    const nextRoom = nextTurnRoom(
+      { ...r, lastGuessed: true, lastGuesserName: "Бот", turnGuessedWords: [...(r.turnGuessedWords || []), r.currentWord] },
+      (r.turnIdx || 0) + 1,
+      updatedPlayers
+    );
+    await putRoom(nextRoom);
+    return `🤖 ${ap?.name} завершил показ (+1 очко)`;
+  }
+  return null;
+}

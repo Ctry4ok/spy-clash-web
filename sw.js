@@ -1,4 +1,4 @@
-const CACHE_NAME = "spy-clash-v113";
+const CACHE_NAME = "spy-clash-v114";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
