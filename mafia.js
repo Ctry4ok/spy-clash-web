@@ -654,13 +654,33 @@ export const mafiaState = {
   autoLastRepeatNonce: 0,
   autoLastNightRole: "",
   autoAdvancingKey: "",
+  autoAdvancingAtMs: 0,
   autoAudioQueue: [],
   autoAudioPlaying: false,
   autoCurrentAudio: null,
   autoAudioEndedAtMs: 0,
+  autoPreloaded: false,
   bgmAudio: null,
   bgmTrackKey: "",
 };
+
+const PRELOAD_CLIPS = [
+  "night_falls", "butterfly_wake", "butterfly_sleep", "mafia_wake", "mafia_sleep",
+  "maniac_wake", "maniac_sleep", "doctor_wake", "doctor_sleep", "commissar_wake", "commissar_sleep",
+  "day_falls", "day_peaceful", "discussion_start", "nomination_start", "voting_start", "revote_start",
+  "tpl_nom_turn", "tpl_vote_turn", "tpl_exiled", "tpl_mafia_killed", "tpl_maniac_killed",
+];
+
+function preloadAutoVoiceClips() {
+  if (mafiaState.autoPreloaded) return;
+  mafiaState.autoPreloaded = true;
+  PRELOAD_CLIPS.forEach((name) => {
+    try {
+      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=128`);
+      a.preload = "auto";
+    } catch {}
+  });
+}
 
 // ============================================================
 // MAFIA AUTO-HOST: NARRATOR AUDIO QUEUE + RUSSIAN TTS + BGM + TIMERS
@@ -767,24 +787,31 @@ function drainAutoAudioQueue() {
       mafiaState.autoAudioEndedAtMs = Date.now();
       updateMafiaBgmVolume();
     }
-    setTimeout(drainAutoAudioQueue, 120);
+    setTimeout(drainAutoAudioQueue, 40);
   };
   if (item.type === "pause") {
-    setTimeout(done, item.ms || 600);
+    setTimeout(done, item.ms || 200);
     return;
   }
   if (item.type === "clip" || item.type === "name") {
     try {
       const url = item.type === "name"
-        ? `assets/mafia_voice/names/${item.name}.m4a?v=124`
-        : `assets/mafia_voice/${item.name}.m4a?v=124`;
+        ? `assets/mafia_voice/names/${item.name}.m4a?v=128`
+        : `assets/mafia_voice/${item.name}.m4a?v=128`;
       const a = new Audio(url);
       a.volume = 0.98;
       mafiaState.autoCurrentAudio = a;
-      a.onended = done;
-      a.onerror = done;
+      let finished = false;
+      const safeDone = () => {
+        if (finished) return;
+        finished = true;
+        done();
+      };
+      a.onended = safeDone;
+      a.onerror = safeDone;
+      setTimeout(safeDone, 12000);
       const p = a.play();
-      if (p && typeof p.catch === "function") p.catch(done);
+      if (p && typeof p.catch === "function") p.catch(safeDone);
     } catch {
       done();
     }
@@ -799,8 +826,8 @@ function drainAutoAudioQueue() {
       }
       const u = new SpeechSynthesisUtterance(spokenText);
       u.lang = "ru-RU";
-      u.rate = 0.94;
-      u.pitch = 0.80;
+      u.rate = 0.96;
+      u.pitch = 0.72;
       const voices = window.speechSynthesis.getVoices?.() || [];
       const ruVoice = voices.find((v) => /ru/i.test(v.lang) && /yuri|dmitry|pavel|ruslan|google/i.test(v.name)) || voices.find((v) => /ru/i.test(v.lang));
       if (ruVoice) u.voice = ruVoice;
@@ -858,14 +885,13 @@ function pushSummaryLineAudio(items, rawLine) {
 
 function buildAutoAnnounceItems(r, prevNightRole = "") {
   const items = [];
-  const pauseMs = Math.max(300, Math.min(2500, Number(r.autoPauseBetweenSec || 4) * 280));
   if (r.phase === "NIGHT") {
     if (prevNightRole && prevNightRole !== r.activeNightRole) {
       items.push({ type: "clip", name: `${prevNightRole}_sleep` });
-      items.push({ type: "pause", ms: pauseMs });
+      items.push({ type: "pause", ms: 160 });
     } else if (!prevNightRole) {
       items.push({ type: "clip", name: "night_falls" });
-      items.push({ type: "pause", ms: pauseMs });
+      items.push({ type: "pause", ms: 180 });
     }
     if (r.activeNightRole) {
       items.push({ type: "clip", name: `${r.activeNightRole}_wake` });
@@ -1175,6 +1201,7 @@ function syncAutoModLoop() {
   const key = autoPhaseStateKey(r);
 
   // Озвучиваем смену фазы/роли/хода ТОЛЬКО на устройстве автоведущего
+  if (isAutoModDevice) preloadAutoVoiceClips();
   if (isAutoModDevice && r.phase !== "LOBBY") {
     const repeatChanged = Number(r.autoRepeatNonce || 0) !== mafiaState.autoLastRepeatNonce;
     if (key !== mafiaState.autoLastAnnounceKey || repeatChanged) {
@@ -1236,8 +1263,10 @@ function syncAutoModLoop() {
     const fakeHit = cur.phase === "NIGHT" && cur.autoFakeEndMs > 0 && now >= Number(cur.autoFakeEndMs);
     const summaryDoneHit = cur.phase === "NIGHT_SUMMARY" && !speechActive && mafiaState.autoAudioEndedAtMs > 0 && now - mafiaState.autoAudioEndedAtMs >= Math.max(1800, Number(cur.autoPauseBetweenSec || 4) * 500);
     const timerHit = cur.autoTimerEndMs > 0 && now >= Number(cur.autoTimerEndMs);
-    if ((fakeHit || timerHit || summaryDoneHit) && mafiaState.autoAdvancingKey !== curKey) {
+    const canAdvanceNow = mafiaState.autoAdvancingKey !== curKey || (now - Number(mafiaState.autoAdvancingAtMs || 0) >= 2600);
+    if ((fakeHit || timerHit || summaryDoneHit) && canAdvanceNow) {
       mafiaState.autoAdvancingKey = curKey;
+      mafiaState.autoAdvancingAtMs = now;
       if (timerHit && !fakeHit && tickPhases.includes(cur.phase)) {
         playTimerEndBell();
       }
@@ -2467,7 +2496,10 @@ export function renderMafiaRoom(appEl) {
       <div class="glass-card">
         <div class="row-between" style="margin-bottom:10px;">
           <div style="font-weight:700;">Игроки</div>
-          <span class="pill ${players.length >= 4 ? "emerald" : ""}" style="font-weight:800;">${players.length}/4 ${players.length >= 4 ? "✓ Готово" : "мин."}</span>
+          ${(() => {
+            const minNeed = r.autoModEnabled ? 5 : 4;
+            return `<span class="pill ${players.length >= minNeed ? "emerald" : ""}" style="font-weight:800;">${players.length}/${minNeed} ${players.length >= minNeed ? "✓ Готово" : r.autoModEnabled ? "4 активных + Автовед." : "мин."}</span>`;
+          })()}
         </div>
         ${players
           .map(
@@ -2506,16 +2538,20 @@ export function renderMafiaRoom(appEl) {
           <div class="glass-card gold ${roClass}">
             ${!isHost ? `<div class="row-between" style="margin-bottom:10px;"><span style="font-size:12px;color:var(--text-sec);font-weight:700;">⚙️ Настройки комнаты</span><span class="pill" style="font-size:10px;padding:3px 8px;color:var(--text-sec);border-color:rgba(255,255,255,0.2);">🔒 Только хост</span></div>` : ""}
             <div class="${ctrlClass}">
-              <div class="row-between">
+              <div class="row-between" style="${r.hostIsModerator ? "opacity:0.45;" : ""}">
                 <div>
                   <div style="font-weight:700;font-size:15px;">🤖 Автоведущий (отдельное устройство)</div>
                   <div style="font-size:12.5px;color:var(--text-sec);margin-top:2px;">
-                    ${r.autoModEnabled ? "ON: озвучивает фазы и ники, ведёт таймеры без спойлеров" : "OFF: живой ведущий управляет партией вручную"}
+                    ${r.hostIsModerator ? "Недоступно, пока включён «Ведущий - хост»" : r.autoModEnabled ? "ON: озвучивает фазы и ники, ведёт таймеры без спойлеров" : "OFF: живой ведущий управляет партией вручную"}
                   </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
-                  <span class="hs-pool-state ${r.autoModEnabled ? "on" : ""}">${r.autoModEnabled ? "ON" : "OFF"}</span>
-                  <button class="toggle-switch ${r.autoModEnabled ? "on" : ""}" id="m-toggle-automod" ${isHost ? "" : "disabled"}><span class="toggle-knob"></span></button>
+                  ${
+                    r.hostIsModerator
+                      ? `<span class="pill" style="font-size:10.5px;color:var(--text-muted);border-color:rgba(255,255,255,0.16);">🔒 Блок</span>`
+                      : `<span class="hs-pool-state ${r.autoModEnabled ? "on" : ""}">${r.autoModEnabled ? "ON" : "OFF"}</span>
+                         <button class="toggle-switch ${r.autoModEnabled ? "on" : ""}" id="m-toggle-automod" ${isHost ? "" : "disabled"}><span class="toggle-knob"></span></button>`
+                  }
                 </div>
               </div>
 
@@ -2558,22 +2594,22 @@ export function renderMafiaRoom(appEl) {
                         </div>
                       `;
                     })()
-                  : `
-                    <div style="height:1px;background:rgba(255,255,255,0.08);margin:14px 0;"></div>
-                    <div class="row-between">
-                      <div>
-                        <div style="font-weight:700;font-size:15px;">🎩 Ведущий - хост комнаты</div>
-                        <div style="font-size:12.5px;color:var(--text-sec);margin-top:2px;">
-                          ${r.hostIsModerator ? "ON: ведущим станет хост комнаты" : "OFF: ведущий выбирается случайно"}
-                        </div>
-                      </div>
-                      <div style="display:flex;align-items:center;gap:8px;">
-                        <span class="hs-pool-state ${r.hostIsModerator ? "on" : ""}">${r.hostIsModerator ? "ON" : "OFF"}</span>
-                        <button class="toggle-switch ${r.hostIsModerator ? "on" : ""}" id="m-toggle-hostmod" ${isHost ? "" : "disabled"}><span class="toggle-knob"></span></button>
-                      </div>
-                    </div>
-                  `
+                  : ""
               }
+
+              <div style="height:1px;background:rgba(255,255,255,0.08);margin:14px 0;"></div>
+              <div class="row-between" style="${r.autoModEnabled ? "opacity:0.45;" : ""}">
+                <div>
+                  <div style="font-weight:700;font-size:15px;">🎩 Ведущий - хост комнаты</div>
+                  <div style="font-size:12.5px;color:var(--text-sec);margin-top:2px;">
+                    ${r.autoModEnabled ? "Недоступно при включённом Автоведущем" : r.hostIsModerator ? "ON: ведущим станет хост комнаты" : "OFF: ведущий выбирается случайно"}
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="hs-pool-state ${!r.autoModEnabled && r.hostIsModerator ? "on" : ""}">${!r.autoModEnabled && r.hostIsModerator ? "ON" : "OFF"}</span>
+                  <button class="toggle-switch ${!r.autoModEnabled && r.hostIsModerator ? "on" : ""}" id="m-toggle-hostmod" ${isHost && !r.autoModEnabled ? "" : "disabled"}><span class="toggle-knob"></span></button>
+                </div>
+              </div>
 
               <div style="height:1px;background:rgba(255,255,255,0.08);margin:14px 0;"></div>
 
@@ -2597,16 +2633,17 @@ export function renderMafiaRoom(appEl) {
               </div>
             </div>
           </div>
-          ${
-            isHost
-              ? `<button class="btn-gold" id="m-start-lobby" ${players.length < 4 ? "disabled" : ""}>
-                  ${players.length < 4 ? `Ожидание игроков (${players.length}/4)` : "▶ Начать игру"}
+          ${(() => {
+            const minNeed = r.autoModEnabled ? 5 : 4;
+            return isHost
+              ? `<button class="btn-gold" id="m-start-lobby" ${players.length < minNeed ? "disabled" : ""}>
+                  ${players.length < minNeed ? (r.autoModEnabled ? `Ожидание игроков (${players.length}/5 - 4 активных + Автовед.)` : `Ожидание игроков (${players.length}/4)`) : "▶ Начать игру"}
                 </button>`
               : `<div class="glass-card" style="text-align:center;color:var(--text-sec);">
                   <div>Ожидаем старт игры «Мафия» от организатора...</div>
-                  <div style="margin-top:8px;"><span class="pill ${players.length >= 4 ? "emerald" : ""}" style="font-weight:800;">Участников: ${players.length}/4</span></div>
-                </div>`
-          }
+                  <div style="margin-top:8px;"><span class="pill ${players.length >= minNeed ? "emerald" : ""}" style="font-weight:800;">Участников: ${players.length}/${minNeed}</span></div>
+                </div>`;
+          })()}
         `;
       })()}
     `;
@@ -3710,11 +3747,12 @@ export function renderMafiaRoom(appEl) {
     };
   });
   const togAutoMod = document.getElementById("m-toggle-automod");
-  if (togAutoMod && isHost) {
+  if (togAutoMod && isHost && !r.hostIsModerator) {
     togAutoMod.onclick = () => {
       const nextOn = !r.autoModEnabled;
       patchMafiaRoom({
         autoModEnabled: nextOn,
+        hostIsModerator: nextOn ? false : r.hostIsModerator,
         autoModId: nextOn ? (r.autoModId && r.players?.[r.autoModId] ? r.autoModId : r.hostId) : r.autoModId || "",
       });
     };
@@ -3792,8 +3830,11 @@ export function renderMafiaRoom(appEl) {
     };
   });
   const togHost = document.getElementById("m-toggle-hostmod");
-  if (togHost && isHost) {
-    togHost.onclick = () => patchMafiaRoom({ hostIsModerator: !r.hostIsModerator });
+  if (togHost && isHost && !r.autoModEnabled) {
+    togHost.onclick = () => {
+      const nextHostMod = !r.hostIsModerator;
+      patchMafiaRoom({ hostIsModerator: nextHostMod, autoModEnabled: nextHostMod ? false : r.autoModEnabled });
+    };
   }
   if (isHost) {
     appEl.querySelectorAll("[data-mreveal]").forEach((btn) => {
@@ -3827,6 +3868,7 @@ export function renderMafiaRoom(appEl) {
       const launch = () => {
         const ids = Object.keys(r.players || {});
         const isAuto = Boolean(r.autoModEnabled);
+        if (ids.length < (isAuto ? 5 : 4)) return;
         const modId = isAuto
           ? (r.autoModId && r.players?.[r.autoModId] ? r.autoModId : r.hostId)
           : r.hostIsModerator
