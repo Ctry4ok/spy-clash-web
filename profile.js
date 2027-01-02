@@ -2,8 +2,8 @@
 // 20 Default Avatars (10M/10F) + Gallery Upload, Friends, Requests, Live Lobby Invites,
 // XP / Levels, Funny Frames & Titles, Tiered Achievements, Detailed Match History
 import { tr } from "./i18n.js?v=88";
-import { playAchievementUnlock } from "./sfx.js?v=136";
-import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=136";
+import { playAchievementUnlock } from "./sfx.js?v=137";
+import { isAdminUser, adminState, setAdminModeEnabled } from "./admin.js?v=137";
 import {
   AVATAR_FRAMES,
   PLAYER_TITLES,
@@ -19,7 +19,7 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=136";
+} from "./progression.js?v=137";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
@@ -1417,12 +1417,12 @@ function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg",
     // + Blender 3D White Luffy Straw Hat with turquoise ribbon tilted right & levitating
     backDecor = `
       <div class="av-g5-cloud-wrap">
-        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=136" alt="" draggable="false" />
-        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=136" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png?v=137" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png?v=137" alt="" draggable="false" />
       </div>
     `;
     decor = `
-      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=136" alt="" draggable="false" />
+      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png?v=137" alt="" draggable="false" />
     `;
   } else if (fid === "tape") {
     decor = `<span class="av-tape-strip s1"></span><span class="av-tape-strip s2"></span>`;

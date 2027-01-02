@@ -1,5 +1,5 @@
 import { tr, isEn } from "./i18n.js?v=88";
-import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=136";
+import { isSoundEnabled, playTimerTick, playTimerEndBell } from "./sfx.js?v=137";
 import { resolveVoiceNameKey } from "./mafia_names.js?v=124";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, saveActiveRoomSession, markActiveRoomManualLeave, clearActiveRoomSession } from "./public_rooms.js?v=96";
 
@@ -14,7 +14,7 @@ import {
   isFriendUserId,
   recordMafiaResult,
   incrementAchievement,
-} from "./profile.js?v=136";
+} from "./profile.js?v=137";
 
 const NOTEBOOK_STAMPS = [
   { id: "suspect", emoji: "❓", label: "Мутный", danger: false },
@@ -676,7 +676,7 @@ function preloadAutoVoiceClips() {
   mafiaState.autoPreloaded = true;
   PRELOAD_CLIPS.forEach((name) => {
     try {
-      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=128`);
+      const a = new Audio(`assets/mafia_voice/${name}.m4a?v=137`);
       a.preload = "auto";
     } catch {}
   });
@@ -796,8 +796,8 @@ function drainAutoAudioQueue() {
   if (item.type === "clip" || item.type === "name") {
     try {
       const url = item.type === "name"
-        ? `assets/mafia_voice/names/${item.name}.m4a?v=128`
-        : `assets/mafia_voice/${item.name}.m4a?v=128`;
+        ? `assets/mafia_voice/names/${item.name}.m4a?v=137`
+        : `assets/mafia_voice/${item.name}.m4a?v=137`;
       const a = new Audio(url);
       a.volume = 0.98;
       mafiaState.autoCurrentAudio = a;
