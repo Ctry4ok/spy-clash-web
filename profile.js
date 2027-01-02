@@ -1470,17 +1470,20 @@ function openFramePickerModal(userObj, lvlInfo, initialFrame, onSave) {
         <div style="font-size:14px;font-weight:900;color:var(--gold);">${frObj.emoji} ${esc(frObj.name)}</div>
         <div style="font-size:12px;color:var(--text-sec);margin:2px 0 12px;">${esc(FRAME_HINTS[frObj.id] || "")}</div>
         <div class="frame-picker-grid">
-          ${AVATAR_FRAMES.filter((fr) => !fr.exclusiveUserId || String(userObj?.id || "") === String(fr.exclusiveUserId)).map((fr) => {
-            const unlocked = fr.exclusiveUserId ? String(userObj?.id || "") === String(fr.exclusiveUserId) : lvlInfo.level >= fr.minLevel;
-            const active = picked === fr.id;
-            return `
-              <button class="frame-picker-tile ${active ? "active" : ""}" data-fp-id="${fr.id}" ${unlocked ? "" : "disabled"}>
-                ${renderFramedAvatarHtml(avSrc, fr.id, { sizeClass: "profile-avatar-sm", mini: true })}
-                <div style="font-size:11.5px;font-weight:800;line-height:1.2;">${fr.emoji} ${esc(fr.name)}</div>
-                <div style="font-size:10px;color:${fr.exclusiveUserId ? "#2dd4bf" : "var(--text-muted)"};">${unlocked ? (active ? "Выбрано ✓" : fr.exclusiveUserId ? "Бесплатно • VIP" : "Доступно") : `🔒 Уровень ${fr.minLevel}`}</div>
-              </button>
-            `;
-          }).join("")}
+          ${(() => {
+            const curUid = String(userObj?.id || state.user?.id || "");
+            return AVATAR_FRAMES.filter((fr) => !fr.exclusiveUserId || curUid === String(fr.exclusiveUserId)).map((fr) => {
+              const unlocked = fr.exclusiveUserId ? curUid === String(fr.exclusiveUserId) : lvlInfo.level >= fr.minLevel;
+              const active = picked === fr.id;
+              return `
+                <button class="frame-picker-tile ${active ? "active" : ""}" data-fp-id="${fr.id}" ${unlocked ? "" : "disabled"}>
+                  ${renderFramedAvatarHtml(avSrc, fr.id, { sizeClass: "profile-avatar-sm", mini: true })}
+                  <div style="font-size:11.5px;font-weight:800;line-height:1.2;">${fr.emoji} ${esc(fr.name)}</div>
+                  <div style="font-size:10px;color:${fr.exclusiveUserId ? "#2dd4bf" : "var(--text-muted)"};">${unlocked ? (active ? "Выбрано ✓" : fr.exclusiveUserId ? "Бесплатно • VIP" : "Доступно") : `🔒 Уровень ${fr.minLevel}`}</div>
+                </button>
+              `;
+            }).join("");
+          })()}
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <button class="btn-cancel-red" id="fp-cancel">✕ Отмена</button>
