@@ -1,11 +1,11 @@
-import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=130";
+import { initMafiaModule, mafiaState, mafiaJoinByCode, mafiaResumeRoom, mafiaLeaveRoom, renderMafiaHub, renderMafiaRoom, renderMafiaRules, renderMafiaCards, mafiaAdminBotStep } from "./mafia.js?v=131";
 import { openRoomPrivacyChoiceModal, openPublicRoomsModal, registerPublicRoom, unregisterPublicRoom, syncPublicRoomHeartbeat, saveActiveRoomSession, markActiveRoomManualLeave, loadActiveRoomSession, clearActiveRoomSession, ACTIVE_ROOM_MODE_LABELS } from "./public_rooms.js?v=96";
-import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=130";
-import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=130";
-import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=130";
-import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=130";
+import { initBunkerModule, bunkerState, bunkerJoinByCode, bunkerResumeRoom, bunkerLeaveRoom, renderBunkerHub, renderBunkerCards, renderBunkerRules, renderBunkerRoom, bunkerAdminBotStep } from "./bunker.js?v=131";
+import { initWhoAmIModule, whoAmIState, whoAmIJoinByCode, whoAmIResumeRoom, whoAmILeaveRoom, renderWhoAmIHub, renderWhoAmIOffline, renderWhoAmIRoom, whoAmIAdminBotStep } from "./whoami.js?v=131";
+import { initCrocodileModule, crocodileState, joinCrocodileByCode, resumeCrocodileRoom, leaveCrocodileRoom, renderCrocodileHub, renderCrocodileOffline, renderCrocodileRoom, crocodileAdminBotStep } from "./crocodile.js?v=131";
+import { initActivityModule, activityState, joinActivityByCode, resumeActivityRoom, leaveActivityRoom, renderActivityHub, renderActivityRoom, activityAdminBotStep } from "./activity.js?v=131";
 import { initAdminModule, syncAdminOverlay } from "./admin.js?v=114";
-import { isSoundEnabled, setSoundEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=122";
+import { isSoundEnabled, setSoundEnabled, isMenuMusicEnabled, setMenuMusicEnabled, syncNewYearMusic, playUiDrop, playCardFlip, playCardToDeck, playGameStart, playVictory, playDefeat, playNewYearUra, playBunkerDrum, playDiceBounce } from "./sfx.js?v=131";
 import { initNewYearTheme, renderNewYearCountdownHtml, startNewYearCountdownTick, stopNewYearCountdownTick, triggerVictoryConfetti } from "./newyear.js?v=88";
 import { renderQrToDataUrl } from "./qr.js?v=88";
 import {
@@ -22,7 +22,7 @@ import {
   isFriendUserId,
   recordSpyResult,
   showTopToast,
-} from "./profile.js?v=130";
+} from "./profile.js?v=131";
 import {
   getAppLang,
   isEn,
@@ -5798,6 +5798,20 @@ function renderSettings() {
       <div class="glass-card gold">
         <div class="row-between">
           <div>
+            <div style="font-size:17px;font-weight:700;">🎵 ${tr("Музыка в меню", "Menu Music")}</div>
+            <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">
+              ${tr("Новогодняя фоновая музыка в главном меню", "Festive background music in the menu")}
+            </div>
+          </div>
+          <button class="toggle-switch ${isMenuMusicEnabled() ? "on" : ""}" id="toggle-menu-music" aria-label="${tr("Музыка в меню", "Menu Music")}">
+            <span class="toggle-knob"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card gold">
+        <div class="row-between">
+          <div>
             <div style="font-size:17px;font-weight:700;">📳 ${tr("Вибрация", "Vibration")}</div>
             <div style="font-size:13px;color:var(--text-sec);margin-top:3px;">
               ${tr("Отклик при начале и завершении раунда", "Haptic feedback on round start and end")}
@@ -5833,6 +5847,11 @@ function renderSettings() {
     const next = !isSoundEnabled();
     setSoundEnabled(next);
     if (next) playGameStart();
+    renderSettings();
+  };
+  document.getElementById("toggle-menu-music").onclick = () => {
+    const next = !isMenuMusicEnabled();
+    setMenuMusicEnabled(next);
     renderSettings();
   };
   document.getElementById("toggle-vibration").onclick = () => {

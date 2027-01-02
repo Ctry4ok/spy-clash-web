@@ -19,7 +19,7 @@ import {
   computeBunkerXp,
   getAchievementTier,
   findNewlyUnlockedTiers,
-} from "./progression.js?v=130";
+} from "./progression.js?v=131";
 
 export { frameClassFor, titleTextFor, levelInfoFromXp, getFrameById, getTitleById };
 
@@ -1407,71 +1407,16 @@ function renderFramedAvatarHtml(src, frameId, { sizeClass = "profile-avatar-lg",
   let backDecor = "";
   let decor = "";
   if (fid === "turquoise_crystals") {
-    // Gear 5 Hagoromo cloud passing BEHIND avatar (anime-outlined white cloud with white <-> turquoise shimmer)
-    // + White Luffy straw hat with turquoise ribbon tilted slightly to the right & levitating
-    const uid = Math.random().toString(36).slice(2, 7);
+    // Blender 3D Gear 5 Hagoromo cloud passing BEHIND avatar (white 3D volume + smooth white <-> turquoise shimmer)
+    // + Blender 3D White Luffy Straw Hat with turquoise ribbon tilted right & levitating
     backDecor = `
-      <svg class="av-g5-cloud-back" viewBox="0 0 220 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g5w_${uid}" x1="20" y1="30" x2="200" y2="155" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="72%" stop-color="#f8fafc"/>
-            <stop offset="100%" stop-color="#e2e8f0"/>
-          </linearGradient>
-          <linearGradient id="g5sh_${uid}" x1="0" y1="40" x2="220" y2="140" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-            <stop offset="30%" stop-color="#5eead4" stop-opacity="0.72"/>
-            <stop offset="50%" stop-color="#00f5d4" stop-opacity="0.88"/>
-            <stop offset="70%" stop-color="#2dd4bf" stop-opacity="0.65"/>
-            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-          </linearGradient>
-          <clipPath id="g5clip_${uid}">
-            <path d="M56 62 C38 56, 18 66, 14 84 C10 100, 22 114, 34 120 C24 134, 24 150, 38 164 C44 170, 52 172, 56 168 C47 161, 47 150, 54 140 C60 132, 64 124, 58 114 C46 111, 36 104, 38 92 C40 81, 50 77, 64 80 L156 80 C170 77, 180 81, 182 92 C184 104, 174 111, 162 114 C156 124, 160 132, 166 140 C173 150, 173 161, 164 168 C168 172, 176 170, 182 164 C196 150, 196 134, 186 120 C198 114, 210 100, 206 84 C202 66, 182 56, 164 62 C152 54, 136 55, 110 56 C84 55, 68 54, 56 62 Z"/>
-          </clipPath>
-        </defs>
-        <!-- Crisp white anime hagoromo scarf passing behind the avatar head -->
-        <path d="M56 62 C38 56, 18 66, 14 84 C10 100, 22 114, 34 120 C24 134, 24 150, 38 164 C44 170, 52 172, 56 168 C47 161, 47 150, 54 140 C60 132, 64 124, 58 114 C46 111, 36 104, 38 92 C40 81, 50 77, 64 80 L156 80 C170 77, 180 81, 182 92 C184 104, 174 111, 162 114 C156 124, 160 132, 166 140 C173 150, 173 161, 164 168 C168 172, 176 170, 182 164 C196 150, 196 134, 186 120 C198 114, 210 100, 206 84 C202 66, 182 56, 164 62 C152 54, 136 55, 110 56 C84 55, 68 54, 56 62 Z" fill="url(#g5w_${uid})"/>
-        <!-- Animated turquoise shimmer moments flowing across the white cloud -->
-        <g clip-path="url(#g5clip_${uid})">
-          <rect class="av-g5-shimmer-band" x="-110" y="36" width="220" height="145" fill="url(#g5sh_${uid})"/>
-        </g>
-        <!-- Crisp anime outer contour -->
-        <path d="M56 62 C38 56, 18 66, 14 84 C10 100, 22 114, 34 120 C24 134, 24 150, 38 164 C44 170, 52 172, 56 168 C47 161, 47 150, 54 140 C60 132, 64 124, 58 114 C46 111, 36 104, 38 92 C40 81, 50 77, 64 80 L156 80 C170 77, 180 81, 182 92 C184 104, 174 111, 162 114 C156 124, 160 132, 166 140 C173 150, 173 161, 164 168 C168 172, 176 170, 182 164 C196 150, 196 134, 186 120 C198 114, 210 100, 206 84 C202 66, 182 56, 164 62 C152 54, 136 55, 110 56 C84 55, 68 54, 56 62 Z" fill="none" stroke="#242b42" stroke-width="2.4" stroke-linejoin="round"/>
-        <!-- Anime inner cloud curl lines (left & right loops) -->
-        <path d="M36 74 C26 76, 22 86, 28 94 C33 100, 41 97, 40 91" stroke="#242b42" stroke-width="1.7" stroke-linecap="round" fill="none"/>
-        <path d="M40 124 C32 132, 34 144, 44 148" stroke="#242b42" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.8"/>
-        <path d="M184 74 C194 76, 198 86, 192 94 C187 100, 179 97, 180 91" stroke="#242b42" stroke-width="1.7" stroke-linecap="round" fill="none"/>
-        <path d="M180 124 C188 132, 186 144, 176 148" stroke="#242b42" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.8"/>
-      </svg>
+      <div class="av-g5-cloud-wrap">
+        <img class="av-g5-cloud-img av-g5-cloud-base" src="assets/frames/g5_cloud_white.png" alt="" draggable="false" />
+        <img class="av-g5-cloud-img av-g5-cloud-shimmer" src="assets/frames/g5_cloud_turq.png" alt="" draggable="false" />
+      </div>
     `;
     decor = `
-      <svg class="av-g5-hat" viewBox="0 0 140 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g5hatBody_${uid}" x1="20" y1="8" x2="115" y2="62" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="68%" stop-color="#f1f5f9"/>
-            <stop offset="100%" stop-color="#cbd5e1"/>
-          </linearGradient>
-          <linearGradient id="g5hatBand_${uid}" x1="36" y1="36" x2="104" y2="46" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#5eead4"/>
-            <stop offset="50%" stop-color="#00f5d4"/>
-            <stop offset="100%" stop-color="#0d9488"/>
-          </linearGradient>
-        </defs>
-        <!-- Wide straw hat brim -->
-        <path d="M8 48 C18 39, 44 37, 70 37 C96 37, 122 39, 132 48 C136 53, 126 60, 104 63 C82 66, 54 66, 32 62 C14 59, 4 53, 8 48 Z" fill="url(#g5hatBody_${uid})" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-        <!-- Brim shadow underside -->
-        <path d="M98 44 C118 45, 130 49, 126 54 C118 60, 96 63, 74 63 C92 59, 104 52, 98 44 Z" fill="#94a3b8" opacity="0.38"/>
-        <!-- Crown dome -->
-        <path d="M38 43 C39 20, 52 9, 70 9 C88 9, 101 20, 102 43 C90 48, 50 48, 38 43 Z" fill="url(#g5hatBody_${uid})" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-        <!-- Crown right shading -->
-        <path d="M84 13 C95 19, 100 30, 101 42 C96 44, 92 45, 88 45 C92 33, 91 21, 84 13 Z" fill="#94a3b8" opacity="0.34"/>
-        <!-- Subtle straw stitch lines -->
-        <path d="M48 30 L49 38 M54 27 L55 37 M86 27 L85 37 M92 31 L91 38 M26 51 L34 52 M106 52 L114 51" stroke="#64748b" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
-        <!-- Turquoise ribbon band -->
-        <path d="M37 37 C54 43, 86 43, 103 37 L104 45 C86 51, 54 51, 36 45 Z" fill="url(#g5hatBand_${uid})" stroke="#0f766e" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M42 40 C58 44, 82 44, 98 40" stroke="#ccfbf1" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
-      </svg>
+      <img class="av-g5-hat-3d" src="assets/frames/g5_hat.png" alt="" draggable="false" />
     `;
   } else if (fid === "tape") {
     decor = `<span class="av-tape-strip s1"></span><span class="av-tape-strip s2"></span>`;

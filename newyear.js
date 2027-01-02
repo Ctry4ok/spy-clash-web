@@ -2,7 +2,14 @@
 export const DEFAULT_NEW_YEAR_ENABLED = true;
 
 let nyEnabled = DEFAULT_NEW_YEAR_ENABLED;
-let nyMusicEnabled = true;
+let nyMusicEnabled = (() => {
+  try {
+    const saved = localStorage.getItem("spy_menu_music_enabled");
+    return saved === null ? true : saved === "true";
+  } catch {
+    return true;
+  }
+})();
 
 export function isNewYearEnabled() {
   return nyEnabled;
@@ -20,6 +27,7 @@ export function isNewYearMusicEnabled() {
 
 export function setNewYearMusicEnabled(val) {
   nyMusicEnabled = Boolean(val);
+  try { localStorage.setItem("spy_menu_music_enabled", String(nyMusicEnabled)); } catch {}
 }
 
 // 6 distinct organic snowdrift silhouettes (viewBox 0 0 240 24) so every button looks unique!

@@ -1,5 +1,5 @@
 // Web Audio API procedural SFX + Modular New Year festive audio
-import { isNewYearEnabled, isNewYearMusicEnabled } from "./newyear.js?v=88";
+import { isNewYearEnabled, isNewYearMusicEnabled, setNewYearMusicEnabled } from "./newyear.js?v=131";
 
 let ctx = null;
 let sfxEnabled = (() => {
@@ -34,7 +34,7 @@ function playNyClip(kind, volume = 0.92, fallbackFn = null) {
 }
 
 export function syncNewYearMusic() {
-  const shouldPlay = sfxEnabled && isNewYearEnabled() && isNewYearMusicEnabled() && !document.hidden;
+  const shouldPlay = isNewYearEnabled() && isNewYearMusicEnabled() && !document.hidden;
   if (!shouldPlay) {
     if (nyMusicAudio && !nyMusicAudio.paused) {
       try { nyMusicAudio.pause(); } catch {}
@@ -90,6 +90,15 @@ export function isSoundEnabled() {
 export function setSoundEnabled(val) {
   sfxEnabled = Boolean(val);
   localStorage.setItem("spy_sound_enabled", String(sfxEnabled));
+}
+
+export function isMenuMusicEnabled() {
+  return isNewYearMusicEnabled();
+}
+
+export function setMenuMusicEnabled(val) {
+  setNewYearMusicEnabled(Boolean(val));
+  nyMusicUnlocked = true;
   syncNewYearMusic();
 }
 
